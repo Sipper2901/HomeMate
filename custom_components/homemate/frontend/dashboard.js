@@ -63,8 +63,13 @@ export function dateParts(hass, now=new Date()) {
   return {
     day:format("sv-SE",{year:"numeric",month:"2-digit",day:"2-digit"}),
     date:format("da-DK",{weekday:"long",day:"numeric",month:"long"}),
-    time:format("da-DK",{hour:"2-digit",minute:"2-digit"}).replace(".",":")
+    time:format("da-DK",{hour:"2-digit",minute:"2-digit"}).replace(".",":").padStart(5,"0")
   };
+}
+
+export function minuteOfDay(stamp){
+  const [hours,minutes]=stamp.time.split(":").map(Number);
+  return hours*60+minutes;
 }
 
 export function dashboard(host,box,data,stamp) {
@@ -119,16 +124,23 @@ export function dashboard(host,box,data,stamp) {
   const seen = new Set(now.map(r=>r.app+"|"+r.text));
   const current = now.filter(r=>r!==cheap && (r!==dinner || r.level==="now"));
   const events = week.filter(r=>r.day===stamp.day && !seen.has(r.app+"|"+r.text));
-  const today = [...current.filter(r=>r.level==="now"),...events,...current.filter(r=>r.level!=="now")];
+  const minute=minuteOfDay(stamp);
+  const ended=r=>r.app==="calendar"&&r.interval&&r.interval[1]<=minute;
+  const focus=!!host.prefs?.tips?.day;
+  const remaining=focus?events.filter(r=>!ended(r)):events;
+  const today = [...current.filter(r=>r.level==="now"),...remaining,...current.filter(r=>r.level!=="now")];
   const render = () => {
     agenda.replaceChildren();
     const nav = add(agenda,"nav");
-    const modes=[["today","I dag"],["week","Ugen"],["inbox","Indbakke"]];
+    const modes=[["today",focus?"Min dag":"I dag"],["week","Ugen"],["inbox","Indbakke"]];
     for (const [mode,title] of modes) {
       const button = host.action(nav,title,()=>{host.period=mode;host.all=false;render();});
       if ((host.period || "today")===mode) button.setAttribute("aria-current","page");
     }
     const rows = host.period==="week" ? week : host.period==="inbox" ? now : today;
+    if(focus&&(!host.period||host.period==="today")&&remaining.length<events.length){
+      add(agenda,"p","Afsluttede aftaler kan ses under Ugen.");
+    }
     if (!rows.length) add(agenda,"p",host.period==="week"?"Ingen planlagte punkter i ugen.":"Ingen flere punkter i dag.");
     const limit = Math.max(4,rows.filter(r=>r.level==="now").length);
     for (const row of rows.slice(0,host.all ? rows.length : limit)) {
@@ -140,7 +152,8 @@ export function dashboard(host,box,data,stamp) {
       const body = add(button,"span");
       const day = row.day && row.day!==stamp.day ? new Date(row.day+"T12:00:00Z").toLocaleDateString("da-DK",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}) : "";
       const when = row.time || (row.when && Number.isFinite(Date.parse(row.when)) ? dateParts(host.h,new Date(row.when)).time : "");
-      const priority = row.level==="now" ? "Nu" : row.level==="running" ? "I gang" : "";
+      const underway=focus&&calendar&&row.day===stamp.day&&row.interval&&row.interval[0]<=minute&&!ended(row);
+      const priority = row.level==="now" ? "Nu" : row.level==="running"||underway ? "I gang" : "";
       add(body,"small",[priority,day,when,calendar?(row.source || "Kalender"):host.nameFor(target)].filter(Boolean).join(" · "));
       add(body,"b",row.text);
       if (row.note) add(body,"small",row.note);

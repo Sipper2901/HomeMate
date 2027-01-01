@@ -318,6 +318,14 @@ async def main():
                 assert len(called)==1
                 await engine.tick(datetime(2026,1,5,7))
                 assert len(called)==2 and any(t["text"]=="Pak taske" for t in post.book.tasks.values())
+                await add_rule(dict(name="Indkøb",at="15:00",days="fri",
+                                    task="Tjek madplan",person=who))
+                assert not errors, errors
+                await engine.tick(datetime(2026,1,8,15))
+                await engine.tick(datetime(2026,1,9,14,59))
+                assert not any(t["text"]=="Tjek madplan" for t in post.book.tasks.values())
+                await engine.tick(datetime(2026,1,9,15))
+                assert sum(t["text"]=="Tjek madplan" for t in post.book.tasks.values())==1
             from custom_components.homemate import household
             results=[]
             connection.send_result=lambda _,value:results.append(value)

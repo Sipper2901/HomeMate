@@ -2,7 +2,11 @@
 
 Gren feature/family-095 fra 3198457. 0.9.4 er seneste stabile GitHub-udgivelse. Tre filers SHA-256 og indhold i begge pakker verificeret. Windows og fem installationsforløb på hver HA-version bestod.
 
-NotifyMate kan følge familietavlen uden tekst eller mobilpush. Læsning og oprydning afgrænses til egen konto, valgt kategori og aktuelt synlige beskeder. Testet fravalg af afsender, tilbagekaldt adgang og adskilte kategorier. Windows og opgradering fra den offentlige 0.9.4 på begge HA-versioner bestod. Næste trin er energi, rutiner og personlig dagsoversigt. Ingen godkendelse af udgivelse efter 0.9.4.
+NotifyMate kan følge familietavlen uden tekst eller mobilpush. Læsning og oprydning afgrænses til egen konto, valgt kategori og aktuelt synlige beskeder. Testet opslag fra en anden profil, tilbagekaldt adgang og adskilte kategorier.
+
+Min dag og Milo prioriterer kommende aftaler. Kalenderdatoen følger med til familiens madplan, hvor fælles budget og indkøbsrutine respekterer rettigheder. EnergyMate bruger WattMates energy_window og kan åbne en kladde til en prisregel. AutomationMate understøtter enkeltugedage. WallMate kan skjule titler og MusicMate kan gemme aktuelt Spotify-nummer. Windows-suiten bestod. HA 2026.2.0 og 2026.12.4 bestod domæne- og medietests samt opgradering fra old094.zip, inklusive ugedagsregel og genstart. Priser og Spotify er simuleret.
+
+Næste trin er at måle MusicMate ved mange entiteter og teste kontrast, tastatur og smalle skærme i MenuMate og FixMate. Test derefter energiforslag med samtidige forbrug og gentag alle opgraderingsveje før udgivelse. Vent med mere offline-demo til appen er godkendt. Familiens dag var allerede tilføjet, før demoarbejdet blev sat på pause. Ingen godkendelse af udgivelse efter 0.9.4.
 
 # 0.9.4 · stabil udgivelse
 

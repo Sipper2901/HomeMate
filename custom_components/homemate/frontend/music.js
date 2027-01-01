@@ -307,6 +307,15 @@ export function musicPage(host,area,status){
     el(copy,"strong",a.media_title||a.app_name||name(s));
     el(copy,"span",[a.media_artist,a.media_album_name].filter(Boolean).join(" · "));
     if(!available(s)){el(box,"p","Afspilleren er utilgængelig.");return;}
+    const uri=spotify(s)&&typeof a.media_content_id==="string"&&spotifyUri(a.media_content_id);
+    if(uri&&a.media_title&&supports(s,"media")){
+      const title=[a.media_title,a.media_artist].filter(Boolean).join(" · ").slice(0,120);
+      button(box,"Gem det, der spiller",()=>{
+        if(!ready){status.textContent="Vent, til favoritterne er hentet.";return;}
+        const entry={title,player:s.entity_id,media_content_id:uri,media_content_type:uri.split(":")[1],can_play:true};
+        save([entry,...stored.filter(r=>r.list||r.player!==entry.player||r.media_content_id!==uri)]);
+      });
+    }
     if(supports(s,"source")&&a.source_list?.length){
       const source=choose(box,"Lydudgang",[["","Vælg"],...a.source_list.map(n=>[n,n])],a.source||"");
       source.onchange=()=>{if(source.value)send("select_source",{source:source.value});};

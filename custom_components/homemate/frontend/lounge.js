@@ -4,7 +4,7 @@ import {records} from "./books.js";
 import {save as savePrefs} from "./calendar.js";
 import {el,input} from "./calendar.js";
 import {weatherNames} from "./personal.js";
-import {dateParts} from "./dashboard.js";
+import {dateParts,minuteOfDay} from "./dashboard.js";
 
 export const loungeStyle=`
 .milo[hidden]{display:none}
@@ -97,12 +97,20 @@ export function briefing(host,node,data,stamp){
   const rows=[...(data.today||[]).filter(r=>!evening||r.level==="now"),
     ...(data.week||[]).filter(r=>r.day===day)].filter(active);
   for(const r of data.today||[])if(r.app==="petmate"&&r.linked&&active(r)&&!rows.includes(r))rows.push(r);
-  rows.sort((a,b)=>Number(!!b.linked)-Number(!!a.linked));
+  if(host.prefs.tips?.day){
+    const now=minuteOfDay(stamp);
+    const rank=r=>r.level==="now"?0:r.app==="calendar"&&r.interval?1:r.linked?2:r.app==="postmate"?3:4;
+    for(let i=rows.length-1;i>=0;i--){
+      const r=rows[i];
+      if(r.app==="calendar"&&r.day===stamp.day&&r.interval?.[1]<=now)rows.splice(i,1);
+    }
+    rows.sort((a,b)=>rank(a)-rank(b)||(a.interval?.[0]??1440)-(b.interval?.[0]??1440));
+  }else rows.sort((a,b)=>Number(!!b.linked)-Number(!!a.linked));
   const lines=[...new Set(rows.map(r=>(r.level==="now"?"Nu · ":r.time?r.time+" ":"")+r.text))];
   const weather=host.h.states?.[host.prefs.weather];
   if(weather && weatherNames[weather.state]){
     const {temperature,temperature_unit}=weather.attributes;
-    lines.splice(rows[0]?.linked?1:0,0,weatherNames[weather.state]+(Number.isFinite(temperature)?" "+temperature+" "+(temperature_unit||"°C"):"")+" lige nu");
+    lines.splice(host.prefs.tips?.day?2:rows[0]?.linked?1:0,0,weatherNames[weather.state]+(Number.isFinite(temperature)?" "+temperature+" "+(temperature_unit||"°C"):"")+" lige nu");
   }
   const title=["Her er dit overblik","Det er da til at overskue","Deres program er klar","Situationsrapport fra hovedkvarteret"][p.voice||0];
   const key=JSON.stringify([stamp.time.slice(0,2),host.play,lines,title,p.name,p.animal,p.symbol,p.color,p.hat,evening]);

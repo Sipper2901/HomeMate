@@ -1,5 +1,6 @@
 import {el, input, calendarSettings, busyRules, save, assess, dayStrip, nextDay, dayName} from "./calendar.js";
 import {books} from "./books.js";
+import {minuteOfDay} from "./dashboard.js";
 
 const steps=["Velkommen","Vælg moduler","Kalendere","Travle dage","Personlige moduler","Forslag","Forside","Udseende"];
 export function guide(host,main){
@@ -97,7 +98,7 @@ export function bookChoices(host,main){
     box.onchange=()=>save(host,{enabled:{...host.prefs.enabled,[id]:box.checked}});
   }
 }
-const tips={meal:"Hjælp med mad på travle dage",power:"Strøm og usædvanligt forbrug",post:"Pakker og huskeliste",home:"Vedligeholdelse og rum",clash:"Aftaler på samme tid"};
+const tips={day:"Min dag · lad Milo prioritere opgaver og næste aftale",meal:"Hjælp med mad på travle dage",power:"Strøm og usædvanligt forbrug",post:"Pakker og huskeliste",home:"Vedligeholdelse og rum",clash:"Aftaler på samme tid"};
 export function suggestionSettings(host,main){
   el(main,"p","Vælg forslag på din forside. De bruger lokale regler og starter ingen apparater. Slå dem til enkeltvis.");
   for(const [key,name] of Object.entries(tips)){
@@ -107,8 +108,7 @@ export function suggestionSettings(host,main){
 }
 // Kalenderen leverer lokale minutintervaller for de næste syv dage.
 export function nextClash(rows,stamp){
-  const [hours,minutes]=stamp.time.split(":").map(Number);
-  const now=hours*60+minutes;
+  const now=minuteOfDay(stamp);
   const timed=rows.filter(r=>r.app==="calendar" && r.interval && r.day>=stamp.day &&
     r.interval[1]>r.interval[0] && (r.day!==stamp.day || r.interval[1]>now));
   timed.sort((a,b)=>a.day.localeCompare(b.day)||a.interval[0]-b.interval[0]);

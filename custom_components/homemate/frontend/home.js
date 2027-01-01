@@ -72,6 +72,7 @@ export function wall({host,area,group,button,status,cleanup,data},den){
   const pin=input(g,"PIN til afslutning (4–8 cifre)","password","",{inputMode:"numeric",maxLength:8,autocomplete:"new-password"});
   const showCalendar=input(g,"Vis valgte kalendere","checkbox",false);
   const showTasks=input(g,"Vis opgaver og madplan","checkbox",false);
+  const counts=input(g,"Diskret visning · vis kun antal uden titler og tider","checkbox",false);
   button(g,"Start WallMate",()=>{
     if(!/^[0-9]{4,8}$/.test(pin.value)){status.textContent="Vælg en PIN med 4–8 cifre.";return;}
     const secret=pin.value;pin.value="";
@@ -117,10 +118,14 @@ export function wall({host,area,group,button,status,cleanup,data},den){
         const section=(name,rows,empty)=>{
           const card=group(agenda);el(card,"h3",name);
           if(!rows.length)el(card,"p",empty);
+          if(counts.checked){
+            if(rows.length)el(card,"strong",rows.length===1?"1 punkt":rows.length+" punkter");
+            return;
+          }
           for(const row of rows.slice(0,6))el(card,"p",[row.day,row.time,row.text].filter(Boolean).join(" · "));
         };
         const events=(calendar?.rows||[]).filter(r=>r.day>=stamp.day);
-        den(pet,settings(host),data.room,events[0]?.text||"Hav en dejlig dag!",stamp.day);
+        den(pet,settings(host),data.room,counts.checked?"Hav en dejlig dag!":events[0]?.text||"Hav en dejlig dag!",stamp.day);
         if(showCalendar.checked)section("Kalender",events,calendar&&!calendar.errors?.length?"Ingen aftaler":"Kalender utilgængelig");
         if(showTasks.checked){
           const rows=hub&&!hub.access?[...(hub.today||[]),...(hub.week||[]).filter(r=>r.day>=stamp.day)]:[];

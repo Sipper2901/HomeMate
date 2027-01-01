@@ -301,6 +301,9 @@ def start(hass, entry):
 async def inbox(hass, connection, msg):
     box, user = hass.data[KEY], connection.user
     action = msg.get("action", "list")
+    if not user.is_active or user.system_generated:
+        connection.send_error(msg["id"], "denied", "Kræver en aktiv konto.")
+        return
     if action == "check":
         if "servers" not in grants(hass, user):
             connection.send_error(msg["id"], "denied", "Kræver adgang til ServerMate.")

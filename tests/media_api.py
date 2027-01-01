@@ -11,7 +11,7 @@ from aiohttp import web
 from aiohttp.test_utils import TestServer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from custom_components.homemate import media, notify
+from custom_components.homemate import family, media, notify
 
 film = {"id": 42, "title": "Testfilm", "releaseDate": "2026-03-02", "mediaType": "movie"}
 
@@ -177,13 +177,23 @@ async def test():
             await unwrap(notify.inbox)(hass,conn,{"action":"settings","id":1,"board":True})
             await notify.family_update(hass,"Skjult tekst","b",board=True)
             assert not box.data["b"]["items"]
-            await notify.family_update(hass,"Skjult tekst","a",board=True)
+            members=hass.data[family.KEY][1]
+            members["a"]="Bo"
+            hass.data[family.KEY]=(None,members,asyncio.Lock())
+            hass.data[family.BOARD]=(AsyncMock(),[])
+            deliveries=[]
+            hass.async_create_task=lambda coro: deliveries.append(asyncio.create_task(coro))
+            author=SimpleNamespace(user=admin,send_result=lambda *_:None)
+            await unwrap(family.board)(hass,author,{"id":2,"post":{"kind":"note","text":"Skjult tekst"}})
+            assert len(deliveries)==1
+            await deliveries[0]
+            assert "Skjult tekst" in hass.data[family.BOARD][1][0]["text"]
+            del members["a"]
             assert len(box.data["b"]["items"])==1 and "Skjult tekst" not in repr(box.data["b"]["items"])
             assert hass.services.async_call.await_count==2
             notify.add(box.data["b"],"movies","Privat")
             await unwrap(notify.inbox)(hass,conn,{"action":"read","scope":"family","id":1})
             assert [r["read"] for r in results[-1]["items"]]==[False,True]
-            members=hass.data["homemate_family"][1]
             old=members.pop("b")
             await unwrap(notify.inbox)(hass,conn,{"action":"clear","id":1})
             assert not results[-1]["items"] and len(box.data["b"]["items"])==2

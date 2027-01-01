@@ -40,7 +40,7 @@ const style=`
 @media(prefers-reduced-motion:no-preference){.den svg{animation:breathe 3s ease-in-out infinite alternate}.den:hover svg{animation:hop .55s ease-in-out infinite alternate}}
 @keyframes breathe{to{transform:translateY(6px) rotate(4deg)}}@keyframes hop{to{transform:translateY(-9px) rotate(-8deg)}}
 `;
-export function openSpace(host,main,view){
+export function openSpace(host,main,view,draft){
   main.className="wizard spaces";
   el(main,"style",style);
   const back=()=>host.show(view==="discover"?"home":"discover");
@@ -94,7 +94,7 @@ export function openSpace(host,main,view){
         button(area,"Familie",()=>host.show("family"));return;
       }
       if(Object.hasOwn(organizers,view))return organize(ctx);
-      if(view==="kitchen")return kitchen(ctx);
+      if(view==="kitchen")return kitchen(ctx,draft?.day);
       if(["money","wishes"].includes(view))return wallet(ctx);
       shared(ctx);
     }catch(err){status.textContent=err.message||"Kunne ikke hente data. Prøv igen.";}

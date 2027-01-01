@@ -15,7 +15,7 @@ import {books,openBook,personalAgenda} from "./books.js";
 import {personalStyles,watchLayout,preferences,personalize,order,scene,greeting} from "./personal.js";
 import {wear, dress, openLook, lookOf, css, on, hex} from "./look.js";
 const logo = new URL("./homemate.svg",import.meta.url).href;
-import {dashboard, dashboardStyles, dateParts} from "./dashboard.js";
+import {dashboard, dashboardStyles, dateParts, minuteOfDay} from "./dashboard.js";
 const catalog = {
   menumate: ["MenuMate", "Madplan og indkøb", "silverware-fork-knife", "#147a59"],
   barmate: ["BarMate", "Drinks og hjemmebar", "glass-cocktail", "#ae3773"],
@@ -308,7 +308,12 @@ class HomeMatePanel extends HTMLElement {
     }
     const sensor = this.h.states?.[this.data.wattmate?.price_entity];
     const clash=this.prefs.tips?.clash && data && !data.access ? nextClash(data.week,stamp) : null;
-    const key = JSON.stringify([stamp.day,clash,data?.bookError,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
+    const now=minuteOfDay(stamp);
+    const elapsed=this.prefs.tips?.day&&data?.week?.reduce((count,r)=>{
+      if(r.app!=="calendar"||r.day!==stamp.day||!r.interval)return count;
+      return count+Number(r.interval[0]<=now)+Number(r.interval[1]<=now);
+    },0);
+    const key = JSON.stringify([stamp.day,clash,elapsed,data?.bookError,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
       data?.saved,data?.currency,sensor?.state,sensor?.attributes?.unit_of_measurement,!!data]);
     if (key !== box.last) {
       dashboard(this,box,data,stamp);
@@ -384,7 +389,7 @@ class HomeMatePanel extends HTMLElement {
     });
   }
 
-  show(view) {
+  show(view,draft) {
     this.stopMusic?.();
     this.leaveSpace?.();
     this.rewardStart=view==="rewardmate";
@@ -436,9 +441,9 @@ class HomeMatePanel extends HTMLElement {
     }
     root.querySelector("[role=alert]").textContent = this.note;
     const main = root.querySelector("main");
-    if(Object.hasOwn(spaces,view))return openSpace(this,main,view);
+    if(Object.hasOwn(spaces,view))return openSpace(this,main,view,draft);
     if(view==="tablet" && this.can("statistics"))return tablet(this,main);
-    if(view==="automation" && this.can("automation")){main.className="wizard";return automationPage(this,main);}
+    if(view==="automation" && this.can("automation")){main.className="wizard";return automationPage(this,main,draft);}
 
     if(view==="moments")return moments(this,main);
     if(view==="lounge")return lounge(this,main,active,spaces);

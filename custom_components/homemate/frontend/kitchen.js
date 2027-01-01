@@ -1,11 +1,17 @@
 import {el,input} from "./calendar.js";
+import {sharedBudget} from "./household.js";
 
-export function kitchen({host,group,button,data,load,today,actions}){
+export function kitchen({host,group,button,data,load,today,actions},selectedDay){
   const dishes=data.kitchen.filter(r=>r.type==="dish").sort((a,b)=>b.votes-a.votes);
   const dated=type=>data.kitchen.filter(r=>r.type===type).sort((a,b)=>a.day.localeCompare(b.day));
   const leftovers=dated("leftover");
   const g=group();
   el(g,"h2","Hvad skal vi spise?");
+  if(selectedDay)el(g,"small","Fra kalenderen · "+selectedDay);
+  if(host.data.menumate?.loaded&&host.can("budget"))sharedBudget(host,g);
+  if(host.data.postmate?.loaded&&host.can("automation")&&host.can("tasks")){
+    button(g,"Planlæg en fast indkøbsopgave",()=>host.show("automation",{shopping:true}));
+  }
   const name=input(g,"Ret","text"),items=input(g,"Ingredienser adskilt af komma","text","",{maxLength:600});
   button(g,"Foreslå ret",()=>load("dish",{name:name.value,items:items.value}),true);
   const remove=(card,r)=>{
@@ -13,7 +19,7 @@ export function kitchen({host,group,button,data,load,today,actions}){
   };
   if(dishes.length){
     const poll=group();
-    const day=input(poll,"Dato for måltid","date",today);
+    const day=input(poll,"Dato for måltid","date",selectedDay||today);
     const suggestion=el(poll,"b");
     const fresh=leftovers.filter(r=>r.day>=today);
     const match=dishes.find(d=>fresh.some(r=>d.items.some(i=>i.toLowerCase().includes(r.name.toLowerCase()))));

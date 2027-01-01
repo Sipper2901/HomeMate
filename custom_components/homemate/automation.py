@@ -15,13 +15,14 @@ from .family import grants
 from homeassistant.util import dt as dt_util
 
 KEY = "homemate_automation"
+WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 _LOGGER = logging.getLogger(__name__)
 TEXT = vol.All(str, vol.Strip, vol.Length(min=1, max=120))
 RULE = {
     vol.Required("name"): TEXT,
     vol.Optional("source"): cv.entity_id,
     vol.Optional("at"): vol.All(str, vol.Match(r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")),
-    vol.Optional("days"): vol.In(["all", "week", "weekend"]),
+    vol.Optional("days"): vol.In(("all", "week", "weekend", *WEEKDAYS)),
     vol.Optional("op"): vol.In(["is", "below", "above"]),
     vol.Optional("value"): TEXT,
     vol.Optional("condition"): cv.entity_id,
@@ -113,7 +114,8 @@ class Rules:
 
     async def tick(self, now):
         day = "week" if now.weekday() < 5 else "weekend"
-        await self.run(lambda r: r.get("at") == now.strftime("%H:%M") and r["days"] in ("all", day))
+        accepted = ("all", day, WEEKDAYS[now.weekday()])
+        await self.run(lambda r: r.get("at") == now.strftime("%H:%M") and r["days"] in accepted)
 
     async def event(self, event):
         data = event.data

@@ -4,6 +4,14 @@
 
 **HomeMate 0.9.4 · Dansk version til Home Assistant 2026.2 eller nyere**
 
+## På udviklingsgrenen · 0.9.5
+
+- Vælg **Hjem → Personlige moduler → Min dag**. Milo prioriterer det, der haster, og næste aftale. Dagslisten markerer igangværende aftaler og flytter afsluttede aftaler ud af visningen. Du kan stadig finde dem under **Ugen**.
+- Åbn **NotifyMate → Beskedindstillinger**, og vælg nye indlæg på familietavlen. Andre aktive medlemmer, der har valgt det, får en besked i deres egen indbakke uden opslagets tekst. Vælg **Familien** eller **Personlige** for at læse og rydde beskeder i den kategori. Valgene påvirker kun din konto.
+- Vælg **Travle dage → Planlæg aftensmad** for at tage datoen med til familiens madplan. Fra madplanen kan du åbne det fælles budget med budgetadgang og vælge en fast indkøbsopgave med adgang til AutomationMate og TaskMate. Kontrollér ugedag, tid og opgaveløser, før du gemmer.
+- I **EnergyMate** kan du med WattMate sammenligne start nu med den billigste periode før din frist. Indtast varighed og forventet forbrug. Besparelsen er et skøn. Med adgang til elprissensoren og opgaveregler kan du oprette en opgave, når prisen falder under din grænse. Beregningen starter ingen apparater.
+- I **WallMate** kan du vælge diskret visning for at erstatte kalender-, madplans- og opgavetitler med antal. I **MusicMate** kan du gemme det, der spiller, når Spotify leverer et gyldigt medie-ID og en titel.
+
 ## Én samlet installation
 
 HomeMate indeholder MenuMate, BarMate, FixMate, PostMate, PrintMate, RoomMate og WattMate. De syv moduler er valgfrie. MusicMate ligger også i HomeMate. Du behøver kun at hente HomeMate for at opdatere de indbyggede moduler.

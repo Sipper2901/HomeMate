@@ -36,13 +36,14 @@
 ## 0.9.5 · samlet udviklingsmål
 - [ ] Gennemgå kontrast og navigation i de enkelte moduler. Mål CPU-tid ved mange entiteter.
 - [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
-- [ ] Udbyg den personlige forside med relevante forslag og dagsoversigt for hvert medlem.
+- [x] Tilføj Min dag pr. konto med igangværende aftaler og afsluttede aftaler i ugevisningen.
 - [x] Saml familieindbakke og notifikationscenter i NotifyMate med individuelle læsevalg.
-- [ ] Udbyg AutomationMate med valgfrie automatiske rutiner på tværs af moduler.
-- [ ] Forbind kalender, madplan, indkøb, økonomi og opgaver uden at vise private poster.
-- [ ] Udbyg energistyring og beregn besparelsesforslag med WattMate.
-- [ ] Lad Milo prioritere personlige dagsforslag.
-- [ ] Forbedr WallMate med en diskret familieoversigt og MusicMate med bedre Spotify-betjening.
+- [x] Tilføj ugentlige regler i AutomationMate og kladder fra madplan og elpris.
+- [x] Forbind kalenderdato, madplan, indkøb, fælles budget og opgaver uden at vise private poster.
+- [x] Beregn prisforskel med WattMate og foreslå opgave ved prisfald.
+- [x] Lad Milo prioritere personlige dagsforslag.
+- [x] Tilføj diskret visning i WallMate og gem aktuel Spotify-favorit i MusicMate.
+- [ ] Afprøv flere fleksible strømforbrug i samme tidsrum og undgå overlappende anbefalinger.
 - [ ] Undersøg manglende funktioner med udgangspunkt i det eksisterende moduludvalg.
 - [ ] Gentag test af samlet installation, opgradering og rettigheder på begge HA-versioner.
 

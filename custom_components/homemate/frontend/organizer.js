@@ -31,7 +31,47 @@ function drawGame(g,button){
     if(word)hint.textContent=word+(end?(Date.now()<=end?" · Inden for tiden":" · Tiden er gået"):"");
   });
 }
+function energyAdvice(host,card,button){
+  el(card,"h2","Hvornår er strømmen billigst?");
+  el(card,"small","Sammenlign start nu med WattMates billigste tidspunkt. Ingen apparater startes.");
+  const form=el(card,"form","","group");
+  const duration=input(form,"Varighed i minutter","number",90,{min:1,max:5760,required:true});
+  const usage=input(form,"Forventet forbrug i kWh","number",1,{min:0.01,max:1000,step:0.01,required:true});
+  const hours=input(form,"Skal være færdig inden for antal timer","number",24,{min:1,max:96,required:true});
+  const submit=el(form,"button","Find billigste tidspunkt");
+  const result=el(card,"p");result.setAttribute("role","status");
+  const price=host.data.wattmate.price_entity;
+  const unit=host.h.states[price]?.attributes.unit_of_measurement;
+  let token=0;
+  form.oninput=()=>{token++;submit.disabled=false;result.textContent="";};
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const data={minutes:+duration.value,kwh:+usage.value,within:+hours.value*60};
+    if(data.minutes>data.within){result.textContent="Fristen er kortere end varigheden.";return;}
+    const id=++token;
+    submit.disabled=true;result.textContent="Henter priser…";
+    try{
+      const estimate=await host.h.callWS({type:"mates/do",action:"energy_window",data});
+      if(id!==token||!card.isConnected)return;
+      if(!estimate?.start||!estimate.end||!Number.isFinite(estimate.cost)){
+        result.textContent="Ingen sammenhængende periode med kendte priser. Prøv en anden frist.";return;
+      }
+      const at=v=>new Date(v).toLocaleString("da-DK",{timeZone:host.h.config.time_zone,weekday:"short",hour:"2-digit",minute:"2-digit"});
+      const currency=host.h.config.currency||"DKK";
+      const money=n=>n.toLocaleString("da-DK",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+(currency==="DKK"?"kr.":currency);
+      const saving=estimate.now-estimate.cost;
+      result.textContent=at(estimate.start)+" – "+at(estimate.end)+" · "+money(estimate.cost)+
+        (!Number.isFinite(estimate.now)?" · Startpris ukendt":saving>=0.005?" · Spar ca. "+money(saving)+" i forhold til nu":" · Ingen besparelse ved at vente");
+    }catch{if(id===token)result.textContent="Tjek WattMate og din adgang til elpriser.";}
+    finally{if(id===token)submit.disabled=false;}
+  };
+  if(host.can("automation")&&host.can("tasks")&&price&&unit&&host.data.postmate?.loaded){
+    button(card,"Lav en opgave ved lav elpris",()=>host.show("automation",{source:price,unit}));
+  }
+}
+
 export function organize({host,data,group,actions,button,view:k,today,load}){
+  if(k==="energy"&&host.data.wattmate?.loaded)energyAdvice(host,group(),button);
   const g=group(),fields={};
   const text=(key,title,value="",type="text",attrs={})=>fields[key]=input(g,title,type,value,attrs);
   const number=(key,title,value=1)=>text(key,title,value,"number",{min:1,max:100000});

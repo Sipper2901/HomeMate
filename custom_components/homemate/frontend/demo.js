@@ -10,7 +10,8 @@ const days = ["Søndag","Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag"
 const initial = () => ({
   plan:[0,1,2,1,0,2,1], bought:[], drinks:0, lime:true, fixed:false, parcel:false, waste:false,
   fed:false,km:42000,expense:0,grams:320, printing:false, prints:0, lights:[true,false,false,true], cheap:false, meter:0,
-  medals:0,pig:0,packed:[],hidden:[], color:"#116658", dark:false
+  medals:0,pig:0,packed:[],hidden:[], color:"#116658", dark:false,
+  moved:false,posted:false,read:false,discreet:true,favorite:false,room:"Stue",shopping:false
 });
 
 export function startDemo(root,catalog,exit) {
@@ -83,6 +84,7 @@ export function startDemo(root,catalog,exit) {
     const actions=demo.querySelector(".actions");
     act(actions,"Demohjem",()=>go("home"),"secondary");
     act(actions,"Prøv 0.9",()=>go("familyDemo"),"secondary");
+    act(actions,"Familiens dag",()=>go("dayDemo"),"secondary");
     act(actions,"Tilpas demo",()=>go("options"),"secondary");
     act(actions,"Fortryd",()=>{s=previous; previous=null; render();},"secondary").disabled=!previous;
     act(actions,"Nulstil",()=>{previous=s;s=initial();day=0;host.period="today";host.all=false;go("home");},"secondary");
@@ -103,6 +105,33 @@ export function startDemo(root,catalog,exit) {
       b.className=yes?"":"secondary";
     };
     switch(view) {
+      case "dayDemo":{
+        title.textContent="Familiens dag";
+        text("Milo · "+(s.moved?"Der er plads til begge aftaler.":"To aftaler overlapper i morgen kl. 16:30–17:00."),"h2");
+        text("Fodbold kl. 16:00–17:00 · Indkøb kl. "+(s.moved?"17:15–17:45":"16:30–17:00"));
+        button(s.moved?"Flyt indkøb tilbage":"Flyt indkøb til 17:15",()=>s.moved=!s.moved);
+        text("Aftensmad i morgen · "+dishes[s.plan[1]][0],"h2");
+        text(dishes[s.plan[1]][1].filter(item=>!s.bought.includes(item)).join(", ")||"Alt er købt");
+        act(main,"Åbn morgendagens indkøb",()=>{day=1;go("menumate");});
+        toggle("Fast indkøbsopgave",s.shopping,()=>s.shopping=!s.shopping);
+        if(s.shopping)text("TaskMate · Tjek madplan og køb de manglende varer hver fredag kl. 15:00.");
+        text("NotifyMate · Familien","h2");
+        button("Simulér et opslag fra Liv",()=>{s.posted=true;s.read=false;});
+        if(s.posted){
+          text((s.read?"Læst":"Ny")+" · Nyt indlæg på familietavlen.");
+          if(!s.read)button("Markér læst",()=>s.read=true);
+        }else text("Ingen nye indlæg");
+        text("WallMate · I morgen","h2");
+        toggle("Diskret visning",s.discreet,()=>s.discreet=!s.discreet);
+        text(s.discreet?"2 aftaler · 1 måltid":"Fodbold, indkøb og "+dishes[s.plan[1]][0]);
+        text("MusicMate · "+s.room,"h2");
+        text("En stille morgen · Simuleret afspiller");
+        button("Flyt til "+(s.room==="Stue"?"Køkken":"Stue"),()=>s.room=s.room==="Stue"?"Køkken":"Stue");
+        toggle("Favorit",s.favorite,()=>s.favorite=!s.favorite);
+        text("EnergyMate · Spar 2,00 kr. ved at flytte en vask til kl. 22.","h2");
+        act(main,"Se strømpriser og planlæg vask",()=>go("wattmate"));
+        break;
+      }
       case "familyDemo":
         text("🐾 Milo · Skal vi gøre klar til weekendturen?","h2");
         text("Holdånd · pak tre ting sammen og optjen 30 XP.");

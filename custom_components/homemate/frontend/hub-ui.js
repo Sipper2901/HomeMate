@@ -53,19 +53,15 @@ export function inboxPage(host,area,status){
       if(!area.isConnected)return;
       area.replaceChildren();
       const family=r=>["discover","board"].includes(r.target);
-      const rows=data.items.filter(r=>scope==="all"||family(r)===(scope==="family"));
-      const unread=rows.filter(r=>!r.read);
-      status.textContent=(action==="settings"?"Indstillinger gemt. ":"")+unread.length+" ulæste · "+rows.length+" i alt";
       const channel=choose(area,"Vis beskeder",[["all","Alle beskeder"],["family","Familien"],["personal","Personlige"]],scope);
-      channel.onchange=()=>{scope=channel.value;load();};
       const bar=el(area,"div","","actions");
-      if(scope==="family")host.action(bar,"Åbn familietavlen",()=>host.show("board"));
+      const boardLink=host.action(bar,"Åbn familietavlen",()=>host.show("board"));
       host.action(bar,"Opdater indbakke",()=>load(),"secondary");
       if(host.can("servers"))host.action(bar,"Tjek nu",()=>load("check"));
-      host.action(bar,"Læs alle",()=>load("read",{scope}),"secondary").disabled=!unread.length;
-      host.action(bar,"Ryd læste",()=>{
+      const markAll=host.action(bar,"Læs alle",()=>load("read",{scope}),"secondary");
+      const clear=host.action(bar,"Ryd læste",()=>{
         if(confirm("Fjern læste beskeder i den valgte visning fra din indbakke?"))load("clear",{scope});
-      },"secondary").disabled=rows.length===unread.length;
+      },"secondary");
       const settings=el(area,"details","","group");
       el(settings,"summary","Beskedindstillinger");
       const club=input(settings,"Nyt fra familien · aktiviteter på tværs af moduler","checkbox",data.club);
@@ -88,7 +84,13 @@ export function inboxPage(host,area,status){
       scenePicker(host,area,"cinema");
       const filter=input(area,"Kun ulæste","checkbox",onlyNew);
       const list=el(area,"div");
-      function paint(){
+      function paint(saved=false){
+        const rows=data.items.filter(r=>scope==="all"||family(r)===(scope==="family"));
+        const unread=rows.filter(r=>!r.read);
+        status.textContent=(saved?"Indstillinger gemt. ":"")+unread.length+" ulæste · "+rows.length+" i alt";
+        boardLink.hidden=scope!=="family";
+        markAll.disabled=!unread.length;
+        clear.disabled=rows.length===unread.length;
         list.replaceChildren();
         const items=onlyNew?unread:rows;
         if(!items.length)el(list,"p",onlyNew?"Du har ingen ulæste beskeder.":"Ingen beskeder her endnu. Vælg, hvad du vil følge, under Beskedindstillinger.");
@@ -104,7 +106,8 @@ export function inboxPage(host,area,status){
         }
       }
       filter.onchange=()=>{onlyNew=filter.checked;paint();};
-      paint();
+      channel.onchange=()=>{scope=channel.value;paint();};
+      paint(action==="settings");
     }catch{status.textContent="Indbakken kunne ikke opdateres. Prøv igen.";}
     finally{pending=false;area.inert=false;}
   }

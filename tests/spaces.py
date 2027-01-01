@@ -59,8 +59,16 @@ with sync_playwright() as runtime:
     click("Find bolden")
     click("Gæt tallet")
     view("wallmate")
+    page.get_by_label("Diskret visning",exact=False).check()
+    page.get_by_label("Vis opgaver og madplan").check()
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel"),ws=host.h.callWS;
+      host.h.callWS=m=>m.type==="mates/hub"?Promise.resolve({today:[{app:"postmate",text:"Kun privat"}]}):ws(m);
+    }""")
     page.get_by_label("PIN til afslutning", exact=False).fill("1234")
     click("Start WallMate")
+    page.get_by_text("1 punkt",exact=True).wait_for()
+    assert "Kun privat" not in page.locator("dialog").inner_text()
     page.keyboard.press("Escape")
     assert page.locator("dialog").is_visible()
     page.get_by_label("PIN", exact=True).fill("2222")
@@ -79,6 +87,61 @@ with sync_playwright() as runtime:
     view("discover")
     page.get_by_role("button", name="MoneyMate").click()
     assert page.locator("main h1").inner_text() == "MoneyMate"
+    page.evaluate("""async()=>{
+      const host=document.querySelector("homemate-panel"),ws=host.h.callWS;
+      host.data={postmate:{loaded:true},menumate:{loaded:true},wattmate:{loaded:true,price_entity:"sensor.el"}};
+      host.rights.push("automation","budget");
+      host.h.states["sensor.el"]={entity_id:"sensor.el",state:"3",attributes:{unit_of_measurement:"kr./kWh"}};
+      host.h.states["person.test"]={entity_id:"person.test",state:"home",attributes:{}};
+      host.h.callWS=async m=>{
+        if(m.type==="mates/do"&&m.action==="energy_window"){
+          window.estimate=m.data;
+          return {start:"2030-01-01T11:00Z",end:"2030-01-01T12:30Z",cost:1.5,now:3};
+        }
+        if(m.type==="homemate/rules"){if(m.rule)window.rule=m.rule;return [];}
+        return ws(m);
+      };
+      const {briefing}=await import("/lounge.js");
+      const node=document.createElement("div");
+      host.prefs={tips:{day:true},calendar:"calendar.test"};
+      const event=(text,start)=>({app:"calendar",entity:"calendar.test",day:"2030-01-01",interval:[start,start+30],text});
+      briefing(host,node,{today:[{app:"postmate",level:"now",text:"Haster"}],
+        week:[event("Slut",300),event("Senere",840),event("Næste",640)]},{day:"2030-01-01",time:"10:00"});
+      window.brief=node.textContent;
+      const {dashboard}=await import("/dashboard.js");
+      const box=document.createElement("div");
+      dashboard(host,box,{today:[],week:[event("Slut",300),event("Nu",590),event("Næste",640)]},
+        {day:"2030-01-01",time:"10:00"});
+      window.dayText=box.textContent;
+      box.querySelectorAll("nav button")[1].click();
+      window.weekText=box.textContent;
+      host.period="today";
+      host.prefs={};
+    }""")
+    assert "Haster" in page.evaluate("brief") and "Næste" in page.evaluate("brief") and "Slut" not in page.evaluate("brief")
+    assert page.evaluate("dayText.includes('Min dag') && dayText.includes('I gang') && !dayText.includes('Slut') && weekText.includes('Slut')")
+    view("energy")
+    click("Find billigste tidspunkt")
+    page.get_by_text("Spar ca. 1,50 kr.",exact=False).wait_for()
+    assert page.evaluate("estimate")=={"kwh":1,"minutes":90,"within":1440}
+    click("Lav en opgave ved lav elpris")
+    page.get_by_label("Tilstand eller grænse").fill("1,25")
+    page.get_by_label("Opgaveløser").select_option("person.test")
+    click("Gem og aktivér regel")
+    assert page.evaluate("rule.source==='sensor.el' && rule.value==='1.25' && rule.op==='below' && !rule.scene")
+    view("days")
+    date=page.get_by_label("Dato",exact=True).input_value()
+    click("Planlæg aftensmad")
+    assert page.get_by_label("Dato for måltid").input_value()==date
+    assert page.get_by_text("Fælles husholdningsbudget · MenuMate",exact=True).is_visible()
+    click("Planlæg en fast indkøbsopgave")
+    assert page.get_by_label("Start regel").input_value()=="time"
+    assert page.get_by_label("Handling",exact=True).input_value()=="task"
+    assert page.get_by_label("Gentag",exact=True).input_value()=="fri"
+    page.get_by_label("Opgaveløser").select_option("person.test")
+    click("Gem og aktivér regel")
+    assert page.evaluate("rule.days==='fri' && rule.at==='15:00' && !rule.source")
+    page.evaluate("""()=>{const host=document.querySelector("homemate-panel");host.data={};host.rights=['tasks','xp','family'];}""")
     page.evaluate("""()=>{
       const host=document.querySelector("homemate-panel");
       const states={},entities={};
@@ -162,9 +225,13 @@ with sync_playwright() as runtime:
       const host=document.querySelector("homemate-panel");
       host.h.entities["media_player.b"].platform="spotify";
       host.h.states["media_player.b"].attributes.media_artist="Æ".repeat(150);
+      host.h.states["media_player.b"].attributes.media_content_id="spotify:track:"+"a".repeat(22);
       host.refreshMedia();
     }""")
     uri=page.get_by_label("Spotify-link eller URI")
+    click("Gem det, der spiller")
+    click("Gem det, der spiller")
+    assert page.evaluate("favorites.filter(r=>r.player==='media_player.b').length") == 1
     uri.fill("https://open.spotify.com/intl-da/embed/track/"+"c"*22+"/?si=test")
     click("Sæt link i kø")
     assert page.evaluate("calls.at(-1)[2].media_content_id")=="spotify:track:"+"c"*22

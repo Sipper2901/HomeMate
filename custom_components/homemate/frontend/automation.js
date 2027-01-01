@@ -1,6 +1,6 @@
 import {el,choose,input} from "./calendar.js";
 
-export function automationPage(host,main){
+export function automationPage(host,main,draft){
   el(main,"h1","AutomationMate");
   el(main,"p","Kør en scene, opret en opgave eller gør begge dele på et tidspunkt eller ved en ændring. Hver regel kan køre én gang i minuttet.");
   const status=el(main,"p");
@@ -16,7 +16,9 @@ export function automationPage(host,main){
   const name=input(form,"Reglens navn","text","",{required:true,maxLength:120});
   const entities=[["","Vælg enhed"],...options("")];
   const trigger=choose(form,"Start regel",[["state","Når en enhed ændres"],["time","På et tidspunkt"]]);
-  const periods=[["all","Hver dag"],["week","Mandag til fredag"],["weekend","Lørdag og søndag"]];
+  const periods=[["all","Hver dag"],["week","Mandag til fredag"],["weekend","Lørdag og søndag"],
+    ["mon","Hver mandag"],["tue","Hver tirsdag"],["wed","Hver onsdag"],["thu","Hver torsdag"],
+    ["fri","Hver fredag"],["sat","Hver lørdag"],["sun","Hver søndag"]];
   const days=choose(form,"Gentag",periods);
   const at=input(form,"Klokkeslæt i Home Assistant","time","08:00");
   at.defaultValue=at.value;
@@ -60,10 +62,27 @@ export function automationPage(host,main){
     hint.hidden=action.value==="scene";
   };
   action.onchange();
+  if(draft?.shopping){
+    editor.open=true;
+    name.value="Faste indkøb";
+    trigger.value="time";trigger.onchange();
+    days.value="fri";at.value="15:00";
+    action.value="task";action.onchange();
+    task.value="Tjek madplan og køb de manglende varer";
+    el(form,"small","Vælg tidspunkt, gentagelse og opgaveløser. Indkøbslisten bliver i madplanen.");
+  }
+  if(draft?.source&&states[draft.source]){
+    editor.open=true;
+    name.value="Vask ved lav elpris";
+    source.value=draft.source;source.onchange();
+    op.value="below";value.placeholder="Din prisgrænse i "+draft.unit;
+    action.value="task";action.onchange();task.value="Sæt vasken over";
+    el(form,"small","Angiv en grænse i "+draft.unit+" og vælg en person. Opgaven oprettes, når prisen falder under grænsen.");
+  }
   el(form,"button","Gem og aktivér regel").type="submit";
   form.onsubmit=e=>{
     e.preventDefault();
-    const rule={name:name.value,...(source.disabled?{at:at.value,days:days.value}:{source:source.value,op:op.value,value:value.value}),
+    const rule={name:name.value,...(source.disabled?{at:at.value,days:days.value}:{source:source.value,op:op.value,value:op.value==="is"?value.value:value.value.trim().replace(",",".")}),
       ...(condition.value?{condition:condition.value,equals:equals.value}:{}),
       ...(task.disabled?{}:{task:task.value,person:person.value,review:review.value}),
       ...(scene.disabled?{}:{scene:scene.value})};

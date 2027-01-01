@@ -183,6 +183,7 @@ export async function daysPage(host,main){
       !state.busy && !manual && errors?"Ufuldstændig kalender":(state.busy?"Travl":"Rolig")+" · "+state.reason);
     if(errors)el(result,"small","En eller flere kalendere svarer ikke.");
     const bar=el(result,"div","","actions");
+    if(value>=stamp.day&&!outside)host.action(bar,"Planlæg aftensmad",()=>host.show("kitchen",{day:value}),"secondary");
     for(const [key,label] of [["busy","Travl"],["calm","Rolig"],["","Automatisk"]]){
       const b=host.action(bar,label,()=>{
         const rule=host.prefs.busy || {},days={...rule.days};

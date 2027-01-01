@@ -823,6 +823,14 @@ with sync_playwright() as runtime:
     requests = []
     standalone.on("request", lambda r: requests.append(r.url))
     standalone.set_content((root/"dist/HomeMate-demo.html").read_text())
+    standalone.set_viewport_size({"width":320,"height":800})
+    for label in ("Familiens dag","Flyt indkøb til 17:15","Simulér et opslag fra Liv","Markér læst","Flyt til Køkken","Fast indkøbsopgave · Fra"):
+        standalone.get_by_text(label,exact=True).click()
+    demo_text=standalone.locator(".scene").inner_text()
+    assert "plads til begge" in demo_text and "Læst · Nyt indlæg" in demo_text
+    assert "MusicMate · Køkken" in demo_text and "TaskMate · Tjek" in demo_text
+    assert standalone.evaluate("app.scrollWidth<=app.clientWidth")
+    standalone.get_by_text("Nulstil",exact=True).click()
     standalone.get_by_text("Prøv 0.9",exact=True).click()
     for name in ("Badetøj","Tandbørste","Milos bold"):
         standalone.get_by_text("Pak "+name,exact=True).click()
