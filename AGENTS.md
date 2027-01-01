@@ -1,4 +1,5 @@
 # Arbejdsregler for HomeMate
+- Ved godkendt stabil udgivelse skal tag vX.Y.Z matche manifestet. Kontrollér efter GitHub Actions at udgivelsen er stabil med homemate.zip, HomeMate-suite.zip og HomeMate-demo.html. Godkendelsen gælder kun den aftalte version.
 - Arbejd på en separat lokal gren fra seneste main. Ingen push, tags, udgivelse eller kontakt til et rigtigt hjem uden godkendelse.
 - Bevar eksisterende Store-nøgler, modulvalg, konfigurationsposter og rettigheder. Kontrollér adgang på serveren ved hver handling. Brug textContent til brugerdata.
 - Brug dansk og eksisterende panelkomponenter. Moduler skal være tilvalg. Hold personlig økonomi og hemmelige reservationer adskilt fra fælles visninger og beskeder.

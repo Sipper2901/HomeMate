@@ -2,7 +2,7 @@
 
 # HomeMate
 
-**HomeMate 0.9.2 · Dansk version til Home Assistant 2026.2 eller nyere**
+**HomeMate 0.9.3 · Dansk version til Home Assistant 2026.2 eller nyere**
 
 ## Én samlet installation
 
@@ -10,11 +10,11 @@ HomeMate indeholder MenuMate, BarMate, FixMate, PostMate, PrintMate, RoomMate og
 
 ### Installation med HACS
 
-Tilføj `https://github.com/Sipper2901/HomeMate` som integration under HACS → Brugerdefinerede repositories. Hent HomeMate 0.9.2 og genstart. Fortsæt fra trin 2 nedenfor ved nyinstallation. Har du allerede HomeMate, så følg i stedet afsnittet om overgang fra 0.9.0.
+Tilføj `https://github.com/Sipper2901/HomeMate` som integration under HACS → Brugerdefinerede repositories. Hent HomeMate 0.9.3 og genstart. Fortsæt fra trin 2 nedenfor ved nyinstallation. Fra 0.9.2 skal du blot tage en sikkerhedskopi, opdatere HomeMate i HACS og genstarte. Fra 0.9.0 følger du vejledningen nedenfor.
 
 ### Manuel installation og første opsætning
 
-1. Hent `HomeMate-suite.zip` fra [GitHub](https://github.com/Sipper2901/HomeMate/releases/tag/v0.9.2). Pak den ud i Home Assistants konfigurationsmappe og genstart.
+1. Hent `HomeMate-suite.zip` fra [GitHub](https://github.com/Sipper2901/HomeMate/releases/tag/v0.9.3). Pak den ud i Home Assistants konfigurationsmappe og genstart.
 2. Vælg **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. HomeMate skal kunne skrive i `custom_components`.
 3. Genstart én gang, så Home Assistant opdager de syv små kompatibilitetsmapper. Ingen af modulerne aktiveres automatisk.
 4. Åbn **HomeMate → Moduler** som administrator og vælg **Slå til** ved de ønskede moduler. Vælg **Indstil MenuMate** for at oprette husstanden eller gendanne en eksisterende opsætning. **Slå fra** sætter et modul på pause for hele hjemmet.

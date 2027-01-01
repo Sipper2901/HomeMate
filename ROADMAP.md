@@ -22,16 +22,16 @@
 - [x] Test Saml moduler, annullering og beskyttelse af manglende mapper.
 - [x] Sammenlign HACS-pakken med den manuelle pakke og kontrollér alle syv moduler.
 
-## 0.9.3 · Kvalitet og brugeroplevelse
+## 0.9.3 · Kvalitet og brugeroplevelse · stabil
 - [x] Bevar MusicMate-søgning, kø og timere ved ændringer i andre rum. Test Spotify-links og smalle skærme.
 - [x] Vis oversprungne trin ved direkte navigation i opsætningsguiden.
 - [x] Test nyinstallation og begge opgraderingsveje fra 0.9.0 på HA 2026.12.4.
 - [x] Gentag på HA 2026.2.0 og test direkte fra 0.9.2 på begge HA-versioner.
 - [x] Flyt tastaturfokus ved sideskift i hovedmenuen og ved trinskift i guiden.
 - [x] Undgå læsning af uvedkommende sensorværdier i MusicMate. Test med 1.000 sensorer.
-- [ ] Gennemgå kontrast og navigation i de enkelte moduler. Mål CPU-tid ved mange entiteter.
 
 ## 0.9.4 og frem
+- [ ] Gennemgå kontrast og navigation i de enkelte moduler. Mål CPU-tid ved mange entiteter.
 - [ ] Saml dagsforslag, familieindbakke og personlig dagsoversigt i eksisterende forside og beskeder.
 - [ ] Forbind kalender, madplan, indkøb, budget og opgaver med valgfrie rutiner.
 - [ ] Udbyg energiråd, Milo, WallMate og MusicMate med respekt for personlige rettigheder.

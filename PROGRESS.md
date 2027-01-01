@@ -1,6 +1,6 @@
-# 0.9.3.dev0 · lokal udvikling
+# 0.9.3 · stabil udgivelse
 
-Gren feature/quality-093 fra cc0e4ce. GitHub main, tag og offentlig release v0.9.2 kontrolleret. Ingen udgivelse eller kontakt med det rigtige hjem.
+Gren feature/quality-093 fra cc0e4ce. Stabil udgivelse v0.9.3 godkendt. Ingen kontakt med det rigtige hjem.
 
 MusicMate genopbygger nu rumvalg særskilt fra søgning, kø og timere. Tilføjet Spotify-embedlinks, købegrænsning for Spotify og test af lange navne ved 320, 768 og 1440 px. Guiden husker oversprungne trin ved direkte spring. Windows-suiten inklusive demo består. HA 2026.12.4 bestod domæne- og medietests, nyinstallation og begge veje fra 0.9.0 med gendannelse. Spotify og højttalere er simuleret.
 
@@ -8,7 +8,7 @@ HA 2026.2.0 og 2026.12.4 bestod 10 domænetests, medietest, nyinstallation, begg
 
 Derefter bestod hele Windows-suiten igen med tastaturtest for hovedmenu og guide samt MusicMate med 1.000 simulerede sensorer. Ved 50 opdateringer læses ingen af de 1.000 sensorværdier. Nøglerne gennemgås stadig. Rumvalg genbruger afspillerlisten. Der er ikke målt CPU-tid.
 
-Næste trin i 0.9.3 er at kontrollere kontrast og tastaturnavigation i modulernes egne paneler. Begynd i tests/browser.py med MenuMate og FixMate ved 320 og 768 px. Gentag HA-matricen på den færdige kandidat. Ingen fysisk enhedstest eller udgivelse.
+Kontrollér GitHub-tag v0.9.3, stabil release og de tre filer før 0.9.4. Fortsæt med personlige forslag i den eksisterende forside. Kontrollér også kontrast og tastaturnavigation i MenuMate og FixMate ved 320 og 768 px. Ingen fysisk enhedstest.
 
 # Samlet installation
 
