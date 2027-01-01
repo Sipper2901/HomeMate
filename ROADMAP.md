@@ -17,7 +17,8 @@
 - [x] Kontrollér lagre og data før en reversibel pilotmigrering.
 - [x] Afprøv FixMate med en lille kompatibilitetsmappe og kode i HomeMate.
 - [x] Overfør alle syv og test genstart og automatisk vedligeholdelse.
-- [ ] Gør aktivering tilgængelig fra modulets kort og test administratoradgang.
+- [x] Gør aktivering tilgængelig fra modulets kort og test administratoradgang.
+- [ ] Test afbrudt opdatering, sikkerhedskopier og beskyttelse af separate installationer.
 
 ## Frem mod 1.0.0
 - [ ] Indsaml erfaringer fra 0.9.0 og ret rapporterede fejl.

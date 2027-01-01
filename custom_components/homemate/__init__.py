@@ -8,10 +8,10 @@ from homeassistant.core import callback
 
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_custom_components
-from . import club, activity, automation, appointments, family, household, media, music, notify
+from . import activation, club, activity, automation, appointments, family, household, media, music, notify
 from .install import MODULES, choices, prepare
 
-URL = "/homemate-assets/0.9.1-dev"
+URL = "/homemate-assets/0.9.2.dev0"
 
 
 async def refresh_packages(hass):
@@ -30,6 +30,7 @@ async def async_setup(hass, config):
     ])
     websocket_api.async_register_command(hass, modules)
     websocket_api.async_register_command(hass, module_check)
+    activation.setup(hass)
     await appointments.setup(hass)
     await family.setup(hass)
     await club.setup(hass)

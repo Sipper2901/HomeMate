@@ -137,6 +137,32 @@ with sync_playwright() as runtime:
     page.get_by_text("FixMate · Opdatering klar · 1 entitet", exact=True).click()
     assert page.get_by_text("sensor.service", exact=True).is_visible()
     assert page.get_by_text("Åbn fælles opdatering (1)", exact=True).is_visible()
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel");
+      const data=host.data;
+      window.activated=[];
+      host.h.callWS=async m=>{
+        if(m.type==="homemate/activate"){
+          window.activated.push(m);
+          data[m.domain].loaded=true;
+          data[m.domain].entries=[{id:m.domain,state:"loaded",disabled:null}];
+          return {loaded:true};
+        }
+        if(m.type==="homemate/modules")return structuredClone(data);
+        return {};
+      };
+    }""")
+    click("Slå til · FixMate")
+    page.get_by_role("button", name="Slå fra · FixMate").wait_for()
+    page.get_by_text("Indstil MenuMate", exact=True).click()
+    page.get_by_label("Voksne adskilt af komma").fill("Alex")
+    page.get_by_label("Børn med alder").fill("Alma 6")
+    assert page.evaluate("document.querySelector('homemate-panel').scrollWidth<=innerWidth")
+    click("Slå til · MenuMate")
+    page.get_by_role("button", name="Slå fra · MenuMate").wait_for()
+    assert page.evaluate("activated.map(m=>m.domain)") == ["fixmate", "menumate"]
+    assert page.evaluate("activated[1].children") == "Alma 6"
+    print("Indbyggede moduler og MenuMate-husstand OK")
     assert not errors, errors
     print("Milo, SmartHomeMate og WallMate OK")
     browser.close()

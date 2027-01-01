@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Vælg moduler",
-        "description": "Vælg installation, opdatering eller gendannelse. Vælg kun én handling pr. modul. Gendannelse ændrer kun modulfiler. Genstart Home Assistant efter ændringer. Åbn derefter HomeMate → Moduler.",
+        "title": "Start HomeMate",
+        "description": "HomeMate klargør de medfølgende moduler uden at slå dem til. Genstart Home Assistant én gang, og vælg derefter HomeMate → Moduler. Selvstændige installationer og lokale ændringer bevares.",
         "data": {
           "update_all": "Opdatér alle installerede HomeMate-moduler med tilgængelige opdateringer",
           "modules": "Installér eller opdater",
@@ -22,7 +22,7 @@
     "step": {
       "init": {
         "title": "Vælg moduler",
-        "description": "Samlet opdatering springer nye, selvstændige og lokalt ændrede moduler over. Vælg gendannelse separat. Genstart Home Assistant efter ændringer.",
+        "description": "Ældre HomeMate-moduler kan flyttes til den samlede pakke med Opdatér alle. Genstart bagefter. Gendannelse skifter modulfiler, mens indstillinger og data bevares. Aktivering og pause sker under HomeMate → Moduler.",
         "data": {
           "update_all": "Opdatér alle installerede HomeMate-moduler med tilgængelige opdateringer",
           "modules": "Installér eller opdater",

@@ -91,6 +91,30 @@ async def main():
             return
         assert hass.config_entries.async_entries("homemate")[0].state == config_entries.ConfigEntryState.LOADED
         for domain in MODULES if phase == "start" else ():
+            if (directory / "custom_components/homemate/bundled").is_dir():
+                from custom_components.homemate.activation import activate
+                from inspect import unwrap
+                from types import SimpleNamespace
+                answers, failures = [], []
+                conn = SimpleNamespace(user=SimpleNamespace(is_admin=False, is_active=True, system_generated=False),
+                    send_result=lambda _, value: answers.append(value), send_error=lambda _, code, text: failures.append(code))
+                action = unwrap(activate)
+                message = {"id": 9, "domain": domain}
+                await action(hass, conn, message)
+                assert failures.pop() == "unauthorized" and not answers
+                conn.user.is_admin = True
+                if domain == "menumate":
+                    await action(hass, conn, {**message, "children": "Uden alder"})
+                    assert failures.pop() == "setup"
+                    assert not hass.config_entries.flow.async_progress_by_handler(domain)
+                    message.update(adults="Alex", children="Alma 6")
+                await action(hass, conn, message)
+                assert answers == [{"loaded": True}], (domain, answers, failures)
+                await action(hass, conn, message)
+                assert failures == ["exists"]
+                assert len(hass.config_entries.async_loaded_entries(domain)) == 1
+                print(domain, "aktiveret i HomeMate", flush=True)
+                continue
             flow = await hass.config_entries.flow.async_init(domain,context={"source":"user"})
             print(domain,flow["type"],flush=True)
             assert flow["type"] in (FlowResultType.FORM, FlowResultType.MENU)

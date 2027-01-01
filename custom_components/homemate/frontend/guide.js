@@ -41,7 +41,7 @@ export function guide(host,main){
       host.action(content,"Prøv demo",()=>host.demo(),"secondary");
       break;
     case 1:
-      el(content,"p","Start med ét modul. Vælg Installér, find HomeMate og vælg Konfigurer. Genstart efter installation. Tryk derefter på Sæt op ved dit modul.");
+      el(content,"p","Efter første genstart kan du slå et modul til her. Vælg kun de funktioner, I har brug for. Data bevares, når du slår et modul fra.");
       for(const [id,d] of Object.entries(host.data)){
         const row=el(content,"div","","option");
         el(row,"b",host.nameFor(id));

@@ -8,7 +8,7 @@ import {badge} from "./hub-ui.js";
 import {mediaPage} from "./media.js";
 import {suitePanel} from "./tasks.js";
 import {familyPage} from "./family.js";
-import {appointment, calendarSettings, calendarStyle, calendars, daysPage, el, schedule} from "./calendar.js";
+import {appointment, calendarSettings, calendarStyle, calendars, daysPage, el, input, schedule} from "./calendar.js";
 import {bookChoices, guide, hints, suggestionSettings} from "./guide.js";
 import {books,openBook,personalAgenda} from "./books.js";
 
@@ -475,9 +475,9 @@ class HomeMatePanel extends HTMLElement {
       const problems=Object.values(this.data).filter(d=>d.entries.some(e=>!e.disabled && e.state!=="loaded")).length;
       main.innerHTML = `<h1>Moduler</h1><strong role="status">${active.length} i brug · ${problems ? problems+" kræver eftersyn" : "Ingen registrerede opstartsfejl"}</strong><p>Ændringer gælder hele hjemmet. Du kan slå et modul fra uden at slette dets data.</p>
         <details class="guide"><summary>Sådan tilføjer du et modul</summary><ol>
-          <li>Tryk på Installér, vælg Konfigurer ved HomeMate og sæt flueben ved de moduler, du ønsker.</li>
-          <li>Genstart Home Assistant, når du har installeret nye moduler.</li>
-          <li>Vend tilbage til Moduler og vælg Sæt op. Følg vejledningen for hvert modul.</li>
+          <li>Alle syv moduler følger med HomeMate. Genstart Home Assistant efter første opsætning.</li>
+          <li>Vælg Slå til på det ønskede modul. MenuMate skal kende husstanden.</li>
+          <li>Fra en ældre udgave skal du vælge Konfigurer i HomeMate og opdatere de administrerede moduler én gang. Genstart bagefter.</li>
           <li>Brug Slå fra til at holde pause. Slå til genbruger dine data.</li>
         </ol></details><div class="group wizard"></div><div class="list"></div>`;
       this.moduleCheck(main.querySelector(".group"));
@@ -586,6 +586,48 @@ class HomeMatePanel extends HTMLElement {
     report.style.overflowWrap="anywhere";
   }
 
+  activationControls(row,id,status) {
+    const menu=id==="menumate";
+    let adults,children,form;
+    const run=async(restore=false)=>{
+      if(this.busy||!this.h.user.is_admin)return;
+      if(menu&&!restore&&!adults.value.trim()&&!children.value.trim()){
+        status.textContent="Skriv mindst ét navn.";adults.focus();return;
+      }
+      this.busy=true;
+      const session=this.h.connection;
+      const payload={type:"homemate/activate",domain:id};
+      if(menu)Object.assign(payload,restore?{restore:true}:{adults:adults.value,children:children.value});
+      row.inert=true;status.textContent="Starter "+catalog[id][0]+"…";
+      try{
+        const result=await this.h.callWS(payload);
+        if(session!==this.h.connection)return;
+        if(result.restore_available){
+          status.textContent="MenuMate har tidligere indstillinger.";
+          form.replaceChildren();
+          this.action(form,"Gendan tidligere MenuMate",()=>run(true));
+          this.action(form,"Andre valg","/_my_redirect/config_flow_start?domain=menumate","secondary");
+          return;
+        }
+        this.note=result.loaded?catalog[id][0]+" er slået til.":"Modulet er oprettet. Kontrollér opstarten.";
+        this.data=null;
+      }catch(e){status.textContent=e.message||"Kunne ikke starte modulet. Kontrollér opsætningen.";}
+      finally{
+        row.inert=false;this.busy=false;
+        if(!this.data&&this.isConnected)this.refresh();
+      }
+    };
+    if(menu){
+      form=el(row,"details","","wizard");
+      form.style.flexBasis="100%";
+      el(form,"summary","Indstil MenuMate");
+      adults=input(form,"Voksne adskilt af komma","text","",{placeholder:"Fx Alex, Sam",maxLength:400});
+      children=input(form,"Børn med alder","text","",{placeholder:"Fx Alma 6, Karl 3",maxLength:400});
+      el(form,"small","Du kan vælge allergier, butikker og beskeder under Konfigurer i Home Assistant.");
+    }
+    this.action(form||row,"Slå til",()=>run()).setAttribute("aria-label","Slå til · "+catalog[id][0]);
+  }
+
   controls(row,id) {
     const data = this.data[id];
     const state = data.package;
@@ -601,6 +643,11 @@ class HomeMatePanel extends HTMLElement {
       return;
     }
     status.textContent=data.loaded?"I brug":data.entries.length?"Sat på pause":"Klar til opsætning";
+    if(state==="current"&&!data.entries.length){
+      status.textContent="Indbygget · ikke aktiv";
+      this.activationControls(row,id,status);
+      return;
+    }
     if (state === "update") this.action(row,"Opdater",settings);
     if (state === "changed") status.textContent = "Lokale ændringer bevares";
     if (state === "external") status.textContent += " · Installeret separat";
