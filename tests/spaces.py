@@ -123,6 +123,20 @@ with sync_playwright() as runtime:
     assert page.evaluate("calls.at(-1)[2].source_player") == "media_player.a"
     assert page.get_by_label("Musikafspiller").input_value()=="media_player.b"
     print("MusicMate søgning, favorit, kø, timer, gruppe og flytning OK")
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel");
+      host.h.user.is_admin=true;
+      host.h.callWS=async m=>m.type==="homemate/module_check"?
+        {fixmate:{package:"update",entries:{entry:["sensor.service"]}},
+         barmate:{package:"external",entries:{}}}:{};
+      for(const key of ["fixmate","barmate","roommate","menumate","postmate","wattmate","printmate"])
+        host.data[key]={package:"current",entries:[],loaded:false};
+      host.show("manage");
+    }""")
+    click("Kontrollér moduler")
+    page.get_by_text("FixMate · Opdatering klar · 1 entitet", exact=True).click()
+    assert page.get_by_text("sensor.service", exact=True).is_visible()
+    assert page.get_by_text("Åbn fælles opdatering (1)", exact=True).is_visible()
     assert not errors, errors
     print("Milo, SmartHomeMate og WallMate OK")
     browser.close()

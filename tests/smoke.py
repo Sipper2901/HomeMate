@@ -24,7 +24,12 @@ async def main():
     try:
         from custom_components.homemate import MODULES
         if phase == "upgrade":
+            import json
+            from custom_components.homemate import module_inventory
             from custom_components.homemate.install import choices
+            before = module_inventory(hass)
+            assert all(before.values())
+            (directory / "module-ids.json").write_text(json.dumps(before))
             options = hass.config_entries.options
             entry = hass.config_entries.async_entries("homemate")[0]
             form = await options.async_init(entry.entry_id)
@@ -67,7 +72,16 @@ async def main():
             print(domain, entry.state,flush=True)
             assert entry.state == config_entries.ConfigEntryState.LOADED
         if phase == "restart":
-            from custom_components.homemate import club
+            import json
+            from custom_components.homemate import club, module_check, module_inventory
+            previous = directory / "module-ids.json"
+            if previous.exists():
+                before = json.loads(previous.read_text())
+                after = module_inventory(hass)
+                for domain, entries in before.items():
+                    for entry_id, entities in entries.items():
+                        assert set(entities) <= set(after[domain][entry_id]), domain
+                print("Konfigurationsposter og entitets-ID’er bevaret")
             from types import SimpleNamespace
             from inspect import unwrap
             from unittest.mock import patch, AsyncMock
@@ -77,6 +91,13 @@ async def main():
             socket = SimpleNamespace(user=profile, subscriptions={}, send_message=events.append,
                 send_result=lambda _, value=None: answers.append(value),
                 send_error=lambda *args: failures.append(args))
+            profile.is_admin = False
+            await unwrap(module_check)(hass, socket, {"id": 40})
+            assert failures.pop()[1] == "unauthorized" and not answers
+            profile.is_admin = True
+            await unwrap(module_check)(hass, socket, {"id": 40})
+            assert set(answers[-1]) == set(MODULES)
+            assert all(r["entries"] for r in answers[-1].values())
             club.watch(hass, socket, {"id": 41})
             with patch.object(hass.auth, "async_get_users", AsyncMock(return_value=[profile])):
                 fam_store, members, _ = hass.data[fam.KEY]

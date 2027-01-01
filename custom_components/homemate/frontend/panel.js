@@ -479,7 +479,8 @@ class HomeMatePanel extends HTMLElement {
           <li>Genstart Home Assistant, når du har installeret nye moduler.</li>
           <li>Vend tilbage til Moduler og vælg Sæt op. Følg vejledningen for hvert modul.</li>
           <li>Brug Slå fra til at holde pause. Slå til genbruger dine data.</li>
-        </ol></details><div class="list"></div>`;
+        </ol></details><div class="group wizard"></div><div class="list"></div>`;
+      this.moduleCheck(main.querySelector(".group"));
     } else {
       const stamp = dateParts(this.h);
       main.innerHTML = `<div class="today"><div><h1>${greeting(stamp.time)}</h1><time>${stamp.date}</time></div>
@@ -548,6 +549,41 @@ class HomeMatePanel extends HTMLElement {
         row.insertAdjacentHTML("beforeend",'<ha-icon icon="mdi:chevron-right"></ha-icon>');
       }
     }
+  }
+
+  moduleCheck(box) {
+    const labels={new:"Ikke installeret",current:"Følger HomeMate",update:"Opdatering klar",
+      external:"Separat installation · bevares",changed:"Lokale ændringer · bevares",
+      unavailable:"Modulpakke mangler",restart:"Afventer genstart"};
+    const run=this.action(box,"Kontrollér moduler",async()=>{
+      run.disabled=true;
+      report.textContent="Kontrollerer filer og entiteter…";
+      try{
+        const data=await this.h.callWS({type:"homemate/module_check"});
+        if(!box.isConnected)return;
+        report.replaceChildren();
+        let updates=0;
+        for(const [id,row] of Object.entries(data)){
+          const entries=Object.entries(row.entries);
+          const details=el(report,"details");
+          const count=entries.reduce((n,[,ids])=>n+ids.length,0);
+          el(details,"summary",catalog[id][0]+" · "+labels[row.package]+" · "+count+(count===1?" entitet":" entiteter"));
+          if(!entries.length)el(details,"small","Ingen konfigurationsposter.");
+          for(const [entry,ids] of entries){
+            el(details,"small","Konfigurationspost · "+entry);
+            for(const entity of ids)el(details,"div",entity);
+          }
+          if(row.package==="update")updates++;
+        }
+        if(updates){
+          el(report,"p","Vælg Konfigurer og derefter Opdatér alle. Genstart efter opdateringen.");
+          this.action(report,"Åbn fælles opdatering ("+updates+")",settings);
+        }
+      }catch{report.textContent="Kontrollen mislykkedes. Tjek administratoradgang og forbindelse.";}
+      finally{run.disabled=false;}
+    },"secondary");
+    const report=el(box,"div");
+    report.style.overflowWrap="anywhere";
   }
 
   controls(row,id) {

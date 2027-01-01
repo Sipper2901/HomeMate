@@ -153,6 +153,10 @@ Gem personlige favoritter, eller vælg **Foreslå til filmaften**. Under **Famil
 
 Som standard kræver Seerr adgang til ServerMate. Aktiverer du deling under Seerr, kan **alle** profiler under Familie søge, stemme og anmode med den fælles nøgles rettigheder. Det gælder også børn. En administrativ nøgle kan omgå Seerrs normale godkendelseskø. Brug kun deling, hvis disse rettigheder passer til hele familien.
 
+### Modultjek · lokal udvikling
+
+Som administrator kan du vælge **Moduler → Kontrollér moduler**. Udvid et modul for at se konfigurationsposter og entitets-ID’er. Kontrollen læser status uden at ændre filer. Hvis der er opdateringer, fører **Åbn fælles opdatering** til HomeMates indstillinger.
+
 ### MusicMate · lokal udvikling
 
 Vælg **MusicMate** på forsiden eller **Film og musik → Spotify**. Vælg først en afspiller, derefter en aktiv lydudgang, hvis afspilleren tilbyder flere. Valget huskes lokalt. Brug Spotify Premium med Spotify Connect eller tilføj en Music Assistant-afspiller for at bruge dens tilsluttede tjenester og højttalere.

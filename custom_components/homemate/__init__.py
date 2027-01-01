@@ -29,6 +29,7 @@ async def async_setup(hass, config):
         StaticPathConfig(URL, str(Path(__file__).parent / "frontend"), True)
     ])
     websocket_api.async_register_command(hass, modules)
+    websocket_api.async_register_command(hass, module_check)
     await appointments.setup(hass)
     await family.setup(hass)
     await club.setup(hass)
@@ -62,6 +63,37 @@ def modules(hass, connection, msg):
                     result[domain]["price_entity"] = price
             if connection.user.is_admin:
                 result[domain]["package"] = hass.data["homemate_packages"][domain]
+    connection.send_result(msg["id"], result)
+
+
+def module_inventory(hass):
+    """Stable identifiers only. Never copy configuration or credentials."""
+    registry = er.async_get(hass)
+    return {
+        domain: {
+            entry.entry_id: sorted(
+                entity.entity_id for entity in er.async_entries_for_config_entry(registry, entry.entry_id)
+            )
+            for entry in hass.config_entries.async_entries(domain, include_ignore=False)
+        }
+        for domain in MODULES
+    }
+
+
+@websocket_api.websocket_command({vol.Required("type"): "homemate/module_check"})
+@websocket_api.async_response
+async def module_check(hass, connection, msg):
+    if not connection.user.is_admin:
+        connection.send_error(msg["id"], "unauthorized", "Kun administratorer kan kontrollere moduler.")
+        return
+    states = await hass.async_add_executor_job(choices)
+    inventory = module_inventory(hass)
+    result = {}
+    for domain, entries in inventory.items():
+        state = states[domain]
+        if state in ("current", "update") and hass.data["homemate_packages"].get(domain) == "restart":
+            state = "restart"
+        result[domain] = {"package": state, "entries": entries}
     connection.send_result(msg["id"], result)
 
 
