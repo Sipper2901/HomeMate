@@ -1,3 +1,11 @@
+# 0.9.3.dev0 · lokal udvikling
+
+Gren feature/quality-093 fra cc0e4ce. GitHub main, tag og offentlig release v0.9.2 kontrolleret. Ingen udgivelse eller kontakt med det rigtige hjem.
+
+MusicMate genopbygger nu rumvalg særskilt fra søgning, kø og timere. Tilføjet Spotify-embedlinks, købegrænsning for Spotify og test af lange navne ved 320, 768 og 1440 px. Guiden husker oversprungne trin ved direkte spring. Windows-suiten inklusive demo består. HA 2026.12.4 bestod domæne- og medietests, nyinstallation og begge veje fra 0.9.0 med gendannelse. Spotify og højttalere er simuleret.
+
+Næste kontrol er HA 2026.2.0 og opgradering fra 0.9.2. Brug kun midlertidige kopier i HomeMateTest.
+
 # Samlet installation
 
 Version 0.9.2 inkl. MusicMate og samlet installation. Udgivelsen er godkendt. Tjek GitHub-tag v0.9.2 og release før videre arbejde på en ny gren fra main. Ingen ændring af kørende hjem. Brug README for den aktuelle installationsvej.

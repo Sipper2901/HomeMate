@@ -114,6 +114,18 @@ with sync_playwright() as runtime:
     page.get_by_text("Sovetimer og vækkeur",exact=True).click()
     click("Start sovetimer")
     assert page.evaluate("lastTimer.schedule.action") == "pause"
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel");
+      window.lastTimer=null;
+      host.h.states["media_player.b"].state="unavailable";
+      host.refreshMedia();
+      host.h.states["media_player.b"].state="playing";
+      host.h.states["media_player.a"].attributes.group_members=["media_player.a","media_player.b"];
+      host.refreshMedia();
+    }""")
+    assert page.get_by_label("Søg i musiktjenester").input_value()=="Testmusik"
+    assert page.get_by_text("I køen",exact=True).is_visible()
+    assert page.evaluate("lastTimer===null")
     page.get_by_text("Flere rum og flytning",exact=True).click()
     page.get_by_role("checkbox",name="Køkken").check()
     click("Tilføj til gruppe")
@@ -122,6 +134,25 @@ with sync_playwright() as runtime:
     click("Flyt køen")
     assert page.evaluate("calls.at(-1)[2].source_player") == "media_player.a"
     assert page.get_by_label("Musikafspiller").input_value()=="media_player.b"
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel");
+      host.h.entities["media_player.b"].platform="spotify";
+      host.h.states["media_player.b"].attributes.media_artist="Æ".repeat(150);
+      host.refreshMedia();
+    }""")
+    uri=page.get_by_label("Spotify-link eller URI")
+    uri.fill("https://open.spotify.com/intl-da/embed/track/"+"c"*22+"/?si=test")
+    click("Sæt link i kø")
+    assert page.evaluate("calls.at(-1)[2].media_content_id")=="spotify:track:"+"c"*22
+    uri.fill("spotify:album:"+"d"*22)
+    assert not page.get_by_role("button",name="Sæt link i kø").is_visible()
+    count=page.evaluate("calls.length")
+    uri.fill("https://open.spotify.com.invalid/track/"+"c"*22)
+    click("Afspil på valgt enhed")
+    assert page.evaluate("calls.length")==count
+    for width in (320,768,1440):
+        page.set_viewport_size({"width":width,"height":800})
+        assert page.locator(".music").evaluate("n=>n.scrollWidth<=n.clientWidth"),width
     print("MusicMate søgning, favorit, kø, timer, gruppe og flytning OK")
     page.evaluate("""()=>{
       const host=document.querySelector("homemate-panel");

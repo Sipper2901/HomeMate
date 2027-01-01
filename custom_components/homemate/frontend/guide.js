@@ -4,16 +4,22 @@ import {books} from "./books.js";
 const steps=["Velkommen","Vælg moduler","Kalendere","Travle dage","Personlige moduler","Forslag","Forside","Udseende"];
 export function guide(host,main){
   const intro=el(main,"details","","group");
-  el(intro,"summary","Nyt i 1.0 · kom i gang som familie");
+  el(intro,"summary","Kom i gang som familie");
   el(intro,"p","Opret en profil pr. konto i Familie. Vælg rettigheder til opgaver, XP og statistik. Hvert medlem kan åbne Udforsk og selv vælge widgets.");
   host.action(intro,"Åbn Udforsk",()=>host.show("discover"),"secondary");
   const progress=host.prefs.guide || {};
   const i=steps[progress.step]?progress.step:0;
   const skipped=new Set(progress.skipped || []);
+  const reached=Math.max(progress.reached||0,progress.step||0);
+  const remember=step=>save(host,{guide:{step,reached:Math.max(reached,step),
+    skipped:[...skipped],done:step===steps.length && !skipped.size}});
   const jump=(step,mark)=>{
+    if(!mark && step>i && i<steps.length){
+      for(let n=reached;n<step;n++)skipped.add(n);
+    }
     if(mark==="skip") skipped.add(i);
     if(mark==="done") skipped.delete(i);
-    save(host,{guide:{step,skipped:[...skipped],done:step===steps.length && !skipped.size}});
+    remember(step);
     host.show("guide");
   };
   if(progress.step===steps.length){
@@ -27,13 +33,14 @@ export function guide(host,main){
   }
   el(main,"small","Trin "+(i+1)+" af "+steps.length);
   const meter=el(main,"progress");meter.max=steps.length;meter.value=i+1;
+  meter.setAttribute("aria-label","Trin i opsætningen");
   el(main,"h1",steps[i]);
   const top=el(main,"div","","actions");
-  host.action(top,"Gem og luk",()=>{save(host,{guide:{step:i,skipped:[...skipped]}});host.show("home");},"secondary");
+  host.action(top,"Gem og luk",()=>{remember(i);host.show("home");},"secondary");
   host.action(top,"Spring over",()=>jump(i+1,"skip"),"secondary");
   const content=el(main,"div");
   function link(text,target){
-    host.action(content,text,()=>{save(host,{guide:{step:i,skipped:[...skipped]}});host.show(target);},"secondary");
+    host.action(content,text,()=>{remember(i);host.show(target);},"secondary");
   }
   switch(i){
     case 0:
@@ -73,7 +80,7 @@ export function guide(host,main){
   if(i)host.action(nav,"Tilbage",()=>jump(i-1),"secondary");
   if(i!==3)host.action(nav,i===steps.length-1?"Afslut":"Næste",()=>jump(i+1,"done"));
   const menu=el(main,"details","","guide");
-  el(menu,"summary","Alle trin");
+  el(menu,"summary",skipped.size?"Alle trin · "+skipped.size+" sprunget over":"Alle trin");
   steps.forEach((text,n)=>host.action(el(menu,"div","","actions"),(n+1)+". "+text+(skipped.has(n)?" · Sprunget over":""),()=>jump(n),"secondary"));
 }
 

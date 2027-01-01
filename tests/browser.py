@@ -1,5 +1,6 @@
 """Indlæs de rigtige modulkomponenter med en lokal testforbindelse."""
 import shutil
+import tempfile
 from rewards import fixture, TODAY, PERSON, GROUPS, TROPHIES
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -653,6 +654,11 @@ with sync_playwright() as runtime:
       };
     }""")
     click("Kom i gang")
+    assert page.get_by_role("progressbar",name="Trin i opsætningen").is_visible()
+    page.get_by_text("Alle trin",exact=True).click()
+    click("3. Kalendere")
+    page.get_by_text("Alle trin · 2 sprunget over",exact=True).click()
+    click("1. Velkommen · Sprunget over")
     click("Spring over")
     click("Gem og luk")
     click("Fortsæt guiden")
@@ -796,7 +802,9 @@ with sync_playwright() as runtime:
         standalone.get_by_text("Start demo",exact=True).click()
         assert standalone.locator(".tile").count()==10
         assert standalone.evaluate("app.scrollWidth<=app.clientWidth")
-        if width==390: standalone.screenshot(path="/tmp/hm3demo.png")
+        if width==390:
+            with tempfile.TemporaryDirectory() as folder:
+                standalone.screenshot(path=Path(folder) / "hm3demo.png")
     assert not errors, errors[:2]
     assert not any(url.startswith("http") for url in requests)
     print("Selvstændig demo OK")

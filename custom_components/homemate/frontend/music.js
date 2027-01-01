@@ -8,15 +8,20 @@ const feature={pause:1,seek:2,volume:4,mute:8,previous:16,next:32,on:128,media:5
   group:524288,enqueue:2097152,search:4194304};
 const supports=(s,key)=>!!(s?.attributes.supported_features&feature[key]);
 const spotifyUri=value=>{
-  const m=value.trim().match(/^(?:spotify:|https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?)(album|artist|playlist|track|episode|show)[:/]([A-Za-z0-9]{22})(?:\?.*)?$/);
+  const link=value.trim().replace(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?(?:embed\/)?([a-z]+)\/([A-Za-z0-9]{22})\/?(?:[?#].*)?$/,"spotify:$1:$2");
+  const m=link.match(/^spotify:(album|artist|playlist|track|episode|show):([A-Za-z0-9]{22})(?:\?.*)?$/);
   return m?"spotify:"+m[1]+":"+m[2]:"";
 };
 const style=`
-.music{display:grid;gap:14px;min-width:0}
+.music{display:grid;gap:14px;min-width:0;container-type:inline-size}
 .music>*{min-width:0}
 .music .group{margin:0;grid-template-columns:minmax(0,1fr)}
 .music .playing{background:linear-gradient(130deg,#103943,#195950);color:white;border-radius:22px;padding:20px;display:grid;gap:15px}
 .music .track{display:grid;grid-template-columns:minmax(78px,27%) minmax(0,1fr);align-items:center;gap:18px}
+.music .track>div:last-child{display:grid;gap:6px;overflow-wrap:anywhere}
+.music .playing select,.music progress{max-width:100%}
+.music .playing input[type=range]{width:100%}
+@container (min-width:720px){.music .playing{padding:26px}.music .track{grid-template-columns:144px minmax(0,1fr)}}
 .music .track strong{font-size:clamp(20px,4cqw,30px);letter-spacing:-.03em;line-height:1.12;overflow-wrap:anywhere}
 .music .cover{background:radial-gradient(circle,#fde7a5 0 12%,#133d3e 13% 17%,#0b292c 18% 53%,#50978e 54%);border-radius:16px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;font-size:30px}
 .music .cover img{width:100%;height:100%;object-fit:cover;grid-area:1/1}
@@ -57,7 +62,7 @@ export function musicPage(host,area,status){
   el(help,"p","Spotify kræver Premium og en aktiv Spotify Connect-udgang. Åbn Spotify på højttaleren, hvis den mangler på listen.");
   el(help,"p","Forbind tjenester og højttalere i Music Assistant, og vælg derefter rummets afspiller her. Bibliotek, søgning, kø og grupper afhænger af integrationen.");
   let previous="",lastList="",lastTarget="",operation=0,busy=false,tick=()=>{},generation=0;
-  let libraryToken=0,queueToken=0,stored=[],ready=false;
+  let libraryToken=0,queueToken=0,stored=[],ready=false,lastGroup="";
   const failure=e=>{status.textContent=e?.message||"Handlingen mislykkedes. Tjek afspilleren og din adgang.";};
   async function send(service,data={},target=device.value,domain="media_player"){
     if(busy||!available(h().states[target]))return false;
@@ -109,7 +114,7 @@ export function musicPage(host,area,status){
       stored=next;renderSaved();status.textContent="Favoritter opdateret.";
     }catch(e){failure(e);}finally{busy=false;}
   }
-  const canQueue=(s,type)=>supports(s,"enqueue")||(spotify(s)&&["track","episode"].includes(type));
+  const canQueue=(s,type)=>spotify(s)?["track","episode"].includes(type):supports(s,"enqueue");
   function song(node,row,stack=[],favorite=false){
     const card=el(node,"div","","song");
     el(card,"strong",row.title);
@@ -343,23 +348,27 @@ export function musicPage(host,area,status){
   }
   function refresh(){
     if(!area.isConnected)return;
-    const all=players(),signature=JSON.stringify(all.map(s=>[s.entity_id,name(s),available(s),platform(s)]));
-    if(lastList!==signature){
+    const all=players(),signature=JSON.stringify(all.map(s=>[s.entity_id,name(s),available(s),platform(s),
+      supports(s,"group"),h().entities?.[s.entity_id]?.config_entry_id]));
+    const listChanged=lastList!==signature;
+    if(listChanged){
       let selected=device.value;
       if(!lastList)try{selected=localStorage.getItem(idKey);}catch{}
       lastList=signature;
       device.replaceChildren(...all.map(s=>new Option(name(s),s.entity_id)));
       device.value=all.find(s=>s.entity_id===selected)?.entity_id||
         all.find(s=>available(s)&&(mass(s)||spotify(s)))?.entity_id||all.find(available)?.entity_id||all[0]?.entity_id||"";
-      lastTarget="";
     }
-    const s=current(),target=JSON.stringify([device.value,available(s),s?.attributes.supported_features,s?.attributes.group_members]);
+    const s=current(),target=JSON.stringify([device.value,available(s),s?.attributes.supported_features,s&&platform(s)]);
     if(target!==lastTarget){
       lastTarget=target;previous="";libraryToken++;queueToken++;generation++;
       results.replaceChildren();
       for(const node of [controls,favorites,rooms,queue,timer])node.hidden=!available(s);
-      if(available(s)){sources(s);renderSaved();groups(s);sharedQueue(s);timers(s);}
+      if(available(s)){sources(s);renderSaved();sharedQueue(s);timers(s);}
+      lastGroup="";
     }
+    const group=JSON.stringify([s?.attributes.group_members,!!h().services?.music_assistant?.transfer_queue]);
+    if(available(s)&&(listChanged||lastGroup!==group)){groups(s);lastGroup=group;}
     const key=JSON.stringify([device.value,s?.state,s?.attributes]);
     if(previous!==key){previous=key;playing(s);}
   }

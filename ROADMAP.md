@@ -22,7 +22,20 @@
 - [x] Test Saml moduler, annullering og beskyttelse af manglende mapper.
 - [x] Sammenlign HACS-pakken med den manuelle pakke og kontrollér alle syv moduler.
 
+## 0.9.3 · Kvalitet og brugeroplevelse
+- [x] Bevar MusicMate-søgning, kø og timere ved ændringer i andre rum. Test Spotify-links og smalle skærme.
+- [x] Vis oversprungne trin ved direkte navigation i opsætningsguiden.
+- [x] Test nyinstallation og begge opgraderingsveje fra 0.9.0 på HA 2026.12.4.
+- [ ] Gentag på HA 2026.2.0 og test direkte fra den udgivne 0.9.2.
+- [ ] Gennemgå navigation, tastaturfokus og kontrast på tværs af paneler. Mål ressourceforbrug ved mange entiteter.
+
+## 0.9.4 og frem
+- [ ] Saml dagsforslag, familieindbakke og personlig dagsoversigt i eksisterende forside og beskeder.
+- [ ] Forbind kalender, madplan, indkøb, budget og opgaver med valgfrie rutiner.
+- [ ] Udbyg energiråd, Milo, WallMate og MusicMate med respekt for personlige rettigheder.
+
 ## Frem mod 1.0.0
+- [ ] Afslut gennemgang af sikkerhed, rettigheder, stabilitet, demo, dansk dokumentation og HACS.
 - [ ] Indsaml erfaringer fra 0.9.0 og ret rapporterede fejl.
 - [ ] Efterprøv rigtige enheder, push og den ældste understøttede Home Assistant-version.
 - [ ] Indhent godkendelse til 1.0.0.
