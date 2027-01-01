@@ -43,7 +43,10 @@ export function musicPage(host,area,status){
   area.className="music";
   el(area,"style",style);
   const h=()=>host.h;
-  const players=()=>Object.values(h().states||{}).filter(s=>s.entity_id.startsWith("media_player."));
+  const players=()=>{
+    const states=h().states||{};
+    return Object.keys(states).filter(id=>id.startsWith("media_player.")).map(id=>states[id]);
+  };
   const platform=s=>h().entities?.[s.entity_id]?.platform||s.entity_id.split(".")[1].split("_")[0];
   const mass=s=>platform(s)==="music_assistant"||s.entity_id.startsWith("media_player.music_assistant_");
   const spotify=s=>platform(s)==="spotify";
@@ -202,10 +205,10 @@ export function musicPage(host,area,status){
     }
     controls.hidden=!controls.childElementCount;
   }
-  function groups(s){
+  function groups(s,all){
     rooms.querySelector("div")?.remove();
     const body=el(rooms,"div","","actions");
-    const peers=players().filter(p=>p!==s&&available(p)&&platform(p)===platform(s)&&
+    const peers=all.filter(p=>p!==s&&available(p)&&platform(p)===platform(s)&&
       h().entities?.[p.entity_id]?.config_entry_id===h().entities?.[s.entity_id]?.config_entry_id);
     if(supports(s,"group")){
       const boxes=peers.filter(p=>supports(p,"group")).map(p=>[p.entity_id,input(body,name(p),"checkbox",false)]);
@@ -368,7 +371,7 @@ export function musicPage(host,area,status){
       lastGroup="";
     }
     const group=JSON.stringify([s?.attributes.group_members,!!h().services?.music_assistant?.transfer_queue]);
-    if(available(s)&&(listChanged||lastGroup!==group)){groups(s);lastGroup=group;}
+    if(available(s)&&(listChanged||lastGroup!==group)){groups(s,all);lastGroup=group;}
     const key=JSON.stringify([device.value,s?.state,s?.attributes]);
     if(previous!==key){previous=key;playing(s);}
   }

@@ -102,6 +102,25 @@ with sync_playwright() as runtime:
       host.show("music");
     }""")
     page.get_by_label("Søg i musiktjenester").fill("Testmusik")
+    assert page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel"),original=host.h.states;
+      const states={...original};
+      let reads=0;
+      for(let i=0;i<1000;i++){
+        const entity_id="sensor.test_"+i;
+        Object.defineProperty(states,entity_id,{enumerable:true,get(){
+          reads++;return {entity_id,state:"0",attributes:{}};
+        }});
+      }
+      host.h.states=states;
+      try{
+        for(let i=0;i<50;i++){
+          states["sensor.clock"]={entity_id:"sensor.clock",state:String(i),attributes:{}};
+          host.refreshMedia();
+        }
+        return reads;
+      }finally{host.h.states=original;}
+    }""")==0
     click("Søg")
     click("Føj til kø")
     assert page.evaluate("calls.at(-1)[2].enqueue") == "add"

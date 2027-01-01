@@ -6,7 +6,9 @@ MusicMate genopbygger nu rumvalg særskilt fra søgning, kø og timere. Tilføje
 
 HA 2026.2.0 og 2026.12.4 bestod 10 domænetests, medietest, nyinstallation, begge opgraderingsveje fra 0.9.0 og direkte opgradering fra den lokale 0.9.2-pakke. Fra 0.9.2 var ingen manuelle modulopdateringer nødvendige. Alle syv moduler startede efter genstart. Minimumsmiljøet ligger i HomeMateTest under ~/hm093-H2nusnRihd/min. Testlogge ligger i mappen ovenover. Brug old092.zip som PREVIOUS_ZIP til det direkte forløb.
 
-Derefter bestod hele Windows-suiten igen med tastaturtest for hovedmenu og guide. Næste trin er at udvide tests/spaces.py med 1.000 simulerede entiteter og måle MusicMate ved gentagne tilstandsændringer uden for musik. Kontrollér også kontrast og tastaturnavigation i modulernes egne paneler. Ingen fysisk enhedstest eller udgivelse.
+Derefter bestod hele Windows-suiten igen med tastaturtest for hovedmenu og guide samt MusicMate med 1.000 simulerede sensorer. Ved 50 opdateringer læses ingen af de 1.000 sensorværdier. Nøglerne gennemgås stadig. Rumvalg genbruger afspillerlisten. Der er ikke målt CPU-tid.
+
+Næste trin i 0.9.3 er at kontrollere kontrast og tastaturnavigation i modulernes egne paneler. Begynd i tests/browser.py med MenuMate og FixMate ved 320 og 768 px. Gentag HA-matricen på den færdige kandidat. Ingen fysisk enhedstest eller udgivelse.
 
 # Samlet installation
 
