@@ -321,7 +321,7 @@ type RoomMateEntry = ConfigEntry[RoomMate]
 
 async def async_setup_entry(hass: HomeAssistant, entry: RoomMateEntry) -> bool:
     """Sæt sidepanelet, kortet og gemningen op."""
-    version = (await async_get_integration(hass, DOMAIN)).version
+    version = (await async_get_integration(hass, "homemate" if ".homemate.bundled." in __name__ else DOMAIN)).version
     url = f"{STATIC_URL}/roommate-card.js?v={version}"
     # Stier og kommandoer kan kun registreres én gang, også hvis integrationen genindlæses
     if DOMAIN not in hass.data:

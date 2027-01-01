@@ -9,7 +9,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_custom_components
 from . import club, activity, automation, appointments, family, household, media, music, notify
-from .install import MODULES, choices
+from .install import MODULES, choices, prepare
 
 URL = "/homemate-assets/0.9.1-dev"
 
@@ -98,6 +98,12 @@ async def module_check(hass, connection, msg):
 
 
 async def async_setup_entry(hass, entry):
+    states = hass.data["homemate_packages"]
+    candidates = [domain for domain in MODULES if states.get(domain) in ("new", "update")]
+    if candidates:
+        changed = await hass.async_add_executor_job(prepare, candidates)
+        for domain in changed:
+            states[domain] = "restart" if states[domain] == "new" else "current"
     await panel_custom.async_register_panel(
         hass, frontend_url_path="homemate", webcomponent_name="homemate-panel",
         sidebar_title="HomeMate", sidebar_icon="mdi:home-heart",

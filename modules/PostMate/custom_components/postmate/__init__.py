@@ -48,7 +48,7 @@ FRONTEND = Path(__file__).parent / "frontend"
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Det, der kun må registreres én gang: filer, kommandoer og handlinger."""
-    version = (await async_get_integration(hass, DOMAIN)).version
+    version = (await async_get_integration(hass, "homemate" if ".homemate.bundled." in __name__ else DOMAIN)).version
     # Versionen står i stien, så browseren henter alle filer igen efter en opdatering
     url = f"{STATIC_URL}/{version}"
     await hass.http.async_register_static_paths([StaticPathConfig(url, str(FRONTEND), True)])

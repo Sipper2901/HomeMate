@@ -8,7 +8,8 @@ dist.mkdir(exist_ok=True)
 components = sorted(root.glob("modules/*/custom_components/*mate"))
 assert len(components) == 7
 hub = root / "custom_components/homemate"
-embedded = {"fixmate"}
+embedded = {"barmate", "fixmate", "menumate", "postmate", "printmate", "roommate", "wattmate"}
+assert {path.name for path in components} == embedded
 
 
 def adapter(path, domain):
@@ -42,7 +43,7 @@ with ZipFile(dist / "HomeMate-suite.zip", "w", ZIP_DEFLATED) as suite, ZipFile(
             if path.is_file() and "__pycache__" not in path.parts:
                 relative = path.relative_to(component)
                 name = relative.as_posix()
-                if domain not in embedded:
+                if component == hub:
                     add(path, prefix + name)
                     continue
                 add(path, f"bundled/{domain}/{name}")

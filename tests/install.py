@@ -44,6 +44,48 @@ class Installation(unittest.TestCase):
         with self.assertRaises(ValueError):
             install(["fixmate"], {"fixmate":"update"}, self.root)
 
+    def make_adapter(self):
+        bundled = self.root / "bundled/fixmate"
+        bundled.mkdir(parents=True)
+        (bundled / "__init__.py").write_text("version = 1")
+        (bundled / "manifest.json").write_text('{"domain":"fixmate"}')
+        (self.src / ".homemate-adapter").write_text("fixmate")
+        (self.src / "__init__.py").write_text("from custom_components.homemate.bundled.fixmate import *")
+        return bundled
+
+    def test_prepare_and_refresh(self):
+        prepare = package["prepare"]
+        bundled = self.make_adapter()
+        self.assertEqual(prepare(["fixmate"], self.root), ["fixmate"])
+        (bundled / "__init__.py").write_text("version = 2")
+        self.assertEqual(prepare(["fixmate"], self.root), [])
+        (self.src / "services.yaml").write_text("update")
+        self.assertEqual(prepare(["fixmate"], self.root), ["fixmate"])
+        self.assertEqual((self.dest / "services.yaml").read_text(), "update")
+        (self.dest / "services.yaml").write_text("local")
+        self.assertEqual(prepare(["fixmate"], self.root), [])
+        self.assertEqual((self.dest / "services.yaml").read_text(), "local")
+
+    def test_legacy_requires_consent_and_remains_restorable(self):
+        prepare = package["prepare"]
+        (self.src / "__init__.py").write_text("legacy")
+        install(["fixmate"], {"fixmate":"new"}, self.root)
+        self.make_adapter()
+        self.assertEqual(prepare(["fixmate"], self.root), [])
+        self.assertEqual((self.dest / "__init__.py").read_text(), "legacy")
+        install(["fixmate"], {"fixmate":"update"}, self.root)
+        (self.src / "services.yaml").write_text("new metadata")
+        self.assertEqual(prepare(["fixmate"], self.root), ["fixmate"])
+        install([], {"fixmate":"current"}, self.root, ["fixmate"])
+        self.assertEqual((self.dest / "__init__.py").read_text(), "legacy")
+        self.assertEqual(prepare(["fixmate"], self.root), [])
+
+    def test_missing_implementation(self):
+        (self.src / ".homemate-adapter").write_text("fixmate")
+        with self.assertRaises(ValueError):
+            install(["fixmate"], {"fixmate":"new"}, self.root)
+        self.assertFalse(self.dest.exists())
+
     def test_unknown(self):
         with self.assertRaises(ValueError):
             install(["fixmate", "../other"], {"fixmate":"new"}, self.root)

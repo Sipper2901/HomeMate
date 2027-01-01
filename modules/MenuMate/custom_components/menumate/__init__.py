@@ -662,7 +662,7 @@ async def _register_card(hass: HomeAssistant) -> None:
         if "frontend" in hass.config.components:
             from homeassistant.components.frontend import add_extra_js_url
 
-            version = (await async_get_integration(hass, DOMAIN)).version
+            version = (await async_get_integration(hass, "homemate" if ".homemate.bundled." in __name__ else DOMAIN)).version
             add_extra_js_url(hass, f"{CARD_URL}?v={version}")
     except (ImportError, RuntimeError, ValueError) as err:
         _LOGGER.warning("Kortet kunne ikke registreres, men resten virker: %s", err)

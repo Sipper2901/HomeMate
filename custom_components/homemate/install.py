@@ -1,6 +1,7 @@
 """Installér valgte moduler uden at overtage selvstændige installationer."""
 from hashlib import sha256
 import json
+import logging
 from pathlib import Path
 import shutil
 from threading import Lock
@@ -9,6 +10,35 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).parent
 MODULES = ("menumate", "barmate", "fixmate", "postmate", "printmate", "roommate", "wattmate")
 MARKER = ".homemate-version"
+ADAPTER = ".homemate-adapter"
+_LOGGER = logging.getLogger(__name__)
+
+
+def is_adapter(folder, domain):
+    marker = folder / ADAPTER
+    return (not folder.is_symlink() and not marker.is_symlink() and marker.is_file()
+            and marker.read_text(encoding="utf-8").strip() == domain)
+
+
+def prepare(domains, root=ROOT):
+    """Prepare discovery files only. Legacy modules need an explicit migration."""
+    changed = []
+    for name in domains:
+        try:
+            with _lock:
+                state = inspect_module(name, root)
+                if state not in ("new", "update"):
+                    continue
+                source = root / "pakke" / name
+                if not is_adapter(source, name):
+                    continue
+                if state == "update" and not is_adapter(root.parent / name, name):
+                    continue
+                _apply([name], {name: state}, root, (), metadata_only=True)
+                changed.append(name)
+        except (OSError, ValueError):
+            _LOGGER.exception("Kunne ikke klargøre %s. Andre moduler fortsætter.", name)
+    return changed
 
 
 def fingerprint(directory):
@@ -83,7 +113,7 @@ def install(selected, expected, root=ROOT, restore=()):
         _apply(selected, expected, root, restore)
 
 
-def _apply(selected, expected, root, restore):
+def _apply(selected, expected, root, restore, *, metadata_only=False):
     """Forbered og kontrollér alle mapper før første omdøbning."""
     with TemporaryDirectory(dir=root.parent, prefix=".homemate-") as work:
         staged = []
@@ -93,7 +123,15 @@ def _apply(selected, expected, root, restore):
             if state != expected.get(name) or state not in allowed:
                 raise ValueError("Modulstatus er ændret")
             source = backup_path(root, name) if name in restore else root / "pakke" / name
-            if json.loads((source / "manifest.json").read_text())["domain"] != name:
+            if source.is_symlink() or source.parent.is_symlink():
+                raise ValueError("Ugyldig pakkemappe")
+            if is_adapter(source, name):
+                implementation = root / "bundled" / name
+                if (implementation.parent.is_symlink() or implementation.is_symlink()
+                        or not (implementation / "__init__.py").is_file()
+                        or json.loads((implementation / "manifest.json").read_text()).get("domain") != name):
+                    raise ValueError("Indbygget modul mangler")
+            if json.loads((source / "manifest.json").read_text()).get("domain") != name:
                 raise ValueError("Forkert modul")
             checksum = fingerprint(source)
             temp = Path(work) / name
@@ -109,7 +147,7 @@ def _apply(selected, expected, root, restore):
                     raise ValueError("Modulstatus er ændret")
                 target = root.parent / name
                 old = Path(work) / ("old-" + name)
-                if state != "new":
+                if state != "new" and not metadata_only:
                     backup = backup_path(root, name)
                     if backup.parent.is_symlink() or backup.is_symlink():
                         raise ValueError("Ugyldig sikkerhedskopimappe")
@@ -123,6 +161,7 @@ def _apply(selected, expected, root, restore):
                             raise ValueError("Sikkerhedskopien er ændret")
                         backup.rename(Path(work) / ("previous-" + name))
                     fresh.rename(backup)
+                if state != "new":
                     target.rename(old)
                 done.append((target, old, temp))
                 temp.rename(target)

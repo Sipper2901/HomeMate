@@ -16,7 +16,8 @@
 - [x] Kortlæg domæner, konfigurationsposter og entitets-ID’er i administratorens modultjek.
 - [x] Kontrollér lagre og data før en reversibel pilotmigrering.
 - [x] Afprøv FixMate med en lille kompatibilitetsmappe og kode i HomeMate.
-- [ ] Overfør resten, og test adgang, genstart og automatisk vedligeholdelse.
+- [x] Overfør alle syv og test genstart og automatisk vedligeholdelse.
+- [ ] Gør aktivering tilgængelig fra modulets kort og test administratoradgang.
 
 ## Frem mod 1.0.0
 - [ ] Indsaml erfaringer fra 0.9.0 og ret rapporterede fejl.

@@ -71,8 +71,16 @@ async def main():
             assert len(hass.config_entries.async_entries("homemate")) == 1
         if phase == "install":
             flow = await hass.config_entries.flow.async_init("homemate", context={"source":"user"})
-            result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"modules":list(MODULES[:-1])})
+            bundled = (directory / "custom_components/homemate/bundled").is_dir()
+            selection = {} if bundled else {"modules": list(MODULES[:-1])}
+            result = await hass.config_entries.flow.async_configure(flow["flow_id"], selection)
             assert result["result"].state == config_entries.ConfigEntryState.LOADED, result
+            if bundled:
+                for domain in MODULES:
+                    assert (directory / "custom_components" / domain / ".homemate-adapter").is_file()
+                    assert not hass.config_entries.async_entries(domain)
+                print("Syv moduler klargjort, ingen aktiveret")
+                return
             assert not (directory / "custom_components" / MODULES[-1]).exists()
             options = hass.config_entries.options
             flow = await options.async_init(result["result"].entry_id)
@@ -96,8 +104,12 @@ async def main():
         if phase == "restart":
             import json
             from custom_components.homemate import club, module_check, module_inventory
-            from custom_components.fixmate import async_setup_entry as setup_fix
-            assert setup_fix.__module__ == "custom_components.homemate.bundled.fixmate"
+            from importlib import import_module
+            for name in MODULES:
+                component = import_module("custom_components." + name)
+                assert component.async_setup_entry.__module__ == "custom_components.homemate.bundled." + name
+                assert not (directory / "custom_components" / name / "frontend").exists()
+            print("Syv moduler kører fra HomeMate")
             previous = directory / "module-ids.json"
             if previous.exists():
                 before = json.loads(previous.read_text())

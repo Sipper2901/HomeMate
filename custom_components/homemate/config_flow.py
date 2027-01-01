@@ -38,7 +38,7 @@ class ModuleForm:
         options = [
             {"value": name, "label": name[:-4].capitalize() + "Mate" +
              (" · opdatering" if state == "update" else "")}
-            for name, state in self.states.items() if state in ("new", "update")
+            for name, state in self.states.items() if state == "update" or (state == "new" and step == "init")
         ]
         schema = {}
         if "update" in self.states.values():
