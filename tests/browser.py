@@ -656,7 +656,8 @@ with sync_playwright() as runtime:
     click("Kom i gang")
     assert page.get_by_role("progressbar",name="Trin i opsætningen").is_visible()
     page.get_by_text("Alle trin",exact=True).click()
-    click("3. Kalendere")
+    page.get_by_role("button",name="3. Kalendere",exact=True).press("Enter")
+    assert page.locator("main h1:focus").inner_text()=="Kalendere"
     page.get_by_text("Alle trin · 2 sprunget over",exact=True).click()
     click("1. Velkommen · Sprunget over")
     click("Spring over")

@@ -4,7 +4,9 @@ Gren feature/quality-093 fra cc0e4ce. GitHub main, tag og offentlig release v0.9
 
 MusicMate genopbygger nu rumvalg særskilt fra søgning, kø og timere. Tilføjet Spotify-embedlinks, købegrænsning for Spotify og test af lange navne ved 320, 768 og 1440 px. Guiden husker oversprungne trin ved direkte spring. Windows-suiten inklusive demo består. HA 2026.12.4 bestod domæne- og medietests, nyinstallation og begge veje fra 0.9.0 med gendannelse. Spotify og højttalere er simuleret.
 
-Næste kontrol er HA 2026.2.0 og opgradering fra 0.9.2. Brug kun midlertidige kopier i HomeMateTest.
+HA 2026.2.0 og 2026.12.4 bestod 10 domænetests, medietest, nyinstallation, begge opgraderingsveje fra 0.9.0 og direkte opgradering fra den lokale 0.9.2-pakke. Fra 0.9.2 var ingen manuelle modulopdateringer nødvendige. Alle syv moduler startede efter genstart. Minimumsmiljøet ligger i HomeMateTest under ~/hm093-H2nusnRihd/min. Testlogge ligger i mappen ovenover. Brug old092.zip som PREVIOUS_ZIP til det direkte forløb.
+
+Derefter bestod hele Windows-suiten igen med tastaturtest for hovedmenu og guide. Næste trin er at udvide tests/spaces.py med 1.000 simulerede entiteter og måle MusicMate ved gentagne tilstandsændringer uden for musik. Kontrollér også kontrast og tastaturnavigation i modulernes egne paneler. Ingen fysisk enhedstest eller udgivelse.
 
 # Samlet installation
 

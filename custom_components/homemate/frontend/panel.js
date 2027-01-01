@@ -68,7 +68,7 @@ time{font-size:15px;text-transform:capitalize}
 section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px}
 button,a{font:inherit;font-weight:500;cursor:pointer;text-decoration:none;color:var(--on,white);background:var(--accent);border:0;border-radius:12px;padding:12px 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 button:disabled{opacity:.55;cursor:wait}
-button:focus-visible,a:focus-visible{outline:3px solid var(--primary-color,#319dcc);outline-offset:3px}
+:is(button,a,summary,input,select,textarea,h1[tabindex]):focus-visible{outline:3px solid var(--primary-color,#319dcc);outline-offset:3px}
 nav{gap:4px;flex-wrap:wrap;min-width:0}nav button{max-width:100%;overflow-wrap:anywhere;background:transparent;color:inherit}
 nav button[aria-current=page]{background:var(--accent);color:var(--on,white)}
 .tile,article{background:var(--surface);border:1px solid var(--line);border-radius:18px;justify-content:start;padding:18px;text-align:left;color:inherit}
@@ -417,12 +417,20 @@ class HomeMatePanel extends HTMLElement {
     });
     this.appearance();
     const nav = root.querySelector("nav");
+    nav.setAttribute("aria-label","Hovedmenu");
     const active = Object.keys(catalog).filter(id => this.data[id]?.loaded || (books[id] && this.prefs.enabled?.[id]));
     if(this.data.postmate?.loaded && view!=="manage") active.push("taskmate");
     for (const [page,text] of [["home","Hjem"],["tools","Fælles"],["lounge","Søg og "+petName(this)],["manage","Moduler"]]) {
       if (!active.some(id=>!books[id]) && page === "tools") continue;
       if (!admin && page === "manage") continue;
-      const button = this.action(nav,text,()=>this.show(page));
+      const button = this.action(nav,text,event=>{
+        this.show(page);
+        if(event.detail===0){
+          const heading=root.querySelector("main h1")||root.querySelector("main");
+          heading.tabIndex=-1;
+          heading.focus({preventScroll:true});
+        }
+      });
       if (view === page) button.setAttribute("aria-current","page");
     }
     root.querySelector("[role=alert]").textContent = this.note;

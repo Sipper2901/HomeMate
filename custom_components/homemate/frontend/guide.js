@@ -21,6 +21,11 @@ export function guide(host,main){
     if(mark==="done") skipped.delete(i);
     remember(step);
     host.show("guide");
+    const heading=host.shadowRoot.querySelector("main h1");
+    if(heading){
+      heading.tabIndex=-1;
+      heading.focus({preventScroll:true});
+    }
   };
   if(progress.step===steps.length){
     el(main,"h1",skipped.size?"Fortsæt, når det passer dig":"Du er klar");

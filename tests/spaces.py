@@ -48,6 +48,11 @@ with sync_playwright() as runtime:
         page.evaluate("key=>openView(key)", key)
 
     view("smart")
+    menu=page.get_by_role("navigation",name="Hovedmenu")
+    menu.get_by_role("button",name="Hjem",exact=True).press("Enter")
+    assert menu.locator('[aria-current="page"]').inner_text()=="Hjem"
+    assert page.locator("main h1:focus,main:focus").count()==1
+    view("smart")
     click("Tænd")
     assert page.evaluate("called[1]") == "turn_on"
     view("room")

@@ -6,3 +6,4 @@
 - Tjek at manifestets version og URL i __init__.py matcher. Brug 127.0.0.1:8124 til 1.0, og hold den gamle testinstallation på 8123 separat.
 - Opdater ROADMAP.md og PROGRESS.md ved hver etape. Commit lokalt efter test.
 - Ved minimumstest bruges versionen i hacs.json i et separat virtuelt miljø. Installér også kravene fra HA's frontend/manifest.json og local_calendar/manifest.json, da tests/smoke.py slår automatisk pakkeinstallation fra. Kør tests/check.sh med LF-linjeskift.
+- Test direkte fra 0.9.2 med PREVIOUS_ZIP ud over de to veje fra 0.9.0. Kontrollér at genstart bevarer modulernes ID’er, også når der ikke tilbydes manuelle opdateringer.
