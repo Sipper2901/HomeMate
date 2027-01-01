@@ -1,4 +1,4 @@
-HomeMate 0.4.0 samler familiens opgaver, medier og servere i Home Assistant 2026.2 eller nyere.
+HomeMate 0.4.1 samler familiens opgaver, medier og servere i Home Assistant 2026.2 eller nyere.
 
 - **Familie og TaskMate** giver personlige profiler, opgaver, XP og trofæer. Du kan vælge, hvilke aktiviteter i de øvrige moduler der giver point.
 - **NotifyMate** viser personlige beskeder, opgavepåmindelser og ændringer i Seerr. Administratorer kan aktivere serveralarmer og mobilbeskeder.
@@ -10,4 +10,4 @@ Tag en sikkerhedskopi før opdatering. Brug HACS (homemate.zip) eller hent HomeM
 
 Deling af Seerr giver alle familieprofiler, også børn, adgang med den fælles nøgles rettigheder. Eksterne tjenester og konsoller er testet med simuleringer. Funktionerne afhænger af dine integrationer og enheder.
 
-[Dansk vejledning](https://github.com/Sipper2901/HomeMate/blob/v0.4.0/README.md) · Hent HomeMate-demo.html for at prøve den selvstændige demo.
+[Dansk vejledning](https://github.com/Sipper2901/HomeMate/blob/v0.4.1/README.md) · Hent HomeMate-demo.html for at prøve den selvstændige demo.
