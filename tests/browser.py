@@ -37,15 +37,19 @@ with sync_playwright() as runtime:
       customElements.define('home-assistant',class extends HTMLElement {});
       await import('/homemate/panel.js');
       const connection = new EventTarget();
-      const listeners = new Set();
+      const listeners = new Map();
       connection.subscribeMessage = async (fn,msg) => {
-        if(msg.type==="frontend/subscribe_user_data") listeners.add(fn);
+        if(msg.type==="frontend/subscribe_user_data") {
+          listeners.set(fn,msg.key);
+          fn({value:null});
+        }
         return ()=>listeners.delete(fn);
       };
       connection.sendMessagePromise = async m => {
         if(m.type==="frontend/set_user_data") {
-          window.savedLook=m.value;
-          listeners.forEach(fn=>fn({value:m.value}));
+          if(m.key==="homemate_layout_v1") window.savedLayout=m.value;
+          else window.savedLook=m.value;
+          listeners.forEach((key,fn)=>{if(key===m.key) fn({value:m.value});});
         }
         return {};
       };
@@ -132,7 +136,32 @@ with sync_playwright() as runtime:
     click("Gendan standard")
     click("Gem")
     assert page.locator(".tile").count()==7
-    print("Demo og personlige valg OK")
+    assert page.evaluate("!window.savedLayout")
+    click("Tilpas forsiden")
+    page.get_by_label("Synkroniser layout",exact=False).check()
+    page.get_by_label("Behold seneste",exact=False).check()
+    page.get_by_label("BarMate",exact=True).uncheck()
+    click("Gem")
+    assert page.evaluate("JSON.stringify(savedLayout)===JSON.stringify({barmate:false})")
+    page.evaluate("""async ()=>api.connection.sendMessagePromise({
+      type:"frontend/set_user_data",key:"homemate_layout_v1",
+      value:{order:["wattmate"],offline:false,workPage:"ignored"}
+    })""")
+    assert page.evaluate("host.prefs.offline && !host.prefs.workPage")
+    assert "WattMate" in page.locator(".tile").first.inner_text()
+    click("Tilpas forsiden")
+    page.evaluate("""async ()=>api.connection.sendMessagePromise({
+      type:"frontend/set_user_data",key:"homemate_layout_v1",value:{fixmate:false}
+    })""")
+    click("Gem")
+    page.get_by_text("Kontoens layout er ændret",exact=False).wait_for()
+    click("Hent layout fra min konto")
+    assert not page.get_by_label("FixMate",exact=True).is_checked()
+    page.get_by_label("Synkroniser layout",exact=False).uncheck()
+    click("Gendan standard")
+    click("Gem")
+    assert page.evaluate("savedLayout.fixmate===false && !host.prefs.syncLayout")
+    print("Demo, synkronisering og personlige valg OK")
     page.evaluate("""() => {
       api.states={
        "light.room":{attributes:{friendly_name:"Loftslys"},state:"on"},

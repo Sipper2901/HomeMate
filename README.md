@@ -59,7 +59,15 @@ Start med at vælge **MenuMate → Byt ret**. Tryk på **Demohjem** for at se de
 
 ## Din egen forside
 
-Når mindst ét modul er aktivt, kan du vælge **Tilpas forsiden**. Fjern flueben ved det, du ikke bruger. Vælg **Vis øverst** ved din vigtigste genvej og tryk **Gem**. **Annuller** lukker uden at gemme. **Gendan standard → Gem** viser alt igen. Valgene gælder din konto i denne browser.
+Når mindst ét modul er aktivt, kan du vælge **Tilpas forsiden**. Fjern flueben ved det, du ikke bruger. Vælg **Vis øverst** ved din vigtigste genvej og tryk **Gem**. **Annuller** lukker uden at gemme. **Gendan standard → Gem** viser alt igen. Som standard gælder valgene din konto i denne browser.
+
+### Samme layout på flere enheder
+
+1. På den første enhed skal du vælge **Tilpas forsiden → Synkroniser layout på denne enhed → Gem**.
+2. Log ind med samme Home Assistant-bruger på den næste enhed. Vælg **Tilpas forsiden → Hent layout fra min konto**, slå synkronisering til og tryk **Gem**. Hvis du gemmer med synkronisering uden at hente først, erstatter du kontoens layout.
+3. Fremover deler de tilmeldte enheder genvejenes synlighed, rækkefølge og størrelse samt visning af overblik, resumé og forklaringer. Fjern fluebenet og gem for at stoppe på én enhed.
+
+Layoutet gemmes i Home Assistants brugerdata. Kalender, vejr, lamper, vægskærm og visning ved forbindelsesfejl forbliver lokale. Hvis en anden enhed ændrer layoutet under redigering, skal du hente layoutet igen. Det erstatter de ugemte layoutændringer.
 
 At skjule en genvej påvirker ingen andre. **Moduler → Slå fra** sætter derimod modulet på pause for hele hjemmet. Åbn **Sådan tilføjer du et modul** på modulsiden for at få vejledning.
 

@@ -44,11 +44,98 @@ export function preferences(host) {
   } catch {return {};}
 }
 
+const layoutKey="homemate_layout_v1";
+
+// Only share display options. Never copy calendar data, device choices or offline access.
+function layout(prefs,ids) {
+  const result={};
+  for(const key of ["overview","summary","descriptions",...ids]){
+    if(typeof prefs[key]==="boolean") result[key]=prefs[key];
+  }
+  for(const id of ids){
+    const size=prefs["size_"+id];
+    if(["small","normal","wide"].includes(size)) result["size_"+id]=size;
+  }
+  if(Array.isArray(prefs.order)) result.order=[...new Set(prefs.order.filter(id=>ids.includes(id)))];
+  if(ids.includes(prefs.first)) result.first=prefs.first;
+  return result;
+}
+
+function applyLayout(prefs,value,ids){
+  const next={...prefs};
+  for(const key of ["overview","summary","descriptions","order","first",...ids,...ids.map(id=>"size_"+id)]) delete next[key];
+  return {...next,...layout(value,ids)};
+}
+
+function remember(host,prefs){
+  host.prefs=prefs;
+  try {localStorage.setItem(host.prefKey,JSON.stringify(prefs));}
+  catch {host.note="Din browser kan kun huske valgene, indtil siden lukkes.";}
+}
+
+export function watchLayout(host,ids){
+  const connection=host.h.connection;
+  const state=host.layoutState={ids,ready:false,value:null};
+  let stopped=false, unsubscribe;
+  async function listen(){
+    try {
+      unsubscribe=await connection.subscribeMessage(({value})=>{
+        if(stopped) return;
+        state.ready=true;
+        state.value=value && typeof value==="object" && !Array.isArray(value)?layout(value,ids):null;
+        state.update?.();
+        if(!state.value || !host.prefs.syncLayout) return;
+        const next=applyLayout(host.prefs,state.value,ids);
+        if(JSON.stringify(layout(host.prefs,ids))===JSON.stringify(state.value)) return;
+        remember(host,next);
+        if(host.data && host.view==="home" && !host.wall) host.show("home");
+      },{type:"frontend/subscribe_user_data",key:layoutKey});
+      if(stopped) unsubscribe();
+    } catch {
+      state.failed=true;
+      state.update?.();
+    }
+  }
+  listen();
+  return ()=>{stopped=true;unsubscribe?.();};
+}
+
 export function personalize(host,main,active) {
-  main.innerHTML='<h1>Tilpas forsiden</h1><p>Kun for dig i denne browser. Moduler og automatiseringer fortsætter, selv om du skjuler en genvej.</p><div class="options"></div><div class="actions"></div><p role="status"></p>';
+  main.innerHTML='<h1>Tilpas forsiden</h1><p>Vælg, om din konto skal dele layoutet mellem dine enheder. Moduler og automatiseringer fortsætter, selv om du skjuler en genvej.</p><div class="options"></div><div class="actions"></div><p role="status"></p>';
   const list=main.querySelector(".options");
   const actions=main.querySelector(".actions");
   let draft={...host.prefs};
+  const state=host.layoutState;
+  let previous=JSON.stringify(state.value);
+  const status=main.querySelector("[role=status]");
+  const sync=document.createElement("div");
+  list.before(sync);
+  const label=document.createElement("label");
+  label.className="option";
+  const check=document.createElement("input");
+  check.type="checkbox";
+  check.checked=!!draft.syncLayout;
+  label.append(check,"Synkroniser layout på denne enhed");
+  sync.append(label);
+  const info=document.createElement("p");
+  sync.append(info);
+  const load=host.action(sync,"Hent layout fra min konto",()=>{
+    draft=applyLayout(draft,state.value,state.ids);
+    previous=JSON.stringify(state.value);
+    status.textContent="Layout hentet. Tryk Gem for at bruge det.";
+    paint();
+  },"secondary");
+  const update=()=>{
+    load.hidden=!state.value;
+    info.textContent=state.failed?"Kontoen er utilgængelig. Du kan gemme lokalt uden synkronisering.":
+      !state.ready?"Henter layout fra din konto…":
+      check.checked?"Gem deler genveje, størrelser, rækkefølge og visning af overblik, resumé og forklaringer. Andre valg bliver på enheden.":
+      "Gem gælder kun denne browser.";
+    if(check.checked && state.value && !host.prefs.syncLayout) info.textContent+=" Hent først for at bruge kontoens layout. Ellers erstatter Gem det.";
+  };
+  state.update=()=>{if(main.isConnected) update();};
+  check.onchange=update;
+  update();
   let dragging;
   function move(id,index) {
     const ids=order(active,draft).filter(x=>x!==id);
@@ -118,13 +205,30 @@ export function personalize(host,main,active) {
     }
   };
   paint();
-  host.action(actions,"Gem",()=>{
+  host.action(actions,"Gem",async ()=>{
     if(!Object.keys(draft).length){
       for(const key of ["enabled","sources","guide","busy","tips","workPage"])if(host.prefs[key])draft[key]=host.prefs[key];
     }
-    host.prefs=draft;
-    try {localStorage.setItem(host.prefKey,JSON.stringify(draft));}
-    catch {host.note="Din browser kan kun huske valgene, indtil siden lukkes.";}
+    draft.syncLayout=check.checked;
+    if(check.checked){
+      if(!state.ready){
+        status.textContent="Ingen forbindelse til kontoens layout. Prøv igen eller slå synkronisering fra.";
+        return;
+      }
+      if(previous!==JSON.stringify(state.value) && state.value){
+        status.textContent="Kontoens layout er ændret. Hent det før du gemmer.";
+        return;
+      }
+      main.inert=true;
+      try {
+        await host.h.connection.sendMessagePromise({type:"frontend/set_user_data",key:layoutKey,value:layout(draft,state.ids)});
+      } catch {
+        status.textContent="Layoutet kunne ikke gemmes på kontoen. Prøv igen.";
+        return;
+      } finally {main.inert=false;}
+      if(!main.isConnected || host.layoutState!==state) return;
+    }
+    remember(host,draft);
     host.show("home");
   });
   host.action(actions,"Annuller",()=>host.show("home"),"secondary");

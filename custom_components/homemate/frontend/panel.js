@@ -2,7 +2,7 @@ import {appointment, calendarSettings, calendarStyle, calendars, daysPage, el, s
 import {bookChoices, guide, hints, suggestionSettings} from "./guide.js";
 import {books,openBook,personalAgenda} from "./books.js";
 
-import {personalStyles,preferences,personalize,order,scene,greeting} from "./personal.js";
+import {personalStyles,watchLayout,preferences,personalize,order,scene,greeting} from "./personal.js";
 import {wear, dress, openLook, lookOf, css, on, hex} from "./look.js";
 const logo = new URL("./homemate.svg",import.meta.url).href;
 import {dashboard, dashboardStyles, dateParts} from "./dashboard.js";
@@ -96,6 +96,8 @@ class HomeMatePanel extends HTMLElement {
       this.bookCache=null;
       this.selectedDay=null;
       this.prefs = preferences(this);
+      this.stopLayout?.();
+      if(this.isConnected) this.stopLayout=watchLayout(this,Object.keys(catalog));
       try {this.wall=localStorage.getItem(this.prefKey+".wall")==="1";} catch {this.wall=false;}
       this.period="today";this.all=false;
       this.view = "home";
@@ -117,6 +119,7 @@ class HomeMatePanel extends HTMLElement {
   }
 
   connectedCallback() {
+    if(this.h) this.stopLayout=watchLayout(this,Object.keys(catalog));
     this.refresh();
     window.addEventListener("online",this.resume);
     this.resize = new ResizeObserver(([entry]) => {
@@ -129,6 +132,7 @@ class HomeMatePanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.stopLayout?.();
     this.resize?.disconnect();
     ++this.seq;
     clearInterval(this.timer);
