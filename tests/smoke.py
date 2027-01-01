@@ -34,6 +34,8 @@ async def main():
             packages = await hass.async_add_executor_job(choices)
             backups = await hass.async_add_executor_job(restorable)
             assert "fixmate" in backups
+            from custom_components.fixmate import async_setup_entry as setup_fix
+            assert (setup_fix.__module__ == "custom_components.homemate.bundled.fixmate") == (phase == "restore")
             assert packages["fixmate"] == ("current" if phase == "restore" else "update")
             result = await options.async_configure(form["flow_id"], {"restore": ["fixmate"]})
             assert result["type"] == FlowResultType.CREATE_ENTRY, result
@@ -94,6 +96,8 @@ async def main():
         if phase == "restart":
             import json
             from custom_components.homemate import club, module_check, module_inventory
+            from custom_components.fixmate import async_setup_entry as setup_fix
+            assert setup_fix.__module__ == "custom_components.homemate.bundled.fixmate"
             previous = directory / "module-ids.json"
             if previous.exists():
                 before = json.loads(previous.read_text())
