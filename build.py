@@ -27,3 +27,7 @@ with ZipFile(dist / "HomeMate-suite.zip", "w", ZIP_DEFLATED) as suite, ZipFile(
                     add(path, prefix + name)
     for name in ("LICENSE", "README.md", "SOURCES"):
         add(root / name, name)
+
+from demo_build import build_demo
+
+build_demo(hub / "frontend", dist / "HomeMate-demo.html")

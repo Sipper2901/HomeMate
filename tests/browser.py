@@ -67,6 +67,61 @@ with sync_playwright() as runtime:
       for(const id of ids) await import('/'+id+'/'+id+(['menumate','roommate'].includes(id)?'-card':'')+'.js');
       host.hass = api;
     }""", [p.name for p in modules])
+    # En helt ny bruger uden installerede moduler.
+    page.set_viewport_size({"width":320,"height":700})
+    page.evaluate("""async () => {
+      window.calls=[];
+      window.live=api.callWS;
+      api.callWS=async m=>{calls.push(m.type);return {}};
+      await host.refresh();
+    }""")
+    def click(name):
+        page.get_by_role("button", name=name, exact=True).click()
+
+    click("Prøv demo")
+    page.evaluate("calls.length=0")
+    for name,action,result in [
+        ("MenuMate","Byt ret","Pasta med pesto"),
+        ("BarMate","Servér en alkoholfri drink","Serveret i dag · 1"),
+        ("FixMate","Filter skiftet","Næste filterskift"),
+        ("PostMate","Markér pakken som hentet","Pakken er hentet"),
+        ("PrintMate","Start prøveprint","Afslut print"),
+        ("RoomMate","Sluk alt lys","Stue · Sofa · Slukket"),
+        ("WattMate","Planlæg vask kl. 22","Annuller vask"),
+    ]:
+        page.locator(".tile").filter(has_text=name).click()
+        click(action)
+        assert result in page.locator(".scene").inner_text(), name
+        assert page.evaluate("host.scrollWidth<=host.clientWidth"), name
+        click("Demohjem")
+    assert "Pasta med pesto" in page.locator(".overview").inner_text()
+    assert "Skift filter" not in page.locator(".overview").inner_text()
+    click("Tilpas demo")
+    click("Mørkt tema · Fra")
+    click("WattMate · Til")
+    click("Demohjem")
+    assert page.locator(".tile").count()==6
+    click("Fortryd")
+    assert page.locator(".tile").count()==7
+    click("Nulstil")
+    assert "Tomatsuppe" in page.locator(".overview").inner_text()
+    assert "Skift filter" in page.locator(".overview").inner_text()
+    page.evaluate("host.refresh()")
+    assert page.evaluate("calls") == []
+    click("Afslut demo")
+    assert page.locator(".tile").count()==0
+    page.evaluate("async ()=>{api.callWS=live;await host.refresh()}")
+    click("Tilpas forsiden")
+    page.get_by_label("BarMate",exact=True).uncheck()
+    page.locator(".option").filter(has_text="WattMate").get_by_role("button").click()
+    click("Gem")
+    assert page.locator(".tile").count()==6
+    assert "WattMate" in page.locator(".tile").first.inner_text()
+    click("Tilpas forsiden")
+    click("Gendan standard")
+    click("Gem")
+    assert page.locator(".tile").count()==7
+    print("Demo og personlige valg OK")
     for width in (320, 390, 768, 1024, 1366):
         page.set_viewport_size({"width":width, "height":1024 if width==768 else 768})
         assert page.locator(".tile").count() == 7
@@ -119,4 +174,24 @@ with sync_playwright() as runtime:
     assert "Vigtige punkter i dag: 3" in page.locator(".overview").inner_text()
     assert "Skift filter" not in page.locator(".overview").inner_text()
     assert not errors, errors[:2]
+    standalone = browser.new_page()
+    standalone.set_default_timeout(4000)
+    standalone.on("pageerror", lambda exc: errors.append(str(exc)))
+    requests = []
+    standalone.on("request", lambda r: requests.append(r.url))
+    standalone.set_content((root/"dist/HomeMate-demo.html").read_text())
+    for width in (320,390,768,1024,1366):
+        standalone.set_viewport_size({"width":width,"height":800})
+        assert "🔧" in standalone.locator(".urgent").inner_text()
+        standalone.locator(".tile").filter(has_text="RoomMate").click()
+        standalone.get_by_text("Sluk alt lys",exact=True).click()
+        assert standalone.locator('.floor [aria-pressed=true]').count() == 0
+        standalone.get_by_text("Afslut demo",exact=True).click()
+        standalone.get_by_text("Start demo",exact=True).click()
+        assert standalone.locator(".tile").count()==7
+        assert standalone.evaluate("app.scrollWidth<=app.clientWidth")
+        if width==390: standalone.screenshot(path="/tmp/hm3demo.png")
+    assert not errors, errors[:2]
+    assert not any(url.startswith("http") for url in requests)
+    print("Selvstændig demo OK")
     browser.close()

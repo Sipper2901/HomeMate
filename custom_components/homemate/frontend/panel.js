@@ -1,3 +1,5 @@
+import {startDemo} from "./demo.js";
+import {personalStyles,preferences,personalize} from "./personal.js";
 import {wear, dress, openLook, lookOf, css, on, hex} from "./look.js";
 const logo = new URL("./homemate.svg",import.meta.url).href;
 import {dashboard, dashboardStyles, dateParts} from "./dashboard.js";
@@ -74,6 +76,8 @@ class HomeMatePanel extends HTMLElement {
       this.h?.user?.id !== value.user?.id || this.h?.user?.is_admin !== value.user?.is_admin;
     this.h = value;
     if (changed) {
+      this.prefs = preferences(this);
+      this.period="today";this.all=false;
       this.view = "home";
       this.data = null;
       this.note = "";
@@ -108,7 +112,7 @@ class HomeMatePanel extends HTMLElement {
   }
 
   async refresh() {
-    if (!this.h || this.busy) return;
+    if (!this.h || this.busy || this.view==="demo") return;
     const seq = ++this.seq;
     try {
       const data = await this.h.callWS({type:"homemate/modules"});
@@ -117,7 +121,9 @@ class HomeMatePanel extends HTMLElement {
         await this.updateOverview(seq);
         return;
       }
+      const editing = this.data && this.view==="personal";
       this.data = data;
+      if (editing) return;
       if (catalog[this.view] && data[this.view]?.loaded) return;
       this.show(catalog[this.view] ? "home" : this.view);
     } catch {
@@ -202,6 +208,20 @@ class HomeMatePanel extends HTMLElement {
     return el;
   }
 
+  demo() {
+    this.view="demo";
+    ++this.seq;
+    this.child=null;
+    this.scrollTop=0;
+    this.shadowRoot.innerHTML=`<style>${styles}${dashboardStyles}${personalStyles}</style>`;
+    startDemo(this.shadowRoot,catalog,()=>{
+      this.view="home";
+      this.shadowRoot.textContent="Henter dit hjem…";
+      this.data=null;
+      this.refresh();
+    });
+  }
+
   show(view) {
     const root = this.shadowRoot;
     const admin = this.h.user.is_admin;
@@ -209,7 +229,7 @@ class HomeMatePanel extends HTMLElement {
     this.view = view;
     this.child = null;
     this.scrollTop = 0;
-    root.innerHTML = `<style>${styles}${dashboardStyles}</style><header><ha-menu-button></ha-menu-button>
+    root.innerHTML = `<style>${styles}${dashboardStyles}${personalStyles}</style><header><ha-menu-button></ha-menu-button>
       <span class="brand"><img src="${logo}" alt="">HomeMate</span><button class="palette" title="Udseende" aria-label="Udseende"><ha-icon icon="mdi:palette-outline"></ha-icon></button><nav></nav></header>
       <div role="alert"></div><main></main>`;
     root.querySelector("ha-menu-button").hass = this.h;
@@ -240,25 +260,43 @@ class HomeMatePanel extends HTMLElement {
       this.mount(main,"mates-card");
       return;
     }
+    if (view === "personal") return personalize(this,main,active);
     const manage = view === "manage";
     if (manage) {
       main.innerHTML = `<h1>Moduler</h1><p>Ændringer gælder hele hjemmet. Du kan slå et modul fra uden at slette dets data.</p>
-        <div class="list"></div>`;
+        <details class="guide"><summary>Sådan tilføjer du et modul</summary><ol>
+          <li>Tryk på Installér, vælg Konfigurer ved HomeMate og sæt flueben ved de moduler, du ønsker.</li>
+          <li>Genstart Home Assistant, når du har installeret nye moduler.</li>
+          <li>Vend tilbage til Moduler og vælg Sæt op. Følg vejledningen for hvert modul.</li>
+          <li>Brug Slå fra til at holde pause. Slå til genbruger dine data.</li>
+        </ol></details><div class="list"></div>`;
     } else {
       const stamp = dateParts(this.h);
       main.innerHTML = `<div class="today"><div><h1>Dit hjem</h1><time>${stamp.date}</time></div>
         <span class="clock">${stamp.time}</span></div>`;
+      const quick=document.createElement("div");
+      quick.className="quick";
+      main.append(quick);
+      this.action(quick,"Prøv demo",()=>this.demo(),active.length?"secondary":"");
+      if(active.length) this.action(quick,"Tilpas forsiden",()=>this.show("personal"),"secondary");
       if (!active.length) {
         const p = document.createElement("p");
-        p.textContent = admin ? "Vælg først dine moduler. Efter installationen skal du genstarte Home Assistant og sætte dem op." : "Der er ingen aktive moduler.";
+        p.textContent = admin ? "Prøv et fiktivt hjem uden at ændre noget. Når du er klar, vælger du selv, hvad du vil bruge i dit hjem." : "Der er ingen aktive moduler.";
         main.append(p);
         if (admin) this.action(main,"Vælg moduler",()=>this.show("manage"));
       } else {
-        main.insertAdjacentHTML("beforeend",'<div class="overview">Henter dagens overblik…</div><h2>Genveje</h2><section></section>');
-        this.updateOverview(this.seq);
+        if (this.prefs.overview!==false) {
+          main.insertAdjacentHTML("beforeend",'<div class="overview">Henter dagens overblik…</div>');
+          this.updateOverview(this.seq);
+        }
+        active.sort((a,b)=>Number(b===this.prefs.first)-Number(a===this.prefs.first));
+        if (active.some(id=>this.prefs[id]!==false)) {
+          main.insertAdjacentHTML("beforeend",'<h2>Genveje</h2><section></section>');
+        } else main.insertAdjacentHTML("beforeend","<p>Du har skjult alle genveje. Vælg Tilpas forsiden for at vise dem igen.</p>");
       }
     }
     for (const id of manage ? Object.keys(catalog) : active) {
+      if (!manage && this.prefs[id]===false) continue;
       const [name,desc,icon,tone] = catalog[id];
       const row = document.createElement(manage ? "article" : "button");
       row.dataset.module = id;
@@ -267,6 +305,7 @@ class HomeMatePanel extends HTMLElement {
       main.querySelector(manage ? ".list" : "section").append(row);
       if (manage) this.controls(row,id);
       else {
+        if(this.prefs.descriptions===false) row.querySelector("small").remove();
         row.className = "tile";
         row.onclick = () => this.show(id);
         row.insertAdjacentHTML("beforeend",'<ha-icon icon="mdi:chevron-right"></ha-icon>');
@@ -288,9 +327,10 @@ class HomeMatePanel extends HTMLElement {
       status.textContent = "Genstart Home Assistant";
       return;
     }
+    status.textContent=data.loaded?"I brug":data.entries.length?"Sat på pause":"Klar til opsætning";
     if (state === "update") this.action(row,"Opdater",settings);
     if (state === "changed") status.textContent = "Lokale ændringer bevares";
-    if (state === "external") status.textContent = "Installeret separat";
+    if (state === "external") status.textContent += " · Installeret separat";
     if (state === "unavailable") status.textContent = "Modulpakke mangler";
     if (!data.entries.length && state !== "unavailable") {
       if (this.h.panels?._my_redirect) {

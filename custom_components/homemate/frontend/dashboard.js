@@ -83,8 +83,9 @@ export function dashboard(host,box,data,stamp) {
   const active = id => Object.hasOwn(host.data,id) && host.data[id].loaded;
   const now = (data.today || []).filter(r=>active(r.app));
   const week = (data.week || []).filter(r=>active(r.app));
-  const dinner = now.find(r=>r.id==="menumate:dinner");
-  const cheap = now.find(r=>r.id==="wattmate:cheap");
+  const showSummary = host.prefs?.summary!==false;
+  const dinner = showSummary && now.find(r=>r.id==="menumate:dinner");
+  const cheap = showSummary && now.find(r=>r.id==="wattmate:cheap");
   function summary(id,title,main,note) {
     const card = host.action(aside,"",()=>host.show(id),"summary");
     const label = add(card,"span");
@@ -94,7 +95,7 @@ export function dashboard(host,box,data,stamp) {
     if (note) add(card,"small",note);
   }
   if (dinner) summary("menumate","Aftensmad",dinner.text,dinner.note);
-  if (active("wattmate")) {
+  if (showSummary && active("wattmate")) {
     const sensor = host.h.states?.[host.data.wattmate.price_entity];
     const value = Number(sensor?.state);
     const price = sensor?.state && Number.isFinite(value) ?
@@ -103,7 +104,7 @@ export function dashboard(host,box,data,stamp) {
       [price && cheap?.text,cheap?.note].filter(Boolean).join(" · "));
   }
   const saved = (data.saved || []).filter(r=>active(r.app) && Number.isFinite(r.month) && r.month!==0);
-  if (saved.length) {
+  if (showSummary && saved.length) {
     const total = saved.reduce((sum,r)=>sum+r.month,0);
     const money = n=>n.toLocaleString("da-DK",{maximumFractionDigits:2})+" "+(data.currency || "kr.");
     const card = add(aside,"details",null,"summary");
