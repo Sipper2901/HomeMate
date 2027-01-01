@@ -9,7 +9,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import Context
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
 from homeassistant.helpers.storage import Store
 from .family import grants
 from homeassistant.util import dt as dt_util
@@ -19,9 +19,11 @@ _LOGGER = logging.getLogger(__name__)
 TEXT = vol.All(str, vol.Strip, vol.Length(min=1, max=120))
 RULE = {
     vol.Required("name"): TEXT,
-    vol.Required("source"): cv.entity_id,
-    vol.Required("op"): vol.In(["is", "below", "above"]),
-    vol.Required("value"): TEXT,
+    vol.Optional("source"): cv.entity_id,
+    vol.Optional("at"): vol.All(str, vol.Match(r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")),
+    vol.Optional("days"): vol.In(["all", "week", "weekend"]),
+    vol.Optional("op"): vol.In(["is", "below", "above"]),
+    vol.Optional("value"): TEXT,
     vol.Optional("condition"): cv.entity_id,
     vol.Optional("equals"): TEXT,
     vol.Optional("scene"): cv.entity_id,
@@ -58,12 +60,15 @@ def task_owner(hass, user):
 
 
 def validate(hass, user, rule):
-    if ("scene" in rule) == ("task" in rule) or ("condition" in rule) != ("equals" in rule):
-        raise ValueError("Vælg én handling og udfyld eventuelle betingelser.")
+    trigger = rule.keys() & {"at", "days", "source", "op", "value"}
+    if trigger not in ({"at", "days"}, {"source", "op", "value"}):
+        raise ValueError("Vælg en enhedsændring eller et tidspunkt.")
+    if not ("scene" in rule or "task" in rule) or ("condition" in rule) != ("equals" in rule):
+        raise ValueError("Vælg en handling og udfyld eventuelle betingelser.")
     for key in ("source", "condition", "scene", "person"):
         if key in rule and (not hass.states.get(rule[key]) or not user.permissions.check_entity(rule[key], "control" if key == "scene" else "read")):
             raise ValueError("En valgt enhed mangler.")
-    if rule["op"] != "is":
+    if "source" in rule and rule["op"] != "is":
         try:
             if not math.isfinite(float(rule["value"])):
                 raise ValueError
@@ -72,7 +77,7 @@ def validate(hass, user, rule):
     if "scene" in rule:
         if not rule["scene"].startswith("scene."):
             raise ValueError("Vælg en Home Assistant-scene.")
-    else:
+    if "task" in rule:
         task_owner(hass, user)
         if len(rule["task"].splitlines()) != 1 or not rule.get("person", "").startswith("person."):
             raise ValueError("Vælg en person og skriv én opgave.")
@@ -82,12 +87,16 @@ class Rules:
     def __init__(self, hass, store, rows):
         self.hass, self.store, self.rows = hass, store, rows
         self.lock = asyncio.Lock()
+        self.timer = None
         self.unsubscribe = None
         self.last = {}
         self.results = {}
         self.entry = None
 
     def stop(self):
+        if self.timer:
+            self.timer()
+            self.timer = None
         if self.unsubscribe:
             self.unsubscribe()
             self.unsubscribe = None
@@ -96,15 +105,24 @@ class Rules:
     def listen(self, entry):
         self.stop()
         self.entry = entry
-        sources = {r["source"] for r in self.rows if r["enabled"]}
+        sources = {r["source"] for r in self.rows if r["enabled"] and "source" in r}
+        if any(r["enabled"] and "at" in r for r in self.rows):
+            self.timer = async_track_time_change(self.hass, self.tick, second=0)
         if sources:
             self.unsubscribe = async_track_state_change_event(self.hass, sources, self.event)
 
+    async def tick(self, now):
+        day = "week" if now.weekday() < 5 else "weekend"
+        await self.run(lambda r: r.get("at") == now.strftime("%H:%M") and r["days"] in ("all", day))
+
     async def event(self, event):
         data = event.data
+        await self.run(lambda r: r.get("source") == data["entity_id"]
+                       and matches(r, data["old_state"], data["new_state"]))
+
+    async def run(self, triggered):
         for rule in self.rows:
-            if (not self.entry or not rule["enabled"] or rule["source"] != data["entity_id"]
-                    or not matches(rule, data["old_state"], data["new_state"])):
+            if not self.entry or not rule["enabled"] or not triggered(rule):
                 continue
             key = rule["id"]
             now = time.monotonic()
@@ -122,6 +140,8 @@ class Rules:
                     continue
                 validate(self.hass, user, rule)
                 result = await self.execute(rule, user)
+                if "scene" in rule and "task" in rule:
+                    result = "Scene aktiveret · " + result
             except ValueError as err:
                 result = str(err)
             except Exception:
@@ -134,7 +154,8 @@ class Rules:
             await self.hass.services.async_call(
                 "scene", "turn_on", {"entity_id": rule["scene"]},
                 blocking=True, context=Context(user_id=user.id))
-            return "Scene aktiveret"
+            if "task" not in rule:
+                return "Scene aktiveret"
         post, owner = task_owner(self.hass, user)
         if any(not t["done"] and t["text"] == rule["task"] and rule["person"] in t["who"]
                for t in post.book.tasks.values()):

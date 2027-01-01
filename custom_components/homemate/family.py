@@ -66,6 +66,8 @@ async def family(hass, connection, msg):
 
 ACCESS = "homemate_access"
 AREAS = {
+    "budget": "BudgetMate · se indkøbstal og styre fælles budget",
+    "statistics": "Familiestatistik · se spillernavne, ugepoint og holdmål",
     "family": "Familie · opret og fjern profiler",
     "tasks": "TaskMate · opret, fordel og redigér opgaver",
     "xp": "RewardMate · XP, bonusser og udbetalinger",

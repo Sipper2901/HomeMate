@@ -33,7 +33,7 @@ def visible(hass, user, profile):
     if access:
         allowed.add("movies")
     if hass.data.get("postmate", {}).get("mate"):
-        allowed.add("taskmate")
+        allowed.update(("taskmate", "rewardmate"))
     return [r for r in profile.get("items", []) if r["target"] in allowed]
 
 
@@ -64,6 +64,45 @@ class Inbox:
     async def save(self, data):
         await self.store.async_save(data)
         self.data = data
+
+    async def deliver(self, post, row, kind):
+        """Keep task names, pictures and private shop items out of messages."""
+        async with self.lock:
+            users = await self.hass.auth.async_get_users()
+            if self.hass.data.get("postmate", {}).get("mate") is not post:
+                return
+            data = dict(self.data)
+            for user in users:
+                if not user.is_active or user.system_generated:
+                    continue
+                person = post.person(user.id)
+                if not person or not data.get(user.id, {}).get("rewards", True):
+                    continue
+                target = "taskmate"
+                if kind == "pending":
+                    if not post.book.may_approve(row, person):
+                        continue
+                    if not row["owner"] and "tasks" not in grants(self.hass, user):
+                        continue
+                    text = "En opgave venter på din godkendelse."
+                elif person != row["who"]:
+                    continue
+                elif kind == "purchase":
+                    target = "rewardmate"
+                    text = f"Køb registreret · {-row['stars']} point"
+                elif kind == "rejected":
+                    text = "Opgaven blev afvist. Du kan sende den igen."
+                else:
+                    text = "Opgaven blev godkendt." if kind == "approved" else "Belønning optjent."
+                    if kind == "earned":
+                        target = "rewardmate"
+                    if row["xp"] or row["stars"]:
+                        text += f" {row['xp']} XP · {row['stars']} point"
+                profile = deepcopy(data.get(user.id, {}))
+                add(profile, target, text)
+                data[user.id] = profile
+            if data != self.data:
+                await self.save(data)
 
     async def check(self, now=None):
         if self.running or "homemate_record" not in self.hass.data:
@@ -193,6 +232,15 @@ async def setup(hass):
 
 
 def start(hass, entry):
+    def deliver(post, row, kind):
+        entry.async_create_background_task(
+            hass, hass.data[KEY].deliver(post, row, kind), "HomeMate indbakke")
+
+    hass.data["homemate_deliver"] = deliver
+    def remove_delivery():
+        hass.data.pop("homemate_deliver", None)
+
+    entry.async_on_unload(remove_delivery)
     entry.async_on_unload(async_track_time_interval(
         hass, hass.data[KEY].check, timedelta(minutes=5)))
 
@@ -202,6 +250,7 @@ def start(hass, entry):
     vol.Optional("action", default="list"): vol.In(["list", "read", "clear", "settings", "check"]),
     vol.Optional("item"): str,
     vol.Optional("movies"): bool,
+    vol.Optional("rewards"): bool,
     vol.Optional("tasks"): vol.All(int, vol.Range(min=-1, max=23)),
     vol.Optional("servers"): bool,
     vol.Optional("phone"): str,
@@ -220,7 +269,7 @@ async def inbox(hass, connection, msg):
     async with box.lock:
         profile = deepcopy(box.data.get(user.id, {}))
         if action == "settings":
-            for key in ("movies", "start", "end", "tasks"):
+            for key in ("movies", "start", "end", "tasks", "rewards"):
                 if key in msg:
                     profile[key] = msg[key]
             if "servers" in grants(hass, user):
@@ -234,7 +283,8 @@ async def inbox(hass, connection, msg):
             profile["items"] = [r for r in profile.get("items", []) if not r["read"]]
         if action in ("settings", "read", "clear"):
             await box.save({**box.data, user.id: profile})
-        result = {"tasks": profile.get("tasks", -1), "items": visible(hass, user, profile), "movies": profile.get("movies", True),
+        result = {"rewards": profile.get("rewards", True),
+                  "tasks": profile.get("tasks", -1), "items": visible(hass, user, profile), "movies": profile.get("movies", True),
                   "start": profile.get("start", 22), "end": profile.get("end", 7)}
         if "servers" in grants(hass, user):
             result.update(servers=profile.get("servers", False), phones=phones(hass),

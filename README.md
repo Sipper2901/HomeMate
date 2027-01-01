@@ -2,9 +2,32 @@
 
 # HomeMate
 
-**HomeMate 0.5.0 · Dansk version til Home Assistant 2026.2 eller nyere**
+**HomeMate 0.6.0 · Dansk version til Home Assistant 2026.2 eller nyere**
 
-## Nyheder i 0.5.0
+## Nyheder i 0.6.0
+
+Tag en sikkerhedskopi. Opdatér HomeMate og genstart Home Assistant. Vælg derefter **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer** og opdatér **PostMate** til den medfølgende 0.23.2. Genstart igen og genindlæs browseren. HomeMate overtager ikke separat installerede moduler.
+
+- **NotifyMate** giver personlige beskeder i indbakken om opgaver til godkendelse, svar, belønninger og køb. Vælg selv beskederne under **Beskedindstillinger**.
+- **Familiens uge** viser holdmål, ugens placeringer og fire ugers aktivitet. Vælg fuld skærm på en tablet. Den diskrete vægskærm viser stadig kun antal.
+- **BudgetMate** kombinerer en fælles månedsramme og faste udgifter med tre måneders indkøbstal fra MenuMate. Personlige poster forbliver private.
+- **AutomationMate** kan aktivere en scene og oprette en opgave i samme regel. Vælg en enhedsændring eller et fast tidspunkt hver dag, på hverdage eller i weekenden.
+
+Ejerkontoen kan tildele **Familiestatistik** og **BudgetMate** hver for sig under **Hjem → Familie → Rettigheder**. Gennemgå også egne valg, hvis du tidligere har gemt en brugerdefineret liste med rettigheder.
+
+### Sådan bruger I de nye funktioner
+
+**Hjem → Familiens uge** opdateres automatisk, mens siden er synlig. Holdmålet bruger TaskMates holdbonus og kræver mindst to spillere. Alle skal bidrage, før holdet vinder. Ugens placeringer følger antallet af afsluttede opgaver i pointloggen fra mandag. Ventende godkendelser tæller først efter et ja. Opgaver uden en logpost tæller ikke. Statistikken viser spillernavne, så brug en konto med passende adgang på fælles skærme. Fuld skærm kræver browserunderstøttelse og låser ikke kontoen.
+
+**Hjem → Personlige moduler → BudgetMate** aktiverer genvejen. Åbn **Fælles husholdningsbudget** i BudgetMate. Alle med budgetrettigheden kan se og ændre månedsrammen og de faste udgifter i kroner. Angiv 0 for at slå rammen fra. Indkøb kommer fra MenuMates regnskab, der modregner varer dækket af kvitteringer. Visningen skelner mellem kvitteringer og øvrige skøn. De faste udgifter skal derfor ikke indeholde indkøb. Sammenlign indeværende måned til dato med de to foregående hele måneder. Personlige poster indgår aldrig i beregningen.
+
+**NotifyMate** bruger den Home Assistant-person, der er knyttet til kontoen. Beskederne indeholder hverken billeder, opgavenavne eller varenavne. Åbn TaskMate fra indbakken og vælg **Til godkendelse** for at vurdere en opgave. De nye beskeder ligger i indbakken. PostMates mobilindstillinger gælder fortsat særskilt.
+
+**AutomationMate → Ny regel → På et tidspunkt** følger Home Assistants lokale tid. Regler, der skulle være kørt under nedetid, indhentes ikke. Vælger du begge handlinger, kører scenen først. Hvis opgaven allerede er åben, oprettes der ikke en kopi. En gennemført scene rulles ikke tilbage, hvis oprettelsen af opgaven fejler.
+
+## Funktioner fra 0.5.0
+
+### Ved opgradering fra før 0.5.0
 
 Tag en backup, opdatér HomeMate og genstart Home Assistant. Opdatér derefter både **PostMate og MenuMate** under **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer**. Genstart Home Assistant og genindlæs browseren. Den nye adgangskontrol i opgaver og butik kræver den medfølgende PostMate-version. HomeMate overtager ikke separat installerede moduler.
 
@@ -174,13 +197,13 @@ Under **Hjem → Personlige moduler** kan du slå tre indbyggede moduler til. De
 | CarMate | Service, syn, brændstof og opladning med kilometerstand og udgifter |
 | BudgetMate | Indtægter, udgifter, månedlige abonnementer og budgetgrænser |
 
-PetMate og CarMate viser forfaldne opgaver på forsiden. BudgetMate er en personlig manuel oversigt uden bankforbindelse. Gentagelser gælder fra den valgte måned. Redigering og sletning af en gentagen post gælder hele serien. Ingen af modulerne sender alarmer.
+PetMate og CarMate viser forfaldne opgaver på forsiden. BudgetMates personlige poster registreres manuelt uden bankforbindelse. Gentagelser gælder fra den valgte måned. Redigering og sletning af en gentagen post gælder hele serien. Ingen af modulerne sender alarmer.
 
 Vælg også de lokale forslag, du vil se under dagsplanen. HomeMate kan blandt andet pege på overlappende aftaler, foreslå en hurtig ret på en travl dag, vise et billigere tidspunkt for en vask eller foreslå et servicetjek ved usædvanligt forbrug. Ingen apparater startes, og der oprettes ingen opgaver eller aftaler automatisk.
 
 ## Prøv først
 
-**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.5.0/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
+**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.6.0/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
 
 Start med at vælge **MenuMate → Byt ret**. Tryk på **Demohjem** for at se den nye aftensmad. Du kan også markere en pakke som hentet, skifte et filter, blande en alkoholfri drink, gennemføre et prøveprint, slukke lyset i fire rum og sammenligne prisen på en vask nu og kl. 22.
 
@@ -236,7 +259,7 @@ Tag altid en fuld Home Assistant-backup før opdatering. Modulkopien omfatter hv
 Tag en fuld sikkerhedskopi først.
 
 1. Åbn HACS → ⋮ → Brugerdefinerede repositories. Tilføj `https://github.com/Sipper2901/HomeMate` som **Integration**.
-2. Find HomeMate, vælg download og derefter **0.5.0**. Genstart Home Assistant.
+2. Find HomeMate, vælg download og derefter **0.6.0**. Genstart Home Assistant.
 3. Åbn **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. Vælg de moduler, du ønsker. Selvstændige installationer genbruges og udelades fra listen.
 4. Genstart Home Assistant igen, hvis du har valgt nye moduler. Home Assistant finder de nye integrationsmapper under opstart.
 5. Åbn **HomeMate → Moduler → Sæt op** ved hvert nyt modul. Følg dets guide. Hvis genvejen åbner integrationslisten, vælg **Tilføj integration** og søg på modulnavnet.
@@ -244,7 +267,7 @@ Tag en fuld sikkerhedskopi først.
 
 HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mappe i `/config/custom_components`. Modulerne bruger deres oprindelige integrationsnavne, så Home Assistant kan genkende eksisterende opsætning, sensorer og data. Der kræves skriveadgang til mappen.
 
-**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.5.0/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
+**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.6.0/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
 
 ## Moduler
 
@@ -280,7 +303,7 @@ Kør fra projektets rod.
 
 - `python build.py` bygger `dist/HomeMate-demo.html` til offlinebrug, `dist/homemate.zip` til HACS og `dist/HomeMate-suite.zip` til manuel installation.
 - `python tests/install.py` kontrollerer beskyttelse af lokale filer og opdateringer.
-- `bash tests/check.sh` kræver et Python-miljø med Home Assistant 2026.2.0, ical 12.1.3 og frontend. Det opretter en midlertidig installation, tilføjer moduler i to omgange og afprøver genstart, adgang og deaktivering.
+- `bash tests/check.sh` kræver et Python-miljø med Home Assistant med tilhørende ical og frontend (testet med 2026.2.3, 13.2.0 og 20260128.6). Det opretter en midlertidig installation, tilføjer moduler i to omgange og afprøver genstart, adgang og deaktivering.
 - `python tests/family.py` og `python tests/rewards.py` tester profiladgang og belønninger.
 - `python tests/media_api.py` afprøver API-forbindelser med en lokal testserver i samme Python-miljø som `tests/check.sh`.
 - `python tests/browser.py` kræver Playwright og Chromium på Linux.
@@ -288,4 +311,4 @@ Kør fra projektets rod.
 
 SOURCES angiver de oprindelige revisioner. Hvert modul beholder sin licens.
 
-Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.5.0` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.
+Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.6.0` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.

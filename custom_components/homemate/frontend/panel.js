@@ -1,3 +1,4 @@
+import {tablet} from "./household.js";
 import {automationPage} from "./automation.js";
 import {badge} from "./hub-ui.js";
 import {mediaPage} from "./media.js";
@@ -163,6 +164,7 @@ class HomeMatePanel extends HTMLElement {
       this.rights=rights;
       if (sameRights && this.data && JSON.stringify(data) === JSON.stringify(this.data)) {
         if(this.view==="home" && !this.wall)badge(this);
+        if(this.view==="tablet")return this.refreshTablet?.();
         await this.updateOverview(seq);
         return;
       }
@@ -357,6 +359,7 @@ class HomeMatePanel extends HTMLElement {
     if (view === "manage" && !admin) view = "home";
     this.lastOK=null;
     this.refreshMedia=null;
+    this.refreshTablet=null;
     this.view = view;
     this.child = null;
     this.scrollTop = 0;
@@ -389,6 +392,7 @@ class HomeMatePanel extends HTMLElement {
     }
     root.querySelector("[role=alert]").textContent = this.note;
     const main = root.querySelector("main");
+    if(view==="tablet" && this.can("statistics"))return tablet(this,main);
     if(view==="automation" && this.can("automation")){main.className="wizard";return automationPage(this,main);}
     if(["inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","extras"].includes(view) || books[view]){
       main.className="wizard";
@@ -460,6 +464,7 @@ class HomeMatePanel extends HTMLElement {
       this.action(quick,"Prøv demo",()=>this.demo(),active.length?"secondary":"");
       const ready=active.length || Object.values(calendars(this.prefs)).some(c=>c.visible) || this.prefs.busy;
       if(ready) this.action(quick,"Tilpas forsiden",()=>this.show("personal"),"secondary");
+      if(this.can("statistics")&&this.data.postmate?.loaded)this.action(quick,"Familiens uge",()=>this.show("tablet"),"secondary");
       if(ready) this.action(quick,"Vægskærm",()=>this.wallMode(true),"secondary");
       if (!ready) {
         const p = document.createElement("p");

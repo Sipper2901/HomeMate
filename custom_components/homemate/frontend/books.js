@@ -1,3 +1,4 @@
+import {sharedBudget} from "./household.js";
 import {el, input, choose, dayName} from "./calendar.js";
 import {dateParts} from "./dashboard.js";
 
@@ -28,6 +29,7 @@ export function upcoming(id,items,today){
 export async function openBook(host,main,id){
   const [name,desc]=books[id];
   el(main,"h1",name);
+  if(id==="budgetmate"&&host.can("budget"))sharedBudget(host,main);
   el(main,"p",desc+" · Kun på din Home Assistant-konto.");
   const status=el(main,"p","Henter …");status.setAttribute("role","status");
   const area=el(main,"div");

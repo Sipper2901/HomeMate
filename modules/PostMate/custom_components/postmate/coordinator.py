@@ -2185,10 +2185,12 @@ class PostMate:
         if status == "done" and not pending:
             self.did[key] = self.now
         self._cheer(levels)
+        created = [dict(r) for r in self.book.stars if r["id"] not in had and r["text"]]
         await self.changed()
         asked: list[str] = []
-        for row in self.book.stars:
-            if row["wait"] and row["id"] not in had:
+        for row in created:
+            self._inbox(row, "pending" if row["wait"] else "earned")
+            if row["wait"]:
                 asked += self._ask_star(row)
         if pending:
             return
@@ -2251,15 +2253,24 @@ class PostMate:
             self.hass.bus.async_fire("postmate_goal", {"text": settings["goal_text"]})
             self._later(self.say("goal_met"), text, "postmate-goal", None, phones, "", "game")
 
+    def _inbox(self, row, kind):
+        if deliver := self.hass.data.get("homemate_deliver"):
+            deliver(self, dict(row), kind)
+
     async def approve(self, key: str, ok: bool, by: str) -> None:
         levels, row = self._levels(), dict(self.book.pending(key))
+        had = {r["id"] for r in self.book.stars}
         self.book.approve(key, ok, by)
         if ok and row.get("deferred"):
             self.did[row["task"]] = self.now
             if self.book.tasks.get(row["task"], {}).get("turn"):
                 self._assigned([row["task"]], set(), by)
         self._cheer(levels)
+        earned = [r for r in self.book.stars if r["id"] not in had and not r["wait"] and r["text"]]
         await self.changed()
+        for bonus in earned:
+            self._inbox(bonus, "earned")
+        self._inbox(row, "approved" if ok else "rejected")
         phones = self._judges(row)
         self.entry.async_create_background_task(
             self.hass, self._clear(row["id"], phones), "postmate clear"
@@ -2418,6 +2429,7 @@ class PostMate:
         row = self.book.stars[-1]  # før der gemmes, for så kan der være kommet en til
         self._cheer(levels)
         await self.changed()
+        self._inbox(row, "earned")
         parts = [self.say("bonus_points", n=row["stars"])] if row["stars"] else []
         parts += [f"{row['xp']} XP"] if row["xp"] else []
         title = self.say("bonus", what=" + ".join(parts))
@@ -2547,6 +2559,7 @@ class PostMate:
         if self.book.shop[key]["effect"]:  # en superkraft virker med det samme
             self.regrets.forget()
         await self.changed()
+        self._inbox(row, "purchase")
         data = {"who": who, "item": self.what(row), "points": -row["stars"], "to": row["to"]}
         data["at"] = row["at"]
         self.hass.bus.async_fire("postmate_bought", data)

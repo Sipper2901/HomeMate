@@ -63,8 +63,11 @@ class Activities:
                 mate._cheer(before)
                 await mate.changed()
                 for row in mate.book.stars:
-                    if row["id"] == result and row["wait"]:
-                        mate._ask_star(row)
+                    if row["id"] == result:
+                        if row["wait"]:
+                            mate._ask_star(row)
+                        if deliver := self.hass.data.get("homemate_deliver"):
+                            deliver(mate, dict(row), "pending" if row["wait"] else "earned")
         except Exception:
             _LOGGER.exception("Kunne ikke registrere TaskMate-belønning for %s", source)
 

@@ -11,7 +11,7 @@ async def main():
     directory = Path.cwd()
     assert (directory / "custom_components/homemate").is_dir()
     phase = sys.argv[1]
-    assert phase in ("install", "start", "restart")
+    assert phase in ("install", "start", "upgrade", "restart")
     assert (directory / "custom_components/homemate/pakke").is_dir()
     assert (directory / ".homemate-test").is_file()
     if phase == "install":
@@ -23,6 +23,18 @@ async def main():
     await bootstrap.async_from_config_dict({"homeassistant":{"latitude":55,"longitude":12,"time_zone":"Europe/Copenhagen","elevation":1,"unit_system":"metric"}}, hass)
     try:
         from custom_components.homemate import MODULES
+        if phase == "upgrade":
+            from custom_components.homemate.install import choices
+            options = hass.config_entries.options
+            entry = hass.config_entries.async_entries("homemate")[0]
+            form = await options.async_init(entry.entry_id)
+            packages = await hass.async_add_executor_job(choices)
+            updates = [name for name, state in packages.items() if state == "update"]
+            if updates:
+                result = await options.async_configure(form["flow_id"], {"modules":updates})
+                assert result["type"] == FlowResultType.CREATE_ENTRY, result
+            print("Moduler opdateret", updates, flush=True)
+            return
         if phase == "restart":
             options = hass.config_entries.options
             entry = hass.config_entries.async_entries("homemate")[0]
@@ -173,6 +185,29 @@ async def main():
                 await hass.async_block_till_done()
                 assert any(t["review"]=="photo" and t["by"]==who for t in post.book.tasks.values()), engine.results
                 assert await engine.execute(engine.rows[-1],connection.user) == "Opgaven er allerede åben"
+                await add_rule(dict(name="Morgen",at="07:00",days="week",scene="scene.test",
+                                    task="Pak taske",person=who))
+                assert not errors, errors
+                await engine.tick(datetime(2026,1,4,7))
+                assert len(called)==1
+                await engine.tick(datetime(2026,1,5,7))
+                assert len(called)==2 and any(t["text"]=="Pak taske" for t in post.book.tasks.values())
+            from custom_components.homemate import household
+            results=[]
+            connection.send_result=lambda _,value:results.append(value)
+            budget={"revision":0,"limit":100000,"fixed":20000}
+            await unwrap(household.household)(hass, connection, {"id":1,"budget":budget})
+            assert results[-1]["budget"]["revision"]==1 and len(results[-1]["months"])==3
+            await unwrap(household.household)(hass, connection, {"id":2,"budget":budget})
+            assert errors.pop()[1]=="conflict"
+            await unwrap(household.household)(hass, connection, {"id":3,"tablet":True})
+            assert set(results[-1])=={"activity"} and len(results[-1]["activity"]["weeks"])==4
+            connection.user.is_owner=False
+            await unwrap(household.household)(hass, connection, {"id":4})
+            assert results[-1]=={}
+            await unwrap(household.household)(hass, connection, {"id":5,"budget":budget})
+            assert errors.pop()[1]=="denied"
+            print("Fælles budget, samtidige ændringer og tabletadgang OK",flush=True)
             print("AutomationMate adgang, prisgrænse, scene og opgave OK",flush=True)
             from custom_components.homemate import family
             connection.user.is_owner = False
@@ -212,13 +247,27 @@ async def main():
                 pass
             else:
                 raise AssertionError("En anden person brugte uploadet")
-            await post.move_task(review,"done",who,photo)
+            from custom_components.homemate import notify
+            inbox=hass.data[notify.KEY]
+            accounts=[connection.user,SimpleNamespace(id="account",is_active=True,system_generated=False)]
+            async def delivered(uid):
+                async with asyncio.timeout(4):
+                    while not inbox.data.get(uid,{}).get("items"):
+                        await asyncio.sleep(.01)
+                    return inbox.data[uid]["items"][0]
+            with patch.object(hass.auth,"async_get_users",AsyncMock(return_value=accounts)):
+                await post.move_task(review,"done",who,photo)
+                notice=await delivered("account")
+                assert "godkendelse" in notice["text"] and "Kontrollér" not in str(notice)
+                assert not inbox.data.get("test",{}).get("items")
             pending=next(r for r in post.book.stars if r["task"]==review)
             assert pending["photo"]==photo and not post.book.task(review)["done"]
             public=post.public()
             assert any(r["photo"]==photo for r in post.seen_by(public,profile)["waiting"])
             assert not any(r["photo"] for r in post.seen_by(public,"person.other")["waiting"])
-            await post.approve(pending["id"],True,profile)
+            with patch.object(hass.auth,"async_get_users",AsyncMock(return_value=accounts)):
+                await post.approve(pending["id"],True,profile)
+                assert "godkendt" in (await delivered("test"))["text"]
             assert post.book.task(review)["done"] and not pending["photo"]
             print("Billedets afsender, synlighed og godkendelse OK",flush=True)
             for name in ("Test Familie", "Test Firma"):

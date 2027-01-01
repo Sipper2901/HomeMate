@@ -59,8 +59,14 @@ with sync_playwright() as runtime:
       window.host = document.querySelector("homemate-panel");
       window.api = {connection,language:'da',states:{},config:{time_zone:'Europe/Copenhagen'},
         user:{id:'1',is_admin:true,is_owner:true},locale:{language:'da'},callWS:async msg => {
+          if(msg.type==="homemate/household"){
+            if(msg.budget)window.cap=msg.budget;
+            return msg.tablet?{activity:{weeks:[{start:"2026-01-05",count:2,xp:75}],
+              scores:[{name:"Liv <test>",count:2}],goal:{title:"Løs fire opgaver",target:4,count:2,missing:1,points:5}}}:
+              {budget:window.cap||{limit:0,fixed:0,revision:0},months:[{month:"2026-01",total:3500,receipts:3000,estimates:500}]};
+          }
           if(msg.type==="mates/hub") return {today:[{app:"menumate",id:"menumate:dinner",text:"Aftensmad <test>"},{app:"fixmate",level:"now",text:"Skift filter"}],week:[],saved:[{month:14.5,app:"wattmate",text:"El",guess:true}],apps:{},night:[]};
-          if(msg.type==='homemate/modules') return {...structuredClone(data),_rights:host.h.user.is_owner?["automation","servers","family"]:[]};
+          if(msg.type==='homemate/modules') return {...structuredClone(data),_rights:host.h.user.is_owner?["automation","servers","family","budget","statistics"]:[]};
           if(msg.type==='config_entries/disable') {
             const row = data[msg.entry_id];
             row.loaded = !msg.disabled_by;
@@ -451,6 +457,11 @@ with sync_playwright() as runtime:
         return saved;
       };
     }""")
+    click("Familiens uge")
+    page.get_by_text("Liv <test> · 2",exact=True).wait_for()
+    assert "75 XP" in page.locator("main").inner_text()
+    assert page.evaluate("host.scrollWidth<=host.clientWidth")
+    click("Hjem")
     click("AutomationMate")
     page.get_by_text("Ny regel",exact=True).click()
     page.get_by_label("Reglens navn").fill("Spil på PS5")
@@ -464,6 +475,17 @@ with sync_playwright() as runtime:
     page.once("dialog",lambda d:d.accept())
     click("Slet regel")
     page.get_by_text("Ingen regler endnu.",exact=True).wait_for()
+    page.get_by_text("Ny regel",exact=True).click()
+    page.get_by_label("Reglens navn").fill("Morgen")
+    page.get_by_label("Start regel").select_option("time")
+    page.get_by_label("Gentag",exact=True).select_option("week")
+    page.get_by_label("Handling",exact=True).select_option("both")
+    page.get_by_label("Scene",exact=True).select_option("scene.game")
+    page.get_by_label("Opgavetitel").fill("Pak taske")
+    page.get_by_label("Opgaveløser").select_option("person.liv")
+    click("Gem og aktivér regel")
+    page.get_by_text("Mandag til fredag kl. 08:00",exact=True).wait_for()
+    page.get_by_text("Pak taske · Liv",exact=True).wait_for()
     click("Hjem")
     page.evaluate("restorePost()")
     print("TaskMate, XP, trofæer, demo, familie og synkronisering OK")
@@ -628,6 +650,14 @@ with sync_playwright() as runtime:
         click("Gem")
         page.get_by_text("Gemt",exact=True).wait_for()
         assert title in page.locator("main").inner_text()
+        if app=="BudgetMate":
+            page.get_by_text("Fælles husholdningsbudget · MenuMate").click()
+            page.get_by_label("Månedsramme i kr.").fill("4000")
+            page.get_by_label("Faste udgifter i kr.").fill("1000")
+            click("Gem fælles budget")
+            page.get_by_text("Fælles budget gemt.",exact=True).wait_for()
+            assert "2.965,00" in page.locator("main").inner_text()
+            assert page.evaluate("cap.fixed===100000 && cap.limit===400000")
         click("Hjem")
     page.get_by_text("Giv foder",exact=True).wait_for()
     assert page.evaluate("host.scrollWidth<=host.clientWidth")
