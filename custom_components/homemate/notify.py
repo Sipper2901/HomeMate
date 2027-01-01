@@ -29,7 +29,7 @@ def visible(hass, user, profile):
     access = can_see_media(hass, user, config)
     allowed = set()
     if user.id in hass.data.get(FAMILY, (None, {}))[1]:
-        allowed.add("discover")
+        allowed.update(("discover", "board"))
     if "servers" in grants(hass, user):
         allowed.add("servers")
     if access:
@@ -227,7 +227,7 @@ class Inbox:
                 _LOGGER.warning("NotifyMate kunne ikke levere en mobilbesked")
 
 
-async def family_update(hass, topic, author):
+async def family_update(hass, topic, author, *, board=False):
     """Send only generic updates to opted-in active profiles. Coalesce pushes."""
     box = hass.data[KEY]
     outgoing = set()
@@ -237,9 +237,13 @@ async def family_update(hass, topic, author):
         for user in await hass.auth.async_get_users():
             uid = user.id
             if (not user.is_active or user.system_generated or uid == author
-                    or uid not in hass.data[FAMILY][1] or not data.get(uid, {}).get("club")):
+                    or uid not in hass.data[FAMILY][1] or not data.get(uid, {}).get("board" if board else "club")):
                 continue
             profile = deepcopy(data[uid])
+            if board:
+                add(profile, "board", "Nyt indlæg på familietavlen.")
+                data[uid] = profile
+                continue
             add(profile, "discover", f"{topic} · Nyt fra familien.")
             phone = profile.get("phone")
             if ("servers" in grants(hass, user) and phone in phones(hass)
@@ -287,6 +291,8 @@ def start(hass, entry):
     vol.Optional("tasks"): vol.All(int, vol.Range(min=-1, max=23)),
     vol.Optional("servers"): bool,
     vol.Optional("club"): bool,
+    vol.Optional("board"): bool,
+    vol.Optional("scope"): vol.In(["all", "family", "personal"]),
     vol.Optional("phone"): str,
     vol.Optional("start"): vol.All(int, vol.Range(min=0, max=23)),
     vol.Optional("end"): vol.All(int, vol.Range(min=0, max=23)),
@@ -301,23 +307,32 @@ async def inbox(hass, connection, msg):
             return
         await box.check()
     async with box.lock:
+        if not user.is_active or user.system_generated:
+            connection.send_error(msg["id"], "denied", "Kræver en aktiv konto.")
+            return
         profile = deepcopy(box.data.get(user.id, {}))
         if action == "settings":
-            for key in ("club", "movies", "start", "end", "tasks", "rewards"):
+            for key in ("club", "board", "movies", "start", "end", "tasks", "rewards"):
                 if key in msg:
                     profile[key] = msg[key]
             if "servers" in grants(hass, user):
                 profile["servers"] = msg.get("servers", False)
                 profile["phone"] = msg.get("phone") if msg.get("phone") in phones(hass) else ""
+        if action in ("read", "clear"):
+            scope = msg.get("scope", "all")
+            selected = {row["id"] for row in visible(hass, user, profile)
+                        if scope in ("all", "family" if row["target"] in ("board", "discover") else "personal")
+                        and ("item" not in msg or row["id"] == msg["item"])}
         if action == "read":
-            for row in visible(hass, user, profile):
-                if not msg.get("item") or row["id"] == msg["item"]:
+            for row in profile.get("items", []):
+                if row["id"] in selected:
                     row["read"] = True
         if action == "clear":
-            profile["items"] = [r for r in profile.get("items", []) if not r["read"]]
+            profile["items"] = [r for r in profile.get("items", []) if not r["read"] or r["id"] not in selected]
         if action in ("settings", "read", "clear"):
             await box.save({**box.data, user.id: profile})
-        result = {"club": profile.get("club", False), "rewards": profile.get("rewards", True),
+        result = {"club": profile.get("club", False), "board": profile.get("board", False),
+                  "rewards": profile.get("rewards", True),
                   "tasks": profile.get("tasks", -1), "items": visible(hass, user, profile), "movies": profile.get("movies", True),
                   "start": profile.get("start", 22), "end": profile.get("end", 7)}
         if "servers" in grants(hass, user):

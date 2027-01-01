@@ -1,3 +1,9 @@
+# 0.9.5.dev0 · kun lokal udvikling
+
+Gren feature/family-095 fra 3198457. 0.9.4 er seneste stabile GitHub-udgivelse. Tre filers SHA-256 og indhold i begge pakker verificeret. Windows og fem installationsforløb på hver HA-version bestod.
+
+NotifyMate kan følge familietavlen uden tekst eller mobilpush. Læsning og oprydning afgrænses til egen konto, valgt kategori og aktuelt synlige beskeder. Testet fravalg af afsender, tilbagekaldt adgang og adskilte kategorier. Windows og opgradering fra den offentlige 0.9.4 på begge HA-versioner bestod. Næste trin er energi, rutiner og personlig dagsoversigt. Ingen godkendelse af udgivelse efter 0.9.4.
+
 # 0.9.4 · stabil udgivelse
 
 Gren feature/personal-094 fra a219e8a. GitHub bekræftede v0.9.3 som seneste stabile udgivelse. Alle tre downloads matchede GitHubs SHA-256, og tests/package.py bekræftede samme indhold og syv moduler i begge offentlige pakker.

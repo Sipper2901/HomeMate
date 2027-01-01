@@ -174,6 +174,25 @@ async def test():
             assert not results[0]["items"][0]["read"] and results[1]["items"][0]["read"]
             assert not results[2]["items"] and "phones" not in results[2]
             assert len(box.data["a"]["items"])==2
+            await unwrap(notify.inbox)(hass,conn,{"action":"settings","id":1,"board":True})
+            await notify.family_update(hass,"Skjult tekst","b",board=True)
+            assert not box.data["b"]["items"]
+            await notify.family_update(hass,"Skjult tekst","a",board=True)
+            assert len(box.data["b"]["items"])==1 and "Skjult tekst" not in repr(box.data["b"]["items"])
+            assert hass.services.async_call.await_count==2
+            notify.add(box.data["b"],"movies","Privat")
+            await unwrap(notify.inbox)(hass,conn,{"action":"read","scope":"family","id":1})
+            assert [r["read"] for r in results[-1]["items"]]==[False,True]
+            members=hass.data["homemate_family"][1]
+            old=members.pop("b")
+            await unwrap(notify.inbox)(hass,conn,{"action":"clear","id":1})
+            assert not results[-1]["items"] and len(box.data["b"]["items"])==2
+            members["b"]=old
+            await unwrap(notify.inbox)(hass,conn,{"action":"clear","scope":"family","id":1})
+            assert [r["text"] for r in results[-1]["items"]]==["Privat"]
+            await unwrap(notify.inbox)(hass,conn,{"action":"read","scope":"personal","id":1})
+            await unwrap(notify.inbox)(hass,conn,{"action":"clear","id":1})
+            assert not results[-1]["items"] and len(box.data["a"]["items"])==2
             hass.data["postmate"]={"mate":SimpleNamespace(brief=lambda uid:["Privat opgave"],
                 book=SimpleNamespace(settings={"tasks":True}))}
             box.data["b"]["tasks"]=0

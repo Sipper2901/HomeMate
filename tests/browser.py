@@ -141,6 +141,7 @@ with sync_playwright() as runtime:
         if(m.type==="frontend/get_user_data")return {value:storage[m.key]||null};
         if(m.type==="frontend/set_user_data"){storage[m.key]=m.value;return {};}
         if(m.type==="homemate/inbox"){
+          if(m.action==="settings"&&m.board)alerts.push({id:"two",target:"board",text:"Nyt indlæg på familietavlen.",time:new Date().toISOString(),read:false});
           if(m.action==="read")alerts[0].read=true;
           if(m.action==="clear")alerts=[];
           return {items:alerts,phones:[],movies:true,start:22,end:7};
@@ -196,6 +197,16 @@ with sync_playwright() as runtime:
     page.get_by_text("Ny film klar",exact=True).wait_for()
     click("Markér læst")
     page.get_by_text("0 ulæste · 1 i alt",exact=True).wait_for()
+    page.get_by_text("Beskedindstillinger",exact=True).click()
+    page.get_by_label("Nye indlæg på familietavlen",exact=False).check()
+    click("Gem beskedvalg")
+    page.get_by_label("Vis beskeder").select_option("family")
+    page.get_by_text("1 ulæste · 1 i alt",exact=True).wait_for()
+    assert page.get_by_text("Nyt indlæg på familietavlen.",exact=True).is_visible()
+    assert not page.get_by_text("Ny film klar",exact=True).count()
+    page.get_by_label("Vis beskeder").select_option("personal")
+    page.get_by_text("Ny film klar",exact=True).wait_for()
+    assert not page.get_by_text("Nyt indlæg på familietavlen.",exact=True).count()
     page.get_by_text("Biograftilstand",exact=True).click()
     page.get_by_label("Home Assistant-scene").select_option("scene.cinema")
     click("Start biograftilstand")

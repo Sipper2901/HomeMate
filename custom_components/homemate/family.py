@@ -189,6 +189,9 @@ async def board(hass, connection, msg):
         if updated != rows:
             await store.async_save(updated)
             rows[:] = updated
+            if "post" in msg and "homemate_inbox" in hass.data:
+                from . import notify
+                hass.async_create_task(notify.family_update(hass, "Familietavlen", uid, board=True))
         connection.send_result(msg["id"], [
             {**{k: row[k] for k in ("id", "kind", "created", "name", "text", "options")},
              "can_delete": row["author"] == uid or "family" in grants(hass, connection.user),

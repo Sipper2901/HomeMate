@@ -37,7 +37,7 @@
 - [ ] Gennemgå kontrast og navigation i de enkelte moduler. Mål CPU-tid ved mange entiteter.
 - [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
 - [ ] Udbyg den personlige forside med relevante forslag og dagsoversigt for hvert medlem.
-- [ ] Saml familieindbakke og notifikationscenter i NotifyMate med individuelle læsevalg.
+- [x] Saml familieindbakke og notifikationscenter i NotifyMate med individuelle læsevalg.
 - [ ] Udbyg AutomationMate med valgfrie automatiske rutiner på tværs af moduler.
 - [ ] Forbind kalender, madplan, indkøb, økonomi og opgaver uden at vise private poster.
 - [ ] Udbyg energistyring og beregn besparelsesforslag med WattMate.

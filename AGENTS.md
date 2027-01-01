@@ -11,3 +11,4 @@
 - Skeln mellem antal læste sensorværdier i tests/spaces.py og faktisk tidsforbrug ved rapportering af MusicMate-ydelse.
 - Genbrug kalenderens lokale intervaller i forsideforslag. Test fravalg, private titler, dato ved årsskifte og at afsluttede overlap forsvinder.
 - Kør HA-versionernes tests/check.sh efter hinanden. Begge starter en midlertidig HTTP-server på samme port. Test også direkte fra seneste stabile HACS-pakke.
+- NotifyMate skal begrænse læsning og oprydning til synlige beskeder i den valgte kategori på egen konto. Kopiér aldrig tekst fra familietavlen ind i notifikationer.
