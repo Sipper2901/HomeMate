@@ -20,6 +20,10 @@ jobs:
           python build.py
           unzip -tq dist/homemate.zip
           unzip -tq dist/HomeMate-suite.zip
+      - name: Test mobil, tablet og computer
+        run: |
+          python -m pip install playwright==1.58.0
+          python tests/browser.py
       - name: Udgiv via GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}

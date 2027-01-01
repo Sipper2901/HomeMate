@@ -1,4 +1,4 @@
-import {startDemo} from "./demo.js";
+
 import {personalStyles,preferences,personalize} from "./personal.js";
 import {wear, dress, openLook, lookOf, css, on, hex} from "./look.js";
 const logo = new URL("./homemate.svg",import.meta.url).href;
@@ -12,6 +12,15 @@ const catalog = {
   roommate: ["RoomMate", "Rum og enheder", "floor-plan", "#207387"],
   wattmate: ["WattMate", "El, vand og varme", "lightning-bolt", "#956807"]
 };
+
+async function timed(request) {
+  let timer;
+  try {
+    return await Promise.race([request,new Promise((_,fail)=>{
+      timer=setTimeout(()=>fail(new Error("Intet svar")),9000);
+    })]);
+  } finally {clearTimeout(timer);}
+}
 
 const settings = "/config/integrations/integration/homemate";
 const styles = `
@@ -76,6 +85,7 @@ class HomeMatePanel extends HTMLElement {
       this.h?.user?.id !== value.user?.id || this.h?.user?.is_admin !== value.user?.is_admin;
     this.h = value;
     if (changed) {
+      this.lastOK=null;
       this.prefs = preferences(this);
       this.period="today";this.all=false;
       this.view = "home";
@@ -85,7 +95,10 @@ class HomeMatePanel extends HTMLElement {
       this.child = null;
       if (this.isConnected) this.refresh();
     }
-    if (this.child) this.child.hass = value;
+    if (this.child) {
+      try { this.child.hass = value; }
+      catch { this.child.replaceWith("Modulet svarer ikke. Åbn Hjem og prøv igen."); this.child=null; }
+    }
   }
 
   set narrow(value) {
@@ -95,6 +108,7 @@ class HomeMatePanel extends HTMLElement {
 
   connectedCallback() {
     this.refresh();
+    window.addEventListener("online",this.resume);
     this.resize = new ResizeObserver(([entry]) => {
       this.narrow = entry.contentRect.width < 740;
       this.fit();
@@ -108,14 +122,15 @@ class HomeMatePanel extends HTMLElement {
     this.resize?.disconnect();
     ++this.seq;
     clearInterval(this.timer);
+    window.removeEventListener("online",this.resume);
     window.removeEventListener("focus",this.resume);
   }
 
   async refresh() {
-    if (!this.h || this.busy || this.view==="demo") return;
+    if (!this.h || this.busy || this.view==="demo" || document.hidden) return;
     const seq = ++this.seq;
     try {
-      const data = await this.h.callWS({type:"homemate/modules"});
+      const data = await timed(this.h.callWS({type:"homemate/modules"}));
       if (seq !== this.seq || this.busy) return;
       if (this.data && JSON.stringify(data) === JSON.stringify(this.data)) {
         await this.updateOverview(seq);
@@ -128,11 +143,26 @@ class HomeMatePanel extends HTMLElement {
       this.show(catalog[this.view] ? "home" : this.view);
     } catch {
       if (seq !== this.seq) return;
-      this.data = null;
-      this.child = null;
-      this.view = "home";
-      this.shadowRoot.textContent = "Kan ikke hente HomeMate. Prøver igen om lidt.";
+      if (this.view==="personal") return;
+      if (this.view==="home" && this.shadowRoot.querySelector(".overview") && this.lastOK && this.prefs.offline===true) {
+        this.stale();
+        return;
+      }
+      this.data=null;
+      this.child=null;
+      this.view="home";
+      this.shadowRoot.innerHTML=`<style>${styles}</style><main><h1>HomeMate</h1><p role="alert">Ingen forbindelse. Kontrollér dit netværk. Vi prøver igen automatisk.</p></main>`;
+      this.action(this.shadowRoot.querySelector("main"),"Prøv igen",this.resume);
     }
+  }
+
+  stale() {
+    const box=this.shadowRoot.querySelector(".overview");
+    const warning=this.shadowRoot.querySelector("[role=alert]");
+    warning.textContent="Ikke opdateret · Sidst hentet "+this.lastOK+". ";
+    this.action(warning,"Prøv igen",this.resume);
+    box.inert=true;
+    box.style.opacity=".75";
   }
 
   appearance() {
@@ -166,8 +196,13 @@ class HomeMatePanel extends HTMLElement {
     const version = box.version = (box.version || 0) + 1;
     this.shadowRoot.querySelector(".clock").textContent = stamp.time;
     this.shadowRoot.querySelector("time").textContent = stamp.date;
-    const data = await this.h.callWS({type:"mates/hub"}).catch(()=>null);
+    const data = await timed(this.h.callWS({type:"mates/hub"})).catch(()=>null);
     if (!box.isConnected || seq !== this.seq || box.version !== version) return;
+    if (!data && this.lastOK && this.prefs.offline===true) return this.stale();
+    this.lastOK=data && !data.access ? stamp.date+" kl. "+stamp.time : null;
+    box.inert=false;
+    box.style.opacity="";
+    this.shadowRoot.querySelector("[role=alert]").textContent=this.note;
     const sensor = this.h.states?.[this.data.wattmate?.price_entity];
     const key = JSON.stringify([stamp.day,data?.today,data?.week,data?.access,data?.count,
       data?.saved,data?.currency,sensor?.state,sensor?.attributes?.unit_of_measurement,!!data]);
@@ -208,13 +243,20 @@ class HomeMatePanel extends HTMLElement {
     return el;
   }
 
-  demo() {
+  async demo() {
     this.view="demo";
     ++this.seq;
     this.child=null;
     this.scrollTop=0;
     this.shadowRoot.innerHTML=`<style>${styles}${dashboardStyles}${personalStyles}</style>`;
-    startDemo(this.shadowRoot,catalog,()=>{
+    const token=this.seq;
+    const module=await import("./demo.js").catch(()=>null);
+    if (token!==this.seq || this.view!=="demo") return;
+    if (!module) {
+      this.note="Demoen kunne ikke hentes. Kontrollér forbindelsen og prøv igen.";
+      return this.show("home");
+    }
+    module.startDemo(this.shadowRoot,catalog,()=>{
       this.view="home";
       this.shadowRoot.textContent="Henter dit hjem…";
       this.data=null;
@@ -226,6 +268,7 @@ class HomeMatePanel extends HTMLElement {
     const root = this.shadowRoot;
     const admin = this.h.user.is_admin;
     if (view === "manage" && !admin) view = "home";
+    this.lastOK=null;
     this.view = view;
     this.child = null;
     this.scrollTop = 0;
@@ -263,7 +306,8 @@ class HomeMatePanel extends HTMLElement {
     if (view === "personal") return personalize(this,main,active);
     const manage = view === "manage";
     if (manage) {
-      main.innerHTML = `<h1>Moduler</h1><p>Ændringer gælder hele hjemmet. Du kan slå et modul fra uden at slette dets data.</p>
+      const problems=Object.values(this.data).filter(d=>d.entries.some(e=>!e.disabled && e.state!=="loaded")).length;
+      main.innerHTML = `<h1>Moduler</h1><strong role="status">${active.length} i brug · ${problems ? problems+" kræver eftersyn" : "Ingen registrerede opstartsfejl"}</strong><p>Ændringer gælder hele hjemmet. Du kan slå et modul fra uden at slette dets data.</p>
         <details class="guide"><summary>Sådan tilføjer du et modul</summary><ol>
           <li>Tryk på Installér, vælg Konfigurer ved HomeMate og sæt flueben ved de moduler, du ønsker.</li>
           <li>Genstart Home Assistant, når du har installeret nye moduler.</li>
@@ -343,6 +387,12 @@ class HomeMatePanel extends HTMLElement {
     for (const [index,entry] of data.entries.entries()) {
       const suffix = data.entries.length > 1 ? " ("+(index+1)+")" : "";
       if (entry.disabled && entry.disabled !== "user" || !entry.disabled && entry.state !== "loaded") {
+        status.textContent=entry.disabled ? "Deaktiveret af Home Assistant" : ({
+          setup_retry:"Venter på forbindelse. Home Assistant prøver igen.",
+          setup_error:"Kunne ikke starte. Tjek opsætning og log.",
+          migration_error:"Opgradering mislykkedes. Tjek backup og log.",
+          setup_in_progress:"Starter …"
+        }[entry.state] || "Ikke startet. Kontrollér opsætningen.");
         this.action(row,"Tjek opsætning"+suffix,"/config/integrations/integration/"+id);
       }
       if (!entry.disabled || entry.disabled === "user") {
@@ -362,7 +412,7 @@ class HomeMatePanel extends HTMLElement {
       if (id !== "menumate") this.action(container,"Åbn separat","/"+id);
       else this.action(container,"Genindlæs",()=>location.reload());
     }
-    customElements.whenDefined(tag).then(() => {
+    timed(customElements.whenDefined(tag)).then(() => {
       if (!container.isConnected) return;
       const element = document.createElement(tag);
       if (tag.endsWith("-card")) element.setConfig({type:"custom:"+tag});

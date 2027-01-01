@@ -23,6 +23,12 @@ async def main():
     await bootstrap.async_from_config_dict({"homeassistant":{"latitude":55,"longitude":12,"time_zone":"Europe/Copenhagen","elevation":1,"unit_system":"metric"}}, hass)
     try:
         from custom_components.homemate import MODULES
+        if phase == "restart":
+            options = hass.config_entries.options
+            entry = hass.config_entries.async_entries("homemate")[0]
+            form = await options.async_init(entry.entry_id)
+            assert form["type"] == FlowResultType.FORM
+            assert len(hass.config_entries.async_entries("homemate")) == 1
         if phase == "install":
             flow = await hass.config_entries.flow.async_init("homemate", context={"source":"user"})
             result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"modules":list(MODULES[:-1])})

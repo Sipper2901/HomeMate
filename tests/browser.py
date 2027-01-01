@@ -1,4 +1,5 @@
 """Indlæs de rigtige modulkomponenter med en lokal testforbindelse."""
+import shutil
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -24,7 +25,7 @@ def respond(route):
 
 
 with sync_playwright() as runtime:
-    browser = runtime.chromium.launch(executable_path="/usr/bin/chromium")
+    browser = runtime.chromium.launch(executable_path=shutil.which("chromium") if Path("/usr/bin/chromium").is_file() else shutil.which("google-chrome"))
     page = browser.new_page()
     page.set_default_timeout(4000)
     errors = []
@@ -114,7 +115,14 @@ with sync_playwright() as runtime:
     click("Tilpas forsiden")
     page.get_by_label("BarMate",exact=True).uncheck()
     page.locator(".option").filter(has_text="WattMate").get_by_role("button").click()
+    page.get_by_label("Behold seneste",exact=False).check()
     click("Gem")
+    page.locator(".urgent").wait_for()
+    page.evaluate("""async ()=>{api.callWS=async()=>{throw Error()};await host.refresh()}""")
+    assert "Ikke opdateret" in page.locator("[role=alert]").inner_text()
+    assert page.locator(".overview").evaluate("e=>e.inert")
+    page.evaluate("async ()=>{api.callWS=live;await host.refresh()}")
+    assert not page.locator(".overview").evaluate("e=>e.inert")
     assert page.locator(".tile").count()==6
     assert "WattMate" in page.locator(".tile").first.inner_text()
     click("Tilpas forsiden")

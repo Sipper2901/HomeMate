@@ -34,6 +34,11 @@ class Installation(unittest.TestCase):
         self.assertEqual(inspect_module("fixmate", self.root), "update")
         install(["fixmate"], {"fixmate":"update"}, self.root)
         self.assertEqual((self.dest / "new").read_text(), "ny")
+        self.assertIn("fixmate", package["restorable"](self.root))
+        install([], {"fixmate":"current"}, self.root, ["fixmate"])
+        self.assertFalse((self.dest / "new").exists())
+        install([], {"fixmate":"update"}, self.root, ["fixmate"])
+        self.assertEqual((self.dest / "new").read_text(), "ny")
         (self.dest / "new").write_text("min")
         self.assertEqual(inspect_module("fixmate", self.root), "changed")
         with self.assertRaises(ValueError):

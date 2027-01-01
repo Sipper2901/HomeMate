@@ -1,4 +1,5 @@
 """Modulvalg ved installation og senere ændringer."""
+from functools import partial
 import logging
 import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, OptionsFlow
@@ -6,7 +7,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from . import refresh_packages
-from .install import choices, install
+from .install import choices, install, restorable
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -16,11 +17,12 @@ class ModuleForm:
         errors = {}
         if user_input is not None:
             selected = user_input.get("modules", [])
+            restore = user_input.get("restore", [])
             try:
-                if selected:
-                    await self.hass.async_add_executor_job(install, selected, self.states)
+                if selected or restore:
+                    await self.hass.async_add_executor_job(partial(install, selected, self.states, restore=restore))
                     await refresh_packages(self.hass)
-                    for domain in selected:
+                    for domain in [*selected, *restore]:
                         self.hass.data["homemate_packages"][domain] = "restart"
             except (OSError, ValueError, KeyError):
                 _LOGGER.exception("Kunne ikke installere moduler")
@@ -36,6 +38,13 @@ class ModuleForm:
             for name, state in self.states.items() if state in ("new", "update")
         ]
         schema = {}
+        backups = await self.hass.async_add_executor_job(restorable)
+        if backups:
+            schema[vol.Optional("restore", default=[])] = selector.SelectSelector(
+                selector.SelectSelectorConfig(options=[
+                    {"value": name, "label": name[:-4].capitalize() + "Mate"} for name in backups
+                ], multiple=True, mode=selector.SelectSelectorMode.LIST)
+            )
         if options:
             schema[vol.Optional("modules", default=[])] = selector.SelectSelector(
                 selector.SelectSelectorConfig(options=options, multiple=True,

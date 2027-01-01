@@ -3,14 +3,15 @@
     "step": {
       "user": {
         "title": "Vælg moduler",
-        "description": "Vælg de moduler, du vil installere eller opdatere. Eksisterende installationer bevares. Er listen tom, er der ingen nye moduler. Efter filændringer skal du genstarte Home Assistant og åbne HomeMate → Moduler for at færdiggøre opsætningen.",
+        "description": "Vælg installation, opdatering eller gendannelse. Vælg kun én handling pr. modul. Gendannelse ændrer kun modulfiler. Genstart Home Assistant efter ændringer. Åbn derefter HomeMate → Moduler.",
         "data": {
-          "modules": "Installér eller opdater"
+          "modules": "Installér eller opdater",
+          "restore": "Gendan tidligere modulfiler (behold data)"
         }
       }
     },
     "error": {
-      "install_failed": "Installationen mislykkedes. Tjek skriveadgang, ledig plads og loggen."
+      "install_failed": "Vælg kun én handling pr. modul. Tjek også skriveadgang, ledig plads og loggen."
     },
     "abort": {
       "single_instance_allowed": "HomeMate er allerede installeret."
@@ -20,14 +21,15 @@
     "step": {
       "init": {
         "title": "Vælg moduler",
-        "description": "Vælg de moduler, du vil installere eller opdatere. Eksisterende installationer bevares. Er listen tom, er der ingen nye moduler. Efter filændringer skal du genstarte Home Assistant og åbne HomeMate → Moduler for at færdiggøre opsætningen.",
+        "description": "Vælg installation, opdatering eller gendannelse. Vælg kun én handling pr. modul. Gendannelse ændrer kun modulfiler. Genstart Home Assistant efter ændringer. Åbn derefter HomeMate → Moduler.",
         "data": {
-          "modules": "Installér eller opdater"
+          "modules": "Installér eller opdater",
+          "restore": "Gendan tidligere modulfiler (behold data)"
         }
       }
     },
     "error": {
-      "install_failed": "Installationen mislykkedes. Tjek skriveadgang, ledig plads og loggen."
+      "install_failed": "Vælg kun én handling pr. modul. Tjek også skriveadgang, ledig plads og loggen."
     }
   }
 }

@@ -2,11 +2,11 @@
 
 # HomeMate
 
-**0.2.0b3 · Dansk betaversion til Home Assistant 2026.2 eller nyere**
+**0.2.0b4 · Dansk betaversion til Home Assistant 2026.2 eller nyere**
 
 ## Prøv først
 
-**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b3/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
+**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b4/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
 
 Start med at vælge **MenuMate → Byt ret**. Tryk på **Demohjem** for at se den nye aftensmad. Du kan også markere en pakke som hentet, skifte et filter, blande en alkoholfri drink, gennemføre et prøveprint, slukke lyset i fire rum og sammenligne prisen på en vask nu og kl. 22.
 
@@ -32,12 +32,22 @@ Tryk på **paletten** i toppen af HomeMate. På forsiden tilpasser du HomeMate. 
 
 Vælg en farve eller brug farvevælgeren. Skift mellem klassisk, blød, enkel, glas og farverig stil. Du kan vælge lys, mørk eller sort baggrund, ændre tekststørrelse, øge kontrasten og reducere bevægelse. Valgene gemmes på din Home Assistant-konto. Modulernes egne visninger kan have forskellige muligheder. **Nulstil** gælder det valgte område.
 
+## Hvis noget driller
+
+**Moduler** viser, hvilke integrationer der er startet, og hvilke der kræver eftersyn. Status gælder opstart, ikke forbindelsen til hvert apparat. Ved manglende svar forsøger HomeMate igen. Demoen indlæses først, når du åbner den.
+
+Under **Tilpas forsiden** kan du vælge **Behold seneste overblik ved forbindelsesfejl**. Den åbne dagsoversigt bliver stående med tidspunkt og deaktiverede knapper, indtil forbindelsen virker igen. Brug kun dette på en privat skærm. Visningen gemmes ikke efter genindlæsning. HomeMate kan ikke starte uden forbindelse.
+
+Når du opdaterer en HomeMate-administreret modulmappe, gemmes den tidligere kode i `custom_components/.homemate-backup`. For at rulle modulopdateringen tilbage, vælg **HomeMate → Konfigurer → Gendan tidligere modulfiler** og genstart Home Assistant. Vælg kun én handling for samme modul. Der opbevares én tidligere kopi pr. modul. Gendannelse udskifter også denne kopi, så du kan skifte tilbage. Filer med lokale ændringer erstattes ikke.
+
+Tag altid en fuld Home Assistant-backup før opdatering. Modulkopien omfatter hverken HomeMate-kernen, konfiguration eller brugerdata. Hvis en ny version har ændret dataformat, kan en fuld gendannelse være nødvendig.
+
 ## Installation med HACS
 
 Tag en fuld sikkerhedskopi først. Brug en testinstallation til betaen.
 
 1. Åbn HACS → ⋮ → Brugerdefinerede repositories. Tilføj `https://github.com/Sipper2901/HomeMate` som **Integration**.
-2. Find HomeMate, vælg download, og slå visning af betaversioner til. Vælg **0.2.0b3**. Genstart Home Assistant.
+2. Find HomeMate, vælg download, og slå visning af betaversioner til. Vælg **0.2.0b4**. Genstart Home Assistant.
 3. Åbn **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. Vælg de moduler, du ønsker. Selvstændige installationer genbruges og udelades fra listen.
 4. Genstart Home Assistant igen, hvis du har valgt nye moduler. Home Assistant finder de nye integrationsmapper under opstart.
 5. Åbn **HomeMate → Moduler → Sæt op** ved hvert nyt modul. Følg dets guide. Hvis genvejen åbner integrationslisten, vælg **Tilføj integration** og søg på modulnavnet.
@@ -45,7 +55,7 @@ Tag en fuld sikkerhedskopi først. Brug en testinstallation til betaen.
 
 HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mappe i `/config/custom_components`. Modulerne bruger deres oprindelige integrationsnavne, så Home Assistant kan genkende eksisterende opsætning, sensorer og data. Der kræves skriveadgang til mappen.
 
-**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b3/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
+**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b4/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
 
 ## Moduler
 
@@ -72,7 +82,7 @@ Modulernes egne vejledninger beskriver også selvstændig installation. Spring d
 
 Kun administratorer kan styre moduler. Dagsoversigten følger fællesmenuens adgangsvalg, herunder *Kun antal*. Elprisen kræver læseadgang til sensoren. Genveje til de aktive moduler har modulernes egne rettigheder. Brug en konto med passende rettigheder på delte skærme.
 
-Beta 3 er testet med en udpakket HACS-pakke i Home Assistant 2026.2.0. Browserprøverne bruger de rigtige modulkomponenter med simulerede svar ved 320, 390, 768, 1024 og 1366 pixels. Installation gennem selve HACS, fysisk iPad og opgradering i et eksisterende hjem mangler praktisk afprøvning.
+Beta 4 er testet med en udpakket HACS-pakke i Home Assistant 2026.2.0. Browserprøverne bruger de rigtige modulkomponenter med simulerede svar ved 320, 390, 768, 1024 og 1366 pixels. Installation gennem selve HACS, fysisk iPad og opgradering i et eksisterende hjem mangler praktisk afprøvning.
 
 ## Udvikling
 
@@ -86,4 +96,4 @@ Kør fra projektets rod.
 
 SOURCES angiver de oprindelige revisioner. Hvert modul beholder sin licens.
 
-Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.2.0b3` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.
+Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.2.0b4` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.

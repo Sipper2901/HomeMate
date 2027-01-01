@@ -43,7 +43,7 @@ export function personalize(host,main,active) {
       const label=document.createElement("label");
       const check=document.createElement("input");
       check.type="checkbox";
-      check.checked=draft[key]!==false;
+      check.checked=key==="offline"?draft[key]===true:draft[key]!==false;
       check.onchange=()=>draft[key]=check.checked;
       label.append(check,title);
       row.append(label);
@@ -51,6 +51,8 @@ export function personalize(host,main,active) {
       return row;
     }
     option("overview","Dagens overblik");
+    option("offline","Behold seneste overblik ved forbindelsesfejl");
+    list.insertAdjacentHTML("beforeend","<p>Kun på en privat skærm. Oplysninger kan stadig ses, hvis forbindelsen afbrydes. De gemmes ikke på disken.</p>");
     option("summary","Mad, elpris og besparelser");
     option("descriptions","Forklaring under appnavne");
     if (active.length) list.insertAdjacentHTML("beforeend","<h2>Genveje</h2>");
