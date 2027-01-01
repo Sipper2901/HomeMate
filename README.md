@@ -28,6 +28,12 @@ Tryk på **Travle dage** og vælg dato. **Travl** og **Rolig** tilsidesætter re
 
 Under **Kalendere** vælger du hvilke synlige kalendere der skal tælle. Vælg antal aftaler, antal timer eller ord som `nattevagt, kursus`. En enkelt opfyldt regel er nok. Tomme felter eller 0 slår reglen fra. Overlappende tidsrum tælles kun én gang. Heldagsaftaler kan tælle med i antal og ord. Titler kan matches lokalt, selv om de er skjult på forsiden, hvis de leveres af kalenderen. Tryk på dagen for at se forklaringen.
 
+## Familieprofiler i udviklingsgrenen
+
+Under **Hjem → Familie** kan en administrator vælge en aktiv Home Assistant-konto, skrive et profilnavn og vælge **Gem profil**. Vælg kontoen igen for at omdøbe eller fjerne profilen. **Fjern profil** bevarer kontoen.
+
+Kun administratorer og familiemedlemmer kan se listen over profilnavne. Brugere uden administratorrettigheder får ingen kontonavne eller konto-id’er fra familieoversigten. Profilerne ændrer ikke adgangen til enheder, kalendere eller personlige poster. Vælg **Opdater profiler** for at hente ændringer fra andre enheder.
+
 ## Personlige moduler og forslag
 
 Under **Hjem → Personlige moduler** kan du slå tre indbyggede moduler til. De kræver ingen ekstra installation. Poster gemmes pr. bruger i Home Assistant. Modulvalg, kalendernavne, regler og guiden gemmes i browseren. Du kan skjule et modul uden at slette posterne.

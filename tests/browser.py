@@ -161,7 +161,24 @@ with sync_playwright() as runtime:
     click("Gendan standard")
     click("Gem")
     assert page.evaluate("savedLayout.fixmate===false && !host.prefs.syncLayout")
-    print("Demo, synkronisering og personlige valg OK")
+    page.evaluate("""() => {
+      let name="";
+      api.callWS=async m=>{
+        if(m.type!=="homemate/family") return live(m);
+        if(m.change) name=m.change.name;
+        return {accounts:[{id:"1",label:"Konto",name}],members:name?[{name,me:true}]:[]};
+      };
+    }""")
+    click("Familie")
+    page.get_by_label("Profilnavn").fill("Liv <test>")
+    click("Gem profil")
+    page.get_by_text("Liv <test> (dig)",exact=True).wait_for()
+    page.once("dialog",lambda dialog:dialog.accept())
+    click("Fjern profil")
+    page.get_by_text("Ingen synlige familieprofiler",exact=False).wait_for()
+    page.evaluate("()=>{api.callWS=live;}")
+    click("Til forsiden")
+    print("Demo, familie, synkronisering og personlige valg OK")
     page.evaluate("""() => {
       api.states={
        "light.room":{attributes:{friendly_name:"Loftslys"},state:"on"},

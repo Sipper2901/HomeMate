@@ -1,3 +1,4 @@
+import {familyPage} from "./family.js";
 import {appointment, calendarSettings, calendarStyle, calendars, daysPage, el, schedule} from "./calendar.js";
 import {bookChoices, guide, hints, suggestionSettings} from "./guide.js";
 import {books,openBook,personalAgenda} from "./books.js";
@@ -142,7 +143,7 @@ class HomeMatePanel extends HTMLElement {
 
   async refresh() {
     if (!this.h || this.busy || this.view==="demo" || document.hidden) return;
-    if (this.data && (["guide","calendars","days","appointment","personal","extras"].includes(this.view) || books[this.view])) return;
+    if (this.data && (["family","guide","calendars","days","appointment","personal","extras"].includes(this.view) || books[this.view])) return;
     const seq = ++this.seq;
     try {
       const data = await timed(this.h.callWS({type:"homemate/modules"}));
@@ -366,8 +367,9 @@ class HomeMatePanel extends HTMLElement {
     }
     root.querySelector("[role=alert]").textContent = this.note;
     const main = root.querySelector("main");
-    if(["guide","calendars","days","appointment","extras"].includes(view) || books[view]){
+    if(["family","guide","calendars","days","appointment","extras"].includes(view) || books[view]){
       main.className="wizard";
+      if(view==="family")return familyPage(this,main);
       if(view==="guide")return guide(this,main);
       if(view==="days")return daysPage(this,main);
       if(view==="appointment")return appointment(this,main);
@@ -424,6 +426,7 @@ class HomeMatePanel extends HTMLElement {
       }
       this.action(quick,"Travle dage",()=>this.show("days"),"secondary");
       this.action(quick,"Personlige moduler",()=>this.show("extras"),"secondary");
+      this.action(quick,"Familie",()=>this.show("family"),"secondary");
       this.action(quick,"Prøv demo",()=>this.demo(),active.length?"secondary":"");
       const ready=active.length || Object.values(calendars(this.prefs)).some(c=>c.visible) || this.prefs.busy;
       if(ready) this.action(quick,"Tilpas forsiden",()=>this.show("personal"),"secondary");
