@@ -153,6 +153,15 @@ Gem personlige favoritter, eller vælg **Foreslå til filmaften**. Under **Famil
 
 Som standard kræver Seerr adgang til ServerMate. Aktiverer du deling under Seerr, kan **alle** profiler under Familie søge, stemme og anmode med den fælles nøgles rettigheder. Det gælder også børn. En administrativ nøgle kan omgå Seerrs normale godkendelseskø. Brug kun deling, hvis disse rettigheder passer til hele familien.
 
+### MusicMate · lokal udvikling
+
+Vælg **MusicMate** på forsiden eller **Film og musik → Spotify**. Vælg først en afspiller, derefter en aktiv lydudgang, hvis afspilleren tilbyder flere. Valget huskes lokalt. Brug Spotify Premium med Spotify Connect eller tilføj en Music Assistant-afspiller for at bruge dens tilsluttede tjenester og højttalere.
+
+- Søgning vises på afspillere med søgeunderstøttelse. Ellers kan du filtrere en åben biblioteksside eller indsætte et Spotify-link.
+- Gem favoritter og navngivne lister på Home Assistant-kontoen pr. afspiller. De ændrer ikke dine playlister hos udbyderen. Vælg samme afspiller som resten af familien for at sende sangønsker til dens kø.
+- Gruppering kræver kompatible afspillere. Music Assistant kan tilbyde køvisning og flytning. De viste knapper følger integrationens funktioner.
+- Sovetimeren sætter afspilning på pause eller stopper den. Vækning genoptager køen én gang ved næste valgte lokale klokkeslæt. Lad afspilleren være tændt, og indstil lydstyrken først. Timere kører i Home Assistant med din adgang. Hver konto har én sovetimer og én vækning pr. afspiller. Mistede tidspunkter over ét minut springes over.
+
 ### Spotify
 
 1. Tilføj Spotify i Home Assistant, og forbind din konto. Afspilningsstyring kræver normalt Spotify Premium.

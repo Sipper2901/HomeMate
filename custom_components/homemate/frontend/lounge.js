@@ -121,7 +121,7 @@ export function lounge(host,main,active,spaces={}){
   const results=el(main,"div","","actions");
   host.action(main,"Milos værelse",()=>host.show("room"),"secondary");
   const pages={moments:"Nedtællinger, roulette og Wrapped",home:"Hjem",family:"Familie",board:"Familietavle · chat, opslag, afstemninger og Wrapped",
-    calendars:"Kalendere",days:"Travle dage",appointment:"Ny aftale",movies:"Film og serier",music:"Spotify",
+    calendars:"Kalendere",days:"Travle dage",appointment:"Ny aftale",movies:"Film og serier",music:"MusicMate · Spotify, musik, radio og højttalere",
     consoles:"Konsoller",inbox:"NotifyMate",extras:"Personlige moduler",guide:"Kom i gang"};
   for(const [key,[name,desc]] of Object.entries(spaces))pages[key]=name+" · "+desc;
   if(host.can("servers"))pages.servers="ServerMate · serverrack";

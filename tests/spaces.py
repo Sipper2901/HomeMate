@@ -74,6 +74,55 @@ with sync_playwright() as runtime:
     view("discover")
     page.get_by_role("button", name="MoneyMate").click()
     assert page.locator("main h1").inner_text() == "MoneyMate"
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel");
+      const states={},entities={};
+      for(const [id,title] of [["a","Stue"],["b","Køkken"]]){
+        const entity_id="media_player."+id;
+        states[entity_id]={entity_id,state:"playing",attributes:{friendly_name:title,
+          media_title:"Test",media_duration:120,media_position:8,supported_features:4194304+2097152+524288+16384+512+7}};
+        entities[entity_id]={platform:"music_assistant",config_entry_id:"ma"};
+      }
+      window.calls=[];
+      Object.assign(host.h,{entities,states,services:{music_assistant:{get_queue:{},transfer_queue:{}}},
+        callService:async(...a)=>calls.push(a),
+        callWS:async m=>{
+          if(m.type==="media_player/search_media")return {result:[{title:m.search_query,can_play:true,
+            media_content_type:"track",media_content_id:"test://track/1"}]};
+          if(m.type==="call_service")return {response:{"media_player.a":{queue_items:[{name:"I køen"}]}}};
+          if(m.type==="homemate/music_timer"){window.lastTimer=m;return [];}
+          if(m.type==="frontend/set_user_data")window.favorites=m.value;
+          return {};
+        }});
+      host.show("music");
+    }""")
+    page.get_by_label("Søg i musiktjenester").fill("Testmusik")
+    click("Søg")
+    click("Føj til kø")
+    assert page.evaluate("calls.at(-1)[2].enqueue") == "add"
+    click("Gem favorit")
+    page.once("dialog", lambda d: d.accept("Morgen"))
+    page.get_by_role("button", name="Føj til liste",exact=True).first.click()
+    assert page.evaluate("favorites[1].list")=="Morgen"
+    page.get_by_label("Spotify-link eller URI").fill("spotify:track:"+"b"*22)
+    click("Sæt link i kø")
+    assert page.evaluate("calls.at(-1)[2].enqueue")=="add"
+    assert page.evaluate("favorites[0].title") == "Testmusik"
+    page.get_by_text("Fælles kø og sangønsker",exact=True).click()
+    click("Hent kø")
+    page.get_by_text("I køen",exact=True).wait_for()
+    page.get_by_text("Sovetimer og vækkeur",exact=True).click()
+    click("Start sovetimer")
+    assert page.evaluate("lastTimer.schedule.action") == "pause"
+    page.get_by_text("Flere rum og flytning",exact=True).click()
+    page.get_by_role("checkbox",name="Køkken").check()
+    click("Tilføj til gruppe")
+    assert page.evaluate("calls.at(-1)[2].group_members") == ["media_player.b"]
+    assert page.evaluate("document.querySelector('homemate-panel').scrollWidth<=innerWidth")
+    click("Flyt køen")
+    assert page.evaluate("calls.at(-1)[2].source_player") == "media_player.a"
+    assert page.get_by_label("Musikafspiller").input_value()=="media_player.b"
+    print("MusicMate søgning, favorit, kø, timer, gruppe og flytning OK")
     assert not errors, errors
     print("Milo, SmartHomeMate og WallMate OK")
     browser.close()

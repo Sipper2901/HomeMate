@@ -6,6 +6,11 @@
 - [x] CleanMate, CarMate, GardenMate, TravelMate, InventoryMate, BirthdayMate, FunMate, MemoryMate og EnergyMate
 - [x] Demo, widgets, søgning, beskeder, statistik og dansk vejledning
 
+## MusicMate · lokal udvikling
+- [x] Musikdashboard, lydudgange, bibliotek, favoritter, kø, grupper og timere.
+- [x] Automatiske tests af funktioner, rettigheder og kompatibilitet.
+- [ ] Afprøv på fysiske højttalere efter godkendelse.
+
 ## Frem mod 1.0.0
 - [ ] Indsaml erfaringer fra 0.9.0 og ret rapporterede fejl.
 - [ ] Efterprøv rigtige enheder, push og den ældste understøttede Home Assistant-version.

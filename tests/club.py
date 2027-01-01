@@ -131,6 +131,39 @@ class Club(unittest.TestCase):
             self.act("remove", "other", id=key)
 
 
+class Music(unittest.IsolatedAsyncioTestCase):
+    async def test_timers(self):
+        from inspect import unwrap
+        from types import SimpleNamespace as Obj
+        from unittest.mock import AsyncMock, Mock
+        from datetime import timedelta
+        from custom_components.homemate import music
+
+        now = music.dt.utcnow()
+        user = Obj(id="a", is_active=True, system_generated=False, permissions=Mock())
+        user.permissions.check_entity.return_value = True
+        hass = Obj(data={}, states=Mock(), auth=Obj(async_get_user=AsyncMock(return_value=user)),
+                   services=Obj(async_call=AsyncMock()))
+        hass.states.get.return_value = Obj(state="playing", attributes={"supported_features": 16385})
+        engine = hass.data[music.KEY] = music.Timers(hass, AsyncMock(), [])
+        conn = Obj(user=user, send_result=Mock(), send_error=Mock())
+        command = unwrap(music.timers)
+        plan = dict(entity="media_player.a", at=int(now.timestamp())+20, action="wake")
+        await command(hass, conn, dict(id=1, schedule=plan))
+        await command(hass, conn, dict(id=2, schedule=plan))
+        self.assertEqual(len(engine.rows), 1)
+        await engine.tick(now + timedelta(seconds=22))
+        self.assertEqual(hass.services.async_call.await_args.args[1], "media_play")
+        self.assertEqual(hass.services.async_call.await_args.kwargs["context"].user_id, "a")
+        await command(hass, conn, dict(id=3, schedule={**plan,"action":"pause"}))
+        user.permissions.check_entity.return_value = False
+        await engine.tick(now + timedelta(seconds=23))
+        hass.services.async_call.assert_awaited_once()
+        await command(hass, conn, dict(id=4, schedule=plan))
+        conn.send_error.assert_called_once()
+        self.assertFalse(engine.rows)
+
+
 class Notifications(unittest.IsolatedAsyncioTestCase):
     async def test_family_push(self):
         from types import SimpleNamespace

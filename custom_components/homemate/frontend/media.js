@@ -1,3 +1,4 @@
+import {musicPage} from "./music.js";
 import {inboxPage,consoleHistory,gameList,scenePicker,serverSensors,collection} from "./hub-ui.js";
 import {el, input, choose} from "./calendar.js";
 
@@ -31,14 +32,15 @@ export function mediaPage(host,main,view){
     const b=host.action(nav,title,()=>host.show(id),view===id?"":"secondary");
     b.setAttribute("aria-pressed",view===id);
   }
-  el(main,"h1",({movies:"MediaMate",music:"Spotify",consoles:"GameMate",servers:"ServerMate",inbox:"NotifyMate"})[view]);
+  el(main,"h1",({movies:"MediaMate",music:"MusicMate",consoles:"GameMate",servers:"ServerMate",inbox:"NotifyMate"})[view]);
   const status=el(main,"p");
   status.setAttribute("role","status");
   const area=el(main,"div");
   if(view==="inbox")return inboxPage(host,area,status);
   if(view==="servers"&&host.can("servers")) return servers(host,area,status);
   if(view==="movies") return movies(host,area,status);
-  if(view==="music"||view==="consoles") return devices(host,area,status,view==="music");
+  if(view==="music")return musicPage(host,area,status);
+  if(view==="consoles")return devices(host,area,status);
 }
 
 function servers(host,area,status){
@@ -240,35 +242,15 @@ function movies(host,area,status){
   load("recent");
 }
 
-function spotifyUri(value){
-  const match=value.trim().match(/^(?:spotify:|https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?)(album|artist|playlist|track|episode|show)[:/]([A-Za-z0-9]{22})(?:\?.*)?$/);
-  return match?"spotify:"+match[1]+":"+match[2]:"";
-}
-
-function devices(host,area,status,music){
+function devices(host,area,status){
   const isPS5=x=>/playstation[ _-]*5|ps5/i.test(platform(host.h,x));
   const consolePattern=/steam_online|playstation|xbox|\bps[345n]\b|(?:^|[._ ])ps[345n](?:[._ ]|$)/i;
-  const options=players(host.h).filter(s=>music?
-    /spotify|music_assistant|music assistant/i.test(platform(host.h,s)):consolePattern.test(platform(host.h,s)));
-  const all=players(host.h);
-  el(area,"p",music?"Vælg din Spotify-konto i Home Assistant og derefter en aktiv Spotify Connect-enhed. En Music Assistant-afspiller med Spotify kan også bruges.":"Status og betjening kommer fra Home Assistant. Knapper vises kun for funktioner, som afspilleren understøtter.");
-  const device=choose(area,music?"Musikafspiller":"Konsol",[["","Vælg enhed"],...all.map(s=>[s.entity_id,label(s)])],options[0]?.entity_id||"");
-  if(!options.length)el(area,"p",music?"Ingen Spotify-afspiller fundet automatisk. Tilføj Spotify i Home Assistant, eller vælg en kompatibel afspiller ovenfor.":"Ingen konsolafspiller fundet automatisk. Brug Home Assistants Xbox- eller PlayStation-integration eller vælg enheden ovenfor.");
-  if(!music){gameList(host,area);consoleHistory(host,area,device);}
+  const all=players(host.h),first=all.find(s=>consolePattern.test(platform(host.h,s)));
+  el(area,"p","Status og betjening kommer fra Home Assistant.");
+  const device=choose(area,"Konsol",[["","Vælg enhed"],...all.map(s=>[s.entity_id,label(s)])],first?.entity_id||"");
+  if(!first)el(area,"p","Ingen konsol fundet automatisk. Vælg enheden ovenfor.");
+  gameList(host,area);consoleHistory(host,area,device);
   const live=el(area,"div");
-  const play=music?el(area,"form","","group"):null;
-  let uri,submit;
-  if(music){
-    uri=input(play,"Spotify-link eller URI","text","",{placeholder:"https://open.spotify.com/playlist/…",maxLength:500,required:true});
-    submit=el(play,"button","Afspil på valgt enhed");
-    submit.type="submit";
-    play.onsubmit=e=>{
-      e.preventDefault();
-      const id=spotifyUri(uri.value);
-      if(!id){status.textContent="Brug et gyldigt Spotify-link eller en Spotify-URI.";return;}
-      send("play_media",{media_content_type:id.split(":")[1],media_content_id:id});
-    };
-  }
   const library=el(area,"div");
   let browsing=0;
   async function browse(stack=[]){
@@ -306,9 +288,9 @@ function devices(host,area,status,music){
   function refresh(){
     if(!area.isConnected)return;
     const s=host.h.states[device.value];
-    const info=music?[]:Object.values(host.h.states).filter(x=>/^(binary_sensor|sensor)\./.test(x.entity_id)&&consolePattern.test(platform(host.h,x)));
-    const remotes=music?[]:Object.values(host.h.states).filter(x=>x.entity_id.startsWith("remote.") && /xbox/i.test(platform(host.h,x)));
-    const buttons=music?[]:Object.values(host.h.states).filter(x=>x.entity_id.startsWith("button.")&&isPS5(x)&&x.state!=="unavailable"&&
+    const info=Object.values(host.h.states).filter(x=>/^(binary_sensor|sensor)\./.test(x.entity_id)&&consolePattern.test(platform(host.h,x)));
+    const remotes=Object.values(host.h.states).filter(x=>x.entity_id.startsWith("remote.") && /xbox/i.test(platform(host.h,x)));
+    const buttons=Object.values(host.h.states).filter(x=>x.entity_id.startsWith("button.")&&isPS5(x)&&x.state!=="unavailable"&&
       /(?:^|[ _.-])(wake|wake_up|rest|rest_mode|standby|væk|hviletilstand|power_on|turn_on|tænd)(?:$|[ _.-])/i.test(platform(host.h,x)));
     const key=JSON.stringify([buttons.map(label),remotes.map(r=>[r.entity_id,r.state]),device.value,s?.state,s?.attributes,info.map(x=>[x.entity_id,x.state,x.attributes.game])]);
     if(key===previous)return;
@@ -318,7 +300,7 @@ function devices(host,area,status,music){
       earned_trophies_platinum:"Platin",earned_trophies_gold:"Guld",earned_trophies_silver:"Sølv",
       earned_trophies_bronze:"Bronze",last_online:"Senest online",now_playing:"Spiller nu",
       online_status:"PSN-status",online_id:"Spiller"};
-    if(!music && (buttons.length || (s && isPS5(s)) || info.some(isPS5))){
+    if((buttons.length || (s && isPS5(s)) || info.some(isPS5))){
       const ps5=el(sensors,"div","","group console");
       ps5.style.gridColumn="1 / -1";
       el(ps5,"strong","PlayStation 5");
@@ -362,7 +344,6 @@ function devices(host,area,status,music){
         host.action(buttons,text,()=>send("send_command",{command:[command]},"remote",r.entity_id),"secondary");
       }
     }
-    if(play)play.hidden=true;
     if(!s)return;
     const a=s.attributes,f=a.supported_features||0;
     const box=el(live,"div","","group");
@@ -371,7 +352,7 @@ function devices(host,area,status,music){
     el(box,"span",[a.media_artist,a.media_album_name,a.source,psn?({playing:"Spiller nu",on:"Online",off:"Ingen aktiv session"})[s.state]||s.state:({playing:"Afspiller",paused:"Pause",idle:"Klar",off:"Slukket",on:"Tændt",unavailable:"Utilgængelig"})[s.state]||s.state].filter(Boolean).join(" · "));
     if(["unavailable","unknown"].includes(s.state))return;
     if((f&2048)&&a.source_list?.length){
-      const source=choose(box,music?"Lydudgang":"Spil eller kilde",[["","Vælg"],...a.source_list.map(n=>[n,n])],a.source||"");
+      const source=choose(box,"Spil eller kilde",[["","Vælg"],...a.source_list.map(n=>[n,n])],a.source||"");
       source.onchange=()=>{if(source.value)send("select_source",{source:source.value});};
     }
     const bar=el(box,"div","","actions");
@@ -386,21 +367,19 @@ function devices(host,area,status,music){
       if(s.state==="playing")button(1,"Pause","media_pause");
       else button(16384,"Afspil","media_play");
       button(32,"Næste","media_next_track");
-      if(!music)button(256,"Sluk","turn_off");
+      button(256,"Sluk","turn_off");
       if((f&4)&&typeof a.volume_level==="number"){
         const volume=input(box,"Lydstyrke","range",Math.round(100*a.volume_level),{min:0,max:100,step:1});
         volume.onchange=()=>send("volume_set",{volume_level:Number(volume.value)/100});
       }
     }
-    if(play)play.hidden=!(f&512);
-    if(f&131072)host.action(box,music?"Åbn musikbibliotek":"Vis spil og apps",()=>browse(),"secondary");
-    if(!music && host.h.services?.ps4?.send_command && /ps4/i.test(platform(host.h,s)) && s.state!=="off"){
+    if(f&131072)host.action(box,"Vis spil og apps",()=>browse(),"secondary");
+    if(host.h.services?.ps4?.send_command && /ps4/i.test(platform(host.h,s)) && s.state!=="off"){
       const remote=el(box,"div","","actions");
       for(const [text,cmd] of [["←","left"],["↑","up"],["↓","down"],["→","right"],["OK","enter"],["Tilbage","back"],["PS","ps"]]){
         host.action(remote,text,()=>send("send_command",{command:cmd},"ps4"),"secondary");
       }
     }
-    if(music && (f&2048) && !(f&512))el(box,"small","Vælg en aktiv lydudgang for at starte afspilning. Spotify kræver normalt Premium.");
     if(!bar.childNodes.length&&!f)el(box,"small","Denne enhed viser kun status.");
   }
   device.onchange=()=>{++browsing;library.replaceChildren();status.textContent="";refresh();};

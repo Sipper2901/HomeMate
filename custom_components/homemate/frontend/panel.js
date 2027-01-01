@@ -113,6 +113,7 @@ class HomeMatePanel extends HTMLElement {
       this.h?.user?.id !== value.user?.id || this.h?.user?.is_admin !== value.user?.is_admin;
     this.h = value;
     if (changed) {
+      this.stopMusic?.();
       this.leaveSpace?.();
       this.lastOK=null;
       this.calendarCache=null;
@@ -163,6 +164,7 @@ class HomeMatePanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.stopMusic?.();
     this.leaveSpace?.();
     this.stopLayout?.();
     this.resize?.disconnect();
@@ -382,6 +384,7 @@ class HomeMatePanel extends HTMLElement {
   }
 
   show(view) {
+    this.stopMusic?.();
     this.leaveSpace?.();
     this.rewardStart=view==="rewardmate";
     if(this.rewardStart)view="taskmate";
@@ -496,6 +499,7 @@ class HomeMatePanel extends HTMLElement {
       this.action(quick,"Personlige moduler",()=>this.show("extras"),"secondary");
       this.action(quick,"NotifyMate",()=>this.show("inbox"),"secondary").dataset.inbox="1";
       badge(this);
+      this.action(quick,"MusicMate",()=>this.show("music"),"secondary");
       this.action(quick,"Film og musik",()=>this.show("movies"),"secondary");
       if(this.can("automation"))this.action(quick,"AutomationMate",()=>this.show("automation"),"secondary");
       if(this.data.postmate?.loaded)this.action(quick,"RewardMate",()=>this.show("rewardmate"),"secondary");
