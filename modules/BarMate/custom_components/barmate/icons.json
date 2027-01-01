@@ -1,0 +1,52 @@
+{
+  "entity": {
+    "sensor": {
+      "drinks": {
+        "default": "mdi:glass-cocktail"
+      },
+      "bottles": {
+        "default": "mdi:bottle-wine"
+      },
+      "low": {
+        "default": "mdi:bottle-wine-outline"
+      },
+      "value": {
+        "default": "mdi:cash-register"
+      }
+    },
+    "switch": {
+      "open": {
+        "default": "mdi:door-closed",
+        "state": {
+          "on": "mdi:door-open"
+        }
+      }
+    }
+  },
+  "services": {
+    "make_drink": {
+      "service": "mdi:glass-cocktail"
+    },
+    "add_wish": {
+      "service": "mdi:message-star"
+    },
+    "spin_wheel": {
+      "service": "mdi:tire"
+    },
+    "get_drinks": {
+      "service": "mdi:format-list-bulleted"
+    },
+    "pair_food": {
+      "service": "mdi:silverware-fork-knife"
+    },
+    "use_bottle": {
+      "service": "mdi:bottle-wine"
+    },
+    "put_back": {
+      "service": "mdi:undo"
+    },
+    "plan_party": {
+      "service": "mdi:party-popper"
+    }
+  }
+}

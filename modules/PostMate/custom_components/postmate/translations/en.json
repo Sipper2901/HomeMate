@@ -1,0 +1,300 @@
+{
+  "title": "PostMate",
+  "config": {
+    "step": {
+      "user": {
+        "title": "PostMate",
+        "description": "PostMate opens in the menu on the left when you press Submit. Choose your calendars under the cog."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "coming": {
+        "name": "Parcels coming",
+        "unit_of_measurement": "parcels",
+        "state_attributes": {
+          "names": {
+            "name": "Parcels"
+          }
+        }
+      },
+      "ready": {
+        "name": "Parcels ready to collect",
+        "unit_of_measurement": "parcels",
+        "state_attributes": {
+          "names": {
+            "name": "Parcels"
+          }
+        }
+      },
+      "waste": {
+        "name": "Next waste collection",
+        "state_attributes": {
+          "types": {
+            "name": "Waste"
+          },
+          "out": {
+            "name": "Put out"
+          }
+        }
+      },
+      "tasks": {
+        "name": "Tasks",
+        "unit_of_measurement": "tasks",
+        "state_attributes": {
+          "due": {
+            "name": "Today"
+          },
+          "overdue": {
+            "name": "Overdue"
+          },
+          "names": {
+            "name": "To do"
+          },
+          "people": {
+            "name": "Per person"
+          }
+        }
+      }
+    },
+    "todo": {
+      "tasks": {
+        "name": "Tasks"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "PostMate is not set up"
+    },
+    "name": {
+      "message": "Enter a name or a number"
+    },
+    "twice": {
+      "message": "The parcel is already on the list"
+    },
+    "full": {
+      "message": "There is no room for more"
+    },
+    "note": {
+      "message": "Enter a note"
+    },
+    "date": {
+      "message": "The date doesn't fit"
+    },
+    "time": {
+      "message": "The time doesn't fit"
+    },
+    "task": {
+      "message": "Write what needs doing"
+    },
+    "gone": {
+      "message": "It no longer exists"
+    },
+    "person": {
+      "message": "The note is not for that person"
+    },
+    "stars": {
+      "message": "There aren't enough points"
+    },
+    "give": {
+      "message": "Choose someone who takes part and how much they get"
+    },
+    "self": {
+      "message": "You can't give yourself a bonus"
+    },
+    "adult": {
+      "message": "Only a grown-up can do that"
+    },
+    "number": {
+      "message": "The number isn't right"
+    },
+    "invalid": {
+      "message": "That can't be used"
+    },
+    "price": {
+      "message": "Enter the price in points"
+    },
+    "buyer": {
+      "message": "Choose someone who collects points"
+    },
+    "admin": {
+      "message": "Only an administrator can change this"
+    }
+  },
+  "services": {
+    "add_parcel": {
+      "name": "Add parcel",
+      "description": "Puts a parcel on the screen.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "E.g. Running shoes."
+        },
+        "number": {
+          "name": "Tracking number",
+          "description": "It then merges with the carrier's."
+        },
+        "carrier": {
+          "name": "Carrier",
+          "description": "E.g. GLS."
+        },
+        "place": {
+          "name": "Place",
+          "description": "Where to collect it."
+        },
+        "code": {
+          "name": "Code",
+          "description": "The code for the locker."
+        },
+        "day": {
+          "name": "Day",
+          "description": "When it is expected."
+        },
+        "who": {
+          "name": "For",
+          "description": "The person the parcel is for. They get the message."
+        }
+      }
+    },
+    "add_note": {
+      "name": "Add note",
+      "description": "Writes a message on the screen.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "E.g. Remember keys."
+        },
+        "until": {
+          "name": "Until",
+          "description": "It then disappears by itself."
+        },
+        "who": {
+          "name": "For",
+          "description": "They get the note on their phone."
+        },
+        "ask": {
+          "name": "Needs a reply",
+          "description": "The message gets reply buttons. Turn off if it is only for information."
+        },
+        "choices": {
+          "name": "Reply buttons",
+          "description": "Up to three, such as Yes and No. They can always write their own. A vote can have two to eight."
+        },
+        "vote": {
+          "name": "Vote",
+          "description": "Count the votes and announce the result when everyone has voted or the last day has passed."
+        }
+      }
+    },
+    "add_task": {
+      "name": "Add task",
+      "description": "Puts a task on the board and tells the people it is for.",
+      "fields": {
+        "text": {
+          "name": "Task",
+          "description": "For example Empty the dishwasher. Several lines become several tasks."
+        },
+        "note": {
+          "name": "Details",
+          "description": "Anything good to know."
+        },
+        "who": {
+          "name": "For",
+          "description": "The people who should do it. Leave empty for anyone."
+        },
+        "day": {
+          "name": "Due",
+          "description": "The day it should be done."
+        },
+        "time": {
+          "name": "Time",
+          "description": "The time it must be done. Without a day it is today."
+        },
+        "now": {
+          "name": "Now",
+          "description": "It must be done right away. The message is sent even during quiet hours."
+        },
+        "every": {
+          "name": "Repeat",
+          "description": "Comes back when it is done."
+        },
+        "turn": {
+          "name": "Take turns",
+          "description": "The next person gets it each time it is done."
+        },
+        "high": {
+          "name": "Important",
+          "description": "Shown above others on the same day."
+        },
+        "points": {
+          "name": "Points",
+          "description": "What the task earns for the shop."
+        },
+        "xp": {
+          "name": "XP",
+          "description": "Counts towards levels and trophies."
+        }
+      }
+    },
+    "get_overview": {
+      "name": "Get overview",
+      "description": "Returns parcels, waste, events, notes and tasks. Codes are left out."
+    },
+    "give_points": {
+      "name": "Give points",
+      "description": "Gives a bonus without a task.",
+      "fields": {
+        "who": {
+          "name": "To",
+          "description": "The person who gets them. Choose someone who takes part."
+        },
+        "points": {
+          "name": "Points",
+          "description": "Can be spent in the shop."
+        },
+        "xp": {
+          "name": "XP",
+          "description": "Counts towards levels and trophies."
+        },
+        "text": {
+          "name": "Why",
+          "description": "E.g. You helped grandma."
+        }
+      }
+    }
+  },
+  "selector": {
+    "every": {
+      "options": {
+        "day": "Every day",
+        "week": "Every week",
+        "weeks": "Every other week",
+        "month": "Every month"
+      }
+    }
+  },
+  "issues": {
+    "phone": {
+      "title": "PostMate can't send to {phone}",
+      "description": "The phone \"{phone}\" is chosen in PostMate, but it no longer exists in Home Assistant, so its notifications aren't sent. Open the Home Assistant app on the phone, or choose another phone in PostMate's settings."
+    },
+    "bins": {
+      "title": "PostMate can't fetch the collection days",
+      "description": "The waste company's site hasn't answered for a day, so PostMate shows the days it fetched last. It usually fixes itself. If it doesn't, choose the address again in PostMate."
+    },
+    "disk": {
+      "title": "PostMate can't save",
+      "description": "The disk is full or can't be written to. What you change in the Mate apps now may be lost. Check storage in Settings → System → Storage."
+    },
+    "calendar": {
+      "title": "The calendar {name} can't be read",
+      "description": "PostMate hasn't been able to get events from {name} for a day. What is shown may be old. Check the calendar in Devices & services."
+    },
+    "carrier": {
+      "title": "Parcels with {name} can't be tracked",
+      "description": "{name} hasn't answered for a day, so PostMate shows what was last known. Check the parcel with the company itself in the meantime."
+    }
+  }
+}

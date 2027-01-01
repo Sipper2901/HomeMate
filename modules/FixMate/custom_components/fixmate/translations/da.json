@@ -1,0 +1,132 @@
+{
+  "title": "FixMate",
+  "config": {
+    "step": {
+      "user": {
+        "title": "FixMate",
+        "description": "Husets servicebog åbner i menuen til venstre, når du trykker Send."
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "plan": {
+        "name": "Plan"
+      }
+    },
+    "sensor": {
+      "next": {
+        "name": "Næste opgave",
+        "state_attributes": {
+          "task": {
+            "name": "Opgave"
+          }
+        }
+      },
+      "waiting": {
+        "name": "Opgaver, der venter",
+        "unit_of_measurement": "opgaver",
+        "state_attributes": {
+          "tasks": {
+            "name": "Opgaver"
+          }
+        }
+      }
+    },
+    "todo": {
+      "tasks": {
+        "name": "Opgaver"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "FixMate er ikke sat op"
+    },
+    "gone": {
+      "message": "Den findes ikke mere"
+    },
+    "many": {
+      "message": "Flere opgaver hedder det. Skriv også tingens navn, fx Emhætte: Rens filter"
+    },
+    "name": {
+      "message": "Skriv et navn"
+    },
+    "date": {
+      "message": "Datoen passer ikke"
+    },
+    "number": {
+      "message": "Tallet passer ikke"
+    },
+    "closed": {
+      "message": "Opgaven er allerede lavet"
+    },
+    "when": {
+      "message": "Vælg, hvornår opgaven skal laves"
+    },
+    "full": {
+      "message": "Der er ikke plads til flere"
+    },
+    "limit": {
+      "message": "Skriv grænsen for føleren"
+    }
+  },
+  "services": {
+    "mark_done": {
+      "name": "Opgave lavet",
+      "description": "Skriver opgaven i historikken og regner næste gang ud.",
+      "fields": {
+        "task": {
+          "name": "Opgave",
+          "description": "Navnet, fx «Emhætte: Rens filter»."
+        },
+        "cost": {
+          "name": "Pris",
+          "description": "Det, det kostede."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Fx hvem der lavede det."
+        }
+      }
+    },
+    "postpone": {
+      "name": "Udsæt opgave",
+      "description": "Flytter opgaven frem.",
+      "fields": {
+        "task": {
+          "name": "Opgave",
+          "description": "Navnet, fx «Emhætte: Rens filter»."
+        },
+        "days": {
+          "name": "Dage",
+          "description": "Så mange dage fra i dag."
+        }
+      }
+    },
+    "get_tasks": {
+      "name": "Hent opgaver",
+      "description": "Svarer med de opgaver, der skal laves.",
+      "fields": {
+        "days": {
+          "name": "Dage frem",
+          "description": "0 = kun dem, der venter nu."
+        }
+      }
+    }
+  },
+  "issues": {
+    "phone": {
+      "title": "FixMate kan ikke sende til {phone}",
+      "description": "Telefonen \"{phone}\" er valgt i FixMate, men den findes ikke i Home Assistant mere, så dens beskeder bliver ikke sendt. Åbn appen Home Assistant på telefonen, eller vælg en anden telefon i FixMates indstillinger."
+    },
+    "ai": {
+      "title": "FixMate mangler sin AI",
+      "description": "{entity} er valgt som AI i FixMate, men den findes ikke mere. Vælg en anden i FixMates indstillinger."
+    },
+    "disk": {
+      "title": "FixMate kan ikke gemme",
+      "description": "Disken er fuld, eller der kan ikke skrives på den. Det, du ændrer i Mate-apps'ene nu, kan gå tabt. Se efter lageret under Indstillinger → System → Lager."
+    }
+  }
+}

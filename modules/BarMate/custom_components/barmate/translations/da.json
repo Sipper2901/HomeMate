@@ -1,0 +1,171 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Åbn baren",
+        "description": "Hvad skal der stå på skiltet? Du kan ændre det i baren senere.",
+        "data": {
+          "name": "Barens navn"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "BarMate er allerede sat op."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "drinks": {
+        "name": "Drinks, der kan laves nu"
+      },
+      "bottles": {
+        "name": "Flasker"
+      },
+      "low": {
+        "name": "Næsten tomt"
+      },
+      "value": {
+        "name": "Barens værdi"
+      }
+    },
+    "switch": {
+      "open": {
+        "name": "Bar"
+      }
+    }
+  },
+  "services": {
+    "make_drink": {
+      "name": "Lav en drink",
+      "description": "Trækker ingredienserne fra lageret.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "Navnet på drinken."
+        },
+        "servings": {
+          "name": "Antal",
+          "description": "Hvor mange der laves."
+        }
+      }
+    },
+    "add_wish": {
+      "name": "Tilføj et ønske",
+      "description": "Lægger et ønske i baren.",
+      "fields": {
+        "wish": {
+          "name": "Ønske",
+          "description": "Hvad der er lyst til, med almindelige ord."
+        },
+        "who": {
+          "name": "Hvem",
+          "description": "Navnet på den, der ønsker."
+        }
+      }
+    },
+    "spin_wheel": {
+      "name": "Drej lykkehjulet",
+      "description": "Vælger en tilfældig drink, der kan laves nu."
+    },
+    "get_drinks": {
+      "name": "Hent drinks",
+      "description": "Giver listen over drinks, der kan laves nu."
+    },
+    "pair_food": {
+      "name": "Hvad passer til maden?",
+      "description": "Finder en flaske og drinks på din egen hylde, der passer til en ret.",
+      "fields": {
+        "dish": {
+          "name": "Ret",
+          "description": "Navnet på retten."
+        }
+      }
+    },
+    "use_bottle": {
+      "name": "Brug en flaske",
+      "description": "Trækker fra en flaske på hylden, uden at det er en drink.",
+      "fields": {
+        "bottle": {
+          "name": "Flaske",
+          "description": "Navnet på flasken."
+        },
+        "cl": {
+          "name": "Mængde",
+          "description": "Hvor meget i cl. Er feltet tomt, bruges resten af den åbne flaske."
+        }
+      }
+    },
+    "put_back": {
+      "name": "Sæt tilbage",
+      "description": "Fortryder, at en flaske blev brugt.",
+      "fields": {
+        "log": {
+          "name": "Kvittering",
+          "description": "Værdien log fra handlingen Brug en flaske."
+        }
+      }
+    },
+    "plan_party": {
+      "name": "Planlæg fest",
+      "description": "Vælger drinks til gæsterne og svarer, hvad der skal købes ind.",
+      "fields": {
+        "guests": {
+          "name": "Voksne",
+          "description": "De får to drinks at vælge imellem og én uden alkohol."
+        },
+        "children": {
+          "name": "Børn",
+          "description": "De får kun den uden alkohol."
+        },
+        "drinks_per_guest": {
+          "name": "Drinks pr. person",
+          "description": "Så mange til hver."
+        },
+        "without": {
+          "name": "Ikke disse",
+          "description": "Id på drinks, der ikke må vælges."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "BarMate er ikke sat op."
+    },
+    "recipe": {
+      "message": "Den drink kender BarMate ikke."
+    },
+    "missing": {
+      "message": "Der mangler noget på hylderne til den."
+    },
+    "no_list": {
+      "message": "Der er ikke valgt en indkøbsliste."
+    },
+    "invalid": {
+      "message": "Det kunne BarMate ikke bruge."
+    },
+    "bottle": {
+      "message": "Den flaske står ikke i baren."
+    },
+    "locked": {
+      "message": "Den flaske må ikke røres."
+    },
+    "empty": {
+      "message": "Den flaske er tom."
+    }
+  },
+  "issues": {
+    "phone": {
+      "title": "BarMate kan ikke sende til {phone}",
+      "description": "Telefonen \"{phone}\" er valgt i BarMate, men den findes ikke i Home Assistant mere, så dens beskeder bliver ikke sendt. Åbn appen Home Assistant på telefonen, eller vælg en anden telefon i BarMates indstillinger."
+    },
+    "ai": {
+      "title": "BarMate mangler sin AI",
+      "description": "{entity} er valgt som AI i BarMate, men den findes ikke mere. Vælg en anden i BarMates indstillinger."
+    },
+    "disk": {
+      "title": "BarMate kan ikke gemme",
+      "description": "Disken er fuld, eller der kan ikke skrives på den. Det, du ændrer i Mate-apps'ene nu, kan gå tabt. Se efter lageret under Indstillinger → System → Lager."
+    }
+  }
+}

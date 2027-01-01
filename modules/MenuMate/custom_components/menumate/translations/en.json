@@ -1,0 +1,2667 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Welcome back to MenuMate",
+        "description": "There are settings from last time for {persons} (saved {date}). Do you want to use them again? The pantry, menus and economy come along. REMA passwords and the Salling key must be entered again.",
+        "menu_options": {
+          "restore": "Get my settings back",
+          "people": "Start over"
+        }
+      },
+      "people": {
+        "title": "Who is eating?",
+        "description": "Enter the names and press Submit. The rest is already chosen, and everything can be changed later under Configure.{status}",
+        "data": {
+          "adults": "Adults",
+          "children": "Children and their ages",
+          "avoid_items": "We don't want this in our food",
+          "notify_target": "Send notifications to",
+          "ai_task_entity": "AI that comes up with the dishes",
+          "more": "Show more choices: stores, budget, diet, days and lists"
+        },
+        "data_description": {
+          "adults": "E.g. Emma, James",
+          "children": "E.g. Olivia 6, Noah 3. Ages are used to work out portions.",
+          "avoid_items": "Separated by commas, e.g. mushrooms, coriander. MenuMate is not a safeguard against allergies: always read the recipe and labels yourself.",
+          "notify_target": "If you pick none, messages appear under Notifications in Home Assistant."
+        }
+      },
+      "shop": {
+        "title": "More choices 1 of 4: Where do you shop?",
+        "description": "MenuMate finds this week's offers nearby. You do not need to pick favourite stores: MenuMate then picks the cheapest.",
+        "data": {
+          "town": "Town or postcode (leave empty to use your Home Assistant home location)",
+          "radius_km": "Search radius for stores",
+          "favorite_stores": "Favourite stores (1-2)",
+          "max_stores": "Shop in at most",
+          "monthly_budget": "Food budget per month"
+        },
+        "data_description": {
+          "favorite_stores": "Leave it empty if you have no favourite store.",
+          "monthly_budget": "0 = no budget."
+        }
+      },
+      "food": {
+        "title": "More choices 2 of 4: What do you like?",
+        "description": "Everything here can be skipped.",
+        "data": {
+          "diets": "What should the food be?",
+          "spice": "How hot (chilli) may the food be?",
+          "organic": "Organic",
+          "milk": "The milk you usually use"
+        }
+      },
+      "menu": {
+        "title": "More choices 3 of 4: When do you cook?",
+        "description": "Pick the days, and whether MenuMate should make a new menu by itself every week.",
+        "data": {
+          "menu_days": "Days with dinner",
+          "max_minutes": "Longest cooking time",
+          "auto_generate": "Make the menu automatically",
+          "auto_weekday": "Weekday",
+          "auto_hour": "Time (whole hour)"
+        }
+      },
+      "phone": {
+        "title": "More choices 4 of 4: Pantry and lists",
+        "description": "Everything here can be skipped.",
+        "data": {
+          "stock_check": "Ask whether the items in the pantry are still there",
+          "external_list": "Your regular shopping list",
+          "staples": "Pantry staples (comma separated)"
+        },
+        "data_description": {
+          "stock_check": "For example after 3 days for fresh meat and 90 days for pasta and frozen food. The times can be changed later.",
+          "external_list": "Pick your usual shopping list, and MenuMate writes the menu's items on it. Empty = only MenuMate's own list."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Enter a name",
+      "name_exists": "Someone with that name is already in the household",
+      "too_many_favorites": "Pick at most two favourite stores",
+      "max_below_favorites": "You picked more favourite stores than the limit allows. Raise the limit or remove a favourite",
+      "child_age": "Enter the child's age after the name, e.g. Olivia 6"
+    },
+    "create_entry": {
+      "default": "MenuMate is ready. Three more things, and you have your first meal plan:\n\n1. **Put the card on your dashboard:** the pencil → Add card → MenuMate. If you cannot find it, close the app completely and open it again.\n2. **Write what you have at home** in the Pantry tab.\n3. **Press Make menu.**\n\nThe card shows the same steps until the first menu is made. Everything can be changed under Configure.",
+      "restored": "Your settings, pantry, menus and economy are back. If you used REMA accounts or a Salling key, enter them again under Configure."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "MenuMate settings",
+        "description": "Everything on one page. Press Submit at the bottom and it is saved right away.\n\nIn the household now: {persons}",
+        "sections": {
+          "people": {
+            "name": "People in the household",
+            "description": "For each person, choose whether they eat as an adult or a child. This decides the portion size. You can correct the age here."
+          },
+          "change": {
+            "name": "Add or remove people",
+            "description": "Type a name to add a person. Tick the ones to remove.",
+            "data": {
+              "remove": "Remove these people",
+              "new_name": "New person: name",
+              "new_kind": "New person: adult or child",
+              "new_sex": "New person: sex (only used for portion size)",
+              "birthday_person": "Birthday for",
+              "birthday_date": "Date of birth (overrides age)",
+              "birthday_copy": "Or copy date from PostMate",
+              "birthday_clear": "Or clear birthday and keep age",
+              "new_age": "New person: age",
+              "add_more": "Save, then add one more person"
+            }
+          },
+          "food": {
+            "name": "Diet and taste",
+            "description": "Vegetarian, vegan and no pork are also checked by MenuMate itself. The other choices are requests to the AI.",
+            "data": {
+              "diets": "What should the food be?",
+              "spice": "How hot (chilli) may the food be?",
+              "wishes": "Other requests to the AI (e.g. no mushrooms)",
+              "organic": "Organic",
+              "preferred_products": "Preferred items (e.g. milk = skimmed milk)",
+              "milk": "The milk you usually use",
+              "avoid_items": "We do not want this in the food",
+              "in_season": "Use what's in season"
+            },
+            "data_description": {
+              "organic": "Choose whether the items should be organic. \"Prefer\" uses organic offers when there are any. \"Only\" takes organic offers only and says so when there are none.",
+              "preferred_products": "One per line. On the left what the recipe says (several with commas), on the right what you buy. Used in recipes, offers and the shopping list. Can also be changed on the card's Pantry tab.",
+              "milk": "When a recipe just says «milk», this one is used. If it says another fresh milk (e.g. whole milk), you are told on the dish and choose yourself. Coconut milk, buttermilk, oat milk etc. are not touched.",
+              "avoid_items": "Separated by commas, e.g. mushrooms, coriander, raisins. The AI is told, and MenuMate itself rejects dishes with it (mushrooms also cover champignons etc.). Can also be changed on the card.",
+              "in_season": "The chef is told which fruit and vegetables are in season in Denmark now and likes to use them. What you have at home and the offers come first."
+            }
+          },
+          "menu": {
+            "name": "The menu",
+            "data": {
+              "dinners": "Number of dinners",
+              "max_minutes": "Longest cooking time",
+              "detail": "Recipes",
+              "language": "Language",
+              "menu_days": "Days with dinner",
+              "chef_name": "Chef's name",
+              "leftovers_day": "Big dish with leftovers",
+              "easy_minutes": "“Easy evening”: at most this long",
+              "busy_calendars": "Busy days from the calendar",
+              "cold_max": "At most this many cold dishes",
+              "skip_dates": "Days without dinner",
+              "cooks": "Choose who cooks",
+              "kitchen": "Kitchen machines",
+              "fixed_days_on": "Use fixed days",
+              "fixed_days": "Fixed days",
+              "weekly": "What we want every week"
+            },
+            "data_description": {
+              "detail": "Detailed means oven temperature, programme, times in minutes, hob heat and how to tell it is done. It makes longer answers from the AI.",
+              "language": "The language of all of MenuMate: menu, recipes, shopping list, notes and the AI's answers. Applies from the next menu.",
+              "menu_days": "E.g. only Monday to Friday. Pick all seven for every day. Unless all days are picked, there is one dish per picked day, and the number of dinners is not used.",
+              "chef_name": "Shown in the status line while the menu is made, e.g. «Bob is tasting the sauce». Empty = The chef.",
+              "leftovers_day": "Off by default. Turn it on, and one dish a week is made as a double portion and the leftovers are eaten the next day. Pick the day it is cooked, or a random day.",
+              "easy_minutes": "When you tap “Easy evening” on a dish, it is swapped for something quick, preferably using what is in the pantry.",
+              "busy_calendars": "Pick one or more calendars. If you have an event around dinner time (from 2 hours before to 2 hours after, or 4–8 pm if no dinner time is set), that day gets a dish that takes at most the «Easy evening» time. All-day events do not count.",
+              "cold_max": "E.g. open sandwiches or a cold salad. 0 = only hot dinners.",
+              "skip_dates": "Dates without dinner, e.g. «21.12.2026, 22.12.2026». The space after the comma does not matter. Write a period as «21.12.2026-27.12.2026». Without a year («24.12») it applies every year. Empty = dinner on every chosen day.",
+              "cooks": "Turn on to choose a person for each day in the card, also as a weekly habit. Messages about starting and thawing go to that person's phone, if you have chosen one.",
+              "kitchen": "One per line: just the type (pizza oven, air fryer) or the model (Ooni Koda 16). If the AI knows the model, the recipe can be more precise. Dishes that need a machine you do not have are rejected.",
+              "fixed_days_on": "Off: the chef decides every day. The text below is remembered.",
+              "fixed_days": "One per line, e.g.: friday = pizza. Write freely, e.g. tuesday = something with fish.",
+              "weekly": "One per line with a number, e.g.: meat = 3, chicken = 2, fish = 1, soup = 1. The chef makes at least that many on each menu and decides the rest. A chicken soup counts as both chicken and soup."
+            }
+          },
+          "shop": {
+            "name": "Offers and stores",
+            "description": "Saving mode makes more dishes than needed, prices each one and picks the cheapest. It takes longer.",
+            "data": {
+              "pool_factor": "Save money on offers",
+              "max_stores": "Shop in at most",
+              "favorite_stores": "Favourite stores (1-2)",
+              "town": "Town or postcode (empty = Home Assistant's home location)",
+              "radius_km": "How far away the stores may be",
+              "include_online": "Include online stores (nemlig, Motatos)",
+              "use_app_price": "Use prices that need the store's app",
+              "rema_prices": "Use REMA 1000's own prices",
+              "monthly_budget": "Food budget per month",
+              "meat_packs": "Meat trays (grams)",
+              "salling_key": "Salling key (Netto, føtex, Bilka)",
+              "salling_stores": "Netto, føtex and Bilka: your stores",
+              "food_waste": "Food waste offers (requires the Salling key)"
+            },
+            "data_description": {
+              "max_stores": "How many stores the shopping may be split over. MenuMate picks the ones that together have the cheapest items in this week's leaflets.",
+              "favorite_stores": "Stores that must always be included. Pick from the list or type the name. Their offers are used first, and the menu is chosen so there are items from them.",
+              "rema_prices": "MenuMate fetches REMA 1000's range once a day, so items without offers get the real price. Used when REMA is nearby, and not if your only favourite stores are others. Unofficial: if it stops working, prices are estimated as before.",
+              "monthly_budget": "What you want to spend on food per month. The card's Economy tab shows what is spent and left. 0 = no budget.",
+              "meat_packs": "The sizes meat is usually sold in, e.g. «450, 700, 800». The list shows whole trays, and the rest goes to the pantry.",
+              "salling_key": "Optional. With your own free key from developer.sallinggroup.dev, the store's real prices are used. The key is only stored in your Home Assistant and only sent to Salling. Guide: docs/salling.md on GitHub.",
+              "salling_stores": "Empty = the nearest one in each chain. The list appears once the key has been used for a menu or a check.",
+              "food_waste": "Items reduced because of a short date. If one matches something on the shopping list, it is shown under the item, and the AI is told about them when the menu starts today or tomorrow."
+            }
+          },
+          "lists": {
+            "name": "Shopping lists",
+            "description": "One list is made per store, and the items are in the order you walk past them in the store: the first item is at the start of the store and the last is closest to the checkout.",
+            "data": {
+              "store_order": "The route through the store (entrance to checkout)",
+              "external_list": "Your regular shopping list",
+              "external_write": "Also write the menu's items to your list",
+              "approve_first": "Wait to write the items to your list until the menu is approved"
+            },
+            "data_description": {
+              "store_order": "The departments from the entrance to the checkout, separated by commas. Stores are laid out differently, so change it to fit yours. Departments you leave out come last.",
+              "external_list": "Pick a to-do list, for example your regular shopping list. MenuMate puts its items on the store lists, and when you tick them off here they are ticked off on your list too.",
+              "external_write": "Turn on to put the menu's items on your regular list too, for example so it works in the app and with your notifications. Each item shows its store in brackets. Ticks and deletions go both ways, and when a new menu is made MenuMate removes its old items again. Your own items are left alone. If you turn it off, MenuMate takes its items off the list.",
+              "approve_first": "Turn on to put the menu's items on your usual list only after you press «Approve» on the card or in the phone notification. Needs «Also write the menu's items to your list»."
+            }
+          },
+          "rema_app": {
+            "name": "Shopping list in the REMA app",
+            "description": "Optional. Add one or more REMA accounts, e.g. one per phone, and choose on the card who gets the list. Unofficial: REMA can change it without notice. E-mail and password are stored in your own Home Assistant (also in its backups) and are only sent to REMA's own login.",
+            "data": {
+              "remove": "Remove these accounts",
+              "account_name": "New account: name, e.g. Mum's phone",
+              "email": "New account: e-mail at REMA",
+              "password": "New account: password at REMA"
+            },
+            "data_description": {
+              "password": "The account is tested when you press Submit. Use the same name again to change an account."
+            }
+          },
+          "pantry": {
+            "name": "Pantry",
+            "description": "MenuMate can keep track of what is left in the pantry.",
+            "data": {
+              "auto_consume": "Subtract the dishes from the pantry when the day has passed",
+              "bought_to_pantry": "Put ticked items in the pantry",
+              "expiry_days": "Remind about items that expire soon",
+              "expiry_hour": "Send the reminder at",
+              "thaw_reminder": "Remind me to take meat out of the freezer",
+              "thaw_hour": "The thaw reminder is sent at",
+              "freezer_first": "Use what is in the freezer first too",
+              "stock_repeat": "Repeat dishes that use up the pantry"
+            },
+            "data_description": {
+              "auto_consume": "Just after midnight, what yesterday's dish used is subtracted from the pantry, unless you pressed «Cooked» yourself. Only things with an amount are subtracted.",
+              "bought_to_pantry": "When you tick an item from the menu on the shopping list, it is put in the pantry. Untick it, and it is taken out again.",
+              "expiry_days": "Pantry items with an expiry date. You get one message a day (same place as the menu message), and they are shown at the top of the card's Pantry tab.",
+              "expiry_hour": "What time of day the message is sent.",
+              "thaw_reminder": "If a dish uses something in the freezer, you are told in time for it to thaw in the fridge: minced meat the day before, a large roast several days before. Press ❄️ next to the item on the card's Pantry tab to mark it as frozen.",
+              "thaw_hour": "What time of day the message is sent.",
+              "freezer_first": "Off: what is in the fridge and cupboard is used first, and the freezer only when it fits. On: the freezer counts just as much. Items with an expiry date always come first.",
+              "stock_repeat": "A dish you had recently may come back if it uses fresh pantry items or something with an expiry date. Dishes someone dislikes are still blocked."
+            }
+          },
+          "stock": {
+            "name": "Do you still have it?",
+            "description": "MenuMate asks whether an item is still in the pantry after this many days. 0 = never ask. The times do not say how long the food keeps. A date for one item is set on the card under Pantry.",
+            "data": {
+              "stock_check": "Ask whether the items in the pantry are still there",
+              "days_meat_fish": "Fresh meat, fish and cold cuts",
+              "days_bakery": "Bread",
+              "days_produce": "Fruit and vegetables",
+              "days_dairy": "Milk and other chilled food",
+              "days_sturdy": "Vegetables and chilled food that keep longer",
+              "days_pantry": "Dry goods, tins and the rest",
+              "days_frozen": "Frozen food"
+            },
+            "data_description": {
+              "days_sturdy": "Potatoes, onions, carrots, cabbage, apples, eggs, butter and cheese.",
+              "stock_check": "The message comes at the same time as the best-before reminder. The same item is mentioned at most once a week."
+            }
+          },
+          "rules": {
+            "name": "Repeats",
+            "data": {
+              "repeat_weeks": "Weeks before a dish may come back",
+              "dislike_block_weeks": "Weeks before a disliked dish may come back",
+              "dislike_forever": "Never serve a dish again if nobody likes it",
+              "history_days": "Keep earlier meal plans for"
+            },
+            "data_description": {
+              "history_days": "How far back you can see meal plans in the card's History and in the calendar. Older days are deleted."
+            }
+          },
+          "ai": {
+            "name": "AI and pantry staples",
+            "description": "Leave the AI task empty to use the one chosen as default in Home Assistant. Staples are things you always have at home that never go on the shopping list.",
+            "data": {
+              "ai_task_entity": "AI task",
+              "ai_spare_entity": "Backup AI (optional)",
+              "staples": "Pantry staples (comma separated)",
+              "ai_review": "Review the shopping list with AI after the automatic menu"
+            },
+            "data_description": {
+              "ai_spare_entity": "Can be left empty: MenuMate works without it. Recommended if your usual AI runs on your own computer, because the menu is then also made when it is off or crashes. Choose another AI task, e.g. Google Gemini. It is only used when the usual one does not answer or fails. If it is online, what MenuMate asks about is sent there (wishes, pantry, your ages and pictures of receipts), and it may cost money.",
+              "ai_review": "The AI looks for wrong products, duplicates and cheaper choices, and the suggestions are ready in the card. Nothing is changed until you say yes. It takes longer on a local model."
+            }
+          },
+          "schedule": {
+            "name": "Automatic menu",
+            "data": {
+              "auto_generate": "Make the menu automatically",
+              "auto_weekday": "Weekday",
+              "auto_hour": "Time (whole hour)",
+              "notify": "Notify when the automatic menu is ready or failed",
+              "notify_target": "Send messages to (choose one or more)",
+              "fail_target": "Send messages about failures to",
+              "change_notice": "Show changes in Home Assistant",
+              "store_notice": "Message in the store",
+              "store_minutes": "Wait before the message is sent",
+              "store_km": "How far from home it applies",
+              "store_skip_zones": "No message in these zones"
+            },
+            "data_description": {
+              "notify_target": "Choose phones or other receivers from the list. None chosen = a notification in Home Assistant.",
+              "fail_target": "So you know at once if the automatic menu fails, and when it works again. MenuMate tries again by itself after 15 and 30 minutes and then every hour. None chosen = the same receivers as above.",
+              "change_notice": "When the menu or the shopping list changes, it is shown under Notifications in Home Assistant. It is not a push message. Push is only sent when you choose a phone on the card.",
+              "store_notice": "When one of you is in a grocery store, only that person gets what is missing on the list. Choose people and phones on the card.",
+              "store_minutes": "So you get no message by just driving past.",
+              "store_km": "Stores further away give no message.",
+              "store_skip_zones": "E.g. work, if there is a store right next to it. Home is always left out."
+            }
+          },
+          "smart": {
+            "name": "Kitchen and smart things",
+            "description": "Everything here is optional.",
+            "data": {
+              "timer_lights": "Lights that flash when a timer rings",
+              "price_watch": "Price watch",
+              "week_report": "The week in food, Sunday at 19:00",
+              "barcode_lookup": "Look up unknown barcodes online",
+              "voice": "Voice control in Assist"
+            },
+            "data_description": {
+              "timer_lights": "Used by the timers in cooking mode. Lights that were off are turned off again.",
+              "price_watch": "A message when something you bought at least three times in four months, or a favourite, is at least 30% below the regular price.",
+              "week_report": "What you spent and saved, and what was rescued from the bin. Always shown under Economy.",
+              "barcode_lookup": "Only the barcode itself is sent to Open Food Facts, a free database.",
+              "voice": "Say e.g. “put milk and coffee on the list, and we are eating out on Friday” to Home Assistant. Nothing needs to be set up."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "name_required": "Enter a name",
+      "name_exists": "Someone with that name is already in the household",
+      "last_person": "At least one person must stay in the household",
+      "birthday_invalid": "Select a person and one valid birth date or clear it.",
+      "age_required": "Enter an age for the new person",
+      "too_many_favorites": "Pick at most two favourite stores",
+      "max_below_favorites": "You picked more favourite stores than the limit allows. Raise the limit or remove a favourite",
+      "rema_fields": "Enter name, e-mail and password for the REMA account",
+      "rema_login": "REMA 1000 rejected the e-mail or password",
+      "rema_unreachable": "REMA 1000's login did not answer as expected. Try again later, or leave the fields empty",
+      "rema_too_many": "There can be at most 6 REMA accounts",
+      "bad_dates": "One of the dates under \"Days without dinner\" cannot be read. Write for example 24.12.2026, 31.12.2026 or a period such as 21.12-27.12"
+    }
+  },
+  "selector": {
+    "sex": {
+      "options": {
+        "male": "Male",
+        "female": "Female",
+        "other": "Other / not stated"
+      }
+    },
+    "weekday": {
+      "options": {
+        "0": "Monday",
+        "1": "Tuesday",
+        "2": "Wednesday",
+        "3": "Thursday",
+        "4": "Friday",
+        "5": "Saturday",
+        "6": "Sunday"
+      }
+    },
+    "verdict": {
+      "options": {
+        "hit": "A hit",
+        "fine": "Pretty good",
+        "dislike": "Did not like it"
+      }
+    },
+    "kind": {
+      "options": {
+        "auto": "By age (under 18 is a child)",
+        "adult": "Adult",
+        "child": "Child"
+      }
+    },
+    "diet": {
+      "options": {
+        "kid_friendly": "Kid-friendly",
+        "low_fat": "Low fat",
+        "high_protein": "High protein",
+        "low_carb": "Low carb",
+        "vegetarian": "Vegetarian",
+        "vegan": "Vegan",
+        "gluten_free": "Gluten free",
+        "lactose_free": "Lactose free",
+        "no_pork": "No pork",
+        "one_pot": "One pot, little washing up",
+        "extra_veg": "Extra vegetables"
+      }
+    },
+    "spice": {
+      "options": {
+        "none": "Not hot",
+        "mild": "Mild",
+        "medium": "Medium",
+        "hot": "Hot",
+        "very_hot": "Very hot"
+      }
+    },
+    "pool": {
+      "options": {
+        "1": "Off (normal menu)",
+        "2": "Save (choose among twice as many dishes)",
+        "3": "Save most (choose among three times as many, slower)"
+      }
+    },
+    "max_stores": {
+      "options": {
+        "0": "No limit",
+        "1": "1 store",
+        "2": "At most 2 stores",
+        "3": "At most 3 stores",
+        "4": "At most 4 stores",
+        "5": "At most 5 stores"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Same as Home Assistant",
+        "da": "Dansk",
+        "en": "English"
+      }
+    },
+    "organic": {
+      "options": {
+        "off": "No preference",
+        "prefer": "Prefer organic",
+        "only": "Organic only"
+      }
+    },
+    "detail": {
+      "options": {
+        "normal": "Short recipes",
+        "detailed": "Detailed (degrees, programme and minutes)"
+      }
+    },
+    "day": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    },
+    "period": {
+      "options": {
+        "rest_of_week": "From today through Sunday",
+        "next_week": "From next Monday"
+      }
+    },
+    "leftovers_day": {
+      "options": {
+        "off": "Off",
+        "random": "Random day",
+        "0": "Monday",
+        "1": "Tuesday",
+        "2": "Wednesday",
+        "3": "Thursday",
+        "4": "Friday",
+        "5": "Saturday",
+        "6": "Sunday"
+      }
+    },
+    "leftovers": {
+      "options": {
+        "off": "Off",
+        "random": "Random day",
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    },
+    "milk": {
+      "options": {
+        "none": "No particular",
+        "soedmaelk": "Whole milk",
+        "letmaelk": "Semi-skimmed milk",
+        "minimaelk": "1% milk",
+        "skummaelk": "Skimmed milk"
+      }
+    },
+    "seasoning": {
+      "options": {
+        "light": "Mild",
+        "normal": "Normal",
+        "rich": "Well seasoned",
+        "bold": "Richly spiced"
+      }
+    },
+    "expiry": {
+      "options": {
+        "off": "Off",
+        "0": "Same day",
+        "1": "1 day before",
+        "2": "2 days before",
+        "3": "3 days before",
+        "5": "5 days before",
+        "7": "7 days before"
+      }
+    },
+    "reset_part": {
+      "options": {
+        "dishes": "Dishes, history and ratings",
+        "prices": "Price memory",
+        "economy": "Economy (purchases, receipts and meals)"
+      }
+    },
+    "history_days": {
+      "options": {
+        "90": "3 months",
+        "182": "½ year",
+        "365": "1 year",
+        "730": "2 years"
+      }
+    },
+    "food_waste": {
+      "options": {
+        "off": "Off",
+        "show": "Show in the card",
+        "notify": "Show, and send at most one message a day"
+      }
+    },
+    "fridge_source": {
+      "options": {
+        "both": "Both",
+        "fridge": "Fridge and cupboard",
+        "freezer": "Freezer",
+        "typed": "Only what I write"
+      }
+    },
+    "feedback": {
+      "options": {
+        "too_long": "Took too long",
+        "too_hard": "Too much work",
+        "bland": "Lacked flavour",
+        "too_strong": "Too spicy or strong",
+        "too_expensive": "Too expensive",
+        "kids_liked": "The kids liked it",
+        "easy": "Easy to make"
+      }
+    },
+    "purchase_category": {
+      "options": {
+        "meat": "Meat",
+        "poultry": "Poultry",
+        "cold_cuts": "Cold cuts",
+        "fish": "Fish",
+        "fruit": "Fruit",
+        "vegetables": "Vegetables",
+        "dairy": "Dairy",
+        "cheese": "Cheese",
+        "eggs": "Eggs",
+        "bread": "Bread",
+        "breakfast": "Breakfast",
+        "cakes": "Cakes",
+        "sauces": "Dressings and sauces",
+        "spices": "Spices",
+        "grains": "Pasta, rice and grains",
+        "canned": "Canned food",
+        "baking": "Baking",
+        "pantry": "Dry goods",
+        "snacks": "Sweets and snacks",
+        "drinks": "Drinks",
+        "coffee": "Coffee and tea",
+        "alcohol": "Beer, wine and spirits",
+        "frozen": "Frozen",
+        "ready": "Ready meals",
+        "household": "Household",
+        "care": "Personal care",
+        "baby": "Baby",
+        "pets": "Pets",
+        "other": "Other"
+      }
+    },
+    "recipe_kind": {
+      "options": {
+        "dinner": "Dinner",
+        "lunch": "Lunch",
+        "breakfast": "Breakfast",
+        "dessert": "Dessert",
+        "cake": "Cakes and cookies",
+        "bread": "Bread and buns",
+        "side": "Sides, salads and sauces",
+        "drink": "Drinks and snacks"
+      }
+    },
+    "vote": {
+      "options": {
+        "up": "For",
+        "down": "Against",
+        "none": "No vote"
+      }
+    },
+    "stock_answer": {
+      "options": {
+        "yes": "Yes, still here",
+        "gone": "No, it is used",
+        "later": "Ask again in a week"
+      }
+    },
+    "food_category": {
+      "options": {
+        "meat": "Meat",
+        "poultry": "Poultry",
+        "cold_cuts": "Cold cuts",
+        "fish": "Fish",
+        "fruit": "Fruit",
+        "vegetables": "Vegetables",
+        "dairy": "Dairy",
+        "cheese": "Cheese",
+        "eggs": "Eggs",
+        "bread": "Bread",
+        "breakfast": "Breakfast",
+        "cakes": "Cakes",
+        "sauces": "Dressings and sauces",
+        "spices": "Spices",
+        "grains": "Pasta, rice and grains",
+        "canned": "Canned food",
+        "baking": "Baking",
+        "pantry": "Dry goods",
+        "snacks": "Sweets and snacks",
+        "drinks": "Drinks",
+        "coffee": "Coffee and tea",
+        "alcohol": "Beer, wine and spirits",
+        "frozen": "Frozen",
+        "ready": "Ready meals",
+        "household": "Household",
+        "care": "Personal care",
+        "baby": "Baby",
+        "pets": "Pets",
+        "other": "Other"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "menu": {
+        "name": "This week's menu"
+      },
+      "today": {
+        "name": "Today's dinner"
+      },
+      "shopping_total": {
+        "name": "Estimated shopping cost"
+      },
+      "pantry": {
+        "name": "Pantry"
+      },
+      "spent_month": {
+        "name": "Spent on food this month"
+      }
+    },
+    "button": {
+      "generate": {
+        "name": "Make this week's menu"
+      },
+      "recalculate": {
+        "name": "Recalculate the shopping list"
+      },
+      "easy_evening": {
+        "name": "Easy evening"
+      },
+      "guests_tonight": {
+        "name": "Guests tonight"
+      }
+    },
+    "todo": {
+      "shopping": {
+        "name": "Shopping list"
+      },
+      "store_list": {
+        "name": "Shopping {store}"
+      },
+      "pantry_list": {
+        "name": "Pantry list"
+      }
+    },
+    "calendar": {
+      "menu_calendar": {
+        "name": "Menu"
+      }
+    },
+    "text": {
+      "next_wishes": {
+        "name": "Requests for the next menu"
+      },
+      "wishes": {
+        "name": "Standing requests"
+      },
+      "chef_name": {
+        "name": "Chef's name"
+      }
+    }
+  },
+  "services": {
+    "generate_plan": {
+      "name": "Make menu",
+      "description": "Makes a new weekly menu and shopping list.",
+      "fields": {
+        "dinners": {
+          "name": "Number of dinners",
+          "description": "Overrides the setting for this run."
+        },
+        "max_minutes": {
+          "name": "Maximum cooking time",
+          "description": "Minutes. Overrides the setting for this run."
+        },
+        "wishes": {
+          "name": "Wishes",
+          "description": "Free text for the AI, for this run only."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "First day of the menu. Default: today, or next Monday if it is a weekend."
+        },
+        "period": {
+          "name": "Period",
+          "description": "From today through Sunday, or from next Monday. Cannot be combined with a start date."
+        },
+        "diets": {
+          "name": "Diet",
+          "description": "Overrides the diet choices for this time."
+        },
+        "spice": {
+          "name": "Spice",
+          "description": "How spicy the food may be, for this time only."
+        },
+        "saving": {
+          "name": "Saving mode",
+          "description": "Turn saving mode on or off for this time."
+        },
+        "max_stores": {
+          "name": "Maximum number of stores",
+          "description": "How many stores the shopping may be split over, for this time only. 0 = no limit."
+        },
+        "favorite_stores": {
+          "name": "Favourite stores",
+          "description": "Up to two stores that must always be included, for this time only."
+        },
+        "days": {
+          "name": "Days",
+          "description": "Which weekdays the menu covers, this time only. E.g. Monday to Friday."
+        },
+        "leftovers": {
+          "name": "Big dish with leftovers",
+          "description": "One dish is made as a double portion and the leftovers are eaten the next day. Off, a random day, or the day it is cooked."
+        },
+        "theme": {
+          "name": "Theme",
+          "description": "E.g. Italian. Left out = the theme chosen on the card, otherwise the chef decides"
+        },
+        "use_up": {
+          "name": "Use it up",
+          "description": "Make the menu from what you have at home, and buy as little as possible."
+        }
+      }
+    },
+    "rate_dish": {
+      "name": "Rate dish",
+      "description": "Say what you thought of a dish after eating it.",
+      "fields": {
+        "dish": {
+          "name": "Dish",
+          "description": "Leave empty for today's dish."
+        },
+        "verdict": {
+          "name": "Verdict",
+          "description": "A hit, pretty good, or did not like it."
+        },
+        "disliked_by": {
+          "name": "Disliked by",
+          "description": "Names of the people who did not like it. Empty means the whole household."
+        }
+      }
+    },
+    "add_pantry_item": {
+      "name": "Add to pantry",
+      "description": "Tell MenuMate what you have at home, so it is used first and left off the shopping list.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "The name, or a whole text like \"2 kg potatoes, 6 eggs, milk\" if you leave amount and unit empty."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "Leave empty if you just have some."
+        },
+        "unit": {
+          "name": "Unit",
+          "description": "kg, g, l, dl or stk. Required with an amount."
+        },
+        "use_first": {
+          "name": "Use first",
+          "description": "Ask the AI to use it in the menu."
+        },
+        "expires": {
+          "name": "Best before",
+          "description": "Items that expire soonest are used first."
+        },
+        "frozen": {
+          "name": "In the freezer",
+          "description": "The item is in the freezer and must be taken out the day before."
+        }
+      }
+    },
+    "remove_pantry_item": {
+      "name": "Remove from pantry",
+      "description": "Removes an item from the pantry.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "The name of the item."
+        }
+      }
+    },
+    "replace_dish": {
+      "name": "Replace dishes",
+      "description": "Replaces one or more dishes on the menu with new ones. The other days are left alone, and the old dishes are not suggested again.",
+      "fields": {
+        "dishes": {
+          "name": "Dishes",
+          "description": "The names of the dishes to replace."
+        },
+        "dates": {
+          "name": "Days",
+          "description": "The dates, if you would rather pick days than dishes."
+        },
+        "wishes": {
+          "name": "Requests",
+          "description": "Free text to the AI about the new dishes, e.g. 'something without fish'."
+        }
+      }
+    },
+    "swap_dishes": {
+      "name": "Swap the dishes on two days",
+      "description": "Moves the dish on one day to another day and back. Guests and leftovers stay on the day. The AI is not used, and the shopping list is recalculated if the amounts change.",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "One of the days."
+        },
+        "other_date": {
+          "name": "Other day",
+          "description": "The day to swap with."
+        }
+      }
+    },
+    "set_cooking_time": {
+      "name": "Cooking time",
+      "description": "How long the food may take at most. Without days it is the standard time for every day. With days it only applies to those; 0 means the day uses the standard time again.",
+      "fields": {
+        "minutes": {
+          "name": "Minutes",
+          "description": "E.g. 20 on weekdays and 90 at the weekend."
+        },
+        "days": {
+          "name": "Days",
+          "description": "Leave empty to set the standard time."
+        }
+      }
+    },
+    "add_favorite_item": {
+      "name": "Use often in the food",
+      "description": "Something you would like in the dishes often, e.g. chicken or garlic. With «always» it goes in every dish where it fits.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "E.g. chicken or «garlic, lemon»."
+        },
+        "always": {
+          "name": "Always",
+          "description": "Use it in every dish where it fits, not just often."
+        }
+      }
+    },
+    "remove_favorite_item": {
+      "name": "Remove from use often",
+      "description": "Removes it from the list of things you like in the food.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "The name as it appears on the list."
+        }
+      }
+    },
+    "set_seasoning": {
+      "name": "How seasoned",
+      "description": "How much flavour and spices the food should have. Separate from how hot (chilli) the food may be.",
+      "fields": {
+        "level": {
+          "name": "Seasoning",
+          "description": "Mild, normal, well seasoned or richly spiced."
+        }
+      }
+    },
+    "set_day_guests": {
+      "name": "Guests and absences on a day",
+      "description": "Add extra adults or children to a day, or mark someone as away that day. The dishes stay, but the amounts and shopping list are recalculated. The AI is not used. Only the fields you fill in are changed.",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "The day on the menu."
+        },
+        "extra_adults": {
+          "name": "Extra adults",
+          "description": "Guests who eat as adults. 0 removes them again."
+        },
+        "extra_children": {
+          "name": "Extra children",
+          "description": "Guests who eat as children. 0 removes them again."
+        },
+        "absent": {
+          "name": "Not eating",
+          "description": "Names of household members who are away that day. An empty list means everyone is eating."
+        }
+      }
+    },
+    "recalculate_shopping_list": {
+      "name": "Recalculate the shopping list",
+      "description": "Recalculates the shopping list and prices for the current menu, for example after the pantry changed. The AI is not used.",
+      "fields": {}
+    },
+    "set_leftovers": {
+      "name": "Leftovers for the next day",
+      "description": "Cook enough on one day to eat leftovers the next day. The next day gets the same dish, shopping covers both days, and the AI is not used. Turning leftovers off again gives the next day a new dish from the AI.",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "The day the dish is cooked."
+        },
+        "leftovers": {
+          "name": "Leftovers",
+          "description": "On: leftovers the next day. Off: the next day gets a new dish."
+        }
+      }
+    },
+    "set_spice": {
+      "name": "How hot the food may be",
+      "description": "Save how hot (chilli) the food may be. Applies from the next menu.",
+      "fields": {
+        "spice": {
+          "name": "Heat",
+          "description": "From not hot to very hot."
+        }
+      }
+    },
+    "update_pantry_item": {
+      "name": "Update pantry",
+      "description": "Change something in the pantry: set the amount, add or subtract, or change best before and «use first». At 0 the item is removed.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "The name of the item in the pantry."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "The new amount. 0 removes the item."
+        },
+        "unit": {
+          "name": "Unit",
+          "description": "kg, g, l, dl or pcs. Otherwise the unit is kept."
+        },
+        "change": {
+          "name": "Change",
+          "description": "Add or subtract, e.g. -1 for one egg used."
+        },
+        "use_first": {
+          "name": "Use first",
+          "description": "Ask the AI to use it in the menu."
+        },
+        "expires": {
+          "name": "Best before",
+          "description": "The date it keeps until."
+        },
+        "frozen": {
+          "name": "In the freezer",
+          "description": "The item is in the freezer and must be taken out the day before."
+        }
+      }
+    },
+    "mark_cooked": {
+      "name": "Dish cooked",
+      "description": "The dish is cooked: what it used is subtracted from the pantry. Turn off to put it back.",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "Leave empty for today's dish."
+        },
+        "cooked": {
+          "name": "Cooked",
+          "description": "Off puts what was subtracted back in the pantry."
+        }
+      }
+    },
+    "add_staple": {
+      "name": "Add staple",
+      "description": "Something you always have at home. It is not put on the shopping list until you say it is missing.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "E.g. milk or oats."
+        }
+      }
+    },
+    "remove_staple": {
+      "name": "Remove staple",
+      "description": "The item is no longer a staple and is bought like everything else.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "The name of the staple."
+        }
+      }
+    },
+    "staple_missing": {
+      "name": "Staple missing",
+      "description": "Put a staple on the shopping list because it has run out. Or take it off again.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "The name of the staple."
+        },
+        "missing": {
+          "name": "Missing",
+          "description": "Off takes it off the shopping list again."
+        }
+      }
+    },
+    "set_preferred_product": {
+      "name": "Preferred item",
+      "description": "The version you always buy, e.g. milk = skimmed milk.",
+      "fields": {
+        "item": {
+          "name": "Item",
+          "description": "What the recipe says, e.g. milk."
+        },
+        "preferred": {
+          "name": "You buy",
+          "description": "E.g. skimmed milk."
+        }
+      }
+    },
+    "remove_preferred_product": {
+      "name": "Remove preferred item",
+      "description": "Use the ordinary item again.",
+      "fields": {
+        "item": {
+          "name": "Item",
+          "description": "E.g. milk."
+        }
+      }
+    },
+    "add_shopping_item": {
+      "name": "Add to the shopping list",
+      "description": "Put an item on the shopping list, optionally under a certain store. It stays when a new menu is made, until it is bought.",
+      "fields": {
+        "item": {
+          "name": "Item",
+          "description": "E.g. 2 litres of milk. You can also paste a whole message. Each item then gets its own line."
+        },
+        "store": {
+          "name": "Store",
+          "description": "E.g. REMA 1000. Empty = the item waits until you share out the items."
+        }
+      }
+    },
+    "stop_generation": {
+      "name": "Stop the chef",
+      "description": "Stop the menu being made now. The old menu stays."
+    },
+    "set_wishes": {
+      "name": "Requests for the menu",
+      "description": "Requests for the next menu (cleared when it is made) or standing requests for all menus.",
+      "fields": {
+        "next_menu": {
+          "name": "Next menu",
+          "description": "E.g. something with salmon and a soup."
+        },
+        "always": {
+          "name": "Always",
+          "description": "E.g. no mushrooms."
+        }
+      }
+    },
+    "set_menu_days": {
+      "name": "Days and leftovers",
+      "description": "Which weekdays the menu covers, and whether there is a big dish with leftovers. Applies from the next menu.",
+      "fields": {
+        "days": {
+          "name": "Days",
+          "description": "The weekdays to cook."
+        },
+        "leftovers": {
+          "name": "Big dish with leftovers",
+          "description": "One dish is made as a double portion and the leftovers are eaten the next day. Off, a random day, or the day it is cooked."
+        }
+      }
+    },
+    "skip_dish": {
+      "name": "Dish skipped",
+      "description": "The dish was not made. Nothing is subtracted from the pantry, and the dish does not count as eaten.",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "Leave empty for today's dish."
+        },
+        "skipped": {
+          "name": "Skipped",
+          "description": "Off undoes it."
+        }
+      }
+    },
+    "set_milk": {
+      "name": "Choose milk",
+      "description": "The milk you usually use. Used where the recipe just says «milk».",
+      "fields": {
+        "milk": {
+          "name": "Milk",
+          "description": "Whole, semi-skimmed, 1% or skimmed milk."
+        }
+      }
+    },
+    "milk_choice": {
+      "name": "Other milk in a dish",
+      "description": "A dish uses another fresh milk than yours. Use your milk instead, or keep the recipe's.",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "The day with the dish."
+        },
+        "item": {
+          "name": "The recipe's milk",
+          "description": "E.g. sødmælk."
+        },
+        "use_usual": {
+          "name": "Use our milk",
+          "description": "Off keeps the recipe's milk and removes the notice."
+        }
+      }
+    },
+    "add_avoid_item": {
+      "name": "Avoid in the food",
+      "description": "Something that must not be in the food, e.g. mushrooms. Dishes with it are rejected.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "E.g. mushrooms or «coriander, raisins»."
+        }
+      }
+    },
+    "remove_avoid_item": {
+      "name": "Remove from the avoid list",
+      "description": "May be used in the food again.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "E.g. mushrooms."
+        }
+      }
+    },
+    "set_chef_name": {
+      "name": "Chef's name",
+      "description": "The name in the status line while the menu is made. Empty = The chef.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "E.g. Bob."
+        }
+      }
+    },
+    "set_budget": {
+      "name": "Food budget",
+      "description": "Set the monthly food budget. 0 = no budget.",
+      "fields": {
+        "amount": {
+          "name": "Amount",
+          "description": "DKK per month, e.g. 3400."
+        }
+      }
+    },
+    "add_receipt": {
+      "name": "Add a receipt",
+      "description": "Enter what a shopping trip actually cost. A week with receipts counts with their amounts instead of the estimate.",
+      "fields": {
+        "amount": {
+          "name": "Amount",
+          "description": "What the trip cost in DKK."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Empty = today."
+        },
+        "store": {
+          "name": "Store",
+          "description": "Optional, e.g. REMA 1000."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Optional."
+        }
+      }
+    },
+    "remove_receipt": {
+      "name": "Delete a receipt",
+      "description": "Delete a receipt that was entered by mistake.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The receipt's id (shown in the monthly spending sensor)."
+        }
+      }
+    },
+    "easy_evening": {
+      "name": "Easy evening",
+      "description": "Swap a dish for something quick and easy, preferably using what is in the pantry.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "Empty = today's dish (or the next one)."
+        }
+      }
+    },
+    "clear_shopping_list": {
+      "name": "Clear the shopping list",
+      "description": "Remove the menu's items, own items and ticks from the shopping list, or only what is ticked. If MenuMate may write on your own list, the items are deleted there too. The menu, pantry and economy stay.",
+      "fields": {
+        "only_checked": {
+          "name": "Only the ticked",
+          "description": "Leave the rest of the list."
+        }
+      }
+    },
+    "reset_memory": {
+      "name": "Reset memory",
+      "description": "Forget which dishes you have had and your ratings, the prices MenuMate has seen, or the economy.",
+      "fields": {
+        "what": {
+          "name": "What",
+          "description": "What to forget."
+        }
+      }
+    },
+    "check_expiring": {
+      "name": "Check expiring pantry",
+      "description": "Send the reminder about pantry items that expire soon now."
+    },
+    "get_history": {
+      "name": "Get history",
+      "description": "The dishes in a period (at most a year at a time): recipe, amounts, price and whether it was cooked.",
+      "fields": {
+        "start_date": {
+          "name": "From",
+          "description": "Empty = a week before the end date."
+        },
+        "end_date": {
+          "name": "To",
+          "description": "Empty = today."
+        }
+      }
+    },
+    "set_history_days": {
+      "name": "How long meal plans are kept",
+      "description": "How far back you can see meal plans. Older days are deleted.",
+      "fields": {
+        "days": {
+          "name": "Days",
+          "description": "90, 182, 365 or 730."
+        }
+      }
+    },
+    "set_paid_price": {
+      "name": "Enter price paid",
+      "description": "Write what an item from the menu actually cost. The item is ticked off and the price is remembered for the next estimate.",
+      "fields": {
+        "key": {
+          "name": "Item",
+          "description": "The item's key from the shopping list (key in the card's data)."
+        },
+        "price": {
+          "name": "Price",
+          "description": "What you paid in total. Empty = forget the price."
+        }
+      }
+    },
+    "add_recipe": {
+      "name": "Add own recipe",
+      "description": "Save an own recipe that the chef can mix with its own dishes.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The dish's name."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "How long the dish takes."
+        },
+        "ingredients": {
+          "name": "Ingredients",
+          "description": "One per line for 4 adults, e.g. “400 g pasta”."
+        },
+        "steps": {
+          "name": "Method",
+          "description": "One step per line."
+        },
+        "description": {
+          "name": "Description",
+          "description": "A short text about the dish."
+        },
+        "overwrite": {
+          "name": "Overwrite",
+          "description": "Replace a recipe with the same name."
+        },
+        "servings": {
+          "name": "Servings",
+          "description": "How many the recipe is for. Default 4."
+        },
+        "makes": {
+          "name": "Makes",
+          "description": "E.g. \"pieces\" or \"buns\". Empty when the servings are people."
+        },
+        "kind": {
+          "name": "Kind",
+          "description": "E.g. dinner, dessert or cake. You can choose several. Only dinners can be on the automatic menu."
+        },
+        "tags": {
+          "name": "Tags",
+          "description": "E.g. Christmas or freezer friendly."
+        },
+        "favorite": {
+          "name": "Favourite",
+          "description": "Show it first."
+        },
+        "source": {
+          "name": "Source",
+          "description": "Link or the name of the book."
+        },
+        "picture": {
+          "name": "Picture",
+          "description": "Link to a picture. An empty field removes the picture. Your own pictures are chosen on the card."
+        },
+        "replaces": {
+          "name": "Replaces",
+          "description": "The name of the recipe being edited."
+        }
+      }
+    },
+    "remove_recipe": {
+      "name": "Delete own recipe",
+      "description": "Delete one of your own recipes. It stays in the bin for 30 days.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The recipe's name."
+        }
+      }
+    },
+    "restore_recipe": {
+      "name": "Restore a recipe",
+      "description": "Bring a deleted recipe back from the bin.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The recipe's id from bin in the response of get_recipes."
+        }
+      }
+    },
+    "load_recipes": {
+      "name": "Load recipes from a file",
+      "description": "Read recipes from a file saved from the card. The recipes already here are not changed.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "The content of the file."
+        }
+      }
+    },
+    "delete_binned_recipe": {
+      "name": "Delete a recipe for good",
+      "description": "Remove a recipe from the bin. This cannot be undone.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The recipe's id from bin in the response of get_recipes."
+        }
+      }
+    },
+    "get_recipes": {
+      "name": "Get recipes",
+      "description": "The whole recipe collection with kinds, tags and a waiting draft.",
+      "fields": {
+        "search": {
+          "name": "Danish web search",
+          "description": "Send only the search term to five Danish food blogs instead of returning the collection."
+        }
+      }
+    },
+    "share_recipe": {
+      "name": "Share a recipe",
+      "description": "Gives the recipe as text and a link that works for 7 days. Only people with the link can see it.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The name of the recipe."
+        }
+      }
+    },
+    "stop_sharing_recipe": {
+      "name": "Stop sharing a recipe",
+      "description": "The link to the recipe stops working.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The name of the recipe."
+        }
+      }
+    },
+    "import_recipe": {
+      "name": "Fetch a recipe",
+      "description": "Read a recipe from a link or a picture. It becomes a draft that you look through and save.",
+      "fields": {
+        "url": {
+          "name": "Link",
+          "description": "Link to a page with a recipe."
+        },
+        "image": {
+          "name": "Picture",
+          "description": "One or more pictures of the same recipe, e.g. from a cookbook. Needs an AI model that can see pictures."
+        },
+        "text": {
+          "name": "Text",
+          "description": "A recipe as text, e.g. from a message."
+        },
+        "structured_only": {
+          "name": "Read link without AI",
+          "description": "Only use structured data for links. Complete missing fields yourself."
+        }
+      }
+    },
+    "clear_recipe_draft": {
+      "name": "Discard the draft",
+      "description": "Delete the recipe that is waiting to be saved."
+    },
+    "mark_recipe": {
+      "name": "Mark a recipe",
+      "description": "Change favourite, kind or tags on a saved recipe.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The name of the recipe."
+        },
+        "favorite": {
+          "name": "Favourite",
+          "description": "On or off."
+        },
+        "kind": {
+          "name": "Kind",
+          "description": "The kind of recipe. You can choose several."
+        },
+        "tags": {
+          "name": "Tags",
+          "description": "The tags it should have."
+        }
+      }
+    },
+    "plan_recipe": {
+      "name": "Put a recipe on a day",
+      "description": "Put a saved recipe on a day for a number of people. The items go on the shopping list.",
+      "fields": {
+        "week": {
+          "name": "Week plan",
+          "description": "Additional dinners with name and date. Only free days in the next seven days."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The name of the recipe."
+        },
+        "date": {
+          "name": "Day",
+          "description": "The day it is made."
+        },
+        "people": {
+          "name": "Number",
+          "description": "How many to make it for, in the same unit as the recipe's servings."
+        },
+        "replace_dinner": {
+          "name": "Replace the dinner",
+          "description": "Remove the dish already on that day."
+        },
+        "kind": {
+          "name": "Kind",
+          "description": "If the recipe has several kinds: what it is that day. If it is dinner, a new menu makes no dish for the day."
+        }
+      }
+    },
+    "unplan_recipe": {
+      "name": "Remove a recipe from the day",
+      "description": "Take a planned recipe off the day and recalculate the shopping list.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The planned recipe's id from the sensor."
+        }
+      }
+    },
+    "planned_recipe_done": {
+      "name": "Planned recipe is made",
+      "description": "Subtract the items from the pantry, or undo it.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The planned recipe's id from the sensor."
+        },
+        "done": {
+          "name": "Made",
+          "description": "Turn off to undo."
+        }
+      }
+    },
+    "planned_recipe_have": {
+      "name": "Do you have it at home?",
+      "description": "Say whether you have a staple or an item from the pantry. If not, it goes on the shopping list.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The planned recipe's id from the sensor."
+        },
+        "have": {
+          "name": "Have it",
+          "description": "Turn off if it is missing."
+        },
+        "item": {
+          "name": "Item",
+          "description": "Empty applies to everything not answered."
+        }
+      }
+    },
+    "save_as_recipe": {
+      "name": "Save as own recipe",
+      "description": "Save a dish from the menu as an own recipe.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "The day with the dish."
+        }
+      }
+    },
+    "set_own_recipe_count": {
+      "name": "Own recipes per menu",
+      "description": "How many own recipes at most go on a new menu.",
+      "fields": {
+        "count": {
+          "name": "Count",
+          "description": "0 = none."
+        }
+      }
+    },
+    "set_dinner_time": {
+      "name": "Dinner time",
+      "description": "When you eat. MenuMate tells you when it is time to start cooking.",
+      "fields": {
+        "time": {
+          "name": "Dinner time",
+          "description": "HH:MM, e.g. 18:00. Empty = no message."
+        },
+        "lead": {
+          "name": "Minutes before",
+          "description": "The message comes this many minutes before you should start."
+        }
+      }
+    },
+    "use_alternative": {
+      "name": "Use another suggestion",
+      "description": "Put one of the other dishes from the pool on a day. The AI is not used, and the shopping list is recalculated. The old dish becomes a suggestion instead.",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "The day that gets another dish."
+        },
+        "dish": {
+          "name": "Dish",
+          "description": "The name of the suggestion (shown under «Other suggestions» on the dish)."
+        }
+      }
+    },
+    "approve_menu": {
+      "name": "Approve the menu",
+      "description": "Approve this week's menu. If «Wait to write the items to your list» is on, the menu's items are written to your list now.",
+      "fields": {
+        "approved": {
+          "name": "Approved",
+          "description": "Turn off to undo the approval."
+        }
+      }
+    },
+    "read_receipt": {
+      "name": "Read receipt from picture",
+      "description": "The AI task reads a receipt in a picture (needs a model that can see images). The total becomes a receipt, and lines matching items on the list become those items' paid price.",
+      "fields": {
+        "image": {
+          "name": "Picture",
+          "description": "The picture of the receipt (from the media folder or a camera)."
+        },
+        "store": {
+          "name": "Shop",
+          "description": "The shop, if it cannot be read on the receipt."
+        },
+        "remove_image": {
+          "name": "Delete the picture afterwards",
+          "description": "Delete the picture from the media folder once it is read."
+        }
+      }
+    },
+    "check_rema_prices": {
+      "name": "Check REMA 1000's prices",
+      "description": "Fetch REMA 1000's prices now and see which products and prices some ingredients give. The menu is not changed.",
+      "fields": {
+        "items": {
+          "name": "Items",
+          "description": "Danish names separated by commas, e.g. hakket oksekød, kartofler, letmælk."
+        }
+      }
+    },
+    "eat_out": {
+      "name": "Eating out",
+      "description": "Take the dish off the menu on a day you do not eat at home, and recalculate the shopping list. The AI is not used. The day is also skipped if a new menu is made.",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "The day you eat out."
+        },
+        "eating_out": {
+          "name": "Eating out",
+          "description": "Turn off to undo, so the dish comes back."
+        },
+        "every_week": {
+          "name": "Every week",
+          "description": "Also turn the weekday off (or back on) in Days with dinner."
+        }
+      }
+    },
+    "set_cook": {
+      "name": "Who cooks",
+      "description": "Choose who cooks on a day. Requires \"Choose who cooks\" to be on.",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "The day it applies to."
+        },
+        "person": {
+          "name": "Person",
+          "description": "The name of someone in the household. Empty = nobody."
+        },
+        "every_week": {
+          "name": "Every week",
+          "description": "Applies every week on that weekday."
+        }
+      }
+    },
+    "set_cook_options": {
+      "name": "Set up who cooks",
+      "description": "Turn the choice on or off, and choose which phone a person gets messages on.",
+      "fields": {
+        "enabled": {
+          "name": "On",
+          "description": "Show and use who cooks."
+        },
+        "person": {
+          "name": "Person",
+          "description": "The name of someone in the household."
+        },
+        "phone": {
+          "name": "Phone",
+          "description": "E.g. notify.mobile_app_my_phone. Empty = the usual recipients."
+        }
+      }
+    },
+    "fridge_dish": {
+      "name": "Dish from the fridge",
+      "description": "Get one dish for today from what you have. The weekly menu is not changed.",
+      "fields": {
+        "items": {
+          "name": "We have",
+          "description": "Separated by commas, e.g. kyllingebryst, porre, fløde."
+        },
+        "max_minutes": {
+          "name": "Time at most",
+          "description": "Otherwise the usual time for the day is used."
+        },
+        "wishes": {
+          "name": "Wishes",
+          "description": "E.g. something with pasta."
+        },
+        "source": {
+          "name": "Where the food comes from",
+          "description": "Both, only the fridge and cupboard, only the freezer, or only what you write."
+        }
+      }
+    },
+    "fridge_dish_to_list": {
+      "name": "Fridge dish: add to list",
+      "description": "Add what the dish from the fridge is missing to the shopping list.",
+      "fields": {
+        "store": {
+          "name": "Store",
+          "description": "Otherwise your favourite store."
+        }
+      }
+    },
+    "fridge_dish_save": {
+      "name": "Fridge dish: save the recipe",
+      "description": "Save the dish from the fridge among your own recipes."
+    },
+    "fridge_dish_done": {
+      "name": "Fridge dish: cooked",
+      "description": "The dish is cooked, and what it used is taken from the pantry.",
+      "fields": {
+        "cooked": {
+          "name": "Cooked",
+          "description": "Off just removes the suggestion without taking anything."
+        }
+      }
+    },
+    "check_thaw": {
+      "name": "Send the thaw reminder now",
+      "description": "See if anything for tomorrow must come out of the freezer, and send the message at once."
+    },
+    "check_salling_prices": {
+      "name": "Check Netto, føtex and Bilka",
+      "description": "See if the Salling key works: which stores are used, and what up to three items cost. Uses some of the 100 daily price lookups. The menu is not changed.",
+      "fields": {
+        "items": {
+          "name": "Items",
+          "description": "Danish names separated by commas, at most three."
+        }
+      }
+    },
+    "review_shopping_list": {
+      "name": "Review the shopping list with AI",
+      "description": "The AI suggests fixes to the list: wrong products, duplicates and cheaper choices. The code looks up the prices. Nothing is changed until a suggestion is accepted."
+    },
+    "answer_suggestion": {
+      "name": "Answer a suggestion",
+      "description": "Use or dismiss a suggestion from the review.",
+      "fields": {
+        "id": {
+          "name": "Suggestion",
+          "description": "The suggestion's id from the “Estimated shopping cost” sensor (the review attribute)."
+        },
+        "accept": {
+          "name": "Use it",
+          "description": "Off dismisses the suggestion."
+        }
+      }
+    },
+    "undo_swap": {
+      "name": "Undo a swap",
+      "description": "Go back to the item the chef first thought of.",
+      "fields": {
+        "item": {
+          "name": "Item",
+          "description": "The item on the list now."
+        }
+      }
+    },
+    "add_kitchen_item": {
+      "name": "Add kitchen machine",
+      "description": "Tell the chef that you have a machine. Enter the type or the model.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "E.g. pizza oven or Ooni Koda 16"
+        }
+      }
+    },
+    "remove_kitchen_item": {
+      "name": "Remove kitchen machine",
+      "description": "The machine is no longer used in new dishes.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "As it is written in the kitchen"
+        }
+      }
+    },
+    "set_fixed_days": {
+      "name": "Set fixed days",
+      "description": "Turn fixed days on or off, or write what a weekday must be.",
+      "fields": {
+        "enabled": {
+          "name": "Enabled",
+          "description": "Should the fixed days be used?"
+        },
+        "days": {
+          "name": "Days",
+          "description": "The weekdays the text is for"
+        },
+        "text": {
+          "name": "What should it be?",
+          "description": "E.g. pizza. Empty = the chef decides"
+        }
+      }
+    },
+    "set_theme": {
+      "name": "Set theme for the next menu",
+      "description": "Only for the next menu. Empty = the chef decides.",
+      "fields": {
+        "theme": {
+          "name": "Theme",
+          "description": "E.g. Italian"
+        }
+      }
+    },
+    "send_to_rema_app": {
+      "name": "Send the list to the REMA app",
+      "description": "Puts the open items on the shopping list in the REMA 1000 app. Nothing is ever deleted or doubled.",
+      "fields": {
+        "account": {
+          "name": "Account",
+          "description": "The name of the account. Can be left out when there is only one"
+        },
+        "everything": {
+          "name": "Whole list",
+          "description": "Also items chosen for other stores"
+        }
+      }
+    },
+    "set_weekly_dish": {
+      "name": "Set something you want every week",
+      "description": "At least this many dishes with it on each new menu.",
+      "fields": {
+        "name": {
+          "name": "What",
+          "description": "E.g. chicken, fish, vegetarian or soup"
+        },
+        "times": {
+          "name": "Number",
+          "description": "0 = remove it again"
+        }
+      }
+    },
+    "adjust_dish": {
+      "name": "Change the dish",
+      "description": "Keeps the dish and changes only what you write. The shopping list is recalculated.",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "The day the dish is cooked"
+        },
+        "change": {
+          "name": "Change",
+          "description": "E.g. without red cabbage"
+        }
+      }
+    },
+    "undo_adjustment": {
+      "name": "Undo the change",
+      "description": "Puts the dish back as it was.",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "The day the dish is cooked"
+        }
+      }
+    },
+    "answer_missing_item": {
+      "name": "Answer a missing item",
+      "description": "An item the method uses but the ingredients do not list: do you have it, or must it be bought?",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "The day the dish is cooked"
+        },
+        "item": {
+          "name": "Item",
+          "description": "As written in the warning"
+        },
+        "have": {
+          "name": "We have it",
+          "description": "No = it goes on the shopping list"
+        }
+      }
+    },
+    "place_own_items": {
+      "name": "Share out own items",
+      "description": "That is all: put your own items in the store where they are cheapest. An extra store nearby is only used when more than 3 items are cheaper there."
+    },
+    "update_own_prices": {
+      "name": "Update prices of own items",
+      "description": "Looks up the prices again for what you wrote on the list yourselves. Does not use AI."
+    },
+    "send_to_phones": {
+      "name": "Send message to phones",
+      "description": "Sends what is new on the menu and the shopping list to the chosen phones.",
+      "fields": {
+        "phones": {
+          "name": "Phones",
+          "description": "E.g. notify.mobile_app_phone"
+        }
+      }
+    },
+    "set_store_notice": {
+      "name": "Set message in the store",
+      "description": "Turn it on or off, or choose a person's phone.",
+      "fields": {
+        "enabled": {
+          "name": "Enabled",
+          "description": "Should messages be sent?"
+        },
+        "person": {
+          "name": "Person",
+          "description": "The one to follow"
+        },
+        "phone": {
+          "name": "Phone",
+          "description": "E.g. notify.mobile_app_phone. Separate several with commas. Empty = no message"
+        }
+      }
+    },
+    "test_store_notice": {
+      "name": "Test the message in the store",
+      "description": "Sends the message now to the chosen phones."
+    },
+    "dish_feedback": {
+      "name": "Feedback on a dish",
+      "description": "Tell the chef how the dish was. It is used in the next menus.",
+      "fields": {
+        "dish": {
+          "name": "Dish",
+          "description": "Left out = today's dish"
+        },
+        "feedback": {
+          "name": "How was it?",
+          "description": "Replaces what was there before"
+        },
+        "comment": {
+          "name": "Comment",
+          "description": "E.g. more sauce next time. Sent to the AI"
+        }
+      }
+    },
+    "get_ai_log": {
+      "name": "Get the chef's conversation",
+      "description": "What was sent to the AI, and its answers. Only when the conversation is turned on.",
+      "fields": {
+        "rev": {
+          "name": "Revision",
+          "description": "The revision you have. If nothing is new, the text is not sent again"
+        }
+      }
+    },
+    "set_ai_log": {
+      "name": "Turn the chef's conversation on or off",
+      "description": "Kept only in memory. Turning it off deletes it.",
+      "fields": {
+        "enabled": {
+          "name": "Enabled",
+          "description": "Should the conversation be kept?"
+        }
+      }
+    },
+    "get_purchases": {
+      "name": "Get purchased items",
+      "description": "What was bought in a period: items by category, and which stores you shopped in and when.",
+      "fields": {
+        "start_date": {
+          "name": "From",
+          "description": "Empty = the first of the month."
+        },
+        "end_date": {
+          "name": "To",
+          "description": "Empty = today."
+        }
+      }
+    },
+    "update_receipt": {
+      "name": "Correct a receipt",
+      "description": "Correct the date, store or amount, e.g. when the date could not be read.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The receipt's id (in the sensor for this month's spending)."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The day of the trip."
+        },
+        "store": {
+          "name": "Store",
+          "description": "E.g. REMA 1000."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "What the trip cost."
+        }
+      }
+    },
+    "get_receipt": {
+      "name": "Get a receipt",
+      "description": "The lines on a receipt: what it said, and what MenuMate thinks it is.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The receipt's id."
+        }
+      }
+    },
+    "recheck_receipt": {
+      "name": "Look a receipt up again",
+      "description": "Find the items again in the store's own range (REMA 1000 only). Your own corrections stay.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The receipt's id."
+        }
+      }
+    },
+    "update_receipt_line": {
+      "name": "Correct a receipt line",
+      "description": "Correct name, amount or category. The pantry follows, and the correction is remembered.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The receipt's id."
+        },
+        "line": {
+          "name": "Line",
+          "description": "The line number; the first is 0."
+        },
+        "name": {
+          "name": "Item",
+          "description": "What it is, e.g. kokosmel."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "E.g. 200 g or 3 stk. Empty = what the line says, or an ordinary package."
+        },
+        "category": {
+          "name": "Category",
+          "description": "Empty = MenuMate chooses."
+        },
+        "price": {
+          "name": "Price",
+          "description": "What the item cost in total."
+        },
+        "text": {
+          "name": "Text",
+          "description": "The line's text on the receipt. If it does not match, nothing is changed."
+        }
+      }
+    },
+    "add_receipt_line": {
+      "name": "Add an item to a receipt",
+      "description": "Add an item that is missing. It also goes to the pantry. The total does not change.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The receipt's id."
+        },
+        "name": {
+          "name": "Item",
+          "description": "What it is, e.g. kokosmel."
+        },
+        "price": {
+          "name": "Price",
+          "description": "What the item cost in total."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "E.g. 200 g or 3 stk. Empty = what the line says, or an ordinary package."
+        },
+        "category": {
+          "name": "Category",
+          "description": "Empty = MenuMate chooses."
+        }
+      }
+    },
+    "remove_receipt_line": {
+      "name": "Delete a receipt line",
+      "description": "Remove something that is not an item. It also leaves the pantry if it is still there.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The receipt's id."
+        },
+        "line": {
+          "name": "Line",
+          "description": "The line number; the first is 0."
+        },
+        "text": {
+          "name": "Text",
+          "description": "The line's text on the receipt. If it does not match, nothing is changed."
+        }
+      }
+    },
+    "remove_dish": {
+      "name": "Remove a dish",
+      "description": "Take a dish off the menu for good. Only the part of the shopping this dish needed goes; what other dishes use stays. What is already bought stays in the pantry.",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "The day the dish is on."
+        },
+        "remove": {
+          "name": "Remove",
+          "description": "Turn off to bring back the dish that was removed last."
+        }
+      }
+    },
+    "check_economy": {
+      "name": "Check that it adds up",
+      "description": "Find what does not match between receipts, ticked items, the pantry and the shopping list. Nothing is changed."
+    },
+    "fix_economy": {
+      "name": "Fix something that does not match",
+      "description": "Carry out one of the choices that Check that it adds up answers with.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The id from the check, a whole kind (estimate or gone) or safe for everything safe."
+        },
+        "action": {
+          "name": "Choice",
+          "description": "E.g. remove, keep, link, used, back, set or recalc."
+        }
+      }
+    },
+    "store_receipt_line": {
+      "name": "Put an item from the receipt in the pantry",
+      "description": "Put a line back in the pantry, e.g. when the item was removed by mistake. If some of it is still there, it is topped up to what was bought.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The receipt's id."
+        },
+        "line": {
+          "name": "Line",
+          "description": "The line number; the first is 0."
+        },
+        "text": {
+          "name": "Text",
+          "description": "The line's text on the receipt. If it does not match, nothing is changed."
+        }
+      }
+    },
+    "start_timer": {
+      "name": "Start a timer",
+      "description": "A kitchen timer. When it rings, the cook is told and the chosen lights flash.",
+      "fields": {
+        "minutes": {
+          "name": "Minutes",
+          "description": "How long the timer runs."
+        },
+        "name": {
+          "name": "Name",
+          "description": "E.g. pasta. Optional."
+        }
+      }
+    },
+    "stop_timer": {
+      "name": "Stop a timer",
+      "description": "Stops a timer before it rings.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The timer id from the “This week's menu” sensor."
+        }
+      }
+    },
+    "vote": {
+      "name": "Vote on a dish",
+      "description": "A person's vote on the day's dish or one of the other suggestions.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "The day to vote on."
+        },
+        "dish": {
+          "name": "Dish",
+          "description": "The name of the dish."
+        },
+        "person": {
+          "name": "Person",
+          "description": "The name of someone in the household."
+        },
+        "vote": {
+          "name": "Vote",
+          "description": "For, against or no vote."
+        }
+      }
+    },
+    "ask_for_votes": {
+      "name": "Ask for votes",
+      "description": "Sends a message to the chosen phones asking for votes on the week's dishes.",
+      "fields": {
+        "phones": {
+          "name": "Phones",
+          "description": "E.g. notify.mobile_app_phone."
+        },
+        "path": {
+          "name": "Page",
+          "description": "The dashboard the message opens, e.g. /lovelace/food."
+        }
+      }
+    },
+    "find_barcode": {
+      "name": "Look up a barcode",
+      "description": "Finds the name and size of a product.",
+      "fields": {
+        "code": {
+          "name": "Barcode",
+          "description": "The numbers below the bars."
+        }
+      }
+    },
+    "add_scanned_item": {
+      "name": "Add a scanned item to the pantry",
+      "description": "Adds the item to the pantry and remembers the name for next time.",
+      "fields": {
+        "code": {
+          "name": "Barcode",
+          "description": "The numbers below the bars."
+        },
+        "name": {
+          "name": "Name",
+          "description": "E.g. hakkede tomater."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "E.g. 400 g. Optional."
+        },
+        "frozen": {
+          "name": "In the freezer",
+          "description": "The item goes in the freezer."
+        }
+      }
+    },
+    "check_weeks": {
+      "name": "Check offers for the saved weeks",
+      "description": "Checks if many of the items for a saved week are on offer now."
+    },
+    "check_bargains": {
+      "name": "Check the price watch now",
+      "description": "Checks if anything you often buy is unusually cheap."
+    },
+    "check_stock": {
+      "name": "Ask about the pantry now",
+      "description": "Sends the message \"Do you still have this?\" with the items to check now."
+    },
+    "answer_stock_check": {
+      "name": "Answer the pantry check",
+      "description": "Confirm that the items are there, remove them, or ask again in a week.",
+      "fields": {
+        "answer": {
+          "name": "Answer",
+          "description": "Are the items still there?"
+        },
+        "names": {
+          "name": "Items",
+          "description": "The names in the pantry. Empty = everything to check now."
+        }
+      }
+    },
+    "set_check_date": {
+      "name": "Set the date for a pantry check",
+      "description": "MenuMate asks about the item on that day.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "The name in the pantry."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Empty = use the usual times again."
+        }
+      }
+    },
+    "voice_command": {
+      "name": "Voice command",
+      "description": "Do what is said or written, also several things at once. Answers with a text.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "E.g.: Put milk and coffee on the list, and we are eating out on Friday"
+        }
+      }
+    },
+    "use_bottle": {
+      "name": "Use a bottle from BarMate",
+      "description": "Chooses a bottle for the day's dish and takes it out of stock in BarMate.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "The day the bottle is for."
+        },
+        "bottle": {
+          "name": "Bottle",
+          "description": "The name of the bottle in BarMate."
+        },
+        "cl": {
+          "name": "Amount",
+          "description": "How much, in cl. Leave empty to use what is left in the open bottle."
+        }
+      }
+    },
+    "undo_bottle": {
+      "name": "Put the bottle back",
+      "description": "Undoes the choice, and the bottle goes back into stock in BarMate.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "The day the bottle was for."
+        }
+      }
+    },
+    "find_offers": {
+      "name": "Find offers on items",
+      "description": "Returns this week's leaflet offers in nearby stores for a list of items.",
+      "fields": {
+        "items": {
+          "name": "Items",
+          "description": "What to look for, at most 20."
+        },
+        "department": {
+          "name": "Department",
+          "description": "Only in one department, such as beverages. Empty means all."
+        }
+      }
+    },
+    "set_allergies": {
+      "name": "Allergies",
+      "description": "What a person can't have. Dishes with it are always rejected. An empty list removes everything.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "The name of the person in the household."
+        },
+        "items": {
+          "name": "Can't have",
+          "description": "E.g. \"nuts, kiwi\"."
+        }
+      }
+    },
+    "set_freezer_meals": {
+      "name": "Make extra for the freezer",
+      "description": "Make more meals of the day's dish and freeze them.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "The day the dish is made."
+        },
+        "meals": {
+          "name": "Extra meals",
+          "description": "0 = only for the day itself."
+        }
+      }
+    },
+    "set_freezer_day": {
+      "name": "Fixed freezer day",
+      "description": "Always make extra meals for the freezer on that weekday.",
+      "fields": {
+        "day": {
+          "name": "Weekday",
+          "description": "\"off\" turns it off."
+        },
+        "meals": {
+          "name": "Extra meals",
+          "description": "This many meals for the whole household."
+        }
+      }
+    },
+    "eat_from_freezer": {
+      "name": "Eat from the freezer",
+      "description": "Put a ready-made meal from the freezer on a day. Nothing is bought for that day.",
+      "fields": {
+        "meal": {
+          "name": "Meal",
+          "description": "The meal's id from the \"This week's menu\" sensor (freezer_meals)."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The day it will be eaten."
+        }
+      }
+    },
+    "remove_freezer_meal": {
+      "name": "Remove a freezer meal",
+      "description": "One meal was eaten outside the menu or thrown out.",
+      "fields": {
+        "meal": {
+          "name": "Meal",
+          "description": "The meal's id from the \"This week's menu\" sensor (freezer_meals)."
+        }
+      }
+    },
+    "save_week": {
+      "name": "Save the week",
+      "description": "Save the dishes on the menu so they can be used again with new prices.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "E.g. “Week 52”. Leave empty to use the week number."
+        },
+        "dates": {
+          "name": "Dates",
+          "description": "Only the dishes on those dates. Without dates, the whole menu is saved."
+        }
+      }
+    },
+    "use_week": {
+      "name": "Use a saved week",
+      "description": "Put the dishes from a saved week on the menu. The AI is not used, and offers and prices are today's. Guests, days out and meals from the freezer stay.",
+      "fields": {
+        "id": {
+          "name": "Week",
+          "description": "The week's id from the “This week's menu” sensor (saved_weeks)."
+        },
+        "period": {
+          "name": "Period",
+          "description": "The rest of this week or next week. Without a choice it is next week on weekends and otherwise this week."
+        }
+      }
+    },
+    "remove_week": {
+      "name": "Delete a saved week",
+      "description": "Deletes the saved week. The menu is not changed.",
+      "fields": {
+        "id": {
+          "name": "Week",
+          "description": "The week's id from the “This week's menu” sensor (saved_weeks)."
+        }
+      }
+    },
+    "make_lunches": {
+      "name": "Make packed lunches",
+      "description": "One packed lunch per day based on the dinner the evening before and what you have at home.",
+      "fields": {
+        "dates": {
+          "name": "Dates",
+          "description": "Up to 7 days."
+        },
+        "people": {
+          "name": "For whom",
+          "description": "Names separated by commas. Empty = the children."
+        },
+        "wishes": {
+          "name": "Wishes",
+          "description": "E.g. \"no rye bread\"."
+        }
+      }
+    },
+    "save_guest": {
+      "name": "Save guest card",
+      "description": "Make a guest card or change one. Fields left empty are not changed.",
+      "fields": {
+        "id": {
+          "name": "ID",
+          "description": "The card to change. Leave empty to make a new one."
+        },
+        "name": {
+          "name": "Name",
+          "description": "E.g. \"Grandma\" or \"The Holms\"."
+        },
+        "adults": {
+          "name": "Adults",
+          "description": "The number of adults on the card."
+        },
+        "children": {
+          "name": "Children",
+          "description": "The number of children on the card."
+        },
+        "allergies": {
+          "name": "Can't have",
+          "description": "E.g. \"gluten, shellfish\"."
+        },
+        "avoid": {
+          "name": "Doesn't like",
+          "description": "E.g. \"mushrooms, coriander\"."
+        },
+        "note": {
+          "name": "Note",
+          "description": "E.g. \"no coffee in the evening\"."
+        }
+      }
+    },
+    "remove_guest": {
+      "name": "Delete guest card",
+      "description": "Can be undone for 10 minutes.",
+      "fields": {
+        "id": {
+          "name": "ID",
+          "description": "The card to delete."
+        }
+      }
+    },
+    "plan_party": {
+      "name": "Evening with guests",
+      "description": "Menu, drinks from BarMate, shopping and cosy lights in RoomMate for an evening with guests.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "The day the guests come."
+        },
+        "adults": {
+          "name": "Adult guests",
+          "description": "Besides yourselves."
+        },
+        "children": {
+          "name": "Children",
+          "description": "Besides your own."
+        },
+        "time": {
+          "name": "Time",
+          "description": "When to turn on the cosy lights."
+        },
+        "wishes": {
+          "name": "Wishes",
+          "description": "E.g. \"Italian\"."
+        },
+        "allergies": {
+          "name": "Guests' allergies",
+          "description": "E.g. \"gluten, shellfish\"."
+        },
+        "starter": {
+          "name": "Starter",
+          "description": "Also make a starter."
+        },
+        "dessert": {
+          "name": "Dessert",
+          "description": "Also make a dessert."
+        },
+        "drinks_per_guest": {
+          "name": "Drinks per guest",
+          "description": "0 = none. Needs BarMate."
+        },
+        "lights": {
+          "name": "Cosy lights",
+          "description": "Needs RoomMate."
+        },
+        "keep_dish": {
+          "name": "Keep the dish",
+          "description": "Use the dish already on that day."
+        },
+        "guests": {
+          "name": "Guest cards",
+          "description": "Names on guest cards, e.g. \"Grandma, The Holms\". Without a number of guests, the number on the cards is used."
+        }
+      }
+    },
+    "cancel_party": {
+      "name": "Cancel guests",
+      "description": "The dish stays, but only for yourselves.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "The day with guests."
+        }
+      }
+    },
+    "guests_tonight": {
+      "name": "Guests tonight",
+      "description": "One tap gives food, drinks, shopping and lights for tonight. Without a number, the same as last time is used.",
+      "fields": {
+        "adults": {
+          "name": "Adult guests",
+          "description": "Besides yourselves."
+        },
+        "children": {
+          "name": "Children",
+          "description": "Besides your own."
+        }
+      }
+    },
+    "save_to_fixmate": {
+      "name": "Save in FixMate",
+      "description": "Save an item from a receipt in FixMate with price, date and the picture of the receipt.",
+      "fields": {
+        "id": {
+          "name": "Receipt",
+          "description": "The id of the receipt."
+        },
+        "line": {
+          "name": "Line",
+          "description": "The number of the line. The first is 0."
+        }
+      }
+    },
+    "cheap_oven": {
+      "name": "Cheapest start for a slow dish",
+      "description": "Ask WattMate whether a slow dish gets cheaper by starting a little earlier.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "The day the dish is on the menu."
+        }
+      }
+    },
+    "throw_out": {
+      "name": "Throw out",
+      "description": "Takes an item out of the pantry and notes roughly what it cost.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "The name of the item."
+        }
+      }
+    },
+    "set_category_limit": {
+      "name": "Limit for a kind of item",
+      "description": "The most you want to spend on for example meat or sweets a month. You are told when 80% is spent and when the limit is reached. 0 = no limit.",
+      "fields": {
+        "category": {
+          "name": "Items",
+          "description": "What the limit covers."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "DKK per month."
+        }
+      }
+    }
+  },
+  "issues": {
+    "phone": {
+      "title": "MenuMate can't send to {phone}",
+      "description": "The phone \"{phone}\" is chosen in MenuMate, but it no longer exists in Home Assistant, so its notifications aren't sent. Open the Home Assistant app on the phone, or choose another phone in MenuMate's settings."
+    },
+    "ai": {
+      "title": "MenuMate is missing its AI",
+      "description": "{entity} is chosen as the AI in MenuMate, but it no longer exists. Choose another one in MenuMate's settings."
+    },
+    "rema": {
+      "title": "MenuMate can't fetch REMA 1000's prices",
+      "description": "REMA 1000 hasn't answered for two days, so the prices of its items are estimates. It usually fixes itself."
+    },
+    "disk": {
+      "title": "MenuMate can't save",
+      "description": "The disk is full or can't be written to. What you change in the Mate apps now may be lost. Check storage in Settings → System → Storage."
+    }
+  }
+}

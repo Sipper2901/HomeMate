@@ -1,0 +1,125 @@
+add_parcel:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    number:
+      selector:
+        text:
+    carrier:
+      selector:
+        text:
+    place:
+      selector:
+        text:
+    code:
+      selector:
+        text:
+    day:
+      selector:
+        date:
+    who:
+      selector:
+        entity:
+          domain: person
+add_note:
+  fields:
+    text:
+      required: true
+      selector:
+        text:
+    until:
+      selector:
+        date:
+    who:
+      selector:
+        entity:
+          domain: person
+          multiple: true
+    ask:
+      default: true
+      selector:
+        boolean:
+    choices:
+      selector:
+        text:
+          multiple: true
+    vote:
+      selector:
+        boolean:
+add_task:
+  fields:
+    text:
+      required: true
+      selector:
+        text:
+          multiline: true
+    who:
+      selector:
+        entity:
+          domain: person
+          multiple: true
+    day:
+      selector:
+        date:
+    time:
+      selector:
+        time:
+    now:
+      selector:
+        boolean:
+    every:
+      selector:
+        select:
+          translation_key: every
+          options:
+            - day
+            - week
+            - weeks
+            - month
+    turn:
+      selector:
+        boolean:
+    high:
+      selector:
+        boolean:
+    note:
+      selector:
+        text:
+          multiline: true
+    points:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    xp:
+      selector:
+        number:
+          min: 0
+          max: 500
+          mode: box
+get_overview:
+give_points:
+  fields:
+    who:
+      required: true
+      selector:
+        entity:
+          domain: person
+    points:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    xp:
+      selector:
+        number:
+          min: 0
+          max: 500
+          mode: box
+    text:
+      selector:
+        text:

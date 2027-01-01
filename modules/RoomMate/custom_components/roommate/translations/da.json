@@ -1,0 +1,81 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dit hus i 3D",
+        "description": "RoomMate lægger et punkt i sidemenuen. Åbn det bagefter, og byg huset ud fra dine områder."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nøgler (valgfrit)",
+        "description": "RoomMate virker uden nøgler. De giver flere 3D-modeller og oplysninger fra BBR, og de bliver i din Home Assistant.",
+        "data": {
+          "sketchfab_key": "API-nøgle til Sketchfab (3D-modeller, også af kendte mærker)",
+          "polypizza_key": "API-nøgle til Poly Pizza (enkle 3D-modeller)",
+          "bbr_key": "API-nøgle til Datafordeleren (BBR)",
+          "address_token": "Egen nøgle til Adressevælgeren"
+        },
+        "data_description": {
+          "sketchfab_key": "Gratis. Opret en bruger på sketchfab.com. Nøglen (API token) står under Settings → Password & API.",
+          "polypizza_key": "Gratis. Opret en bruger på poly.pizza, og hent nøglen på poly.pizza/settings/api.",
+          "bbr_key": "Gratis. Opret en bruger og et IT-system med API-nøgle på administration.datafordeler.dk.",
+          "address_token": "Lad feltet stå tomt. Det bruges kun, hvis den fælles nøgle en dag holder op med at virke."
+        }
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "away": {
+        "name": "Feriehjem"
+      }
+    }
+  },
+  "exceptions": {
+    "away_no_lights": {
+      "message": "Der er ingen lamper i huset endnu. Sæt dem ind i RoomMate, eller vælg områder til rummene."
+    },
+    "not_loaded": {
+      "message": "RoomMate er ikke sat op."
+    }
+  },
+  "services": {
+    "good_night": {
+      "name": "Godnat",
+      "description": "Slukker lys og TV og låser døre i huset. Svaret nævner også det, der står åbent. Døre, vinduer og porte bliver ikke lukket.",
+      "fields": {
+        "shut_down": {
+          "name": "Sluk og lås",
+          "description": "Slå fra for kun at få at vide, hvad der mangler."
+        }
+      }
+    },
+    "cosy_lights": {
+      "name": "Hyggelys",
+      "description": "Tænder varmt og dæmpet lys i stue, køkken og entré."
+    },
+    "find_thing": {
+      "name": "Find en ting",
+      "description": "Svarer, hvor en ting ligger.",
+      "fields": {
+        "name": {
+          "name": "Ting",
+          "description": "Navnet på det, du leder efter."
+        }
+      }
+    }
+  },
+  "issues": {
+    "phone": {
+      "title": "RoomMate kan ikke sende til {phone}",
+      "description": "Telefonen \"{phone}\" er valgt i RoomMate, men den findes ikke i Home Assistant mere, så dens beskeder bliver ikke sendt. Åbn appen Home Assistant på telefonen, eller vælg en anden telefon i RoomMates indstillinger."
+    },
+    "disk": {
+      "title": "RoomMate kan ikke gemme",
+      "description": "Disken er fuld, eller der kan ikke skrives på den. Det, du ændrer i Mate-apps'ene nu, kan gå tabt. Se efter lageret under Indstillinger → System → Lager."
+    }
+  }
+}

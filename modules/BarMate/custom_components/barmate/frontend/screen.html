@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a1230">
+<meta name="robots" content="noindex">
+<title>Bar</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--cream:#fff3e0;--ink:#2a1230;--sun:#ffb930;--u:min(1vw,1.78vh)}
+[hidden]{display:none!important}
+html{font-size:clamp(9px,var(--u),40px)}
+body{min-height:100dvh;background:radial-gradient(120% 80% at 50% 0,#7a2f68,#3d1549 55%,#220b2c) fixed;color:var(--cream);font:2rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:3rem;display:grid;grid-template-rows:auto minmax(0,1fr);gap:2.4rem}
+.decor{position:fixed}
+header,main{position:relative;z-index:1}
+header{display:flex;align-items:center;justify-content:space-between;gap:2rem}
+h1{border:.3rem solid var(--sun);border-radius:1.6rem;padding:.2rem 2.4rem .6rem;background:#1a0820;font:italic 600 4.6rem/1.25 "Snell Roundhand","Brush Script MT",cursive;color:#ffd9ea;text-shadow:0 0 2rem #ff5f9e;overflow-wrap:anywhere}
+#clock{font-size:3.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:minmax(0,1fr) 25rem;gap:3rem;align-items:start}
+main.wait{display:grid;grid-template-columns:1fr;place-items:center;font-size:3rem;text-align:center}
+h2{font-size:2.6rem;margin-bottom:1.2rem}
+.left{display:grid;gap:2.6rem;align-content:start}
+.calls{display:grid;gap:1.2rem}
+.call{background:#bfe8c4;color:var(--ink);border-radius:2rem;padding:1.4rem 2.2rem;display:flex;align-items:baseline;gap:1.6rem;flex-wrap:wrap}
+.call b{font-size:4.6rem;line-height:1.1;overflow-wrap:anywhere}.call span{font-size:2.6rem}
+.call.new{animation:pop 1s ease-in-out 6}
+@keyframes pop{50%{transform:scale(1.03);box-shadow:0 0 0 1rem var(--sun)}}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:1rem}
+li{background:#ffffff1c;border-radius:1.4rem;padding:.9rem 1.6rem;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 1.2rem;align-items:center}
+li i{font:700 2.6rem/1 system-ui;color:var(--sun);grid-row:span 2}li strong{font-size:2.2rem;line-height:1.2;overflow-wrap:anywhere}li small{font-size:1.8rem;opacity:.9;grid-column:2}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(24rem,1fr));gap:1rem}
+.menu div{display:grid;grid-template-columns:5.6rem minmax(0,1fr);gap:1.2rem;align-items:center;background:#5b2168;border-radius:1.4rem;padding:.8rem 1.2rem;font-weight:700;font-size:2.1rem;line-height:1.15}
+.drink{width:5.4rem;height:6.4rem}
+aside{background:var(--cream);color:var(--ink);border-radius:2rem;padding:1.8rem;text-align:center;display:grid;gap:1rem;font-weight:700;font-size:2.1rem;line-height:1.2}
+.qr{width:100%;border-radius:1rem;display:block}
+.won{background:var(--sun);color:var(--ink)}.won i{color:var(--ink)}
+.stars{color:var(--sun);letter-spacing:.1em}.won .stars{color:var(--ink)}
+@media(max-width:700px){html{font-size:10px}main{grid-template-columns:1fr}aside{max-width:30rem;justify-self:center}}
+@media(prefers-reduced-motion:reduce){.call.new{animation:none;box-shadow:0 0 0 .8rem var(--sun)}}
+</style>
+</head>
+<body>
+<div class="decor" id="decor" aria-hidden="true"></div><div class="garland" id="garland" aria-hidden="true"></div>
+<header><h1 id="name" hidden></h1><time id="clock"></time></header>
+<main id="main" class="wait"></main>
+<script type="module" src="{{script}}"></script>
+</body>
+</html>

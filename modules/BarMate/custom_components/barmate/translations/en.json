@@ -1,0 +1,171 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Open the bar",
+        "description": "What should the sign say? You can change it in the bar later.",
+        "data": {
+          "name": "Bar name"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "BarMate is already set up."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "drinks": {
+        "name": "Drinks you can make now"
+      },
+      "bottles": {
+        "name": "Bottles"
+      },
+      "low": {
+        "name": "Running low"
+      },
+      "value": {
+        "name": "Bar value"
+      }
+    },
+    "switch": {
+      "open": {
+        "name": "Bar"
+      }
+    }
+  },
+  "services": {
+    "make_drink": {
+      "name": "Make a drink",
+      "description": "Takes the ingredients out of stock.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "The name of the drink."
+        },
+        "servings": {
+          "name": "Servings",
+          "description": "How many to make."
+        }
+      }
+    },
+    "add_wish": {
+      "name": "Add a wish",
+      "description": "Leaves a wish at the bar.",
+      "fields": {
+        "wish": {
+          "name": "Wish",
+          "description": "What they feel like, in plain words."
+        },
+        "who": {
+          "name": "Who",
+          "description": "The name of the person wishing."
+        }
+      }
+    },
+    "spin_wheel": {
+      "name": "Spin the wheel",
+      "description": "Picks a random drink you can make now."
+    },
+    "get_drinks": {
+      "name": "Get drinks",
+      "description": "Returns the drinks you can make now."
+    },
+    "pair_food": {
+      "name": "What goes with dinner?",
+      "description": "Finds a bottle and drinks on your own shelf that suit a dish.",
+      "fields": {
+        "dish": {
+          "name": "Dish",
+          "description": "The name of the dish."
+        }
+      }
+    },
+    "use_bottle": {
+      "name": "Use a bottle",
+      "description": "Takes from a bottle on the shelf without making a drink.",
+      "fields": {
+        "bottle": {
+          "name": "Bottle",
+          "description": "The name of the bottle."
+        },
+        "cl": {
+          "name": "Amount",
+          "description": "How much, in cl. Leave empty to use what is left in the open bottle."
+        }
+      }
+    },
+    "put_back": {
+      "name": "Put back",
+      "description": "Undoes using a bottle.",
+      "fields": {
+        "log": {
+          "name": "Receipt",
+          "description": "The log value returned by Use a bottle."
+        }
+      }
+    },
+    "plan_party": {
+      "name": "Plan a party",
+      "description": "Picks drinks for the guests and answers what to buy.",
+      "fields": {
+        "guests": {
+          "name": "Adults",
+          "description": "They get two drinks to choose from and one without alcohol."
+        },
+        "children": {
+          "name": "Children",
+          "description": "They only get the one without alcohol."
+        },
+        "drinks_per_guest": {
+          "name": "Drinks per person",
+          "description": "This many each."
+        },
+        "without": {
+          "name": "Not these",
+          "description": "Ids of drinks that must not be picked."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "BarMate is not set up."
+    },
+    "recipe": {
+      "message": "BarMate doesn't know that drink."
+    },
+    "missing": {
+      "message": "Something is missing from the shelves for that."
+    },
+    "no_list": {
+      "message": "No shopping list has been chosen."
+    },
+    "invalid": {
+      "message": "BarMate couldn't use that."
+    },
+    "bottle": {
+      "message": "That bottle is not in the bar."
+    },
+    "locked": {
+      "message": "That bottle is off limits."
+    },
+    "empty": {
+      "message": "That bottle is empty."
+    }
+  },
+  "issues": {
+    "phone": {
+      "title": "BarMate can't send to {phone}",
+      "description": "The phone \"{phone}\" is chosen in BarMate, but it no longer exists in Home Assistant, so its notifications aren't sent. Open the Home Assistant app on the phone, or choose another phone in BarMate's settings."
+    },
+    "ai": {
+      "title": "BarMate is missing its AI",
+      "description": "{entity} is chosen as the AI in BarMate, but it no longer exists. Choose another one in BarMate's settings."
+    },
+    "disk": {
+      "title": "BarMate can't save",
+      "description": "The disk is full or can't be written to. What you change in the Mate apps now may be lost. Check storage in Settings → System → Storage."
+    }
+  }
+}

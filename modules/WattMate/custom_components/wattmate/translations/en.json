@@ -1,0 +1,201 @@
+{
+  "title": "WattMate",
+  "config": {
+    "step": {
+      "user": {
+        "title": "WattMate",
+        "description": "WattMate opens in the menu on the left when you press Submit. Choose your electricity price under the cog."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "price": {
+        "name": "Price now"
+      },
+      "level": {
+        "name": "Price level",
+        "state": {
+          "cheap": "Cheap",
+          "normal": "Normal",
+          "dear": "Expensive"
+        }
+      },
+      "next": {
+        "name": "Next planned start",
+        "state_attributes": {
+          "machine": {
+            "name": "Machine"
+          }
+        }
+      },
+      "saved": {
+        "name": "Saved this month",
+        "state_attributes": {
+          "measured": {
+            "name": "Measured"
+          },
+          "estimated": {
+            "name": "Estimated"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "WattMate is not set up"
+    },
+    "gone": {
+      "message": "The machine doesn't exist"
+    },
+    "many": {
+      "message": "Several machines have that name"
+    },
+    "no_time": {
+      "message": "No known prices fit"
+    },
+    "time": {
+      "message": "The time doesn't fit"
+    },
+    "starter": {
+      "message": "First choose what starts the machine"
+    },
+    "running": {
+      "message": "The machine is already running or waiting to start"
+    },
+    "remote": {
+      "message": "Close the door and press Remote Start on the machine"
+    },
+    "offline": {
+      "message": "The machine isn't answering"
+    },
+    "nostart": {
+      "message": "The machine didn't start"
+    },
+    "machine": {
+      "message": "The machine refused"
+    },
+    "program": {
+      "message": "The machine doesn't have that program"
+    },
+    "far": {
+      "message": "The machine can wait 24 hours at most"
+    },
+    "car": {
+      "message": "This only works for an electric car"
+    }
+  },
+  "services": {
+    "get_best_time": {
+      "name": "Find cheapest time",
+      "description": "Answers with the cheapest time to start.",
+      "fields": {
+        "machine": {
+          "name": "Machine",
+          "description": "The name in WattMate. Its own numbers are then used, and the rest can be empty."
+        },
+        "hours": {
+          "name": "Hours",
+          "description": "How long it takes."
+        },
+        "kwh": {
+          "name": "kWh",
+          "description": "How much it uses in total."
+        },
+        "ready": {
+          "name": "Done by",
+          "description": "Time of day."
+        },
+        "program": {
+          "name": "Program",
+          "description": "As named in Home Connect, e.g. dishcare_dishwasher_program_eco_50. Empty is the one usually used."
+        }
+      }
+    },
+    "plan": {
+      "name": "Plan machine",
+      "description": "Plans the machine for the cheapest time.",
+      "fields": {
+        "machine": {
+          "name": "Machine",
+          "description": "The name in WattMate."
+        },
+        "start_it": {
+          "name": "Start it automatically",
+          "description": "Otherwise you only get a message."
+        },
+        "ready": {
+          "name": "Done by",
+          "description": "Time of day. Empty is the machine's own limit."
+        },
+        "program": {
+          "name": "Program",
+          "description": "As named in Home Connect, e.g. dishcare_dishwasher_program_eco_50. Empty is the one usually used."
+        }
+      }
+    },
+    "start": {
+      "name": "Start machine now",
+      "description": "Starts a machine WattMate can turn on, and sends a message about how it went.",
+      "fields": {
+        "machine": {
+          "name": "Machine",
+          "description": "The name in WattMate."
+        },
+        "program": {
+          "name": "Program",
+          "description": "As named in Home Connect, e.g. dishcare_dishwasher_program_eco_50. Empty is the one usually used."
+        }
+      }
+    },
+    "set_departure": {
+      "name": "Set next trip",
+      "description": "Tells when the electric car leaves when it differs from the weekly plan. Can be used from a calendar. Without a time and a day, the weekly plan applies again.",
+      "fields": {
+        "machine": {
+          "name": "Machine",
+          "description": "The car's name in WattMate."
+        },
+        "at": {
+          "name": "Leaves at",
+          "description": "The car is ready by then."
+        },
+        "day": {
+          "name": "Stays home",
+          "description": "The day the car isn't leaving."
+        },
+        "target": {
+          "name": "Charge to (%)",
+          "description": "For this trip only. Empty is the car's own target."
+        }
+      }
+    }
+  },
+  "issues": {
+    "phone": {
+      "title": "WattMate can't send to {phone}",
+      "description": "The phone \"{phone}\" is chosen in WattMate, but it no longer exists in Home Assistant, so its notifications aren't sent. Open the Home Assistant app on the phone, or choose another phone in WattMate's settings."
+    },
+    "thing": {
+      "title": "{name} is missing an entity in WattMate",
+      "description": "{entity} is chosen for {name}, but it no longer exists. It may have been deleted or renamed. Edit {name} in WattMate and choose it again."
+    },
+    "price": {
+      "title": "WattMate has no electricity price",
+      "description": "No prices have arrived for {hours} hours, so the cheapest time can't be found and machines don't start by themselves. Check that Home Assistant is online and that the price chosen in WattMate works."
+    },
+    "deal": {
+      "title": "Your electricity deal no longer exists",
+      "description": "{name} is no longer on the list of electricity deals, so the price in WattMate may be wrong. Choose your deal again in WattMate's settings."
+    },
+    "green": {
+      "title": "WattMate can't fetch the CO₂ forecast",
+      "description": "Energinet hasn't answered for a day, so the greenest time can't be found. Until it does, WattMate picks the cheapest time. It usually fixes itself."
+    },
+    "disk": {
+      "title": "WattMate can't save",
+      "description": "The disk is full or can't be written to. What you change in the Mate apps now may be lost. Check storage in Settings → System → Storage."
+    }
+  }
+}

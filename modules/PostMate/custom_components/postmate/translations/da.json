@@ -1,0 +1,300 @@
+{
+  "title": "PostMate",
+  "config": {
+    "step": {
+      "user": {
+        "title": "PostMate",
+        "description": "PostMate åbner i menuen til venstre, når du trykker Send. Vælg dine kalendere under tandhjulet."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "coming": {
+        "name": "Pakker på vej",
+        "unit_of_measurement": "pakker",
+        "state_attributes": {
+          "names": {
+            "name": "Pakker"
+          }
+        }
+      },
+      "ready": {
+        "name": "Pakker klar til afhentning",
+        "unit_of_measurement": "pakker",
+        "state_attributes": {
+          "names": {
+            "name": "Pakker"
+          }
+        }
+      },
+      "waste": {
+        "name": "Næste tømning",
+        "state_attributes": {
+          "types": {
+            "name": "Affald"
+          },
+          "out": {
+            "name": "Stillet ud"
+          }
+        }
+      },
+      "tasks": {
+        "name": "Opgaver",
+        "unit_of_measurement": "opgaver",
+        "state_attributes": {
+          "due": {
+            "name": "I dag"
+          },
+          "overdue": {
+            "name": "Over tid"
+          },
+          "names": {
+            "name": "Skal laves"
+          },
+          "people": {
+            "name": "Pr. person"
+          }
+        }
+      }
+    },
+    "todo": {
+      "tasks": {
+        "name": "Opgaver"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "PostMate er ikke sat op"
+    },
+    "name": {
+      "message": "Skriv et navn eller et nummer"
+    },
+    "twice": {
+      "message": "Pakken er allerede på listen"
+    },
+    "full": {
+      "message": "Der er ikke plads til flere"
+    },
+    "note": {
+      "message": "Skriv en note"
+    },
+    "date": {
+      "message": "Datoen passer ikke"
+    },
+    "time": {
+      "message": "Klokkeslættet passer ikke"
+    },
+    "task": {
+      "message": "Skriv, hvad der skal gøres"
+    },
+    "gone": {
+      "message": "Den findes ikke mere"
+    },
+    "person": {
+      "message": "Opslaget er ikke til den person"
+    },
+    "stars": {
+      "message": "Der er ikke point nok"
+    },
+    "give": {
+      "message": "Vælg en, der er med, og hvor meget de skal have"
+    },
+    "self": {
+      "message": "Man kan ikke give sig selv en bonus"
+    },
+    "adult": {
+      "message": "Det kan kun en voksen"
+    },
+    "number": {
+      "message": "Tallet passer ikke"
+    },
+    "invalid": {
+      "message": "Det kan ikke bruges"
+    },
+    "price": {
+      "message": "Skriv, hvad den koster i point"
+    },
+    "buyer": {
+      "message": "Vælg en, der samler point"
+    },
+    "admin": {
+      "message": "Kun en administrator kan ændre det"
+    }
+  },
+  "services": {
+    "add_parcel": {
+      "name": "Tilføj pakke",
+      "description": "Sætter en pakke på skærmen.",
+      "fields": {
+        "name": {
+          "name": "Navn",
+          "description": "Fx Løbesko."
+        },
+        "number": {
+          "name": "Pakkenummer",
+          "description": "Så lægger den sig oven i fragtfirmaets."
+        },
+        "carrier": {
+          "name": "Fragtfirma",
+          "description": "Fx GLS."
+        },
+        "place": {
+          "name": "Sted",
+          "description": "Her skal den hentes."
+        },
+        "code": {
+          "name": "Kode",
+          "description": "Koden til boksen."
+        },
+        "day": {
+          "name": "Dag",
+          "description": "Hvornår den ventes."
+        },
+        "who": {
+          "name": "Til",
+          "description": "Personen, pakken er til. Vedkommende får beskeden."
+        }
+      }
+    },
+    "add_note": {
+      "name": "Tilføj note",
+      "description": "Skriver en besked på skærmen.",
+      "fields": {
+        "text": {
+          "name": "Tekst",
+          "description": "Fx Husk nøgler."
+        },
+        "until": {
+          "name": "Til og med",
+          "description": "Derefter forsvinder den selv."
+        },
+        "who": {
+          "name": "Til",
+          "description": "De får opslaget på telefonen."
+        },
+        "ask": {
+          "name": "Skal svare",
+          "description": "Beskeden får svarknapper. Slå fra, hvis det kun er til orientering."
+        },
+        "choices": {
+          "name": "Svarknapper",
+          "description": "Op til tre, fx Ja og Nej. De kan altid skrive selv. I en afstemning kan der være to til otte."
+        },
+        "vote": {
+          "name": "Afstemning",
+          "description": "Tæl stemmerne, og sig, hvad det blev til, når alle har stemt, eller den sidste dag er gået."
+        }
+      }
+    },
+    "add_task": {
+      "name": "Tilføj opgave",
+      "description": "Lægger en opgave på tavlen, og siger det til dem, der får den.",
+      "fields": {
+        "text": {
+          "name": "Opgave",
+          "description": "Fx Tøm opvaskeren. Flere linjer bliver til flere opgaver."
+        },
+        "note": {
+          "name": "Detaljer",
+          "description": "Alt, der er godt at vide."
+        },
+        "who": {
+          "name": "Til",
+          "description": "Dem, der skal gøre det. Uden er den for alle."
+        },
+        "day": {
+          "name": "Senest",
+          "description": "Dagen, den skal være lavet."
+        },
+        "time": {
+          "name": "Klokken",
+          "description": "Klokkeslættet, den skal være lavet. Uden en dag er det i dag."
+        },
+        "now": {
+          "name": "Nu",
+          "description": "Den skal laves med det samme. Beskeden bliver sendt, selv om der er ro på."
+        },
+        "every": {
+          "name": "Gentag",
+          "description": "Kommer igen, når den er lavet."
+        },
+        "turn": {
+          "name": "På skift",
+          "description": "Den næste i rækken får den, hver gang den er lavet."
+        },
+        "high": {
+          "name": "Vigtig",
+          "description": "Står over de andre samme dag."
+        },
+        "points": {
+          "name": "Point",
+          "description": "Det, opgaven giver til butikken."
+        },
+        "xp": {
+          "name": "XP",
+          "description": "Tæller med i niveau og trofæer."
+        }
+      }
+    },
+    "get_overview": {
+      "name": "Hent overblik",
+      "description": "Svarer med pakker, affald, aftaler, opslag og opgaver. Koder er ikke med."
+    },
+    "give_points": {
+      "name": "Giv point",
+      "description": "Giver en bonus uden en opgave.",
+      "fields": {
+        "who": {
+          "name": "Til",
+          "description": "Personen, der får dem. Vælg en, der er med i spillet."
+        },
+        "points": {
+          "name": "Point",
+          "description": "Kan bruges i butikken."
+        },
+        "xp": {
+          "name": "XP",
+          "description": "Tæller med i niveau og trofæer."
+        },
+        "text": {
+          "name": "Hvorfor",
+          "description": "Fx Du hjalp mormor."
+        }
+      }
+    }
+  },
+  "selector": {
+    "every": {
+      "options": {
+        "day": "Hver dag",
+        "week": "Hver uge",
+        "weeks": "Hver anden uge",
+        "month": "Hver måned"
+      }
+    }
+  },
+  "issues": {
+    "phone": {
+      "title": "PostMate kan ikke sende til {phone}",
+      "description": "Telefonen \"{phone}\" er valgt i PostMate, men den findes ikke i Home Assistant mere, så dens beskeder bliver ikke sendt. Åbn appen Home Assistant på telefonen, eller vælg en anden telefon i PostMates indstillinger."
+    },
+    "bins": {
+      "title": "PostMate kan ikke hente tømmedagene",
+      "description": "Renovationens side har ikke svaret i et døgn, så PostMate viser de dage, der blev hentet sidst. Det går som regel over af sig selv. Bliver det ved, så vælg adressen igen i PostMate."
+    },
+    "disk": {
+      "title": "PostMate kan ikke gemme",
+      "description": "Disken er fuld, eller der kan ikke skrives på den. Det, du ændrer i Mate-apps'ene nu, kan gå tabt. Se efter lageret under Indstillinger → System → Lager."
+    },
+    "calendar": {
+      "title": "Kalenderen {name} kan ikke læses",
+      "description": "PostMate har ikke kunnet hente aftaler fra {name} i et døgn. Det, der vises, kan være gammelt. Se efter kalenderen under Enheder og tjenester."
+    },
+    "carrier": {
+      "title": "Pakker hos {name} kan ikke følges",
+      "description": "{name} har ikke svaret i et døgn, så PostMate viser det, der sidst var kendt. Se efter pakken hos firmaet selv imens."
+    }
+  }
+}

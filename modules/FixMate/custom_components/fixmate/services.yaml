@@ -1,0 +1,37 @@
+mark_done:
+  fields:
+    task:
+      required: true
+      selector:
+        text:
+    cost:
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          mode: box
+    note:
+      selector:
+        text:
+postpone:
+  fields:
+    task:
+      required: true
+      selector:
+        text:
+    days:
+      default: 7
+      selector:
+        number:
+          min: 1
+          max: 365
+          mode: box
+get_tasks:
+  fields:
+    days:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 3650
+          mode: box

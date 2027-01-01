@@ -1,0 +1,15 @@
+{
+  "entity": {
+    "calendar": { "plan": { "default": "mdi:tools" } },
+    "sensor": {
+      "next": { "default": "mdi:calendar-clock" },
+      "waiting": { "default": "mdi:wrench-clock" }
+    },
+    "todo": { "tasks": { "default": "mdi:tools" } }
+  },
+  "services": {
+    "get_tasks": { "service": "mdi:format-list-checks" },
+    "mark_done": { "service": "mdi:check" },
+    "postpone": { "service": "mdi:clock-outline" }
+  }
+}

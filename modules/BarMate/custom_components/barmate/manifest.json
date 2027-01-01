@@ -1,0 +1,15 @@
+{
+  "domain": "barmate",
+  "name": "BarMate",
+  "after_dependencies": ["ai_task", "conversation", "scene", "script", "todo"],
+  "codeowners": ["@Sipper2901"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
+  "documentation": "https://github.com/Sipper2901/BarMate",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Sipper2901/BarMate/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.25.0"
+}

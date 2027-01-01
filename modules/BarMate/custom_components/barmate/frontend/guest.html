@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1230">
+<meta name="robots" content="noindex">
+<title>Bar</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--cream:#fff3e0;--ink:#2a1230;--sun:#ffb930;--orange:#ff8a1f}
+[hidden]{display:none!important}
+body{min-height:100dvh;background:radial-gradient(120% 60% at 50% 0,#7a2f68,#3d1549 55%,#220b2c) fixed;color:var(--cream);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main,header{position:relative;z-index:1;max-width:720px;margin:0 auto}.decor{position:fixed}
+h1{display:inline-block;max-width:100%;border:2.5px solid var(--sun);border-radius:12px;padding:2px 18px 5px;background:#1a0820;font:italic 600 30px/1.25 "Snell Roundhand","Brush Script MT",cursive;color:#ffd9ea;text-shadow:0 0 18px #ff5f9e;overflow-wrap:anywhere}
+header p{margin:12px 0 0}
+button,input{font:inherit;color:inherit;border:0}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+label{display:block;margin:16px 0 0;font-weight:650}
+input{display:block;width:100%;min-height:50px;margin-top:6px;border-radius:12px;background:var(--cream);color:var(--ink);padding:8px 14px;font-size:17px}
+.mine{display:grid;gap:8px;margin-top:16px}
+.mine p{background:var(--cream);color:var(--ink);border-radius:14px;padding:12px 16px;font-weight:650}
+.mine .ok{background:#bfe8c4}
+.water{display:flex;flex-wrap:wrap;gap:8px;background:#c9e9ff;color:var(--ink);border-radius:14px;padding:12px 16px}.water p{flex:1 1 100%;background:none;padding:0}.water button{min-height:44px;padding:6px 16px;border-radius:22px;background:#0b4a75;color:#fff;font-weight:700}.water button+button{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px}
+.chips button{flex:none;min-height:44px;padding:6px 16px;border-radius:22px;background:#ffffff1f}
+.chips [aria-pressed=true]{background:var(--sun);color:var(--ink);font-weight:700}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin-top:10px}
+.list button{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:#5b2168;border-radius:16px;padding:10px 12px;min-height:88px}
+.list button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+.drink{width:56px;height:68px}
+strong{display:block;font-size:18px;line-height:1.2}
+small{font-size:14.5px;opacity:.85;display:block}
+.own{margin-top:18px}.max{margin-top:8px}
+footer{z-index:2;position:fixed;inset:auto 0 0;padding:12px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#1a0820;box-shadow:0 -12px 24px #1a0820cc}
+footer button{display:block;width:100%;max-width:720px;margin:0 auto;min-height:56px;border-radius:14px;background:var(--orange);color:var(--ink);font-weight:750;font-size:19px}
+footer button:disabled{background:#ffffff26;color:#ffffffb0}
+.taste{margin-top:18px;background:#5b2168;border-radius:16px;padding:14px 16px}.taste h2{font-size:21px}.taste p{margin:4px 0 6px}.taste div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:6px 0;border-top:1px solid #ffffff2e;min-height:48px}.taste b{overflow-wrap:anywhere}.rate{display:flex}.rate button{width:44px;height:44px;font-size:29px;line-height:1;background:none;color:#ffffff4d}.rate [aria-pressed=true]{color:var(--sun)}
+.wait{text-align:center;padding:18vh 0;font-size:20px}
+.err{color:#ffc9b8;font-weight:650;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="decor" id="decor" aria-hidden="true"></div><div class="garland" id="garland" aria-hidden="true"></div>
+<header><h1 id="name" hidden></h1><p id="hello"></p></header>
+<main id="main"></main>
+<footer id="foot" hidden><button id="go" type="button"></button></footer>
+<script type="module" src="{{script}}"></script>
+</body>
+</html>

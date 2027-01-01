@@ -1,0 +1,1882 @@
+generate_plan:
+  fields:
+    dinners:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 14
+          mode: box
+    max_minutes:
+      required: false
+      selector:
+        number:
+          min: 5
+          max: 240
+          step: 5
+          unit_of_measurement: min
+          mode: box
+    wishes:
+      required: false
+      selector:
+        text:
+          multiline: true
+    theme:
+      required: false
+      selector:
+        text:
+    start_date:
+      required: false
+      selector:
+        date:
+    period:
+      required: false
+      selector:
+        select:
+          translation_key: period
+          options:
+            - rest_of_week
+            - next_week
+    diets:
+      required: false
+      selector:
+        select:
+          multiple: true
+          translation_key: diet
+          options:
+            - kid_friendly
+            - low_fat
+            - high_protein
+            - low_carb
+            - vegetarian
+            - vegan
+            - gluten_free
+            - lactose_free
+            - no_pork
+            - one_pot
+            - extra_veg
+    spice:
+      required: false
+      selector:
+        select:
+          translation_key: spice
+          options:
+            - none
+            - mild
+            - medium
+            - hot
+            - very_hot
+    saving:
+      required: false
+      selector:
+        boolean:
+    use_up:
+      required: false
+      selector:
+        boolean:
+    days:
+      required: false
+      selector:
+        select:
+          multiple: true
+          translation_key: day
+          options:
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+            - sat
+            - sun
+    leftovers:
+      required: false
+      selector:
+        select:
+          translation_key: leftovers
+          options:
+            - "off"
+            - random
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+            - sat
+            - sun
+    max_stores:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 9
+          mode: box
+    favorite_stores:
+      required: false
+      selector:
+        text:
+          multiple: true
+
+replace_dish:
+  fields:
+    dishes:
+      required: false
+      selector:
+        text:
+          multiple: true
+    dates:
+      required: false
+      selector:
+        object:
+    wishes:
+      required: false
+      selector:
+        text:
+          multiline: true
+
+set_cooking_time:
+  fields:
+    minutes:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 240
+          step: 5
+          unit_of_measurement: min
+    days:
+      required: false
+      selector:
+        select:
+          multiple: true
+          translation_key: day
+          options:
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+            - sat
+            - sun
+
+add_favorite_item:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    always:
+      required: false
+      default: false
+      selector:
+        boolean:
+
+remove_favorite_item:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+
+set_seasoning:
+  fields:
+    level:
+      required: true
+      selector:
+        select:
+          translation_key: seasoning
+          options:
+            - light
+            - normal
+            - rich
+            - bold
+
+swap_dishes:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    other_date:
+      required: true
+      selector:
+        date:
+
+set_day_guests:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    extra_adults:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 20
+          mode: box
+    extra_children:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 20
+          mode: box
+    absent:
+      required: false
+      selector:
+        text:
+          multiple: true
+
+recalculate_shopping_list:
+  fields: {}
+
+rate_dish:
+  fields:
+    dish:
+      required: false
+      selector:
+        text:
+    verdict:
+      required: true
+      selector:
+        select:
+          translation_key: verdict
+          options:
+            - hit
+            - fine
+            - dislike
+    disliked_by:
+      required: false
+      selector:
+        text:
+          multiple: true
+
+add_pantry_item:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    amount:
+      required: false
+      selector:
+        number:
+          min: 0
+          step: any
+          mode: box
+    unit:
+      required: false
+      selector:
+        select:
+          custom_value: true
+          options:
+            - kg
+            - g
+            - l
+            - dl
+            - stk
+    use_first:
+      required: false
+      default: true
+      selector:
+        boolean:
+    expires:
+      required: false
+      selector:
+        date:
+
+    frozen:
+      required: false
+      selector:
+        boolean:
+remove_pantry_item:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+throw_out:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+set_category_limit:
+  fields:
+    category:
+      required: true
+      selector:
+        select:
+          translation_key: food_category
+          options:
+            - meat
+            - poultry
+            - cold_cuts
+            - fish
+            - fruit
+            - vegetables
+            - dairy
+            - cheese
+            - eggs
+            - bread
+            - breakfast
+            - cakes
+            - sauces
+            - spices
+            - grains
+            - canned
+            - baking
+            - pantry
+            - snacks
+            - drinks
+            - coffee
+            - alcohol
+            - frozen
+            - ready
+            - household
+            - care
+            - baby
+            - pets
+            - other
+    amount:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 50
+          mode: box
+          unit_of_measurement: kr.
+set_leftovers:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    leftovers:
+      required: false
+      default: true
+      selector:
+        boolean:
+set_spice:
+  fields:
+    spice:
+      required: true
+      selector:
+        select:
+          translation_key: spice
+          options:
+            - none
+            - mild
+            - medium
+            - hot
+            - very_hot
+update_pantry_item:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    amount:
+      required: false
+      selector:
+        number:
+          min: 0
+          step: any
+          mode: box
+    unit:
+      required: false
+      selector:
+        select:
+          custom_value: true
+          options:
+            - kg
+            - g
+            - l
+            - dl
+            - ml
+            - stk
+    change:
+      required: false
+      selector:
+        number:
+          min: -1000
+          max: 1000
+          step: any
+          mode: box
+    use_first:
+      required: false
+      selector:
+        boolean:
+    expires:
+      required: false
+      selector:
+        date:
+    frozen:
+      required: false
+      selector:
+        boolean:
+mark_cooked:
+  fields:
+    date:
+      required: false
+      selector:
+        date:
+    cooked:
+      required: false
+      default: true
+      selector:
+        boolean:
+skip_dish:
+  fields:
+    date:
+      required: false
+      selector:
+        date:
+    skipped:
+      required: false
+      default: true
+      selector:
+        boolean:
+add_staple:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+remove_staple:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+staple_missing:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    missing:
+      required: false
+      default: true
+      selector:
+        boolean:
+set_preferred_product:
+  fields:
+    item:
+      required: true
+      selector:
+        text:
+    preferred:
+      required: true
+      selector:
+        text:
+remove_preferred_product:
+  fields:
+    item:
+      required: true
+      selector:
+        text:
+add_shopping_item:
+  fields:
+    item:
+      required: true
+      selector:
+        text:
+          multiline: true
+    store:
+      required: false
+      selector:
+        text:
+stop_generation:
+  fields: {}
+set_wishes:
+  fields:
+    next_menu:
+      required: false
+      selector:
+        text:
+          multiline: true
+    always:
+      required: false
+      selector:
+        text:
+          multiline: true
+set_menu_days:
+  fields:
+    days:
+      required: false
+      selector:
+        select:
+          multiple: true
+          translation_key: day
+          options:
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+            - sat
+            - sun
+    leftovers:
+      required: false
+      selector:
+        select:
+          translation_key: leftovers
+          options:
+            - "off"
+            - random
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+            - sat
+            - sun
+set_milk:
+  fields:
+    milk:
+      required: true
+      selector:
+        select:
+          translation_key: milk
+          options:
+            - none
+            - soedmaelk
+            - letmaelk
+            - minimaelk
+            - skummaelk
+milk_choice:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    item:
+      required: true
+      selector:
+        text:
+    use_usual:
+      required: false
+      default: true
+      selector:
+        boolean:
+add_avoid_item:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+remove_avoid_item:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+set_chef_name:
+  fields:
+    name:
+      required: false
+      selector:
+        text:
+set_budget:
+  fields:
+    amount:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 50
+          mode: box
+          unit_of_measurement: kr.
+add_receipt:
+  fields:
+    amount:
+      required: true
+      selector:
+        number:
+          min: 0.01
+          max: 100000
+          step: 0.01
+          mode: box
+          unit_of_measurement: kr.
+    date:
+      required: false
+      selector:
+        date:
+    store:
+      required: false
+      selector:
+        text:
+    note:
+      required: false
+      selector:
+        text:
+remove_receipt:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+easy_evening:
+  fields:
+    date:
+      required: false
+      selector:
+        date:
+clear_shopping_list:
+  fields:
+    only_checked:
+      required: false
+      default: false
+      selector:
+        boolean:
+get_receipt:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+recheck_receipt:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+update_receipt_line:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+    line:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 200
+          mode: box
+    name:
+      required: true
+      selector:
+        text:
+    amount:
+      required: false
+      selector:
+        text:
+    category:
+      required: false
+      selector:
+        select:
+          translation_key: purchase_category
+          options:
+            - meat
+            - poultry
+            - cold_cuts
+            - fish
+            - fruit
+            - vegetables
+            - dairy
+            - cheese
+            - eggs
+            - bread
+            - breakfast
+            - cakes
+            - sauces
+            - spices
+            - grains
+            - canned
+            - baking
+            - pantry
+            - snacks
+            - drinks
+            - coffee
+            - alcohol
+            - frozen
+            - ready
+            - household
+            - care
+            - baby
+            - pets
+            - other
+    price:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.01
+          mode: box
+          unit_of_measurement: kr.
+    text:
+      required: false
+      selector:
+        text:
+add_receipt_line:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+    name:
+      required: true
+      selector:
+        text:
+    price:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.01
+          mode: box
+          unit_of_measurement: kr.
+    amount:
+      required: false
+      selector:
+        text:
+    category:
+      required: false
+      selector:
+        select:
+          translation_key: purchase_category
+          options:
+            - meat
+            - poultry
+            - cold_cuts
+            - fish
+            - fruit
+            - vegetables
+            - dairy
+            - cheese
+            - eggs
+            - bread
+            - breakfast
+            - cakes
+            - sauces
+            - spices
+            - grains
+            - canned
+            - baking
+            - pantry
+            - snacks
+            - drinks
+            - coffee
+            - alcohol
+            - frozen
+            - ready
+            - household
+            - care
+            - baby
+            - pets
+            - other
+remove_receipt_line:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+    line:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 200
+          mode: box
+    text:
+      required: false
+      selector:
+        text:
+store_receipt_line:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+    line:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 200
+          mode: box
+    text:
+      required: false
+      selector:
+        text:
+get_purchases:
+  fields:
+    start_date:
+      required: false
+      selector:
+        date:
+    end_date:
+      required: false
+      selector:
+        date:
+update_receipt:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+    date:
+      required: false
+      selector:
+        date:
+    store:
+      required: false
+      selector:
+        text:
+    amount:
+      required: false
+      selector:
+        number:
+          min: 0.01
+          max: 100000
+          step: 0.01
+          mode: box
+          unit_of_measurement: kr.
+reset_memory:
+  fields:
+    what:
+      required: true
+      selector:
+        select:
+          multiple: true
+          translation_key: reset_part
+          options:
+            - dishes
+            - prices
+            - economy
+check_expiring:
+  fields: {}
+get_history:
+  fields:
+    start_date:
+      required: false
+      selector:
+        date:
+    end_date:
+      required: false
+      selector:
+        date:
+set_history_days:
+  fields:
+    days:
+      required: true
+      selector:
+        select:
+          translation_key: history_days
+          options:
+            - "90"
+            - "182"
+            - "365"
+            - "730"
+set_paid_price:
+  fields:
+    key:
+      required: true
+      selector:
+        text:
+    price:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 5000
+          step: 0.01
+          mode: box
+          unit_of_measurement: kr.
+add_recipe:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    minutes:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 600
+          mode: box
+          unit_of_measurement: min
+    ingredients:
+      required: true
+      selector:
+        text:
+          multiline: true
+    steps:
+      required: false
+      selector:
+        text:
+          multiline: true
+    description:
+      required: false
+      selector:
+        text:
+    overwrite:
+      required: false
+      selector:
+        boolean:
+    servings:
+      required: false
+      selector:
+        number:
+          min: 0.5
+          max: 200
+          step: 0.5
+          mode: box
+    makes:
+      required: false
+      selector:
+        text:
+    kind:
+      required: false
+      selector:
+        select:
+          translation_key: recipe_kind
+          multiple: true
+          options:
+            - dinner
+            - lunch
+            - breakfast
+            - dessert
+            - cake
+            - bread
+            - side
+            - drink
+    tags:
+      required: false
+      selector:
+        text:
+          multiple: true
+    favorite:
+      required: false
+      selector:
+        boolean:
+    source:
+      required: false
+      selector:
+        text:
+    picture:
+      required: false
+      selector:
+        text:
+    replaces:
+      required: false
+      selector:
+        text:
+remove_recipe:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+restore_recipe:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+load_recipes:
+  fields:
+    text:
+      required: true
+      selector:
+        text:
+          multiline: true
+delete_binned_recipe:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+get_recipes:
+  fields:
+    search:
+      required: false
+      selector:
+        text:
+share_recipe:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+stop_sharing_recipe:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+import_recipe:
+  fields:
+    structured_only:
+      required: false
+      selector:
+        boolean:
+    text:
+      required: false
+      selector:
+        text:
+          multiline: true
+    url:
+      required: false
+      selector:
+        text:
+    image:
+      required: false
+      selector:
+        media:
+          accept:
+            - image/*
+clear_recipe_draft: {}
+mark_recipe:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    favorite:
+      required: false
+      selector:
+        boolean:
+    kind:
+      required: false
+      selector:
+        select:
+          translation_key: recipe_kind
+          multiple: true
+          options:
+            - dinner
+            - lunch
+            - breakfast
+            - dessert
+            - cake
+            - bread
+            - side
+            - drink
+    tags:
+      required: false
+      selector:
+        text:
+          multiple: true
+plan_recipe:
+  fields:
+    week:
+      selector:
+        object:
+    name:
+      required: true
+      selector:
+        text:
+    date:
+      required: true
+      selector:
+        date:
+    people:
+      required: true
+      selector:
+        number:
+          min: 0.5
+          max: 200
+          step: 0.5
+          mode: box
+    kind:
+      required: false
+      selector:
+        select:
+          translation_key: recipe_kind
+          options:
+            - dinner
+            - lunch
+            - breakfast
+            - dessert
+            - cake
+            - bread
+            - side
+            - drink
+    replace_dinner:
+      required: false
+      default: false
+      selector:
+        boolean:
+unplan_recipe:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+planned_recipe_done:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+    done:
+      required: false
+      default: true
+      selector:
+        boolean:
+planned_recipe_have:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+    have:
+      required: true
+      selector:
+        boolean:
+    item:
+      required: false
+      selector:
+        text:
+save_as_recipe:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+set_own_recipe_count:
+  fields:
+    count:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 7
+          mode: slider
+set_dinner_time:
+  fields:
+    time:
+      required: false
+      selector:
+        text:
+    lead:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 120
+          mode: box
+          unit_of_measurement: min
+use_alternative:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    dish:
+      required: true
+      selector:
+        text:
+approve_menu:
+  fields:
+    approved:
+      required: false
+      default: true
+      selector:
+        boolean:
+read_receipt:
+  fields:
+    image:
+      required: true
+      selector:
+        media:
+          multiple: true
+          accept:
+            - image/*
+    store:
+      required: false
+      selector:
+        text:
+    remove_image:
+      required: false
+      default: true
+      selector:
+        boolean:
+eat_out:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    eating_out:
+      required: false
+      default: true
+      selector:
+        boolean:
+    every_week:
+      required: false
+      default: false
+      selector:
+        boolean:
+remove_dish:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    remove:
+      required: false
+      default: true
+      selector:
+        boolean:
+check_economy: {}
+fix_economy:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+    action:
+      required: false
+      selector:
+        text:
+check_rema_prices:
+  fields:
+    items:
+      required: false
+      default: hakket oksekød, kartofler, letmælk
+      selector:
+        text:
+set_cook:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    person:
+      required: false
+      selector:
+        text:
+    every_week:
+      required: false
+      default: false
+      selector:
+        boolean:
+set_cook_options:
+  fields:
+    enabled:
+      required: false
+      selector:
+        boolean:
+    person:
+      required: false
+      selector:
+        text:
+    phone:
+      required: false
+      selector:
+        text:
+fridge_dish:
+  fields:
+    items:
+      required: false
+      selector:
+        text:
+    source:
+      required: false
+      default: both
+      selector:
+        select:
+          translation_key: fridge_source
+          options:
+            - both
+            - fridge
+            - freezer
+            - typed
+    max_minutes:
+      required: false
+      selector:
+        number:
+          min: 5
+          max: 240
+          unit_of_measurement: min
+    wishes:
+      required: false
+      selector:
+        text:
+fridge_dish_to_list:
+  fields:
+    store:
+      required: false
+      selector:
+        text:
+fridge_dish_save:
+  fields: {}
+fridge_dish_done:
+  fields:
+    cooked:
+      required: false
+      default: true
+      selector:
+        boolean:
+check_thaw:
+  fields: {}
+check_salling_prices:
+  fields:
+    items:
+      required: false
+      default: hakket oksekød, kartofler, letmælk
+      selector:
+        text:
+review_shopping_list:
+  fields: {}
+answer_suggestion:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+    accept:
+      required: false
+      default: true
+      selector:
+        boolean:
+undo_swap:
+  fields:
+    item:
+      required: true
+      selector:
+        text:
+add_kitchen_item:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+remove_kitchen_item:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+set_fixed_days:
+  fields:
+    enabled:
+      required: false
+      selector:
+        boolean:
+    days:
+      required: false
+      selector:
+        select:
+          multiple: true
+          translation_key: day
+          options:
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+            - sat
+            - sun
+    text:
+      required: false
+      selector:
+        text:
+set_weekly_dish:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    times:
+      required: false
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 7
+          mode: box
+set_theme:
+  fields:
+    theme:
+      required: false
+      selector:
+        text:
+send_to_rema_app:
+  fields:
+    account:
+      required: false
+      selector:
+        text:
+    everything:
+      required: false
+      default: false
+      selector:
+        boolean:
+adjust_dish:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    change:
+      required: true
+      selector:
+        text:
+undo_adjustment:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+answer_missing_item:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    item:
+      required: true
+      selector:
+        text:
+    have:
+      required: true
+      selector:
+        boolean:
+update_own_prices:
+  fields: {}
+place_own_items:
+  fields: {}
+send_to_phones:
+  fields:
+    phones:
+      required: true
+      selector:
+        text:
+          multiple: true
+set_store_notice:
+  fields:
+    enabled:
+      required: false
+      selector:
+        boolean:
+    person:
+      required: false
+      selector:
+        entity:
+          domain: person
+    phone:
+      required: false
+      selector:
+        text:
+test_store_notice:
+  fields: {}
+dish_feedback:
+  fields:
+    dish:
+      required: false
+      selector:
+        text:
+    feedback:
+      required: false
+      selector:
+        select:
+          multiple: true
+          translation_key: feedback
+          options:
+            - too_long
+            - too_hard
+            - bland
+            - too_strong
+            - too_expensive
+            - kids_liked
+            - easy
+    comment:
+      required: false
+      selector:
+        text:
+get_ai_log:
+  fields:
+    rev:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          mode: box
+set_ai_log:
+  fields:
+    enabled:
+      required: true
+      selector:
+        boolean:
+start_timer:
+  fields:
+    minutes:
+      required: true
+      selector:
+        number:
+          min: 0.5
+          max: 1440
+          step: 0.5
+          mode: box
+          unit_of_measurement: min
+    name:
+      required: false
+      selector:
+        text:
+stop_timer:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+vote:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    dish:
+      required: true
+      selector:
+        text:
+    person:
+      required: true
+      selector:
+        text:
+    vote:
+      required: true
+      selector:
+        select:
+          translation_key: vote
+          options:
+            - up
+            - down
+            - none
+ask_for_votes:
+  fields:
+    phones:
+      required: true
+      selector:
+        text:
+          multiple: true
+    path:
+      required: false
+      selector:
+        text:
+use_bottle:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    bottle:
+      required: true
+      selector:
+        text:
+    cl:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 300
+          unit_of_measurement: cl
+          mode: box
+undo_bottle:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+find_barcode:
+  fields:
+    code:
+      required: true
+      selector:
+        text:
+add_scanned_item:
+  fields:
+    code:
+      required: true
+      selector:
+        text:
+    name:
+      required: true
+      selector:
+        text:
+    amount:
+      required: false
+      selector:
+        text:
+    frozen:
+      required: false
+      selector:
+        boolean:
+find_offers:
+  fields:
+    items:
+      required: true
+      selector:
+        text:
+          multiple: true
+    department:
+      required: false
+      example: beverages
+      selector:
+        text:
+check_weeks:
+  fields: {}
+check_bargains:
+  fields: {}
+check_stock:
+  fields: {}
+answer_stock_check:
+  fields:
+    answer:
+      required: true
+      selector:
+        select:
+          translation_key: stock_answer
+          options:
+            - "yes"
+            - gone
+            - later
+    names:
+      required: false
+      selector:
+        text:
+          multiple: true
+set_check_date:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    date:
+      required: false
+      selector:
+        date:
+
+voice_command:
+  fields:
+    text:
+      required: true
+      selector:
+        text:
+          multiline: true
+set_allergies:
+  fields:
+    person:
+      required: true
+      selector:
+        text:
+    items:
+      selector:
+        text:
+set_freezer_meals:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    meals:
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 4
+set_freezer_day:
+  fields:
+    day:
+      required: true
+      selector:
+        select:
+          options: ["off", mon, tue, wed, thu, fri, sat, sun]
+    meals:
+      default: 2
+      selector:
+        number:
+          min: 1
+          max: 4
+eat_from_freezer:
+  fields:
+    meal:
+      required: true
+      selector:
+        text:
+    date:
+      required: true
+      selector:
+        date:
+remove_freezer_meal:
+  fields:
+    meal:
+      required: true
+      selector:
+        text:
+save_week:
+  fields:
+    name:
+      example: "Uge 52"
+      selector:
+        text:
+    dates:
+      example: "2026-12-28"
+      selector:
+        object:
+use_week:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+    period:
+      example: next_week
+      selector:
+        select:
+          translation_key: period
+          options:
+            - rest_of_week
+            - next_week
+remove_week:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+make_lunches:
+  fields:
+    dates:
+      required: true
+      selector:
+        object:
+    people:
+      selector:
+        text:
+    wishes:
+      selector:
+        text:
+save_guest:
+  fields:
+    id:
+      selector:
+        text:
+    name:
+      selector:
+        text:
+    adults:
+      selector:
+        number:
+          min: 0
+          max: 20
+    children:
+      selector:
+        number:
+          min: 0
+          max: 20
+    allergies:
+      selector:
+        text:
+    avoid:
+      selector:
+        text:
+    note:
+      selector:
+        text:
+remove_guest:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+plan_party:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    guests:
+      selector:
+        text:
+    adults:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 20
+    children:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 20
+    time:
+      selector:
+        time:
+    wishes:
+      selector:
+        text:
+    allergies:
+      selector:
+        text:
+    starter:
+      default: false
+      selector:
+        boolean:
+    dessert:
+      default: true
+      selector:
+        boolean:
+    drinks_per_guest:
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 8
+    lights:
+      default: true
+      selector:
+        boolean:
+    keep_dish:
+      default: false
+      selector:
+        boolean:
+cancel_party:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+guests_tonight:
+  fields:
+    adults:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 20
+          mode: box
+    children:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 20
+          mode: box
+save_to_fixmate:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+    line:
+      required: true
+      selector:
+        number:
+          min: 0
+          mode: box
+cheap_oven:
+  fields:
+    date:
+      required: true
+      selector:
+        date:

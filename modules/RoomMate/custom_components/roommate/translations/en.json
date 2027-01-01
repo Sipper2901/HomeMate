@@ -1,0 +1,81 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Your home in 3D",
+        "description": "RoomMate adds an item to the sidebar. Open it afterwards and build your home from your areas."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Keys (optional)",
+        "description": "RoomMate works without keys. They add more 3D models and Danish building data (BBR), and they stay in your Home Assistant.",
+        "data": {
+          "sketchfab_key": "Sketchfab API token (3D models, including well-known brands)",
+          "polypizza_key": "Poly Pizza API key (simple 3D models)",
+          "bbr_key": "API key for Datafordeleren (BBR)",
+          "address_token": "Your own key for Adressevælgeren"
+        },
+        "data_description": {
+          "sketchfab_key": "Free. Create an account on sketchfab.com. The API token is under Settings → Password & API.",
+          "polypizza_key": "Free. Create an account on poly.pizza and get the key at poly.pizza/settings/api.",
+          "bbr_key": "Free. Create a user and an IT system with an API key at administration.datafordeler.dk.",
+          "address_token": "Leave this empty. It is only needed if the shared key stops working one day."
+        }
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "away": {
+        "name": "Vacation lights"
+      }
+    }
+  },
+  "exceptions": {
+    "away_no_lights": {
+      "message": "There are no lights in the home yet. Add them in RoomMate, or pick areas for the rooms."
+    },
+    "not_loaded": {
+      "message": "RoomMate is not set up."
+    }
+  },
+  "services": {
+    "good_night": {
+      "name": "Good night",
+      "description": "Turns off lights and TVs and locks doors in the home. The answer also lists what is open. Doors, windows and gates are not closed.",
+      "fields": {
+        "shut_down": {
+          "name": "Turn off and lock",
+          "description": "Turn this off to only be told what is left."
+        }
+      }
+    },
+    "cosy_lights": {
+      "name": "Cosy lights",
+      "description": "Turns on warm, dimmed lights in the living room, kitchen and hall."
+    },
+    "find_thing": {
+      "name": "Find a thing",
+      "description": "Answers where a thing is kept.",
+      "fields": {
+        "name": {
+          "name": "Thing",
+          "description": "The name of what you are looking for."
+        }
+      }
+    }
+  },
+  "issues": {
+    "phone": {
+      "title": "RoomMate can't send to {phone}",
+      "description": "The phone \"{phone}\" is chosen in RoomMate, but it no longer exists in Home Assistant, so its notifications aren't sent. Open the Home Assistant app on the phone, or choose another phone in RoomMate's settings."
+    },
+    "disk": {
+      "title": "RoomMate can't save",
+      "description": "The disk is full or can't be written to. What you change in the Mate apps now may be lost. Check storage in Settings → System → Storage."
+    }
+  }
+}

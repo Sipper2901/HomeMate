@@ -1,0 +1,2667 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Velkommen tilbage til MenuMate",
+        "description": "Der ligger indstillinger fra sidst for {persons} (gemt {date}). Vil du bruge dem igen? Lager, menuer og økonomi kommer med. Adgangskoder til REMA og nøglen til Salling skal skrives igen.",
+        "menu_options": {
+          "restore": "Hent mine indstillinger",
+          "people": "Start forfra"
+        }
+      },
+      "people": {
+        "title": "Hvem spiser med?",
+        "description": "Skriv navnene, og tryk Send. Resten er allerede valgt, og alt kan ændres senere under Konfigurér.{status}",
+        "data": {
+          "adults": "Voksne",
+          "children": "Børn og deres alder",
+          "avoid_items": "Det vil vi ikke have i maden",
+          "notify_target": "Send beskeder til",
+          "ai_task_entity": "AI, der finder på retterne",
+          "more": "Vis flere valg: butikker, budget, kost, dage og lister"
+        },
+        "data_description": {
+          "adults": "Fx Mette, Jonas",
+          "children": "Fx Alma 6, Karl 3. Alderen bruges til at regne portionerne ud.",
+          "avoid_items": "Adskilt med komma, fx svampe, koriander. MenuMate er ikke en sikkerhed ved allergi: læs altid opskrift og varer igennem selv.",
+          "notify_target": "Vælger du ingen, står beskederne under Notifikationer i Home Assistant."
+        }
+      },
+      "shop": {
+        "title": "Flere valg 1 af 4: Hvor handler I?",
+        "description": "MenuMate finder ugens tilbud i nærheden. Du behøver ikke vælge faste butikker: så vælger MenuMate de billigste.",
+        "data": {
+          "town": "By eller postnummer (tom = Home Assistants hjemmeplacering)",
+          "radius_km": "Hvor langt væk må butikkerne ligge",
+          "favorite_stores": "Faste butikker (1-2)",
+          "max_stores": "Handl i højst",
+          "monthly_budget": "Madbudget pr. måned"
+        },
+        "data_description": {
+          "favorite_stores": "Lad feltet stå tomt, hvis I ikke har en fast butik.",
+          "monthly_budget": "0 = intet budget."
+        }
+      },
+      "food": {
+        "title": "Flere valg 2 af 4: Hvad kan I lide?",
+        "description": "Alt her kan springes over.",
+        "data": {
+          "diets": "Hvad skal maden være?",
+          "spice": "Hvor stærk (chili) må maden være?",
+          "organic": "Økologi",
+          "milk": "Den mælk, I plejer at bruge"
+        }
+      },
+      "menu": {
+        "title": "Flere valg 3 af 4: Hvornår skal der laves mad?",
+        "description": "Vælg dagene, og om MenuMate selv skal lave en ny menu hver uge.",
+        "data": {
+          "menu_days": "Dage med aftensmad",
+          "max_minutes": "Længste tilberedningstid",
+          "auto_generate": "Lav menuen automatisk",
+          "auto_weekday": "Ugedag",
+          "auto_hour": "Klokkeslæt (hel time)"
+        }
+      },
+      "phone": {
+        "title": "Flere valg 4 af 4: Lager og lister",
+        "description": "Alt her kan springes over.",
+        "data": {
+          "stock_check": "Spørg, om varerne på lageret stadig er der",
+          "external_list": "Din almindelige indkøbsliste",
+          "staples": "Basisvarer (adskilt med komma)"
+        },
+        "data_description": {
+          "stock_check": "Fx efter 3 dage for fersk kød og 90 dage for pasta og frost. Tiderne kan ændres senere.",
+          "external_list": "Vælg jeres almindelige indkøbsliste, så skriver MenuMate menuens varer på den. Tom = kun MenuMates egen liste."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Skriv et navn",
+      "name_exists": "Der er allerede en med det navn i husstanden",
+      "too_many_favorites": "Vælg højst to faste butikker",
+      "max_below_favorites": "Du har valgt flere faste butikker, end der må handles i. Hæv grænsen, eller fjern en fast butik",
+      "child_age": "Skriv barnets alder efter navnet, fx Alma 6"
+    },
+    "create_entry": {
+      "default": "MenuMate er klar. Tre ting mere, så har du den første madplan:\n\n1. **Sæt kortet på dit dashboard:** blyanten → Tilføj kort → MenuMate. Kan du ikke finde det, så luk appen helt, og åbn den igen.\n2. **Skriv, hvad I har hjemme,** under fanen Lager.\n3. **Tryk Lav menu.**\n\nKortet viser de samme trin, til den første menu er lavet. Alt kan ændres under Konfigurér.",
+      "restored": "Dine indstillinger, lager, menuer og økonomi er hentet igen. Har du brugt REMA-konti eller en Salling-nøgle, skal de skrives igen under Konfigurér."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Indstillinger for MenuMate",
+        "description": "Alt på én side. Tryk Send nederst, så gemmes det med det samme.\n\nI husstanden nu: {persons}",
+        "sections": {
+          "people": {
+            "name": "Personer i husstanden",
+            "description": "Vælg for hver person, om vedkommende spiser som voksen eller barn. Det afgør portionsstørrelsen. Alderen kan rettes her."
+          },
+          "change": {
+            "name": "Tilføj eller fjern personer",
+            "description": "Skriv et navn for at tilføje en person. Sæt flueben ved dem, der skal fjernes.",
+            "data": {
+              "remove": "Fjern disse personer",
+              "new_name": "Ny person: navn",
+              "new_kind": "Ny person: voksen eller barn",
+              "new_sex": "Ny person: køn (bruges kun til portionsstørrelse)",
+              "birthday_person": "Fødselsdag for",
+              "birthday_date": "Fødselsdato (erstatter alder)",
+              "birthday_copy": "Eller kopiér dato fra PostMate",
+              "birthday_clear": "Eller fjern fødselsdato og behold alder",
+              "new_age": "Ny person: alder",
+              "add_more": "Gem, og tilføj en person mere bagefter"
+            }
+          },
+          "food": {
+            "name": "Kost og smag",
+            "description": "Vegetarisk, vegansk og uden svinekød bliver også kontrolleret af MenuMate selv. De øvrige valg er ønsker til AI'en.",
+            "data": {
+              "diets": "Hvad skal maden være?",
+              "spice": "Hvor stærk (chili) må maden være?",
+              "wishes": "Andre ønsker til AI'en (fx: ingen svampe)",
+              "organic": "Økologi",
+              "preferred_products": "Foretrukne varer (fx: mælk = skummælk)",
+              "milk": "Den mælk, I plejer at bruge",
+              "avoid_items": "Det vil vi ikke have i maden",
+              "in_season": "Brug det, der er i sæson"
+            },
+            "data_description": {
+              "organic": "Vælg, om varerne skal være økologiske. «Helst» bruger økologiske tilbud, når der er nogen. «Kun» tager kun økologiske tilbud og siger det, hvis der ikke er noget.",
+              "preferred_products": "Én pr. linje. Til venstre det, opskriften skriver (flere med komma), til højre det, I køber. Bruges i opskrifter, tilbud og indkøbsliste. Kan også rettes på kortets Lager-fane.",
+              "milk": "Står der bare «mælk» i en opskrift, bruges denne. Står der en anden frisk mælk (fx sødmælk), får du besked på retten og vælger selv. Kokosmælk, kærnemælk, havremælk osv. røres ikke.",
+              "avoid_items": "Adskilt med komma, fx svampe, koriander, rosiner. AI'en får det at vide, og MenuMate afviser selv retter med det (svampe dækker også champignon osv.). Kan også rettes i kortet.",
+              "in_season": "Kokken får at vide, hvilke frugter og grøntsager der er i sæson i Danmark nu, og bruger dem gerne. Det, I har hjemme, og tilbuddene går forud."
+            }
+          },
+          "menu": {
+            "name": "Menuen",
+            "data": {
+              "dinners": "Antal aftensmåltider",
+              "max_minutes": "Længste tilberedningstid",
+              "detail": "Opskrifterne",
+              "language": "Sprog",
+              "menu_days": "Dage med aftensmad",
+              "chef_name": "Kokkens navn",
+              "leftovers_day": "Stor ret med rester",
+              "easy_minutes": "«Nem aften»: højst så lang tid",
+              "busy_calendars": "Travle dage fra kalenderen",
+              "cold_max": "Højst så mange kolde retter",
+              "skip_dates": "Dage uden aftensmad",
+              "cooks": "Vælg, hvem der laver mad",
+              "kitchen": "Køkkenmaskiner",
+              "fixed_days_on": "Brug faste dage",
+              "fixed_days": "Faste dage",
+              "weekly": "Det vil vi have hver uge"
+            },
+            "data_description": {
+              "detail": "Detaljeret betyder ovntemperatur, program, tider i minutter, blusstyrke og hvordan du ser, at maden er færdig. Det giver længere svar fra AI'en.",
+              "language": "Sproget i hele MenuMate: menu, opskrifter, indkøbsliste, noter og AI'ens svar. Gælder fra næste menu.",
+              "menu_days": "Fx kun mandag til fredag. Vælg alle syv for hver dag. Er ikke alle dage valgt, laves der én ret pr. valgt dag, og antal aftensmåltider bruges ikke.",
+              "chef_name": "Det står i statuslinjen, mens menuen laves, fx «Bent smager på saucen». Tom = Kokken.",
+              "leftovers_day": "Slået fra som standard. Slå til, så laves én ret om ugen i dobbelt portion, og resterne spises dagen efter. Vælg dagen, retten laves, eller tilfældig.",
+              "easy_minutes": "Når du trykker «Nem aften» på en ret, skiftes den til noget hurtigt, helst af det, der er på lageret.",
+              "busy_calendars": "Vælg en eller flere kalendere. Har I en aftale omkring spisetid (fra 2 timer før til 2 timer efter, eller fra kl. 16-20, hvis der ikke er valgt en spisetid), får den dag en ret, der højst tager «Nem aften»-tiden. Heldagsaftaler tæller ikke.",
+              "cold_max": "Fx smørrebrød, rugbrød med pålæg eller en kold salat. 0 = kun varm aftensmad.",
+              "skip_dates": "Datoer uden aftensmad, fx «21.12.2026, 22.12.2026». Mellemrum efter kommaet er lige meget. En periode skrives «21.12.2026-27.12.2026». Uden årstal («24.12») gælder det hvert år. Tomt felt = mad på alle de valgte dage.",
+              "cooks": "Slå til, så kan I vælge en person for hver dag i kortet, også fast hver uge. Beskeder om at gå i gang og tø op går til den persons telefon, hvis I har valgt en.",
+              "kitchen": "Én pr. linje: enten bare typen (pizzaovn, airfryer) eller modellen (Ooni Koda 16). Kender AI'en modellen, kan opskriften blive mere præcis. Retter, der kræver en maskine, I ikke har, bliver afvist.",
+              "fixed_days_on": "Fra: kokken bestemmer selv alle dage. Teksten herunder bliver husket.",
+              "fixed_days": "Én pr. linje, fx: fredag = pizza. Skriv frit, fx tirsdag = noget med fisk.",
+              "weekly": "Én pr. linje med et antal, fx: kød = 3, kylling = 2, fisk = 1, suppe = 1. Kokken laver mindst så mange på hver menu og bestemmer resten. En kyllingesuppe tæller både som kylling og suppe."
+            }
+          },
+          "shop": {
+            "name": "Tilbud og butikker",
+            "description": "Sparemodus laver flere retter, end der skal bruges, finder prisen på hver ret og vælger de billigste. Det tager længere tid.",
+            "data": {
+              "pool_factor": "Spar penge på tilbud",
+              "max_stores": "Handl i højst",
+              "favorite_stores": "Faste butikker (1-2)",
+              "town": "By eller postnummer (tom = Home Assistants hjemmeplacering)",
+              "radius_km": "Hvor langt væk må butikkerne ligge",
+              "include_online": "Tag netbutikker med (nemlig, Motatos)",
+              "use_app_price": "Brug priser, der kræver butikkens app",
+              "rema_prices": "Brug REMA 1000's egne priser",
+              "monthly_budget": "Madbudget pr. måned",
+              "meat_packs": "Bakker med kød (gram)",
+              "salling_key": "Salling-nøgle (Netto, føtex, Bilka)",
+              "salling_stores": "Netto, føtex og Bilka: jeres butikker",
+              "food_waste": "Madspild (kræver Salling-nøglen)"
+            },
+            "data_description": {
+              "max_stores": "Hvor mange butikker indkøbet må fordeles på. MenuMate vælger dem, der samlet har de billigste varer i ugens aviser.",
+              "favorite_stores": "Butikker, der altid skal med. Vælg fra listen, eller skriv navnet. Deres tilbud bruges først, og menuen vælges, så der er varer derfra.",
+              "rema_prices": "MenuMate henter sortimentet hos REMA 1000 én gang om dagen, så varer uden tilbud får den rigtige pris. Bruges, når REMA er i nærheden, og ikke hvis I kun har andre faste butikker. Uofficielt: holder det op med at virke, skønnes priserne som før.",
+              "monthly_budget": "Hvad I vil bruge på mad om måneden. Kortets Økonomi-fane viser, hvad der er brugt og tilbage. 0 = intet budget.",
+              "meat_packs": "De størrelser, kød typisk sælges i, fx «450, 700, 800». Listen viser hele bakker, og resten kommer på lageret.",
+              "salling_key": "Valgfrit. Med jeres egen gratis nøgle fra developer.sallinggroup.dev bruges butikkens rigtige priser. Nøglen gemmes kun i jeres Home Assistant og sendes kun til Salling. Guide: docs/salling.md på GitHub.",
+              "salling_stores": "Tom = den nærmeste i hver kæde. Listen kommer frem, når nøglen har været brugt til en menu eller et tjek.",
+              "food_waste": "Varer, der er sat ned på grund af kort dato. Passer en til noget på indkøbslisten, står den under varen, og AI'en får besked om dem, når menuen starter i dag eller i morgen."
+            }
+          },
+          "lists": {
+            "name": "Indkøbslister",
+            "description": "Der laves én liste pr. butik, og varerne står i den rækkefølge, man går forbi dem i butikken: første vare er i starten af butikken, og sidste vare er tættest på kassen.",
+            "data": {
+              "store_order": "Gangen i butikken (fra indgangen til kassen)",
+              "external_list": "Din almindelige indkøbsliste",
+              "external_write": "Skriv også menuens varer på din liste",
+              "approve_first": "Vent med at skrive varerne på din liste, til menuen er godkendt"
+            },
+            "data_description": {
+              "store_order": "Afdelingerne fra indgangen til kassen, adskilt af komma. Butikkerne er indrettet forskelligt, så ret den, så den passer til din. Afdelinger, du ikke nævner, kommer til sidst.",
+              "external_list": "Vælg en to-do-liste, fx din almindelige indkøbsliste. MenuMate lægger varerne derfra ind på butikslisterne, og når du krydser dem af her, krydses de også af på din liste.",
+              "external_write": "Slå til, hvis du vil have menuens varer over på din almindelige liste, fx så den virker i appen og med dine notifikationer. Hver vare står med butikken i parentes. Flueben og sletninger går begge veje, og når der laves en ny menu, fjerner MenuMate sine gamle varer igen. Dine egne varer rører MenuMate ikke. Slår du det fra, tager MenuMate sine varer af listen.",
+              "approve_first": "Slå til, så kommer menuens varer først over på din almindelige liste, når du har trykket «Godkend» i kortet eller på telefonbeskeden. Kræver, at «Skriv også menuens varer på din liste» er slået til."
+            }
+          },
+          "rema_app": {
+            "name": "Indkøbslisten i REMA-appen",
+            "description": "Valgfrit. Tilføj en eller flere REMA-konti, fx jeres telefoner hver for sig, og vælg på kortet, hvem listen skal over til. Uofficielt: REMA kan ændre det uden varsel. E-mail og adgangskode gemmes i jeres egen Home Assistant (også i dens sikkerhedskopier) og sendes kun til REMA's eget login.",
+            "data": {
+              "remove": "Fjern disse konti",
+              "account_name": "Ny konto: navn, fx Mors telefon",
+              "email": "Ny konto: e-mail hos REMA",
+              "password": "Ny konto: adgangskode hos REMA"
+            },
+            "data_description": {
+              "password": "Kontoen afprøves, når du trykker Send. Skriv samme navn igen for at rette en konto."
+            }
+          },
+          "pantry": {
+            "name": "Lager",
+            "description": "MenuMate kan selv holde styr på, hvad der er tilbage på lageret.",
+            "data": {
+              "auto_consume": "Træk retterne fra lageret, når dagen er gået",
+              "bought_to_pantry": "Læg afkrydsede varer på lageret",
+              "expiry_days": "Påmind om ting, der snart udløber",
+              "expiry_hour": "Påmindelsen sendes kl.",
+              "thaw_reminder": "Husk mig på at tage kød op af fryseren",
+              "thaw_hour": "Tø op-beskeden sendes kl.",
+              "freezer_first": "Brug også det i fryseren først",
+              "stock_repeat": "Gentag gerne retter, der bruger lageret op"
+            },
+            "data_description": {
+              "auto_consume": "Lige efter midnat trækkes det, gårsdagens ret brugte, fra lageret, hvis du ikke selv har trykket «Lavet». Kun ting med en mængde trækkes.",
+              "bought_to_pantry": "Når du krydser en vare fra menuen af på indkøbslisten, lægges den på lageret. Fjernes krydset, tages den af igen.",
+              "expiry_days": "Ting på lageret med en udløbsdato. Du får én besked om dagen (samme sted som beskeden om menuen), og de står øverst på kortets Lager-fane.",
+              "expiry_hour": "Hvornår på dagen beskeden kommer.",
+              "thaw_reminder": "Skal en ret bruge noget, der ligger i fryseren, får du besked i så god tid, at det når at tø op i køleskabet: hakket kød dagen før, en stor steg flere dage før. Tryk ❄️ ud for tingen på kortets Lager-fane for at vise, at den er frossen.",
+              "thaw_hour": "Hvornår på dagen beskeden kommer.",
+              "freezer_first": "Fra: det i køleskab og skab bruges først, og det i fryseren bruges kun, når det passer. Til: fryseren tæller lige så meget. Ting med en udløbsdato bruges altid først.",
+              "stock_repeat": "En ret, I har fået for nylig, må komme igen, hvis den bruger friske varer fra lageret eller noget med en udløbsdato. Retter, nogen ikke kan lide, er stadig spærret."
+            }
+          },
+          "stock": {
+            "name": "Har I stadig det?",
+            "description": "MenuMate spørger, om en vare stadig er på lageret, når der er gået så mange dage. 0 = spørg aldrig. Tiderne siger ikke, hvor længe maden kan holde sig. En dato for én bestemt vare vælges på kortet under Lager.",
+            "data": {
+              "stock_check": "Spørg, om varerne på lageret stadig er der",
+              "days_meat_fish": "Fersk kød, fisk og pålæg",
+              "days_bakery": "Brød",
+              "days_produce": "Frugt og grønt",
+              "days_dairy": "Mælk og andet på køl",
+              "days_sturdy": "Grønt og køl, der holder længe",
+              "days_pantry": "Tørvarer, dåser og resten",
+              "days_frozen": "Frostvarer"
+            },
+            "data_description": {
+              "days_sturdy": "Kartofler, løg, gulerødder, kål, æbler, æg, smør og ost.",
+              "stock_check": "Beskeden kommer på samme tidspunkt som påmindelsen om holdbarhed. Den samme vare nævnes højst én gang om ugen."
+            }
+          },
+          "rules": {
+            "name": "Gentagelser",
+            "data": {
+              "repeat_weeks": "Uger, før en ret må komme igen",
+              "dislike_block_weeks": "Uger, før en ret, man ikke kan lide, må komme igen",
+              "dislike_forever": "Servér aldrig en ret igen, hvis ingen kan lide den",
+              "history_days": "Gem tidligere madplaner i"
+            },
+            "data_description": {
+              "history_days": "Så langt tilbage kan du se madplaner i kortets Historik og i kalenderen. Ældre dage slettes."
+            }
+          },
+          "ai": {
+            "name": "AI og basisvarer",
+            "description": "Lad AI-opgaven stå tom for at bruge den, der er valgt som standard i Home Assistant. Basisvarer er ting, du altid har hjemme, og som aldrig kommer på indkøbslisten.",
+            "data": {
+              "ai_task_entity": "AI-opgave",
+              "ai_spare_entity": "Reserve-AI (valgfri)",
+              "staples": "Basisvarer (adskilt med komma)",
+              "ai_review": "Gennemgå indkøbslisten med AI efter den automatiske menu"
+            },
+            "data_description": {
+              "ai_spare_entity": "Kan godt stå tom: MenuMate virker uden. Anbefales, hvis jeres almindelige AI kører på jeres egen computer, for så kommer menuen også, når den er slukket eller går ned. Vælg en anden AI-opgave, fx Google Gemini. Den bruges kun, når den almindelige ikke svarer eller fejler. Er den på nettet, sendes det, MenuMate spørger om, dertil (ønsker, lager, alder på jer og billeder af kvitteringer), og den kan koste penge.",
+              "ai_review": "AI'en leder efter forkerte varer, dubletter og billigere valg, og forslagene ligger klar i kortet. Intet ændres, før I siger ja. Det tager længere tid på en lokal model."
+            }
+          },
+          "schedule": {
+            "name": "Automatisk menu",
+            "data": {
+              "auto_generate": "Lav menuen automatisk",
+              "auto_weekday": "Ugedag",
+              "auto_hour": "Klokkeslæt (hel time)",
+              "notify": "Giv besked, når den automatiske menu er klar eller fejlede",
+              "notify_target": "Send beskeder til (vælg en eller flere)",
+              "fail_target": "Send besked om fejl til",
+              "change_notice": "Vis ændringer i Home Assistant",
+              "store_notice": "Besked i butikken",
+              "store_minutes": "Vent, før beskeden sendes",
+              "store_km": "Så langt fra hjemmet gælder det",
+              "store_skip_zones": "Ingen besked i disse zoner"
+            },
+            "data_description": {
+              "notify_target": "Vælg telefoner eller andre modtagere på listen. Ingen valgt = en notifikation i Home Assistant.",
+              "fail_target": "Så ved I det med det samme, hvis den automatiske menu fejler, og når den lykkes igen. MenuMate prøver selv igen efter 15 og 30 minutter og derefter hver time. Ingen valgt = samme modtagere som ovenfor.",
+              "change_notice": "Når madplanen eller indkøbslisten ændres, står det under Notifikationer i Home Assistant. Det er ikke en push-besked. Push sendes kun, når I vælger en mobil på kortet.",
+              "store_notice": "Står en af jer i en dagligvarebutik, får kun den person det, der mangler på listen. Vælg personer og mobiler på kortet.",
+              "store_minutes": "Så I ikke får besked ved bare at køre forbi.",
+              "store_km": "Butikker længere væk giver ingen besked.",
+              "store_skip_zones": "Fx arbejde, hvis der ligger en butik lige ved siden af. Hjemme er altid undtaget."
+            }
+          },
+          "smart": {
+            "name": "Køkken og smarte ting",
+            "description": "Alt her er valgfrit.",
+            "data": {
+              "timer_lights": "Lys, der blinker, når uret ringer",
+              "price_watch": "Prisvagt",
+              "week_report": "Ugens opgørelse søndag kl. 19",
+              "barcode_lookup": "Slå ukendte stregkoder op på nettet",
+              "voice": "Stemmestyring i Assist"
+            },
+            "data_description": {
+              "timer_lights": "Bruges af urene i kogetilstand. Lys, der var slukket, slukkes igen.",
+              "price_watch": "Besked, når noget, I har købt mindst tre gange på fire måneder, eller en af jeres favoritter er mindst 30 % under normalprisen.",
+              "week_report": "Hvad I brugte og sparede, og hvad der blev reddet fra skraldespanden. Kan altid ses under Økonomi.",
+              "barcode_lookup": "Kun selve stregkoden sendes til Open Food Facts, et gratis opslagsværk.",
+              "voice": "Sig fx «sæt mælk og kaffe på listen, og vi spiser ude på fredag» til Home Assistant. Der skal ikke sættes noget op."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "name_required": "Skriv et navn",
+      "name_exists": "Der er allerede en med det navn i husstanden",
+      "last_person": "Der skal mindst være én person i husstanden",
+      "birthday_invalid": "Vælg en person og én gyldig dato eller fjern datoen.",
+      "age_required": "Skriv en alder til den nye person",
+      "too_many_favorites": "Vælg højst to faste butikker",
+      "max_below_favorites": "Du har valgt flere faste butikker, end der må handles i. Hæv grænsen, eller fjern en fast butik",
+      "rema_fields": "Skriv både navn, e-mail og adgangskode til REMA-kontoen",
+      "rema_login": "REMA 1000 afviste e-mail eller adgangskode",
+      "rema_unreachable": "REMA 1000's login svarede ikke som ventet. Prøv igen senere, eller lad felterne være tomme",
+      "rema_too_many": "Der kan højst være 6 REMA-konti",
+      "bad_dates": "En af datoerne under \"Dage uden aftensmad\" kan ikke læses. Skriv fx 24.12.2026, 31.12.2026 eller en periode som 21.12-27.12"
+    }
+  },
+  "selector": {
+    "sex": {
+      "options": {
+        "male": "Mand / dreng",
+        "female": "Kvinde / pige",
+        "other": "Andet / oplyses ikke"
+      }
+    },
+    "weekday": {
+      "options": {
+        "0": "Mandag",
+        "1": "Tirsdag",
+        "2": "Onsdag",
+        "3": "Torsdag",
+        "4": "Fredag",
+        "5": "Lørdag",
+        "6": "Søndag"
+      }
+    },
+    "verdict": {
+      "options": {
+        "hit": "Et hit",
+        "fine": "Ganske fin",
+        "dislike": "Kan ikke lide den"
+      }
+    },
+    "kind": {
+      "options": {
+        "auto": "Efter alder (under 18 er barn)",
+        "adult": "Voksen",
+        "child": "Barn"
+      }
+    },
+    "diet": {
+      "options": {
+        "kid_friendly": "Børnevenlig",
+        "low_fat": "Fedtfattig",
+        "high_protein": "Højt proteinindhold",
+        "low_carb": "Kulhydratfattig",
+        "vegetarian": "Vegetarisk",
+        "vegan": "Vegansk",
+        "gluten_free": "Glutenfri",
+        "lactose_free": "Laktosefri",
+        "no_pork": "Uden svinekød",
+        "one_pot": "Én gryde, lidt opvask",
+        "extra_veg": "Ekstra meget grønt"
+      }
+    },
+    "spice": {
+      "options": {
+        "none": "Ikke stærk",
+        "mild": "Mild",
+        "medium": "Mellem",
+        "hot": "Stærk",
+        "very_hot": "Meget stærk"
+      }
+    },
+    "pool": {
+      "options": {
+        "1": "Fra (almindelig menu)",
+        "2": "Spar (vælg blandt dobbelt så mange retter)",
+        "3": "Spar mest (vælg blandt tre gange så mange, langsommere)"
+      }
+    },
+    "max_stores": {
+      "options": {
+        "0": "Ingen grænse",
+        "1": "1 butik",
+        "2": "Højst 2 butikker",
+        "3": "Højst 3 butikker",
+        "4": "Højst 4 butikker",
+        "5": "Højst 5 butikker"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Som Home Assistant",
+        "da": "Dansk",
+        "en": "English"
+      }
+    },
+    "organic": {
+      "options": {
+        "off": "Ingen forskel",
+        "prefer": "Helst økologisk",
+        "only": "Kun økologisk"
+      }
+    },
+    "detail": {
+      "options": {
+        "normal": "Korte opskrifter",
+        "detailed": "Detaljerede (grader, program og minutter)"
+      }
+    },
+    "day": {
+      "options": {
+        "mon": "Mandag",
+        "tue": "Tirsdag",
+        "wed": "Onsdag",
+        "thu": "Torsdag",
+        "fri": "Fredag",
+        "sat": "Lørdag",
+        "sun": "Søndag"
+      }
+    },
+    "period": {
+      "options": {
+        "rest_of_week": "Fra i dag til og med søndag",
+        "next_week": "Fra næste mandag"
+      }
+    },
+    "leftovers_day": {
+      "options": {
+        "off": "Fra",
+        "random": "Tilfældig dag",
+        "0": "Mandag",
+        "1": "Tirsdag",
+        "2": "Onsdag",
+        "3": "Torsdag",
+        "4": "Fredag",
+        "5": "Lørdag",
+        "6": "Søndag"
+      }
+    },
+    "leftovers": {
+      "options": {
+        "off": "Fra",
+        "random": "Tilfældig dag",
+        "mon": "Mandag",
+        "tue": "Tirsdag",
+        "wed": "Onsdag",
+        "thu": "Torsdag",
+        "fri": "Fredag",
+        "sat": "Lørdag",
+        "sun": "Søndag"
+      }
+    },
+    "milk": {
+      "options": {
+        "none": "Ingen bestemt",
+        "soedmaelk": "Sødmælk",
+        "letmaelk": "Letmælk",
+        "minimaelk": "Minimælk",
+        "skummaelk": "Skummælk"
+      }
+    },
+    "seasoning": {
+      "options": {
+        "light": "Mild",
+        "normal": "Normal",
+        "rich": "Godt krydret",
+        "bold": "Meget krydret"
+      }
+    },
+    "expiry": {
+      "options": {
+        "off": "Fra",
+        "0": "Samme dag",
+        "1": "1 dag før",
+        "2": "2 dage før",
+        "3": "3 dage før",
+        "5": "5 dage før",
+        "7": "7 dage før"
+      }
+    },
+    "reset_part": {
+      "options": {
+        "dishes": "Retter, historik og bedømmelser",
+        "prices": "Prishukommelse",
+        "economy": "Økonomi (køb, kvitteringer og måltider)"
+      }
+    },
+    "history_days": {
+      "options": {
+        "90": "3 måneder",
+        "182": "½ år",
+        "365": "1 år",
+        "730": "2 år"
+      }
+    },
+    "food_waste": {
+      "options": {
+        "off": "Fra",
+        "show": "Vis i kortet",
+        "notify": "Vis, og send højst én besked om dagen"
+      }
+    },
+    "fridge_source": {
+      "options": {
+        "both": "Begge dele",
+        "fridge": "Køleskab og skab",
+        "freezer": "Fryser",
+        "typed": "Kun det, jeg skriver"
+      }
+    },
+    "feedback": {
+      "options": {
+        "too_long": "Tog for lang tid",
+        "too_hard": "For besværlig",
+        "bland": "Manglede smag",
+        "too_strong": "For stærk eller krydret",
+        "too_expensive": "For dyr",
+        "kids_liked": "Børnene kunne lide den",
+        "easy": "Nem at lave"
+      }
+    },
+    "purchase_category": {
+      "options": {
+        "meat": "Kød",
+        "poultry": "Fjerkræ",
+        "cold_cuts": "Pålæg",
+        "fish": "Fisk",
+        "fruit": "Frugt",
+        "vegetables": "Grøntsager",
+        "dairy": "Mejeri",
+        "cheese": "Ost",
+        "eggs": "Æg",
+        "bread": "Brød",
+        "breakfast": "Morgenmad",
+        "cakes": "Kager",
+        "sauces": "Dressing og sovs",
+        "spices": "Krydderier",
+        "grains": "Pasta, ris og korn",
+        "canned": "Konserves",
+        "baking": "Bagning",
+        "pantry": "Kolonial",
+        "snacks": "Slik og snacks",
+        "drinks": "Drikkevarer",
+        "coffee": "Kaffe og te",
+        "alcohol": "Øl, vin og spiritus",
+        "frozen": "Frost",
+        "ready": "Færdigretter",
+        "household": "Husholdning",
+        "care": "Personlig pleje",
+        "baby": "Baby",
+        "pets": "Dyr",
+        "other": "Andet"
+      }
+    },
+    "recipe_kind": {
+      "options": {
+        "dinner": "Aftensmad",
+        "lunch": "Frokost og madpakke",
+        "breakfast": "Morgenmad",
+        "dessert": "Dessert",
+        "cake": "Kage og småkager",
+        "bread": "Brød og boller",
+        "side": "Tilbehør, salat og sovs",
+        "drink": "Drikke og snacks"
+      }
+    },
+    "vote": {
+      "options": {
+        "up": "For",
+        "down": "Imod",
+        "none": "Ingen stemme"
+      }
+    },
+    "stock_answer": {
+      "options": {
+        "yes": "Ja, den er der",
+        "gone": "Nej, den er brugt",
+        "later": "Spørg igen om en uge"
+      }
+    },
+    "food_category": {
+      "options": {
+        "meat": "Kød",
+        "poultry": "Fjerkræ",
+        "cold_cuts": "Pålæg",
+        "fish": "Fisk",
+        "fruit": "Frugt",
+        "vegetables": "Grøntsager",
+        "dairy": "Mejeri",
+        "cheese": "Ost",
+        "eggs": "Æg",
+        "bread": "Brød",
+        "breakfast": "Morgenmad",
+        "cakes": "Kager",
+        "sauces": "Dressing og sovs",
+        "spices": "Krydderier",
+        "grains": "Pasta, ris og korn",
+        "canned": "Konserves",
+        "baking": "Bagning",
+        "pantry": "Kolonial",
+        "snacks": "Slik og snacks",
+        "drinks": "Drikkevarer",
+        "coffee": "Kaffe og te",
+        "alcohol": "Øl, vin og spiritus",
+        "frozen": "Frost",
+        "ready": "Færdigretter",
+        "household": "Husholdning",
+        "care": "Personlig pleje",
+        "baby": "Baby",
+        "pets": "Dyr",
+        "other": "Andet"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "menu": {
+        "name": "Ugens menu"
+      },
+      "today": {
+        "name": "Dagens ret"
+      },
+      "shopping_total": {
+        "name": "Skønnet pris for indkøb"
+      },
+      "pantry": {
+        "name": "Lager"
+      },
+      "spent_month": {
+        "name": "Brugt på mad i denne måned"
+      }
+    },
+    "button": {
+      "generate": {
+        "name": "Lav ugens menu"
+      },
+      "recalculate": {
+        "name": "Regn indkøbslisten om"
+      },
+      "easy_evening": {
+        "name": "Nem aften"
+      },
+      "guests_tonight": {
+        "name": "Gæster i aften"
+      }
+    },
+    "todo": {
+      "shopping": {
+        "name": "Indkøbsliste"
+      },
+      "store_list": {
+        "name": "Indkøb {store}"
+      },
+      "pantry_list": {
+        "name": "Lagerliste"
+      }
+    },
+    "calendar": {
+      "menu_calendar": {
+        "name": "Menu"
+      }
+    },
+    "text": {
+      "next_wishes": {
+        "name": "Ønsker til næste menu"
+      },
+      "wishes": {
+        "name": "Faste ønsker"
+      },
+      "chef_name": {
+        "name": "Kokkens navn"
+      }
+    }
+  },
+  "services": {
+    "generate_plan": {
+      "name": "Lav menu",
+      "description": "Laver en ny menu og indkøbsliste.",
+      "fields": {
+        "dinners": {
+          "name": "Antal aftensmåltider",
+          "description": "Overstyrer indstillingen for denne gang."
+        },
+        "max_minutes": {
+          "name": "Længste tilberedningstid",
+          "description": "Minutter. Overstyrer indstillingen for denne gang."
+        },
+        "wishes": {
+          "name": "Ønsker",
+          "description": "Fri tekst til AI'en, kun for denne gang."
+        },
+        "start_date": {
+          "name": "Startdato",
+          "description": "Menuens første dag. Standard: i dag, eller næste mandag, hvis det er weekend."
+        },
+        "period": {
+          "name": "Periode",
+          "description": "Fra i dag til og med søndag, eller fra næste mandag. Kan ikke bruges sammen med startdato."
+        },
+        "diets": {
+          "name": "Kost",
+          "description": "Overstyrer kostvalgene for denne gang."
+        },
+        "spice": {
+          "name": "Krydderi",
+          "description": "Hvor krydret maden må være, kun for denne gang."
+        },
+        "saving": {
+          "name": "Sparemodus",
+          "description": "Slå sparemodus til eller fra for denne gang."
+        },
+        "max_stores": {
+          "name": "Højst antal butikker",
+          "description": "Hvor mange butikker indkøbet må fordeles på, kun for denne gang. 0 = ingen grænse."
+        },
+        "favorite_stores": {
+          "name": "Faste butikker",
+          "description": "Op til to butikker, der altid skal med, kun for denne gang."
+        },
+        "days": {
+          "name": "Dage",
+          "description": "Hvilke ugedage menuen skal dække, kun for denne gang. Fx mandag til fredag."
+        },
+        "leftovers": {
+          "name": "Stor ret med rester",
+          "description": "Én ret laves i dobbelt portion, og resterne spises dagen efter. Fra, tilfældig dag eller dagen, retten laves."
+        },
+        "theme": {
+          "name": "Tema",
+          "description": "Fx italiensk. Udeladt = det tema, der er valgt på kortet, ellers bestemmer kokken"
+        },
+        "use_up": {
+          "name": "Brug det op",
+          "description": "Lav menuen af det, I har hjemme, og køb så lidt som muligt."
+        }
+      }
+    },
+    "rate_dish": {
+      "name": "Bedøm ret",
+      "description": "Fortæl, hvad I synes om en ret, når I har spist den.",
+      "fields": {
+        "dish": {
+          "name": "Ret",
+          "description": "Lad den stå tom for dagens ret."
+        },
+        "verdict": {
+          "name": "Dom",
+          "description": "Et hit, ganske fin, eller kan ikke lide den."
+        },
+        "disliked_by": {
+          "name": "Kan ikke lides af",
+          "description": "Navne på dem, der ikke kunne lide den. Tom betyder hele husstanden."
+        }
+      }
+    },
+    "add_pantry_item": {
+      "name": "Læg på lager",
+      "description": "Fortæl MenuMate, hvad I har hjemme, så det bruges først og ikke kommer på indkøbslisten.",
+      "fields": {
+        "name": {
+          "name": "Vare",
+          "description": "Navnet, eller en hel tekst som \"2 kg kartofler, 6 æg, mælk\", hvis du ikke udfylder mængde og enhed."
+        },
+        "amount": {
+          "name": "Mængde",
+          "description": "Lad den stå tom, hvis I bare har noget."
+        },
+        "unit": {
+          "name": "Enhed",
+          "description": "kg, g, l, dl eller stk. Skal angives sammen med en mængde."
+        },
+        "use_first": {
+          "name": "Brug først",
+          "description": "Bed AI'en om at bruge den i menuen."
+        },
+        "expires": {
+          "name": "Holdbar til",
+          "description": "Det, der udløber først, bruges først."
+        },
+        "frozen": {
+          "name": "I fryseren",
+          "description": "Tingen ligger i fryseren og skal tages op dagen før."
+        }
+      }
+    },
+    "remove_pantry_item": {
+      "name": "Fjern fra lager",
+      "description": "Fjerner en vare fra lageret.",
+      "fields": {
+        "name": {
+          "name": "Vare",
+          "description": "Varens navn."
+        }
+      }
+    },
+    "replace_dish": {
+      "name": "Skift retter",
+      "description": "Skifter en eller flere retter på menuen ud med nye. De andre dage rører vi ikke, og de gamle retter foreslås ikke igen.",
+      "fields": {
+        "dishes": {
+          "name": "Retter",
+          "description": "Navnene på de retter, der skal skiftes."
+        },
+        "dates": {
+          "name": "Dage",
+          "description": "Datoerne, hvis du hellere vil vælge dage end retter."
+        },
+        "wishes": {
+          "name": "Ønsker",
+          "description": "Fri tekst til AI'en om de nye retter, fx 'noget uden fisk'."
+        }
+      }
+    },
+    "swap_dishes": {
+      "name": "Byt retterne på to dage",
+      "description": "Flytter retten på én dag over på en anden dag og omvendt. Gæster og rester bliver på dagen. AI'en bruges ikke, og indkøbslisten regnes om, hvis mængderne ændrer sig.",
+      "fields": {
+        "date": {
+          "name": "Dag",
+          "description": "Den ene dag."
+        },
+        "other_date": {
+          "name": "Anden dag",
+          "description": "Dagen, retten skal byttes med."
+        }
+      }
+    },
+    "set_cooking_time": {
+      "name": "Tid til madlavning",
+      "description": "Hvor lang tid maden højst må tage. Uden dage er det standardtiden for alle dage. Med dage gælder tiden kun dem; 0 betyder, at dagen bruger standardtiden igen.",
+      "fields": {
+        "minutes": {
+          "name": "Minutter",
+          "description": "Fx 20 på hverdage og 90 i weekenden."
+        },
+        "days": {
+          "name": "Dage",
+          "description": "Lad stå tom for at sætte standardtiden."
+        }
+      }
+    },
+    "add_favorite_item": {
+      "name": "Bruges gerne i maden",
+      "description": "Noget, I gerne vil have tit i retterne, fx kylling eller hvidløg. Med «altid» kommer det i alle retter, hvor det passer.",
+      "fields": {
+        "name": {
+          "name": "Vare",
+          "description": "Fx kylling eller «hvidløg, citron»."
+        },
+        "always": {
+          "name": "Altid",
+          "description": "Brug det i alle retter, hvor det passer, ikke bare tit."
+        }
+      }
+    },
+    "remove_favorite_item": {
+      "name": "Fjern fra bruges gerne",
+      "description": "Fjerner det fra listen over ting, I gerne vil have i maden.",
+      "fields": {
+        "name": {
+          "name": "Vare",
+          "description": "Navnet, som det står på listen."
+        }
+      }
+    },
+    "set_seasoning": {
+      "name": "Hvor krydret",
+      "description": "Hvor meget smag og krydderier maden skal have. Det er for sig fra, hvor stærk (chili) maden må være.",
+      "fields": {
+        "level": {
+          "name": "Krydring",
+          "description": "Mild, normal, godt krydret eller meget krydret."
+        }
+      }
+    },
+    "set_day_guests": {
+      "name": "Gæster og fravær på en dag",
+      "description": "Sæt ekstra voksne eller børn på en dag, eller meld nogen fra den dag. Retterne er de samme, men mængderne og indkøbslisten regnes om. AI'en bruges ikke. Kun de felter, du udfylder, ændres.",
+      "fields": {
+        "date": {
+          "name": "Dag",
+          "description": "Dagen på menuen."
+        },
+        "extra_adults": {
+          "name": "Ekstra voksne",
+          "description": "Gæster, der spiser med som voksne. 0 fjerner dem igen."
+        },
+        "extra_children": {
+          "name": "Ekstra børn",
+          "description": "Gæster, der spiser med som børn. 0 fjerner dem igen."
+        },
+        "absent": {
+          "name": "Spiser ikke med",
+          "description": "Navne på personer i husstanden, der ikke er med den dag. Tom liste = alle er med."
+        }
+      }
+    },
+    "recalculate_shopping_list": {
+      "name": "Regn indkøbslisten om",
+      "description": "Regner indkøbslisten og priserne om for den menu, der er, fx efter at lageret er ændret. AI'en bruges ikke.",
+      "fields": {}
+    },
+    "set_leftovers": {
+      "name": "Rester til dagen efter",
+      "description": "Lav nok mad på en dag til også at spise rester dagen efter. Dagen efter får samme ret, der købes ind til begge dage, og AI'en bruges ikke. Slås resterne fra igen, får dagen efter en ny ret fra AI'en.",
+      "fields": {
+        "date": {
+          "name": "Dag",
+          "description": "Dagen, retten laves."
+        },
+        "leftovers": {
+          "name": "Rester",
+          "description": "Til: rester dagen efter. Fra: dagen efter får en ny ret."
+        }
+      }
+    },
+    "set_spice": {
+      "name": "Hvor stærk maden må være",
+      "description": "Gem, hvor stærk (chili) maden må være. Gælder fra næste menu.",
+      "fields": {
+        "spice": {
+          "name": "Styrke",
+          "description": "Fra ikke stærk til meget stærk."
+        }
+      }
+    },
+    "update_pantry_item": {
+      "name": "Ret lager",
+      "description": "Ret en ting på lageret: sæt mængden, læg til eller træk fra, eller ret holdbarhed og «bruges først». Kommer mængden ned på 0, fjernes tingen.",
+      "fields": {
+        "name": {
+          "name": "Vare",
+          "description": "Navnet på tingen på lageret."
+        },
+        "amount": {
+          "name": "Mængde",
+          "description": "Den nye mængde. 0 fjerner tingen."
+        },
+        "unit": {
+          "name": "Enhed",
+          "description": "kg, g, l, dl eller stk. Ellers beholdes enheden."
+        },
+        "change": {
+          "name": "Ændring",
+          "description": "Læg til eller træk fra, fx -1 for et æg brugt."
+        },
+        "use_first": {
+          "name": "Brug først",
+          "description": "Bed AI'en om at bruge den i menuen."
+        },
+        "expires": {
+          "name": "Holdbar til",
+          "description": "Datoen, den holder til."
+        },
+        "frozen": {
+          "name": "I fryseren",
+          "description": "Tingen ligger i fryseren og skal tages op dagen før."
+        }
+      }
+    },
+    "mark_cooked": {
+      "name": "Ret lavet",
+      "description": "Retten er lavet: det, den brugte, trækkes fra lageret. Slå fra for at lægge det tilbage.",
+      "fields": {
+        "date": {
+          "name": "Dag",
+          "description": "Lad den stå tom for dagens ret."
+        },
+        "cooked": {
+          "name": "Lavet",
+          "description": "Fra lægger det, der blev trukket, tilbage på lageret."
+        }
+      }
+    },
+    "add_staple": {
+      "name": "Tilføj basisvare",
+      "description": "En ting, I altid har hjemme. Den kommer ikke på indkøbslisten, før I siger, at den mangler.",
+      "fields": {
+        "name": {
+          "name": "Vare",
+          "description": "Fx mælk eller havregryn."
+        }
+      }
+    },
+    "remove_staple": {
+      "name": "Fjern basisvare",
+      "description": "Varen er ikke længere en basisvare og købes som alt andet.",
+      "fields": {
+        "name": {
+          "name": "Vare",
+          "description": "Navnet på basisvaren."
+        }
+      }
+    },
+    "staple_missing": {
+      "name": "Basisvare mangler",
+      "description": "Sæt en basisvare på indkøbslisten, fordi den er sluppet op. Eller tag den af igen.",
+      "fields": {
+        "name": {
+          "name": "Vare",
+          "description": "Navnet på basisvaren."
+        },
+        "missing": {
+          "name": "Mangler",
+          "description": "Fra tager den af indkøbslisten igen."
+        }
+      }
+    },
+    "set_preferred_product": {
+      "name": "Foretrukken vare",
+      "description": "Den udgave, I altid køber, fx mælk = skummælk.",
+      "fields": {
+        "item": {
+          "name": "Vare",
+          "description": "Det, opskriften skriver, fx mælk."
+        },
+        "preferred": {
+          "name": "I køber",
+          "description": "Fx skummælk."
+        }
+      }
+    },
+    "remove_preferred_product": {
+      "name": "Fjern foretrukken vare",
+      "description": "Brug den almindelige vare igen.",
+      "fields": {
+        "item": {
+          "name": "Vare",
+          "description": "Fx mælk."
+        }
+      }
+    },
+    "add_shopping_item": {
+      "name": "Tilføj til indkøbslisten",
+      "description": "Sæt en vare på indkøbslisten, gerne under en bestemt butik. Den bliver stående, når der laves en ny menu, indtil den er købt.",
+      "fields": {
+        "item": {
+          "name": "Vare",
+          "description": "Fx 2 liter mælk. Du kan også indsætte en hel besked. Så kommer hver vare på sin egen linje."
+        },
+        "store": {
+          "name": "Butik",
+          "description": "Fx REMA 1000. Tom = varen venter, til I fordeler varerne."
+        }
+      }
+    },
+    "stop_generation": {
+      "name": "Stop kokken",
+      "description": "Stop den menu, der laves nu. Den gamle menu bliver stående."
+    },
+    "set_wishes": {
+      "name": "Ønsker til menuen",
+      "description": "Ønsker til den næste menu (ryddes, når den er lavet) eller faste ønsker til alle menuer.",
+      "fields": {
+        "next_menu": {
+          "name": "Næste menu",
+          "description": "Fx noget med laks og en suppe."
+        },
+        "always": {
+          "name": "Altid",
+          "description": "Fx ingen svampe."
+        }
+      }
+    },
+    "set_menu_days": {
+      "name": "Dage og rester",
+      "description": "Hvilke ugedage menuen skal dække, og om der skal være en stor ret med rester. Gælder fra næste menu.",
+      "fields": {
+        "days": {
+          "name": "Dage",
+          "description": "De ugedage, der skal laves mad."
+        },
+        "leftovers": {
+          "name": "Stor ret med rester",
+          "description": "Én ret laves i dobbelt portion, og resterne spises dagen efter. Fra, tilfældig dag eller dagen, retten laves."
+        }
+      }
+    },
+    "skip_dish": {
+      "name": "Ret sprunget over",
+      "description": "Retten blev ikke lavet. Så trækkes intet fra lageret, og retten tæller ikke som spist.",
+      "fields": {
+        "date": {
+          "name": "Dag",
+          "description": "Lad den stå tom for dagens ret."
+        },
+        "skipped": {
+          "name": "Sprunget over",
+          "description": "Fra fortryder det."
+        }
+      }
+    },
+    "set_milk": {
+      "name": "Vælg mælk",
+      "description": "Den mælk, I plejer at bruge. Bruges, hvor opskriften bare skriver «mælk».",
+      "fields": {
+        "milk": {
+          "name": "Mælk",
+          "description": "Sødmælk, letmælk, minimælk eller skummælk."
+        }
+      }
+    },
+    "milk_choice": {
+      "name": "Anden mælk i en ret",
+      "description": "En ret bruger en anden frisk mælk end jeres. Brug jeres mælk i stedet, eller behold opskriftens.",
+      "fields": {
+        "date": {
+          "name": "Dag",
+          "description": "Dagen med retten."
+        },
+        "item": {
+          "name": "Opskriftens mælk",
+          "description": "Fx sødmælk."
+        },
+        "use_usual": {
+          "name": "Brug vores mælk",
+          "description": "Fra beholder opskriftens mælk og fjerner beskeden."
+        }
+      }
+    },
+    "add_avoid_item": {
+      "name": "Undgå i maden",
+      "description": "Noget, der ikke må være i maden, fx svampe. Retter med det afvises.",
+      "fields": {
+        "name": {
+          "name": "Vare",
+          "description": "Fx svampe eller «koriander, rosiner»."
+        }
+      }
+    },
+    "remove_avoid_item": {
+      "name": "Fjern fra undgå-listen",
+      "description": "Må gerne bruges i maden igen.",
+      "fields": {
+        "name": {
+          "name": "Vare",
+          "description": "Fx svampe."
+        }
+      }
+    },
+    "set_chef_name": {
+      "name": "Kokkens navn",
+      "description": "Navnet i statuslinjen, mens menuen laves. Tomt = Kokken.",
+      "fields": {
+        "name": {
+          "name": "Navn",
+          "description": "Fx Svend."
+        }
+      }
+    },
+    "set_budget": {
+      "name": "Madbudget",
+      "description": "Sæt madbudgettet pr. måned. 0 = intet budget.",
+      "fields": {
+        "amount": {
+          "name": "Beløb",
+          "description": "Kr. pr. måned, fx 3400."
+        }
+      }
+    },
+    "add_receipt": {
+      "name": "Skriv en kvittering",
+      "description": "Skriv, hvad en indkøbstur faktisk kostede. En uge med kvitteringer tæller med kvitteringernes beløb i stedet for skønnet.",
+      "fields": {
+        "amount": {
+          "name": "Beløb",
+          "description": "Hvad turen kostede i kr."
+        },
+        "date": {
+          "name": "Dato",
+          "description": "Tom = i dag."
+        },
+        "store": {
+          "name": "Butik",
+          "description": "Valgfrit, fx REMA 1000."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Valgfrit."
+        }
+      }
+    },
+    "remove_receipt": {
+      "name": "Slet en kvittering",
+      "description": "Slet en kvittering, der er skrevet forkert.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Kvitteringens id (står i sensoren for månedens forbrug)."
+        }
+      }
+    },
+    "easy_evening": {
+      "name": "Nem aften",
+      "description": "Skift en ret ud med noget hurtigt og nemt, helst af det, der er på lageret.",
+      "fields": {
+        "date": {
+          "name": "Dato",
+          "description": "Tom = dagens ret (eller den næste)."
+        }
+      }
+    },
+    "clear_shopping_list": {
+      "name": "Ryd indkøbslisten",
+      "description": "Fjern menuens varer, egne varer og flueben fra indkøbslisten, eller kun det, der er krydset af. Må MenuMate skrive på jeres egen liste, slettes varerne også dér. Menuen, lageret og økonomien bliver.",
+      "fields": {
+        "only_checked": {
+          "name": "Kun de afkrydsede",
+          "description": "Lad resten af listen stå."
+        }
+      }
+    },
+    "reset_memory": {
+      "name": "Nulstil hukommelse",
+      "description": "Glem hvilke retter I har haft og jeres bedømmelser, de priser MenuMate har set, eller økonomien.",
+      "fields": {
+        "what": {
+          "name": "Hvad",
+          "description": "Det, der skal glemmes."
+        }
+      }
+    },
+    "check_expiring": {
+      "name": "Tjek lager, der udløber",
+      "description": "Send påmindelsen om lager, der snart udløber, nu."
+    },
+    "get_history": {
+      "name": "Hent historik",
+      "description": "Retterne fra en periode (højst et år ad gangen): opskrift, mængder, pris og om den blev lavet.",
+      "fields": {
+        "start_date": {
+          "name": "Fra",
+          "description": "Tom = en uge før slutdatoen."
+        },
+        "end_date": {
+          "name": "Til",
+          "description": "Tom = i dag."
+        }
+      }
+    },
+    "set_history_days": {
+      "name": "Hvor længe madplaner gemmes",
+      "description": "Så langt tilbage kan du se madplaner. Ældre dage slettes.",
+      "fields": {
+        "days": {
+          "name": "Dage",
+          "description": "90, 182, 365 eller 730."
+        }
+      }
+    },
+    "set_paid_price": {
+      "name": "Skriv betalt pris",
+      "description": "Skriv, hvad en vare fra menuen faktisk kostede. Varen krydses af, og prisen huskes til næste skøn.",
+      "fields": {
+        "key": {
+          "name": "Vare",
+          "description": "Varens nøgle fra indkøbslisten (key i kortets data)."
+        },
+        "price": {
+          "name": "Pris",
+          "description": "Det, I betalte i alt. Tom = glem prisen igen."
+        }
+      }
+    },
+    "add_recipe": {
+      "name": "Tilføj egen opskrift",
+      "description": "Gem en egen opskrift, som kokken kan blande med sine egne retter.",
+      "fields": {
+        "name": {
+          "name": "Navn",
+          "description": "Rettens navn."
+        },
+        "minutes": {
+          "name": "Minutter",
+          "description": "Hvor lang tid retten tager."
+        },
+        "ingredients": {
+          "name": "Ingredienser",
+          "description": "Én pr. linje til 4 voksne, fx «400 g pasta»."
+        },
+        "steps": {
+          "name": "Fremgangsmåde",
+          "description": "Ét trin pr. linje."
+        },
+        "description": {
+          "name": "Beskrivelse",
+          "description": "Kort tekst om retten."
+        },
+        "overwrite": {
+          "name": "Overskriv",
+          "description": "Erstat en opskrift med samme navn."
+        },
+        "servings": {
+          "name": "Portioner",
+          "description": "Hvor mange opskriften er til. Standard 4."
+        },
+        "makes": {
+          "name": "Giver",
+          "description": "Fx \"stykker\" eller \"boller\". Tom, når portionerne er personer."
+        },
+        "kind": {
+          "name": "Type",
+          "description": "Fx aftensmad, dessert eller kage. Der må gerne vælges flere. Kun aftensmad kan komme på den automatiske madplan."
+        },
+        "tags": {
+          "name": "Mærker",
+          "description": "Fx jul eller kan fryses."
+        },
+        "favorite": {
+          "name": "Favorit",
+          "description": "Vis den øverst."
+        },
+        "source": {
+          "name": "Kilde",
+          "description": "Link eller bogens navn."
+        },
+        "picture": {
+          "name": "Billede",
+          "description": "Link til et billede. Tomt felt fjerner billedet. Jeres egne billeder vælges på kortet."
+        },
+        "replaces": {
+          "name": "Retter",
+          "description": "Navnet på den opskrift, der rettes."
+        }
+      }
+    },
+    "remove_recipe": {
+      "name": "Slet egen opskrift",
+      "description": "Slet en af jeres egne opskrifter. Den ligger i skraldespanden i 30 dage.",
+      "fields": {
+        "name": {
+          "name": "Navn",
+          "description": "Opskriftens navn."
+        }
+      }
+    },
+    "restore_recipe": {
+      "name": "Gendan en opskrift",
+      "description": "Hent en slettet opskrift op af skraldespanden.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Opskriftens id fra bin i svaret fra get_recipes."
+        }
+      }
+    },
+    "load_recipes": {
+      "name": "Hent opskrifter fra en fil",
+      "description": "Læs opskrifter fra en fil, der er gemt fra kortet. De opskrifter, der er her, bliver ikke ændret.",
+      "fields": {
+        "text": {
+          "name": "Tekst",
+          "description": "Indholdet af filen."
+        }
+      }
+    },
+    "delete_binned_recipe": {
+      "name": "Slet en opskrift helt",
+      "description": "Fjern en opskrift fra skraldespanden. Det kan ikke fortrydes.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Opskriftens id fra bin i svaret fra get_recipes."
+        }
+      }
+    },
+    "get_recipes": {
+      "name": "Hent opskrifter",
+      "description": "Hele opskriftssamlingen med typer, mærker og et udkast, der venter.",
+      "fields": {
+        "search": {
+          "name": "Dansk websøgning",
+          "description": "Sender kun søgeordet til fem danske madblogs i stedet for at åbne samlingen."
+        }
+      }
+    },
+    "share_recipe": {
+      "name": "Del en opskrift",
+      "description": "Giver opskriften som tekst og et link, der virker i 7 dage. Kun dem, der har linket, kan se den.",
+      "fields": {
+        "name": {
+          "name": "Navn",
+          "description": "Opskriftens navn."
+        }
+      }
+    },
+    "stop_sharing_recipe": {
+      "name": "Stop deling af en opskrift",
+      "description": "Linket til opskriften holder op med at virke.",
+      "fields": {
+        "name": {
+          "name": "Navn",
+          "description": "Opskriftens navn."
+        }
+      }
+    },
+    "import_recipe": {
+      "name": "Hent en opskrift",
+      "description": "Læs en opskrift fra et link eller et billede. Den bliver et udkast, som du selv ser igennem og gemmer.",
+      "fields": {
+        "url": {
+          "name": "Link",
+          "description": "Link til en side med en opskrift."
+        },
+        "image": {
+          "name": "Billede",
+          "description": "Et eller flere billeder af den samme opskrift, fx fra en kogebog. Kræver en AI-model, der kan se billeder."
+        },
+        "text": {
+          "name": "Tekst",
+          "description": "En opskrift som tekst, fx fra en besked."
+        },
+        "structured_only": {
+          "name": "Læs link uden AI",
+          "description": "Brug kun strukturerede data ved linkimport. Udfyld mangler selv."
+        }
+      }
+    },
+    "clear_recipe_draft": {
+      "name": "Smid udkastet væk",
+      "description": "Slet den læste opskrift, der venter på at blive gemt."
+    },
+    "mark_recipe": {
+      "name": "Mærk en opskrift",
+      "description": "Skift favorit, type eller mærker på en gemt opskrift.",
+      "fields": {
+        "name": {
+          "name": "Navn",
+          "description": "Opskriftens navn."
+        },
+        "favorite": {
+          "name": "Favorit",
+          "description": "Til eller fra."
+        },
+        "kind": {
+          "name": "Type",
+          "description": "Opskriftens type. Der må gerne vælges flere."
+        },
+        "tags": {
+          "name": "Mærker",
+          "description": "De mærker, den skal have."
+        }
+      }
+    },
+    "plan_recipe": {
+      "name": "Læg en opskrift på en dag",
+      "description": "Sæt en gemt opskrift på en dag til et bestemt antal. Varerne kommer på indkøbslisten.",
+      "fields": {
+        "week": {
+          "name": "Ugeplan",
+          "description": "Ekstra aftensmåltider med name og date. Kun ledige dage i de næste syv dage."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Opskriftens navn."
+        },
+        "date": {
+          "name": "Dag",
+          "description": "Dagen, den skal laves."
+        },
+        "people": {
+          "name": "Antal",
+          "description": "Hvor mange den skal laves til, i det samme som opskriftens portioner."
+        },
+        "replace_dinner": {
+          "name": "Skift aftensmaden ud",
+          "description": "Fjern den ret, der allerede er på dagen."
+        },
+        "kind": {
+          "name": "Type",
+          "description": "Har opskriften flere typer: det, den skal være den dag. Er den aftensmad, laver en ny menu ikke en ret til dagen."
+        }
+      }
+    },
+    "unplan_recipe": {
+      "name": "Fjern en opskrift fra dagen",
+      "description": "Tag en planlagt opskrift af dagen, og regn indkøbslisten om.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Den planlagte opskrifts id fra sensoren."
+        }
+      }
+    },
+    "planned_recipe_done": {
+      "name": "Planlagt opskrift er lavet",
+      "description": "Træk varerne fra lageret, eller fortryd det.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Den planlagte opskrifts id fra sensoren."
+        },
+        "done": {
+          "name": "Lavet",
+          "description": "Slå fra for at fortryde."
+        }
+      }
+    },
+    "planned_recipe_have": {
+      "name": "Har I det hjemme?",
+      "description": "Svar på, om I har en fast vare eller en vare fra lageret. Mangler den, kommer den på indkøbslisten.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Den planlagte opskrifts id fra sensoren."
+        },
+        "have": {
+          "name": "Har den",
+          "description": "Slå fra, hvis den mangler."
+        },
+        "item": {
+          "name": "Vare",
+          "description": "Tom gælder alt, der ikke er svaret på."
+        }
+      }
+    },
+    "save_as_recipe": {
+      "name": "Gem som egen opskrift",
+      "description": "Gem en ret fra menuen som egen opskrift.",
+      "fields": {
+        "date": {
+          "name": "Dato",
+          "description": "Dagen med retten."
+        }
+      }
+    },
+    "set_own_recipe_count": {
+      "name": "Egne opskrifter pr. menu",
+      "description": "Hvor mange egne opskrifter der højst kommer på en ny menu.",
+      "fields": {
+        "count": {
+          "name": "Antal",
+          "description": "0 = ingen."
+        }
+      }
+    },
+    "set_dinner_time": {
+      "name": "Spisetid",
+      "description": "Hvornår I spiser. MenuMate giver besked, når det er tid til at gå i gang.",
+      "fields": {
+        "time": {
+          "name": "Spisetid",
+          "description": "TT:MM, fx 18:00. Tom = ingen besked."
+        },
+        "lead": {
+          "name": "Minutter før",
+          "description": "Beskeden kommer så mange minutter før, I skal starte."
+        }
+      }
+    },
+    "use_alternative": {
+      "name": "Brug et andet forslag",
+      "description": "Sæt en af de andre retter fra puljen på en dag. AI'en bruges ikke, og indkøbslisten regnes om. Den gamle ret bliver et forslag i stedet.",
+      "fields": {
+        "date": {
+          "name": "Dag",
+          "description": "Dagen, der skal have en anden ret."
+        },
+        "dish": {
+          "name": "Ret",
+          "description": "Navnet på forslaget (står under «Andre forslag» på retten)."
+        }
+      }
+    },
+    "approve_menu": {
+      "name": "Godkend menuen",
+      "description": "Godkend ugens menu. Er «Vent med at skrive varerne på din liste» slået til, kommer menuens varer først på din liste nu.",
+      "fields": {
+        "approved": {
+          "name": "Godkendt",
+          "description": "Slå fra for at fortryde godkendelsen."
+        }
+      }
+    },
+    "read_receipt": {
+      "name": "Læs kvittering fra billede",
+      "description": "AI-opgaven læser en kvittering på et billede (kræver en model, der kan se billeder). Totalen bliver en kvittering, og linjer, der passer til varer på listen, bliver varernes betalte pris.",
+      "fields": {
+        "image": {
+          "name": "Billede",
+          "description": "Billedet af kvitteringen (fra mediemappen eller et kamera)."
+        },
+        "store": {
+          "name": "Butik",
+          "description": "Butikken, hvis den ikke kan læses på bonen."
+        },
+        "remove_image": {
+          "name": "Slet billedet bagefter",
+          "description": "Slet billedet fra mediemappen, når det er læst."
+        }
+      }
+    },
+    "check_rema_prices": {
+      "name": "Tjek REMA 1000's priser",
+      "description": "Hent REMA 1000's priser nu, og se hvilke varer og priser nogle ingredienser giver. Menuen ændres ikke.",
+      "fields": {
+        "items": {
+          "name": "Varer",
+          "description": "Adskilt med komma, fx hakket oksekød, kartofler, letmælk."
+        }
+      }
+    },
+    "eat_out": {
+      "name": "Vi spiser ude",
+      "description": "Tag retten af menuen på en dag, hvor I ikke spiser hjemme, og regn indkøbslisten om. AI'en bruges ikke. Dagen springes også over, hvis der laves en ny menu.",
+      "fields": {
+        "date": {
+          "name": "Dag",
+          "description": "Dagen, I spiser ude."
+        },
+        "eating_out": {
+          "name": "Spiser ude",
+          "description": "Slå fra for at fortryde, så retten kommer tilbage."
+        },
+        "every_week": {
+          "name": "Hver uge",
+          "description": "Slå også ugedagen fra (eller til igen) i Dage med aftensmad."
+        }
+      }
+    },
+    "set_cook": {
+      "name": "Hvem laver mad",
+      "description": "Vælg, hvem der laver mad en dag. Kræver, at «Vælg, hvem der laver mad» er slået til.",
+      "fields": {
+        "date": {
+          "name": "Dag",
+          "description": "Dagen, det gælder."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Navnet på en i husstanden. Tom = ingen."
+        },
+        "every_week": {
+          "name": "Hver uge",
+          "description": "Gælder fast på den ugedag."
+        }
+      }
+    },
+    "set_cook_options": {
+      "name": "Indstil hvem der laver mad",
+      "description": "Slå valget til eller fra, og vælg hvilken telefon en person skal have beskeder på.",
+      "fields": {
+        "enabled": {
+          "name": "Slået til",
+          "description": "Vis og brug, hvem der laver mad."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Navnet på en i husstanden."
+        },
+        "phone": {
+          "name": "Telefon",
+          "description": "Fx notify.mobile_app_min_telefon. Tom = de almindelige modtagere."
+        }
+      }
+    },
+    "fridge_dish": {
+      "name": "Ret fra køleskabet",
+      "description": "Få én ret til i dag ud fra det, I har. Ugens menu ændres ikke.",
+      "fields": {
+        "items": {
+          "name": "Det har vi",
+          "description": "Adskilt med komma, fx kyllingebryst, porre, fløde."
+        },
+        "max_minutes": {
+          "name": "Højst så lang tid",
+          "description": "Ellers bruges dagens almindelige tid."
+        },
+        "wishes": {
+          "name": "Ønsker",
+          "description": "Fx noget med pasta."
+        },
+        "source": {
+          "name": "Hvor skal maden komme fra",
+          "description": "Begge dele, kun køleskab og skab, kun fryseren eller kun det, I skriver."
+        }
+      }
+    },
+    "fridge_dish_to_list": {
+      "name": "Køleskabsret: skriv på listen",
+      "description": "Skriv det, der mangler til retten fra køleskabet, på indkøbslisten.",
+      "fields": {
+        "store": {
+          "name": "Butik",
+          "description": "Ellers jeres faste butik."
+        }
+      }
+    },
+    "fridge_dish_save": {
+      "name": "Køleskabsret: gem opskriften",
+      "description": "Gem retten fra køleskabet blandt jeres egne opskrifter."
+    },
+    "fridge_dish_done": {
+      "name": "Køleskabsret: lavet",
+      "description": "Retten er lavet, og det, den brugte, trækkes fra lageret.",
+      "fields": {
+        "cooked": {
+          "name": "Lavet",
+          "description": "Fra fjerner bare forslaget uden at trække noget."
+        }
+      }
+    },
+    "check_thaw": {
+      "name": "Send tø op-beskeden nu",
+      "description": "Se, om noget til i morgen skal op af fryseren, og send beskeden med det samme."
+    },
+    "check_salling_prices": {
+      "name": "Tjek Netto, føtex og Bilka",
+      "description": "Se, om Salling-nøglen virker: hvilke butikker der bruges, og hvad op til tre varer koster. Bruger af de 100 daglige prisopslag. Menuen ændres ikke.",
+      "fields": {
+        "items": {
+          "name": "Varer",
+          "description": "Adskilt med komma, højst tre."
+        }
+      }
+    },
+    "review_shopping_list": {
+      "name": "Gennemgå indkøbslisten med AI",
+      "description": "AI'en foreslår rettelser til listen: forkerte varer, dubletter og billigere valg. Koden slår priserne op. Intet ændres, før et forslag godkendes."
+    },
+    "answer_suggestion": {
+      "name": "Svar på et forslag",
+      "description": "Brug eller afvis et forslag fra gennemgangen.",
+      "fields": {
+        "id": {
+          "name": "Forslag",
+          "description": "Forslagets id fra sensoren Skønnet pris for indkøb (attributten review)."
+        },
+        "accept": {
+          "name": "Brug det",
+          "description": "Fra afviser forslaget."
+        }
+      }
+    },
+    "undo_swap": {
+      "name": "Fortryd et bytte",
+      "description": "Gå tilbage til den vare, kokken først tænkte på.",
+      "fields": {
+        "item": {
+          "name": "Vare",
+          "description": "Varen, der står på listen nu."
+        }
+      }
+    },
+    "add_kitchen_item": {
+      "name": "Tilføj køkkenmaskine",
+      "description": "Fortæl kokken, at I har en maskine. Skriv typen eller modellen.",
+      "fields": {
+        "name": {
+          "name": "Navn",
+          "description": "Fx pizzaovn eller Ooni Koda 16"
+        }
+      }
+    },
+    "remove_kitchen_item": {
+      "name": "Fjern køkkenmaskine",
+      "description": "Maskinen bruges ikke mere i nye retter.",
+      "fields": {
+        "name": {
+          "name": "Navn",
+          "description": "Som det står i køkkenet"
+        }
+      }
+    },
+    "set_fixed_days": {
+      "name": "Sæt faste dage",
+      "description": "Slå faste dage til eller fra, eller skriv, hvad en ugedag skal være.",
+      "fields": {
+        "enabled": {
+          "name": "Slået til",
+          "description": "Skal de faste dage bruges?"
+        },
+        "days": {
+          "name": "Dage",
+          "description": "De ugedage, teksten gælder"
+        },
+        "text": {
+          "name": "Hvad skal det være?",
+          "description": "Fx pizza. Tom = kokken bestemmer"
+        }
+      }
+    },
+    "set_theme": {
+      "name": "Sæt tema til næste menu",
+      "description": "Gælder kun den næste menu. Tom = kokken bestemmer.",
+      "fields": {
+        "theme": {
+          "name": "Tema",
+          "description": "Fx italiensk"
+        }
+      }
+    },
+    "send_to_rema_app": {
+      "name": "Send listen til REMA-appen",
+      "description": "Lægger de åbne varer på indkøbslisten i REMA 1000-appen. Der slettes aldrig noget, og intet bliver dobbelt.",
+      "fields": {
+        "account": {
+          "name": "Konto",
+          "description": "Navnet på kontoen. Kan udelades, når der kun er én"
+        },
+        "everything": {
+          "name": "Hele listen",
+          "description": "Også varer, der er valgt til andre butikker"
+        }
+      }
+    },
+    "set_weekly_dish": {
+      "name": "Sæt noget, I vil have hver uge",
+      "description": "Mindst så mange retter med det på hver ny menu.",
+      "fields": {
+        "name": {
+          "name": "Hvad",
+          "description": "Fx kylling, fisk, vegetar eller suppe"
+        },
+        "times": {
+          "name": "Antal",
+          "description": "0 = fjern det igen"
+        }
+      }
+    },
+    "adjust_dish": {
+      "name": "Ret retten",
+      "description": "Beholder retten og ændrer kun det, du skriver. Indkøbslisten regnes om.",
+      "fields": {
+        "date": {
+          "name": "Dag",
+          "description": "Dagen, retten laves"
+        },
+        "change": {
+          "name": "Ændring",
+          "description": "Fx uden rødkål"
+        }
+      }
+    },
+    "undo_adjustment": {
+      "name": "Fortryd rettelsen",
+      "description": "Sætter retten tilbage, som den var.",
+      "fields": {
+        "date": {
+          "name": "Dag",
+          "description": "Dagen, retten laves"
+        }
+      }
+    },
+    "answer_missing_item": {
+      "name": "Svar på en manglende vare",
+      "description": "En vare, trinene bruger, men som ikke står i ingredienserne: har I den, eller skal den købes?",
+      "fields": {
+        "date": {
+          "name": "Dag",
+          "description": "Dagen, retten laves"
+        },
+        "item": {
+          "name": "Vare",
+          "description": "Som den står i advarslen"
+        },
+        "have": {
+          "name": "Vi har den",
+          "description": "Nej = den kommer på indkøbslisten"
+        }
+      }
+    },
+    "place_own_items": {
+      "name": "Fordel egne varer",
+      "description": "Det er alt: læg jeres egne varer i den butik, hvor de er billigst. En ekstra butik i nærheden kommer kun med, når mere end 3 varer er billigere dér."
+    },
+    "update_own_prices": {
+      "name": "Opdatér priser på egne varer",
+      "description": "Slår priserne op igen på det, I selv har skrevet på listen. Bruger ikke AI."
+    },
+    "send_to_phones": {
+      "name": "Send besked til mobiler",
+      "description": "Sender det, der er nyt i madplanen og på indkøbslisten, til de valgte mobiler.",
+      "fields": {
+        "phones": {
+          "name": "Mobiler",
+          "description": "Fx notify.mobile_app_telefon"
+        }
+      }
+    },
+    "set_store_notice": {
+      "name": "Sæt besked i butikken",
+      "description": "Slå den til eller fra, eller vælg en persons mobil.",
+      "fields": {
+        "enabled": {
+          "name": "Slået til",
+          "description": "Skal der sendes besked?"
+        },
+        "person": {
+          "name": "Person",
+          "description": "Den, der skal følges"
+        },
+        "phone": {
+          "name": "Mobil",
+          "description": "Fx notify.mobile_app_telefon. Flere skilles med komma. Tom = ingen besked"
+        }
+      }
+    },
+    "test_store_notice": {
+      "name": "Prøv beskeden i butikken",
+      "description": "Sender beskeden nu til de valgte mobiler."
+    },
+    "dish_feedback": {
+      "name": "Feedback på en ret",
+      "description": "Fortæl kokken, hvordan retten var. Det bruges i de næste menuer.",
+      "fields": {
+        "dish": {
+          "name": "Ret",
+          "description": "Udeladt = dagens ret"
+        },
+        "feedback": {
+          "name": "Hvordan var den?",
+          "description": "Erstatter det, der stod før"
+        },
+        "comment": {
+          "name": "Kommentar",
+          "description": "Fx mere sovs næste gang. Sendes til AI'en"
+        }
+      }
+    },
+    "get_ai_log": {
+      "name": "Hent kokkens samtale",
+      "description": "Det, der er sendt til AI'en, og dens svar. Kun når samtalen er slået til.",
+      "fields": {
+        "rev": {
+          "name": "Udgave",
+          "description": "Den udgave, man har. Er intet nyt, sendes teksten ikke igen"
+        }
+      }
+    },
+    "set_ai_log": {
+      "name": "Slå kokkens samtale til eller fra",
+      "description": "Gemmes kun i hukommelsen. Slås den fra, slettes den.",
+      "fields": {
+        "enabled": {
+          "name": "Slået til",
+          "description": "Skal samtalen gemmes?"
+        }
+      }
+    },
+    "get_purchases": {
+      "name": "Hent købte varer",
+      "description": "Det, der er købt i en periode: varer pr. kategori, og hvilke butikker der er handlet i og hvornår.",
+      "fields": {
+        "start_date": {
+          "name": "Fra",
+          "description": "Tom = den første i måneden."
+        },
+        "end_date": {
+          "name": "Til",
+          "description": "Tom = i dag."
+        }
+      }
+    },
+    "update_receipt": {
+      "name": "Ret en kvittering",
+      "description": "Ret dato, butik eller beløb, fx når datoen ikke kunne læses.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Kvitteringens id (står i sensoren for månedens forbrug)."
+        },
+        "date": {
+          "name": "Dato",
+          "description": "Dagen, der blev handlet."
+        },
+        "store": {
+          "name": "Butik",
+          "description": "Fx REMA 1000."
+        },
+        "amount": {
+          "name": "Beløb",
+          "description": "Det, turen kostede."
+        }
+      }
+    },
+    "get_receipt": {
+      "name": "Hent en kvittering",
+      "description": "Linjerne på en kvittering: det, der stod, og hvad MenuMate tror, det er.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Kvitteringens id."
+        }
+      }
+    },
+    "recheck_receipt": {
+      "name": "Slå en kvittering op igen",
+      "description": "Find varerne igen i butikkens eget sortiment (kun REMA 1000). Jeres egne rettelser bliver.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Kvitteringens id."
+        }
+      }
+    },
+    "update_receipt_line": {
+      "name": "Ret en linje på en kvittering",
+      "description": "Ret navn, mængde eller kategori. Lageret følger med, og rettelsen huskes til næste gang.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Kvitteringens id."
+        },
+        "line": {
+          "name": "Linje",
+          "description": "Linjens nummer; den første er 0."
+        },
+        "name": {
+          "name": "Vare",
+          "description": "Hvad det er, fx kokosmel."
+        },
+        "amount": {
+          "name": "Mængde",
+          "description": "Fx 200 g eller 3 stk. Tom = det, der står på linjen, eller en almindelig pakke."
+        },
+        "category": {
+          "name": "Kategori",
+          "description": "Tom = MenuMate vælger."
+        },
+        "price": {
+          "name": "Pris",
+          "description": "Det, varen kostede i alt."
+        },
+        "text": {
+          "name": "Tekst",
+          "description": "Linjens tekst på bonen. Passer den ikke, ændres intet."
+        }
+      }
+    },
+    "add_receipt_line": {
+      "name": "Skriv en vare på en kvittering",
+      "description": "Tilføj en vare, der mangler. Den lægges også på lageret. Beløbet i alt ændres ikke.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Kvitteringens id."
+        },
+        "name": {
+          "name": "Vare",
+          "description": "Hvad det er, fx kokosmel."
+        },
+        "price": {
+          "name": "Pris",
+          "description": "Det, varen kostede i alt."
+        },
+        "amount": {
+          "name": "Mængde",
+          "description": "Fx 200 g eller 3 stk. Tom = det, der står på linjen, eller en almindelig pakke."
+        },
+        "category": {
+          "name": "Kategori",
+          "description": "Tom = MenuMate vælger."
+        }
+      }
+    },
+    "remove_receipt_line": {
+      "name": "Slet en linje på en kvittering",
+      "description": "Fjern noget, der ikke er en vare. Den tages også af lageret, hvis den stadig ligger der.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Kvitteringens id."
+        },
+        "line": {
+          "name": "Linje",
+          "description": "Linjens nummer; den første er 0."
+        },
+        "text": {
+          "name": "Tekst",
+          "description": "Linjens tekst på bonen. Passer den ikke, ændres intet."
+        }
+      }
+    },
+    "remove_dish": {
+      "name": "Fjern en ret helt",
+      "description": "Tag en ret helt af menuen. Kun den del af indkøbet, retten skulle bruge, forsvinder; det, andre retter også bruger, bliver. Det, der er købt, bliver på lageret.",
+      "fields": {
+        "date": {
+          "name": "Dag",
+          "description": "Dagen, retten står på."
+        },
+        "remove": {
+          "name": "Fjern",
+          "description": "Slå fra for at få den ret tilbage, der sidst blev fjernet."
+        }
+      }
+    },
+    "check_economy": {
+      "name": "Tjek, at det passer",
+      "description": "Find det, der ikke passer sammen mellem kvitteringer, afkrydsede varer, lager og indkøbsliste. Intet ændres."
+    },
+    "fix_economy": {
+      "name": "Ret noget, der ikke passer",
+      "description": "Udfør et af de valg, som Tjek, at det passer, svarer med.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Id'et fra tjekket, en hel slags (estimate eller gone) eller safe for alt det sikre."
+        },
+        "action": {
+          "name": "Valg",
+          "description": "Fx remove, keep, link, used, back, set eller recalc."
+        }
+      }
+    },
+    "store_receipt_line": {
+      "name": "Læg en vare fra kvitteringen på lageret",
+      "description": "Læg en linje på lageret igen, fx når varen er fjernet ved en fejl. Er noget af den der endnu, fyldes der op til det, der blev købt.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Kvitteringens id."
+        },
+        "line": {
+          "name": "Linje",
+          "description": "Linjens nummer; den første er 0."
+        },
+        "text": {
+          "name": "Tekst",
+          "description": "Linjens tekst på bonen. Passer den ikke, ændres intet."
+        }
+      }
+    },
+    "start_timer": {
+      "name": "Start et ur",
+      "description": "Et ur i køkkenet. Når det ringer, får kokken besked, og de valgte lys blinker.",
+      "fields": {
+        "minutes": {
+          "name": "Minutter",
+          "description": "Så længe går uret."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Fx pasta. Kan udelades."
+        }
+      }
+    },
+    "stop_timer": {
+      "name": "Stop et ur",
+      "description": "Stopper et ur, før det ringer.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Urets id fra sensoren Ugens menu."
+        }
+      }
+    },
+    "vote": {
+      "name": "Stem på en ret",
+      "description": "En persons stemme på dagens ret eller et af de andre forslag.",
+      "fields": {
+        "date": {
+          "name": "Dato",
+          "description": "Dagen, der stemmes om."
+        },
+        "dish": {
+          "name": "Ret",
+          "description": "Rettens navn."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Navnet på en i husstanden."
+        },
+        "vote": {
+          "name": "Stemme",
+          "description": "For, imod eller ingen stemme."
+        }
+      }
+    },
+    "ask_for_votes": {
+      "name": "Bed om stemmer",
+      "description": "Sender en besked til de valgte mobiler om at stemme på ugens retter.",
+      "fields": {
+        "phones": {
+          "name": "Mobiler",
+          "description": "Fx notify.mobile_app_telefon."
+        },
+        "path": {
+          "name": "Side",
+          "description": "Dashboardet, beskeden åbner, fx /lovelace/mad."
+        }
+      }
+    },
+    "find_barcode": {
+      "name": "Slå en stregkode op",
+      "description": "Finder navn og størrelse på en vare.",
+      "fields": {
+        "code": {
+          "name": "Stregkode",
+          "description": "Tallene under stregerne."
+        }
+      }
+    },
+    "add_scanned_item": {
+      "name": "Læg en scannet vare på lager",
+      "description": "Lægger varen på lageret og husker navnet til næste gang.",
+      "fields": {
+        "code": {
+          "name": "Stregkode",
+          "description": "Tallene under stregerne."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Fx hakkede tomater."
+        },
+        "amount": {
+          "name": "Mængde",
+          "description": "Fx 400 g. Kan udelades."
+        },
+        "frozen": {
+          "name": "I fryseren",
+          "description": "Varen lægges i fryseren."
+        }
+      }
+    },
+    "check_weeks": {
+      "name": "Se tilbud på de gemte uger",
+      "description": "Ser, om mange af varerne til en gemt uge er på tilbud nu."
+    },
+    "check_bargains": {
+      "name": "Tjek prisvagten nu",
+      "description": "Ser, om noget af det, I tit køber, er usædvanligt billigt."
+    },
+    "check_stock": {
+      "name": "Spørg om lageret nu",
+      "description": "Sender beskeden \"Har I stadig det her?\" med det, der skal tjekkes nu."
+    },
+    "answer_stock_check": {
+      "name": "Svar på lagertjek",
+      "description": "Bekræft, at varerne er der, fjern dem, eller spørg igen om en uge.",
+      "fields": {
+        "answer": {
+          "name": "Svar",
+          "description": "Er varerne der stadig?"
+        },
+        "names": {
+          "name": "Varer",
+          "description": "Navnene på lageret. Tom = alt det, der skal tjekkes nu."
+        }
+      }
+    },
+    "set_check_date": {
+      "name": "Vælg dato for lagertjek",
+      "description": "MenuMate spørger om varen den dag.",
+      "fields": {
+        "name": {
+          "name": "Vare",
+          "description": "Navnet på lageret."
+        },
+        "date": {
+          "name": "Dato",
+          "description": "Tom = brug de almindelige tider igen."
+        }
+      }
+    },
+    "voice_command": {
+      "name": "Stemmekommando",
+      "description": "Udfør det, der bliver sagt eller skrevet, også flere ting på én gang. Svarer med en tekst.",
+      "fields": {
+        "text": {
+          "name": "Tekst",
+          "description": "Fx: Sæt mælk og kaffe på listen, og vi spiser ude på fredag"
+        }
+      }
+    },
+    "use_bottle": {
+      "name": "Brug en flaske fra BarMate",
+      "description": "Vælger en flaske til dagens ret og trækker den fra lageret i BarMate.",
+      "fields": {
+        "date": {
+          "name": "Dato",
+          "description": "Dagen, flasken er til."
+        },
+        "bottle": {
+          "name": "Flaske",
+          "description": "Navnet på flasken i BarMate."
+        },
+        "cl": {
+          "name": "Mængde",
+          "description": "Hvor meget i cl. Er feltet tomt, bruges resten af den åbne flaske."
+        }
+      }
+    },
+    "undo_bottle": {
+      "name": "Sæt flasken tilbage",
+      "description": "Fortryder valget, og flasken kommer tilbage på lageret i BarMate.",
+      "fields": {
+        "date": {
+          "name": "Dato",
+          "description": "Dagen, flasken var til."
+        }
+      }
+    },
+    "find_offers": {
+      "name": "Find tilbud på varer",
+      "description": "Giver ugens avisvarer i butikkerne i nærheden til en liste af varer.",
+      "fields": {
+        "items": {
+          "name": "Varer",
+          "description": "Det, der søges efter, højst 20."
+        },
+        "department": {
+          "name": "Afdeling",
+          "description": "Kun i én afdeling, fx beverages. Tom er alle."
+        }
+      }
+    },
+    "set_allergies": {
+      "name": "Allergier",
+      "description": "Det, en person ikke tåler. Retter med det bliver altid afvist. En tom liste fjerner det hele.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Navnet på personen i husstanden."
+        },
+        "items": {
+          "name": "Tåler ikke",
+          "description": "Fx «nødder, kiwi»."
+        }
+      }
+    },
+    "set_freezer_meals": {
+      "name": "Lav ekstra til fryseren",
+      "description": "Lav flere måltider af dagens ret, og læg dem i fryseren.",
+      "fields": {
+        "date": {
+          "name": "Dato",
+          "description": "Dagen, retten laves."
+        },
+        "meals": {
+          "name": "Ekstra måltider",
+          "description": "0 = kun til dagen selv."
+        }
+      }
+    },
+    "set_freezer_day": {
+      "name": "Fast dag til fryseren",
+      "description": "Lav altid ekstra måltider til fryseren på den ugedag.",
+      "fields": {
+        "day": {
+          "name": "Ugedag",
+          "description": "«off» slår det fra."
+        },
+        "meals": {
+          "name": "Ekstra måltider",
+          "description": "Så mange måltider til hele husstanden."
+        }
+      }
+    },
+    "eat_from_freezer": {
+      "name": "Spis fra fryseren",
+      "description": "Læg et færdigt måltid fra fryseren på en dag. Der købes ikke ind til dagen.",
+      "fields": {
+        "meal": {
+          "name": "Måltid",
+          "description": "Måltidets id fra sensoren «Ugens menu» (freezer_meals)."
+        },
+        "date": {
+          "name": "Dato",
+          "description": "Dagen, det skal spises."
+        }
+      }
+    },
+    "remove_freezer_meal": {
+      "name": "Fjern måltid fra fryseren",
+      "description": "Ét måltid er spist uden for menuen eller smidt ud.",
+      "fields": {
+        "meal": {
+          "name": "Måltid",
+          "description": "Måltidets id fra sensoren «Ugens menu» (freezer_meals)."
+        }
+      }
+    },
+    "save_week": {
+      "name": "Gem ugen",
+      "description": "Gem retterne på menuen, så de kan bruges igen med nye priser.",
+      "fields": {
+        "name": {
+          "name": "Navn",
+          "description": "Fx «Uge 52». Tomt felt giver ugens nummer."
+        },
+        "dates": {
+          "name": "Datoer",
+          "description": "Kun retterne på de datoer. Uden datoer gemmes hele menuen."
+        }
+      }
+    },
+    "use_week": {
+      "name": "Brug en gemt uge",
+      "description": "Læg retterne fra en gemt uge på menuen. AI'en bruges ikke, og tilbud og priser er dagens. Gæster, dage ude og mad fra fryseren bliver stående.",
+      "fields": {
+        "id": {
+          "name": "Uge",
+          "description": "Ugens id fra sensoren «Ugens menu» (saved_weeks)."
+        },
+        "period": {
+          "name": "Periode",
+          "description": "Resten af denne uge eller næste uge. Uden valg er det næste uge i weekenden og ellers denne uge."
+        }
+      }
+    },
+    "remove_week": {
+      "name": "Slet en gemt uge",
+      "description": "Sletter den gemte uge. Menuen ændres ikke.",
+      "fields": {
+        "id": {
+          "name": "Uge",
+          "description": "Ugens id fra sensoren «Ugens menu» (saved_weeks)."
+        }
+      }
+    },
+    "make_lunches": {
+      "name": "Lav madpakker",
+      "description": "Én madpakke pr. dag ud fra aftensmaden dagen før og det, I har hjemme.",
+      "fields": {
+        "dates": {
+          "name": "Datoer",
+          "description": "Op til 7 dage."
+        },
+        "people": {
+          "name": "Til hvem",
+          "description": "Navne adskilt af komma. Tom = børnene."
+        },
+        "wishes": {
+          "name": "Ønsker",
+          "description": "Fx «ingen rugbrød»."
+        }
+      }
+    },
+    "save_guest": {
+      "name": "Gem gæstekort",
+      "description": "Lav et gæstekort, eller ret et. Det, der ikke er udfyldt, bliver ikke ændret.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Kortet, der skal rettes. Tomt laver et nyt."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Fx «Mormor» eller «Familien Holm»."
+        },
+        "adults": {
+          "name": "Voksne",
+          "description": "Så mange voksne er der på kortet."
+        },
+        "children": {
+          "name": "Børn",
+          "description": "Så mange børn er der på kortet."
+        },
+        "allergies": {
+          "name": "Tåler ikke",
+          "description": "Fx «gluten, skaldyr»."
+        },
+        "avoid": {
+          "name": "Kan ikke lide",
+          "description": "Fx «svampe, koriander»."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Fx «drikker ikke kaffe om aftenen»."
+        }
+      }
+    },
+    "remove_guest": {
+      "name": "Slet gæstekort",
+      "description": "Kan fortrydes i 10 minutter.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Kortet, der skal slettes."
+        }
+      }
+    },
+    "plan_party": {
+      "name": "Aften med gæster",
+      "description": "Menu, drinks fra BarMate, indkøb og hyggelys i RoomMate til en aften med gæster.",
+      "fields": {
+        "date": {
+          "name": "Dato",
+          "description": "Dagen, gæsterne kommer."
+        },
+        "adults": {
+          "name": "Voksne gæster",
+          "description": "Ud over jer selv."
+        },
+        "children": {
+          "name": "Børn",
+          "description": "Ud over jeres egne."
+        },
+        "time": {
+          "name": "Klokken",
+          "description": "Hvornår hyggelyset skal tændes."
+        },
+        "wishes": {
+          "name": "Ønsker",
+          "description": "Fx «italiensk»."
+        },
+        "allergies": {
+          "name": "Gæsternes allergier",
+          "description": "Fx «gluten, skaldyr»."
+        },
+        "starter": {
+          "name": "Forret",
+          "description": "Lav også en forret."
+        },
+        "dessert": {
+          "name": "Dessert",
+          "description": "Lav også en dessert."
+        },
+        "drinks_per_guest": {
+          "name": "Drinks pr. gæst",
+          "description": "0 = ingen. Kræver BarMate."
+        },
+        "lights": {
+          "name": "Hyggelys",
+          "description": "Kræver RoomMate."
+        },
+        "keep_dish": {
+          "name": "Behold retten",
+          "description": "Brug den ret, der allerede står på dagen."
+        },
+        "guests": {
+          "name": "Gæstekort",
+          "description": "Navne på gæstekort, fx «Mormor, Familien Holm». Uden antal gæster bruges antallet på kortene."
+        }
+      }
+    },
+    "cancel_party": {
+      "name": "Aflys gæster",
+      "description": "Retten bliver, men kun til jer selv.",
+      "fields": {
+        "date": {
+          "name": "Dato",
+          "description": "Dagen med gæster."
+        }
+      }
+    },
+    "guests_tonight": {
+      "name": "Gæster i aften",
+      "description": "Ét tryk giver mad, drinks, indkøb og lys til i aften. Uden et antal bruges det samme som sidst.",
+      "fields": {
+        "adults": {
+          "name": "Voksne gæster",
+          "description": "Ud over jer selv."
+        },
+        "children": {
+          "name": "Børn",
+          "description": "Ud over jeres egne."
+        }
+      }
+    },
+    "save_to_fixmate": {
+      "name": "Gem i FixMate",
+      "description": "Gem en vare fra en kvittering i FixMate med pris, dato og billedet af kvitteringen.",
+      "fields": {
+        "id": {
+          "name": "Kvittering",
+          "description": "Kvitteringens id."
+        },
+        "line": {
+          "name": "Linje",
+          "description": "Linjens nummer. Den første er 0."
+        }
+      }
+    },
+    "cheap_oven": {
+      "name": "Billigste start på en langtidsret",
+      "description": "Spørg WattMate, om en langtidsret bliver billigere ved at starte lidt før.",
+      "fields": {
+        "date": {
+          "name": "Dato",
+          "description": "Dagen, retten er på menuen."
+        }
+      }
+    },
+    "throw_out": {
+      "name": "Smid ud",
+      "description": "Tager en vare af lageret og skriver op, hvad den cirka kostede.",
+      "fields": {
+        "name": {
+          "name": "Vare",
+          "description": "Varens navn."
+        }
+      }
+    },
+    "set_category_limit": {
+      "name": "Grænse for en slags varer",
+      "description": "Så meget vil I højst bruge på fx kød eller slik om måneden. I får besked, når 80 % er brugt, og når grænsen er nået. 0 = ingen grænse.",
+      "fields": {
+        "category": {
+          "name": "Varer",
+          "description": "Hvad grænsen gælder."
+        },
+        "amount": {
+          "name": "Beløb",
+          "description": "Kr. pr. måned."
+        }
+      }
+    }
+  },
+  "issues": {
+    "phone": {
+      "title": "MenuMate kan ikke sende til {phone}",
+      "description": "Telefonen \"{phone}\" er valgt i MenuMate, men den findes ikke i Home Assistant mere, så dens beskeder bliver ikke sendt. Åbn appen Home Assistant på telefonen, eller vælg en anden telefon i MenuMates indstillinger."
+    },
+    "ai": {
+      "title": "MenuMate mangler sin AI",
+      "description": "{entity} er valgt som AI i MenuMate, men den findes ikke mere. Vælg en anden i MenuMates indstillinger."
+    },
+    "rema": {
+      "title": "MenuMate kan ikke hente REMA 1000's priser",
+      "description": "REMA 1000 har ikke svaret i to døgn, så prisen på deres varer bliver skønnet. Det går som regel over af sig selv."
+    },
+    "disk": {
+      "title": "MenuMate kan ikke gemme",
+      "description": "Disken er fuld, eller der kan ikke skrives på den. Det, du ændrer i Mate-apps'ene nu, kan gå tabt. Se efter lageret under Indstillinger → System → Lager."
+    }
+  }
+}

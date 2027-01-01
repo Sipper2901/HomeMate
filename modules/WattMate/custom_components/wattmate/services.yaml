@@ -1,0 +1,70 @@
+get_best_time:
+  fields:
+    machine:
+      selector:
+        text:
+    hours:
+      default: 2
+      selector:
+        number:
+          min: 0.25
+          max: 24
+          step: 0.25
+          mode: box
+    kwh:
+      default: 1
+      selector:
+        number:
+          min: 0.01
+          max: 200
+          step: 0.01
+          mode: box
+    ready:
+      selector:
+        time:
+    program:
+      selector:
+        text:
+plan:
+  fields:
+    machine:
+      required: true
+      selector:
+        text:
+    start_it:
+      default: false
+      selector:
+        boolean:
+    ready:
+      selector:
+        time:
+    program:
+      selector:
+        text:
+start:
+  fields:
+    machine:
+      required: true
+      selector:
+        text:
+    program:
+      selector:
+        text:
+set_departure:
+  fields:
+    machine:
+      required: true
+      selector:
+        text:
+    at:
+      selector:
+        datetime:
+    day:
+      selector:
+        date:
+    target:
+      selector:
+        number:
+          min: 10
+          max: 100
+          unit_of_measurement: "%"

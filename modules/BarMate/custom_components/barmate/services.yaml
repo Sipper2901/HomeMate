@@ -1,0 +1,81 @@
+make_drink:
+  fields:
+    drink:
+      required: true
+      example: Mojito
+      selector:
+        text:
+    servings:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 24
+          mode: box
+add_wish:
+  fields:
+    wish:
+      required: true
+      example: Noget friskt med gin
+      selector:
+        text:
+    who:
+      example: Anna
+      selector:
+        text:
+spin_wheel:
+get_drinks:
+pair_food:
+  fields:
+    dish:
+      required: true
+      example: Laks med kartofler
+      selector:
+        text:
+use_bottle:
+  fields:
+    bottle:
+      required: true
+      example: Rødvin
+      selector:
+        text:
+    cl:
+      selector:
+        number:
+          min: 1
+          max: 300
+          unit_of_measurement: cl
+          mode: box
+put_back:
+  fields:
+    log:
+      required: true
+      selector:
+        text:
+plan_party:
+  fields:
+    guests:
+      required: true
+      example: 8
+      selector:
+        number:
+          min: 0
+          max: 99
+          mode: box
+    children:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 99
+          mode: box
+    drinks_per_guest:
+      default: 2
+      selector:
+        number:
+          min: 1
+          max: 8
+          mode: box
+    without:
+      selector:
+        object:
