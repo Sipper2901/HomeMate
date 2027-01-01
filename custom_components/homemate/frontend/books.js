@@ -31,6 +31,7 @@ export function upcoming(id,items,today){
 export async function openBook(host,main,id){
   const [name,desc]=books[id];
   el(main,"h1",name);
+  if(id==="petmate")host.action(main,"Fælles pasning",()=>host.show("care"),"secondary");
   if(id==="budgetmate"&&host.can("budget"))sharedBudget(host,main);
   el(main,"p",desc+" · Kun på din Home Assistant-konto.");
   const status=el(main,"p","Henter …");status.setAttribute("role","status");
@@ -70,6 +71,7 @@ export async function openBook(host,main,id){
     const km=car && input(form,"Kilometertæller","number",item.km ?? "",{min:0,max:9999999});
     const monthly=budget && input(form,"Gentag hver måned fra denne måned","checkbox",item.monthly);
     if(budget) el(form,"small","Gentagne poster medregnes i månedsoversigten, indtil du redigerer eller sletter dem.");
+    const due=car&&input(form,"Næste service ved km (valgfrit)","number",item.due||"",{min:1,max:9999999});
     const note=input(form,"Bemærkning","text",item.note || "",{maxLength:200});
     el(form,"button","Gem");
     host.action(area,"Annuller",paint,"secondary");
@@ -79,6 +81,7 @@ export async function openBook(host,main,id){
       const record={...item,key:item.key || crypto.randomUUID?.() || String(Date.now()),name:title.value.trim(),
         kind:kind.value,date:date.value,cost:Math.round(Number(cost.value)*100),note:note.value.trim(),
         km:km?km.value:"",monthly:!!monthly?.checked,done:!!item.done};
+      if(car)record.due=due.value;
       if(real){
         record.real=real.value.trim();
         record.repeat=Number(repeat.value);
@@ -109,6 +112,10 @@ export async function openBook(host,main,id){
     for(const item of [...rows].sort((a,b)=>Number(a.done)-Number(b.done)||a.date.localeCompare(b.date))){
       const line=el(area,"div","","group");
       el(line,"strong",taskName(item));
+      if(car&&item.due&&!item.done){
+        const left=Number(item.due)-Number(item.km);
+        el(line,"b",item.km?(left>0?left+" km til service":"Service er forfalden"):"Service ved "+item.due+" km",item.km&&left<=500?"flag":"");
+      }
       if(item.repeat)el(line,"small",item.repeat===1?"Dagligt":"Ugentligt");
       if(item.completed)el(line,"small","Sidst udført "+item.completed);
       el(line,"small",[item.kind,item.date,item.monthly?"Hver måned":"",item.cost?money(item.cost):"",item.km?item.km+" km":"",item.note].filter(Boolean).join(" · "));

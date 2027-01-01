@@ -10,7 +10,7 @@ const days = ["Søndag","Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag"
 const initial = () => ({
   plan:[0,1,2,1,0,2,1], bought:[], drinks:0, lime:true, fixed:false, parcel:false, waste:false,
   fed:false,km:42000,expense:0,grams:320, printing:false, prints:0, lights:[true,false,false,true], cheap:false, meter:0,
-  hidden:[], color:"#116658", dark:false
+  medals:0,pig:0,packed:[],hidden:[], color:"#116658", dark:false
 });
 
 export function startDemo(root,catalog,exit) {
@@ -82,13 +82,14 @@ export function startDemo(root,catalog,exit) {
     demo.querySelector(".leave").onclick=exit;
     const actions=demo.querySelector(".actions");
     act(actions,"Demohjem",()=>go("home"),"secondary");
+    act(actions,"Prøv 0.9",()=>go("familyDemo"),"secondary");
     act(actions,"Tilpas demo",()=>go("options"),"secondary");
     act(actions,"Fortryd",()=>{s=previous; previous=null; render();},"secondary").disabled=!previous;
     act(actions,"Nulstil",()=>{previous=s;s=initial();day=0;host.period="today";host.all=false;go("home");},"secondary");
     const main=demo.querySelector(".scene");
     if(view==="home") return overview(main);
     const title=document.createElement("h1");
-    title.textContent=catalog[view]?.[0] || "Tilpas demo";
+    title.textContent=view==="familyDemo"?"Familieliv · HomeMate 0.9":catalog[view]?.[0] || "Tilpas demo";
     main.append(title);
     const text=(value,tag="p")=>{
       const el=document.createElement(tag);el.textContent=value;main.append(el);
@@ -102,6 +103,23 @@ export function startDemo(root,catalog,exit) {
       b.className=yes?"":"secondary";
     };
     switch(view) {
+      case "familyDemo":
+        text("🐾 Milo · Skal vi gøre klar til weekendturen?","h2");
+        text("Holdånd · pak tre ting sammen og optjen 30 XP.");
+        for(const item of ["Badetøj","Tandbørste","Milos bold"]){
+          const packed=s.packed.includes(item);
+          button((packed?"✓ ":"Pak ")+item,()=>{
+            s.packed.push(item);
+            if(s.packed.length===3)s.medals=30;
+          }).disabled=packed;
+        }
+        text(s.packed.length+"/3 pakket"+(s.packed.length===3?" · 🏅 Rejseholdet":""));
+        text("MoneyMate · "+s.medals+" XP · "+s.pig+" kr.","h2");
+        button("Godkend 10 XP til 1 kr.",()=>{s.medals-=10;s.pig++;}).disabled=s.medals<10;
+        text("MenuMate · madroulette","h2");
+        text(dishes[s.plan[0]][0]+" · "+dishes[s.plan[0]][1].join(", "));
+        button("Drej og opdatér indkøbslisten",()=>{s.plan[0]=(s.plan[0]+1+Math.floor(Math.random()*2))%3;});
+        break;
       case "options":
         text("Ændringer gælder kun demoen. Luk den for at vende tilbage til dit hjem.");
         toggle("Mørkt tema",s.dark,()=>s.dark=!s.dark);

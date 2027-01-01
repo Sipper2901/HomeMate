@@ -4,6 +4,7 @@ import asyncio
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 KEY = "homemate_family"
 
@@ -60,6 +61,7 @@ async def family(hass, connection, msg):
             await store.async_save(updated)
             saved.clear()
             saved.update(updated)
+            async_dispatcher_send(hass, 'homemate_refresh')
         result = {"members": []}
         if admin or (user.id in saved and user.id in accounts):
             result["members"] = [
@@ -118,6 +120,7 @@ async def access(hass, connection, msg):
             updated = {**hass.data[ACCESS], uid: sorted(set(msg["areas"]))}
             await hass.data["homemate_access_store"].async_save(updated)
             hass.data[ACCESS] = updated
+            async_dispatcher_send(hass, 'homemate_refresh', uid)
             post = hass.data.get("postmate", {}).get("mate")
             if post:
                 post.tell()

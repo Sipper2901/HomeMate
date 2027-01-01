@@ -26,7 +26,7 @@ export const loungeStyle=`
 
 const voices=["Venlig","Jysk","Butler","Dramatisk"];
 const hats=["","🎩","👑","🌱"];
-function settings(host){
+export function settings(host){
   try{return JSON.parse(localStorage.getItem(host.prefKey+".milo"))||{};}catch{return {};}
 }
 
@@ -62,7 +62,7 @@ export async function fetchPet(host){
 }
 export const petName=host=>nameOf(settings(host));
 
-function mascot(node,p,sleep){
+export function mascot(node,p,sleep){
   const animal=animalOf(p);
   if(animal.icon){
     node.innerHTML=`<svg viewBox="0 0 100 104" aria-hidden="true">
@@ -114,14 +114,16 @@ export function briefing(host,node,data,stamp){
   el(copy,"small",lines.slice(0,2).join("  •  ")+(lines.length>2?"  +"+(lines.length-2):"")||"Ingen punkter at vise");
 }
 
-export function lounge(host,main,active){
+export function lounge(host,main,active,spaces={}){
   main.className="wizard";
   el(main,"h1","Husets hjørne");
-  const search=input(main,"Søg i HomeMate","search","",{placeholder:"Fx film, madplan eller chat"});
+  const search=input(main,"Søg i HomeMate","search","",{placeholder:"Fx tænd køkken, madplan eller chat"});
   const results=el(main,"div","","actions");
+  host.action(main,"Milos værelse",()=>host.show("room"),"secondary");
   const pages={moments:"Nedtællinger, roulette og Wrapped",home:"Hjem",family:"Familie",board:"Familietavle · chat, opslag, afstemninger og Wrapped",
     calendars:"Kalendere",days:"Travle dage",appointment:"Ny aftale",movies:"Film og serier",music:"Spotify",
     consoles:"Konsoller",inbox:"NotifyMate",extras:"Personlige moduler",guide:"Kom i gang"};
+  for(const [key,[name,desc]] of Object.entries(spaces))pages[key]=name+" · "+desc;
   if(host.can("servers"))pages.servers="ServerMate · serverrack";
   if(host.h.user.is_admin)pages.manage="Moduler";
   if(host.can("automation"))pages.automation="AutomationMate";
@@ -135,6 +137,17 @@ export function lounge(host,main,active){
       if((id+" "+title+" "+(active.includes(id)?host.descriptionFor(id):"")).toLowerCase().includes(q))host.action(results,title,()=>host.show(id),"secondary");
     }
     for(const [id,s] of Object.entries(host.h.states||{})){
+      const command=q.match(/^(tænd|sluk) (.+)$/);
+      if(command&&/^(light|switch|fan)\./.test(id)&&results.childElementCount<30&&
+          (s.attributes?.friendly_name||id).toLowerCase().includes(command[2])){
+        host.action(results,(command[1]==="tænd"?"Tænd ":"Sluk ")+(s.attributes?.friendly_name||id),async e=>{
+          const b=e.currentTarget;b.disabled=true;
+          try{
+            await host.h.callService(id.split(".")[0],command[1]==="tænd"?"turn_on":"turn_off",{entity_id:id});
+            b.textContent="Sendt ✓";
+          }catch{b.textContent="Kunne ikke udføre handlingen";b.disabled=false;}
+        });
+      }
       const name=s.attributes?.friendly_name||id;
       if((id+" "+name).toLowerCase().includes(q)&&results.childElementCount<40)
         host.action(results,name+" · "+s.state,()=>host.dispatchEvent(new CustomEvent("hass-more-info",

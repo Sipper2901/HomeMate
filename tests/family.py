@@ -13,6 +13,7 @@ async def test():
     modules = {
         "voluptuous": Mock(),
         "homeassistant.components": SimpleNamespace(websocket_api=api),
+        "homeassistant.helpers.dispatcher": SimpleNamespace(async_dispatcher_send=Mock()),
         "homeassistant.helpers.storage": SimpleNamespace(Store=Mock()),
     }
     with patch.dict(sys.modules, modules):

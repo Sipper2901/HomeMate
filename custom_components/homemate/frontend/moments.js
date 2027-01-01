@@ -19,6 +19,8 @@ export function nextEvent(host,today){
 export function moments(host,main){
   main.className="wizard";
   el(main,"h1","Nedtællinger og roulette");
+  host.action(main,"Samlet Wrapped",()=>host.show("wrapped"),"secondary");
+  host.action(main,"Synkroniserede nedtællinger",()=>host.show("events"),"secondary");
   const today=dateParts(host.h).day;
   const form=el(main,"form","","group");
   el(form,"strong","Mine nedtællinger");
@@ -34,6 +36,13 @@ export function moments(host,main){
       const card=el(list,"div","","group");
       el(card,"strong",remaining(row,today)).style.overflowWrap="anywhere";
       el(card,"small",row.day);
+      host.action(card,"Kopiér til min konto",async e=>{
+        const b=e.currentTarget;b.disabled=true;
+        try{
+          await host.h.callWS({type:"homemate/club",view:"events",op:"event",payload:{name:row.name,day:row.day}});
+          b.textContent="Gemt på konto";
+        }catch{b.textContent="Kunne ikke kopiere";b.disabled=false;}
+      },"secondary");
       host.action(card,"Fjern "+row.name,()=>{
         if(confirm("Fjern "+row.name+"?"))write(rows.filter((_,index)=>index!==i));
       },"secondary");

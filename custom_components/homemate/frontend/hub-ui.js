@@ -63,6 +63,7 @@ export function inboxPage(host,area,status){
       },"secondary").disabled=data.items.length===unread.length;
       const settings=el(area,"details","","group");
       el(settings,"summary","Beskedindstillinger");
+      const club=input(settings,"Nyt fra familien · aktiviteter på tværs af moduler","checkbox",data.club);
       const rewards=input(settings,"Godkendelser, belønninger og køb i indbakken","checkbox",data.rewards!==false);
       const movies=input(settings,"Følg mine Seerr-anmodninger hvert 5. minut","checkbox",data.movies);
       const hours=Array.from({length:24},(_,i)=>[String(i),String(i).padStart(2,"0")+":00"]);
@@ -76,7 +77,7 @@ export function inboxPage(host,area,status){
         end=choose(quiet,"Ro til",hours,String(data.end));
         el(settings,"small","I roperioden gemmes beskeder kun her. Vælg samme klokkeslæt for at slå ro fra.");
       }
-      host.action(settings,"Gem beskedvalg",()=>load("settings",{rewards:rewards.checked,movies:movies.checked,tasks:Number(tasks.value),...(servers?{
+      host.action(settings,"Gem beskedvalg",()=>load("settings",{club:club.checked,rewards:rewards.checked,movies:movies.checked,tasks:Number(tasks.value),...(servers?{
         servers:servers.checked,phone:phone.value,start:Number(start.value),end:Number(end.value)}:{})}));
       scenePicker(host,area,"cinema");
       const filter=input(area,"Kun ulæste","checkbox",onlyNew);
@@ -88,12 +89,12 @@ export function inboxPage(host,area,status){
         for(const row of items){
           const card=el(list,"article","","group");
           card.style.borderLeft="5px solid "+(row.urgent?"#cc7620":row.read?"var(--line)":"var(--accent)");
-          el(card,"small",[row.target==="servers"?"ServerMate":row.target==="rewardmate"?"RewardMate":row.target==="taskmate"?"TaskMate":"MediaMate",
+          el(card,"small",[row.target==="discover"?"Familien":row.target==="servers"?"ServerMate":row.target==="rewardmate"?"RewardMate":row.target==="taskmate"?"TaskMate":"MediaMate",
             new Date(row.time).toLocaleString("da-DK",{timeZone:host.h.config.time_zone}),row.read?"Læst":"Ny"].join(" · "));
           el(card,"strong",row.text);
           const actions=el(card,"div","","actions");
           if(!row.read)host.action(actions,"Markér læst",()=>load("read",{item:row.id}),"secondary");
-          host.action(actions,row.target==="servers"?"Vis servere":row.target==="rewardmate"?"Åbn RewardMate":row.target==="taskmate"?"Åbn opgaver":"Vis anmodninger",()=>host.show(row.target));
+          host.action(actions,row.target==="discover"?"Udforsk":row.target==="servers"?"Vis servere":row.target==="rewardmate"?"Åbn RewardMate":row.target==="taskmate"?"Åbn opgaver":"Vis anmodninger",()=>host.show(row.target));
         }
       }
       filter.onchange=()=>{onlyNew=filter.checked;paint();};

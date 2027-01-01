@@ -2,7 +2,35 @@
 
 # HomeMate
 
-**HomeMate 0.8.0 · Dansk version til Home Assistant 2026.2 eller nyere**
+**HomeMate 0.9.0 · Dansk version til Home Assistant 2026.2 eller nyere**
+
+Version 0.9.0 samler alle de nye funktioner. Nyinstallation og opgradering fra 0.8.0 er testet med Home Assistant 2026.12.4.
+
+## Kom i gang med 0.9
+
+Kør `python build.py`. Åbn `dist/HomeMate-demo.html` uden netforbindelse og vælg **Prøv 0.9**. Pak ved lokal test `dist/HomeMate-suite.zip` ud i en separat Home Assistant-konfigurationsmappe, genstart og tilføj HomeMate under **Indstillinger → Enheder og tjenester**. Vælg kun de integrationer, du ønsker. Tag sikkerhedskopi før enhver opgradering.
+
+Åbn **Udforsk** på forsiden. Her ligger de nye værktøjer i HomeMate-panelet, så de kan bruges enkeltvis uden installation af flere integrationer. Brug **Mine indstillinger** til at vælge widgets, eller flyt rækkefølge, størrelser, synlighed og widgets som JSON. Import erstatter de lokale visningsvalg og slår layoutsynkronisering fra. Kontooplysninger, enheder og kalendere overføres ikke.
+
+### Familien og Milo
+
+1. Knyt hver deltagers aktive Home Assistant-konto til en profil under **Familie**. Ejerkontoen skal også have en profil for at deltage. Ejerkontoen fordeler rettigheder under **Familie → Rettigheder**.
+2. Vælg et dyr under **Søg og Milo**, og gem det på kontoen. Indret **Milos værelse**. Når både dyr og værelse er gemt, kan de øvrige profiler besøge dyret. Legetøj, årstider, humør, dagens aftaler og pasning indgår i legen.
+3. Brug **PetMate sammen** til fælles pasning. Første registrering afslutter opgaven. Eksisterende personlige PetMate-poster forbliver private. Under **Nedtællinger og roulette** kan du kopiere lokale datoer til kontoen. Opret delte datoer under **Udforsk → Nedtællinger**.
+4. En profil med opgaverettighed opretter en udfordring i **Holdånd**. Hver deltager kan bidrage én gang pr. dag i hjemmets tidszone. Ved målet får holdet 10 XP pr. bidrag og deltagerne hver en medalje samt 10 XP pr. eget bidrag. Familien aftaler selv den viste belønning. Delte opslag har kommentarer og hjerter.
+5. Under **MoneyMate** kan personer med XP-rettighed give andre lommepenge og godkende eller afvise anmodninger. 10 personlige hold-XP giver 1 virtuel krone. Godkendelse kontrollerer saldoen igen. PostMate-point og holdets samlede XP bevares. Ingen rigtige betalinger. Under **WishMate** kan andre reservere et ønske. Ejeren ser hverken status eller navn. Administratorer med filadgang kan læse lageret.
+
+### Skærme og aktiviteter
+
+- **WallMate** viser klokkeslæt, vejr, Milo og eventuelt lokale billeder, valgte kalendere, opgaver og madplan. Vælg op til 40 billeder. De bliver i fanen. PIN beskytter afslutningsknappen under visningen. Genindlæsning eller navigation uden om panelet afslutter visningen. Brug en begrænset konto og enhedens kioskfunktion på en offentlig skærm.
+- **SmartHomeMate** grupperer kontoens synlige enheder efter rum. Filtrér på batteri, åbninger, energimålere eller forbindelsesproblemer. Søg fx efter *sluk køkken* under **Søg og Milo**, og tryk på handlingen. Home Assistant håndhæver enhedsadgang.
+- **MenuMate 2.0** samler forslag, stemmer og rester med dato. Planlæg en ret for at oprette familiens liste. Hvis MenuMate er indlæst, kan manglende varer kopieres dertil. Familieplanen er separat fra den eksisterende ugeplan. Madforslag matcher navne på rester og ingredienser.
+- **CleanMate** og **GardenMate** beregner næste dato efter udførelse. **CarMate** bruger den eksisterende personlige bilbog med servicegrænse i km. **TravelMate** viser hvem der pakkede hvad. **InventoryMate** markerer varer ved genbestillingsgrænsen.
+- **BirthdayMate** viser næste fødselsdag. 29. februar følger skudår. **FunMate** tilbyder quiz og tegn og gæt. **MemoryMate** gemmer daterede fortællinger. **EnergyMate** sammenligner to indtastede perioder og beregner forskellen i kWh og kroner ud fra øreprisen.
+- **Samlet Wrapped** kræver adgang til familiestatistik. Visningen tæller fælles aktivitet i de seneste 28 kalenderdage fra installationen. TaskMate viser særskilt denne uge og tre foregående uger. Ønskereservationer og privatøkonomi indgår ikke.
+- Slå familieopdateringer til i **NotifyMate → Beskedindstillinger**. Ved ServerMate-rettighed kan en registreret mobil vælges. Push er generisk med roperiode og højst én familiebesked i minuttet pr. profil. Andre kan bruge indbakken.
+
+Delte visninger henter friske data ved ændringer. Hvis en formular er i brug, kan du gemme eller opdatere manuelt. Data til de nye funktioner gemmes i `homemate_club` i Home Assistants private lager. Fjernelse af en profil lukker den fælles adgang, men sletter ikke tidligere bidrag. Fælles lister har et loft på 300 poster pr. samling. Fjern afsluttede poster efter behov.
 
 ## Nyt i 0.8.0
 
@@ -240,7 +268,7 @@ Vælg også de lokale forslag, du vil se under dagsplanen. HomeMate kan blandt a
 
 ## Prøv først
 
-**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.8.0/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
+**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.9.0/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
 
 Start med at vælge **MenuMate → Byt ret**. Tryk på **Demohjem** for at se den nye aftensmad. Du kan også markere en pakke som hentet, skifte et filter, blande en alkoholfri drink, gennemføre et prøveprint, slukke lyset i fire rum og sammenligne prisen på en vask nu og kl. 22.
 
@@ -296,7 +324,7 @@ Tag altid en fuld Home Assistant-backup før opdatering. Modulkopien omfatter hv
 Tag en fuld sikkerhedskopi først.
 
 1. Åbn HACS → ⋮ → Brugerdefinerede repositories. Tilføj `https://github.com/Sipper2901/HomeMate` som **Integration**.
-2. Find HomeMate, vælg download og derefter **0.8.0**. Genstart Home Assistant.
+2. Find HomeMate, vælg download og derefter **0.9.0**. Genstart Home Assistant.
 3. Åbn **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. Vælg de moduler, du ønsker. Selvstændige installationer genbruges og udelades fra listen.
 4. Genstart Home Assistant igen, hvis du har valgt nye moduler. Home Assistant finder de nye integrationsmapper under opstart.
 5. Åbn **HomeMate → Moduler → Sæt op** ved hvert nyt modul. Følg dets guide. Hvis genvejen åbner integrationslisten, vælg **Tilføj integration** og søg på modulnavnet.
@@ -304,7 +332,7 @@ Tag en fuld sikkerhedskopi først.
 
 HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mappe i `/config/custom_components`. Modulerne bruger deres oprindelige integrationsnavne, så Home Assistant kan genkende eksisterende opsætning, sensorer og data. Der kræves skriveadgang til mappen.
 
-**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.8.0/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
+**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.9.0/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
 
 ## Moduler
 
@@ -343,9 +371,10 @@ Kør fra projektets rod.
 - `bash tests/check.sh` kræver et Python-miljø med Home Assistant med tilhørende ical og frontend (testet med 2026.2.3, 13.2.0 og 20260128.6). Det opretter en midlertidig installation, tilføjer moduler i to omgange og afprøver genstart, adgang og deaktivering.
 - `python tests/family.py` og `python tests/rewards.py` tester profiladgang og belønninger.
 - `python tests/media_api.py` afprøver API-forbindelser med en lokal testserver i samme Python-miljø som `tests/check.sh`.
-- `python tests/browser.py` kræver Playwright og Chromium på Linux.
+- `python tests/club.py` tester familiefunktioner i HA-miljøet. Kør `PREVIOUS_ZIP=/sti/til/0.8.0/homemate.zip bash tests/check.sh` for at teste opgradering.
+- `python tests/browser.py` og `python tests/spaces.py` bruger Playwright 1.58.0 og Chromium. Byg demoen først.
 - Opdater altid denne README på dansk sammen med funktionerne. Vent med oversættelse til den køreklare version.
 
 SOURCES angiver de oprindelige revisioner. Hvert modul beholder sin licens.
 
-Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.8.0` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.
+Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.9.0` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.

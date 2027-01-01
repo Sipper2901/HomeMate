@@ -12,7 +12,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .family import grants
+from .family import grants, KEY as FAMILY
 from . import media
 
 KEY = "homemate_inbox"
@@ -28,6 +28,8 @@ def visible(hass, user, profile):
     config = hass.data[media.KEY][1].get("seerr")
     access = can_see_media(hass, user, config)
     allowed = set()
+    if user.id in hass.data.get(FAMILY, (None, {}))[1]:
+        allowed.add("discover")
     if "servers" in grants(hass, user):
         allowed.add("servers")
     if access:
@@ -225,6 +227,37 @@ class Inbox:
                 _LOGGER.warning("NotifyMate kunne ikke levere en mobilbesked")
 
 
+async def family_update(hass, topic, author):
+    """Send only generic updates to opted-in active profiles. Coalesce pushes."""
+    box = hass.data[KEY]
+    outgoing = set()
+    now = dt_util.utcnow()
+    async with box.lock:
+        data = dict(box.data)
+        for user in await hass.auth.async_get_users():
+            uid = user.id
+            if (not user.is_active or user.system_generated or uid == author
+                    or uid not in hass.data[FAMILY][1] or not data.get(uid, {}).get("club")):
+                continue
+            profile = deepcopy(data[uid])
+            add(profile, "discover", f"{topic} · Nyt fra familien.")
+            phone = profile.get("phone")
+            if ("servers" in grants(hass, user) and phone in phones(hass)
+                    and not quiet(profile, dt_util.now().hour)
+                    and now.timestamp() - profile.get("club_sent", 0) >= 60):
+                outgoing.add(phone)
+                profile["club_sent"] = now.timestamp()
+            data[uid] = profile
+        if data != box.data:
+            await box.save(data)
+    for phone in outgoing:
+        try:
+            await hass.services.async_call("notify", phone, {
+                "title": "HomeMate", "message": "Du har nyt fra familien."}, blocking=True)
+        except Exception:
+            _LOGGER.warning("Kunne ikke sende familiebesked")
+
+
 async def setup(hass):
     store = Store(hass, 1, KEY, private=True)
     hass.data[KEY] = Inbox(hass, store, await store.async_load() or {})
@@ -253,6 +286,7 @@ def start(hass, entry):
     vol.Optional("rewards"): bool,
     vol.Optional("tasks"): vol.All(int, vol.Range(min=-1, max=23)),
     vol.Optional("servers"): bool,
+    vol.Optional("club"): bool,
     vol.Optional("phone"): str,
     vol.Optional("start"): vol.All(int, vol.Range(min=0, max=23)),
     vol.Optional("end"): vol.All(int, vol.Range(min=0, max=23)),
@@ -269,7 +303,7 @@ async def inbox(hass, connection, msg):
     async with box.lock:
         profile = deepcopy(box.data.get(user.id, {}))
         if action == "settings":
-            for key in ("movies", "start", "end", "tasks", "rewards"):
+            for key in ("club", "movies", "start", "end", "tasks", "rewards"):
                 if key in msg:
                     profile[key] = msg[key]
             if "servers" in grants(hass, user):
@@ -283,7 +317,7 @@ async def inbox(hass, connection, msg):
             profile["items"] = [r for r in profile.get("items", []) if not r["read"]]
         if action in ("settings", "read", "clear"):
             await box.save({**box.data, user.id: profile})
-        result = {"rewards": profile.get("rewards", True),
+        result = {"club": profile.get("club", False), "rewards": profile.get("rewards", True),
                   "tasks": profile.get("tasks", -1), "items": visible(hass, user, profile), "movies": profile.get("movies", True),
                   "start": profile.get("start", 22), "end": profile.get("end", 7)}
         if "servers" in grants(hass, user):

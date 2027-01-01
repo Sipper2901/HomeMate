@@ -47,7 +47,7 @@ export function preferences(host) {
 const layoutKey="homemate_layout_v1";
 
 // Only share display options. Never copy calendar data, device choices or offline access.
-function layout(prefs,ids) {
+export function layout(prefs,ids) {
   const result={};
   for(const key of ["overview","summary","descriptions",...ids]){
     if(typeof prefs[key]==="boolean") result[key]=prefs[key];
@@ -61,13 +61,13 @@ function layout(prefs,ids) {
   return result;
 }
 
-function applyLayout(prefs,value,ids){
+export function applyLayout(prefs,value,ids){
   const next={...prefs};
   for(const key of ["overview","summary","descriptions","order","first",...ids,...ids.map(id=>"size_"+id)]) delete next[key];
   return {...next,...layout(value,ids)};
 }
 
-function remember(host,prefs){
+export function remember(host,prefs){
   host.prefs=prefs;
   try {localStorage.setItem(host.prefKey,JSON.stringify(prefs));}
   catch {host.note="Din browser kan kun huske valgene, indtil siden lukkes.";}

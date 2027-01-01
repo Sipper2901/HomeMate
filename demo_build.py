@@ -23,7 +23,7 @@ def build_demo(frontend: Path, target: Path):
 .welcome button{background:#116658;color:white;font:inherit;border:0;border-radius:12px;padding:14px 22px;cursor:pointer}</style>
 <div id="app"></div>
 <template id="welcome"><div class="welcome">""" + logo + """
-<h1>Prøv HomeMate</h1><p>Gå på opdagelse i et fiktivt hjem med syv moduler. Du behøver ingen konto eller enheder. Intet gemmes.</p>
+<h1>Prøv HomeMate</h1><p>Prøv familiens weekendtur, madroulette og de klassiske moduler i HomeMate 0.9. Du behøver ingen konto eller enheder. Intet gemmes.</p>
 <button>Start demo</button></div></template>
 <script type="module">
 """ + code + """

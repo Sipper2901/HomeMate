@@ -1,3 +1,4 @@
+import {spaces,openSpace,widgets} from "./spaces.js";
 import {moments,nextEvent} from "./moments.js";
 import {tablet} from "./household.js";
 import {automationPage} from "./automation.js";
@@ -80,6 +81,14 @@ article{flex-wrap:wrap}
 .list{display:grid;gap:10px}
 article button,article a,.secondary{color:inherit;background:transparent;border:1px solid var(--line)}
 footer{margin-top:24px}
+:host{font-variant-numeric:tabular-nums}
+main{line-height:1.45}
+.quick button,.spaces button,nav button{min-height:44px}
+nav button[aria-current=page]{box-shadow:0 3px 8px #173a3017}
+.tile,.summary,.agenda,.spaces .group{box-shadow:0 3px 12px #16392908}
+.today h1{letter-spacing:-.04em}
+@media(max-width:480px){header nav{width:100%;justify-content:space-between}header nav button{max-width:100%;font-size:14px}main.wizard .group{padding:13px}.spaces .actions>*{max-width:100%}}
+@media(prefers-reduced-motion:no-preference){.tile,.launch{transition:box-shadow .16s,border-color .16s}}
 [role=alert]:not(:empty){border-left:4px solid #d99021;padding:12px;margin:12px;background:var(--surface)}
 .workspace{height:calc(100% - var(--top,70px));overflow:auto}
 .workspace.menumate{max-width:960px;margin:auto;padding:16px}
@@ -104,6 +113,7 @@ class HomeMatePanel extends HTMLElement {
       this.h?.user?.id !== value.user?.id || this.h?.user?.is_admin !== value.user?.is_admin;
     this.h = value;
     if (changed) {
+      this.leaveSpace?.();
       this.lastOK=null;
       this.calendarCache=null;
       this.bookCache=null;
@@ -140,6 +150,7 @@ class HomeMatePanel extends HTMLElement {
 
   connectedCallback() {
     if(this.h) this.stopLayout=watchLayout(this,Object.keys(tiles));
+    if(this.h&&this.data&&Object.hasOwn(spaces,this.view))this.show(this.view);
     this.refresh();
     window.addEventListener("online",this.resume);
     this.resize = new ResizeObserver(([entry]) => {
@@ -152,6 +163,7 @@ class HomeMatePanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.leaveSpace?.();
     this.stopLayout?.();
     this.resize?.disconnect();
     ++this.seq;
@@ -162,6 +174,7 @@ class HomeMatePanel extends HTMLElement {
 
   async refresh() {
     if (!this.h || this.busy || this.view==="demo" || document.hidden) return;
+    if (Object.hasOwn(spaces,this.view))return;
     if (this.data && (["moments","lounge","board","inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","personal","extras"].includes(this.view) || books[this.view])) return;
     const seq = ++this.seq;
     try {
@@ -369,6 +382,7 @@ class HomeMatePanel extends HTMLElement {
   }
 
   show(view) {
+    this.leaveSpace?.();
     this.rewardStart=view==="rewardmate";
     if(this.rewardStart)view="taskmate";
     const root = this.shadowRoot;
@@ -410,11 +424,12 @@ class HomeMatePanel extends HTMLElement {
     }
     root.querySelector("[role=alert]").textContent = this.note;
     const main = root.querySelector("main");
+    if(Object.hasOwn(spaces,view))return openSpace(this,main,view);
     if(view==="tablet" && this.can("statistics"))return tablet(this,main);
     if(view==="automation" && this.can("automation")){main.className="wizard";return automationPage(this,main);}
 
     if(view==="moments")return moments(this,main);
-    if(view==="lounge")return lounge(this,main,active);
+    if(view==="lounge")return lounge(this,main,active,spaces);
     if(view==="board")return board(this,main);
     if(["inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","extras"].includes(view) || books[view]){
       main.className="wizard";
@@ -441,7 +456,8 @@ class HomeMatePanel extends HTMLElement {
       const moduleId=view==="taskmate"?"postmate":view;
       const space = document.createElement("div");
       space.className = "workspace " + view;
-      main.replaceWith(space);
+      if(view==="menumate")this.action(main,"MenuMate 2.0 · familiens madvalg",()=>this.show("kitchen"));
+      if(view==="menumate")main.append(space);else main.replaceWith(space);
       this.fit();
       this.mount(space,view === "menumate" ? "menumate-card" : moduleId+"-panel",moduleId);
       return;
@@ -484,6 +500,7 @@ class HomeMatePanel extends HTMLElement {
       if(this.can("automation"))this.action(quick,"AutomationMate",()=>this.show("automation"),"secondary");
       if(this.data.postmate?.loaded)this.action(quick,"RewardMate",()=>this.show("rewardmate"),"secondary");
 
+      this.action(quick,"Udforsk",()=>this.show("discover"));
       this.action(quick,nextEvent(this,stamp.day)||"Nedtællinger og roulette",()=>this.show("moments"),"secondary").dataset.event="1";
       this.action(quick,"Familietavle",()=>this.show("board"),"secondary");
       this.action(quick,"Familie",()=>this.show("family"),"secondary");
@@ -492,6 +509,7 @@ class HomeMatePanel extends HTMLElement {
       if(ready) this.action(quick,"Tilpas forsiden",()=>this.show("personal"),"secondary");
       if(this.can("statistics")&&this.data.postmate?.loaded)this.action(quick,"Familiens uge",()=>this.show("tablet"),"secondary");
       if(ready) this.action(quick,"Vægskærm",()=>this.wallMode(true),"secondary");
+      widgets(this,main);
       if (!ready) {
         const p = document.createElement("p");
         p.textContent = admin ? "Prøv et fiktivt hjem uden at ændre noget. Når du er klar, vælger du selv, hvad du vil bruge i dit hjem." : "Der er ingen aktive moduler.";

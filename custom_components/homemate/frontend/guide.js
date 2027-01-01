@@ -3,6 +3,10 @@ import {books} from "./books.js";
 
 const steps=["Velkommen","Vælg moduler","Kalendere","Travle dage","Personlige moduler","Forslag","Forside","Udseende"];
 export function guide(host,main){
+  const intro=el(main,"details","","group");
+  el(intro,"summary","Nyt i 1.0 · kom i gang som familie");
+  el(intro,"p","Opret en profil pr. konto i Familie. Vælg rettigheder til opgaver, XP og statistik. Hvert medlem kan åbne Udforsk og selv vælge widgets.");
+  host.action(intro,"Åbn Udforsk",()=>host.show("discover"),"secondary");
   const progress=host.prefs.guide || {};
   const i=steps[progress.step]?progress.step:0;
   const skipped=new Set(progress.skipped || []);

@@ -780,6 +780,12 @@ with sync_playwright() as runtime:
     requests = []
     standalone.on("request", lambda r: requests.append(r.url))
     standalone.set_content((root/"dist/HomeMate-demo.html").read_text())
+    standalone.get_by_text("Prøv 0.9",exact=True).click()
+    for name in ("Badetøj","Tandbørste","Milos bold"):
+        standalone.get_by_text("Pak "+name,exact=True).click()
+    standalone.get_by_text("Godkend 10 XP til 1 kr.",exact=True).click()
+    assert "20 XP · 1 kr." in standalone.locator(".scene").inner_text()
+    standalone.get_by_text("Nulstil",exact=True).click()
     for width in (320,390,768,1024,1366):
         standalone.set_viewport_size({"width":width,"height":800})
         assert "🔧" in standalone.locator(".urgent").inner_text()

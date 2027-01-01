@@ -63,6 +63,31 @@ async def main():
             entry = result["result"]
             print(domain, entry.state,flush=True)
             assert entry.state == config_entries.ConfigEntryState.LOADED
+        if phase == "restart":
+            from custom_components.homemate import club
+            from types import SimpleNamespace
+            from inspect import unwrap
+            from unittest.mock import patch, AsyncMock
+            from custom_components.homemate import family as fam
+            answers, events, failures = [], [], []
+            profile = SimpleNamespace(id="qa", is_active=True, is_owner=True, system_generated=False)
+            socket = SimpleNamespace(user=profile, subscriptions={}, send_message=events.append,
+                send_result=lambda _, value=None: answers.append(value),
+                send_error=lambda *args: failures.append(args))
+            club.watch(hass, socket, {"id": 41})
+            with patch.object(hass.auth, "async_get_users", AsyncMock(return_value=[profile])):
+                fam_store, members, _ = hass.data[fam.KEY]
+                members["qa"] = "Prøve"
+                await unwrap(club.club)(hass, socket, {"id":42, "op":"care",
+                    "payload":{"name":"Tur","day":"2027-01-02"}})
+                assert answers[-1]["rows"][0]["name"] == "Tur", failures
+                assert events and events[-1]["id"] == 41
+                assert (await hass.data[club.KEY][0].async_load())["rows"][0]["name"] == "Tur"
+                del members["qa"]
+                await unwrap(club.club)(hass, socket, {"id":43})
+                assert not answers[-1]["rows"]
+            socket.subscriptions[41]()
+            print("Familielager, signal og fjernet adgang OK")
         from homeassistant.components.frontend import DATA_PANELS
         panels = hass.data[DATA_PANELS]
         assert panels["homemate"].sidebar_title == "HomeMate"
