@@ -1,0 +1,116 @@
+import {el, input, calendarSettings, busyRules, save, assess, dayStrip} from "./calendar.js";
+import {books} from "./books.js";
+
+const steps=["Velkommen","Vælg moduler","Kalendere","Travle dage","Personlige moduler","Forslag","Forside","Udseende"];
+export function guide(host,main){
+  const progress=host.prefs.guide || {};
+  const i=steps[progress.step]?progress.step:0;
+  const skipped=new Set(progress.skipped || []);
+  const jump=(step,mark)=>{
+    if(mark==="skip") skipped.add(i);
+    if(mark==="done") skipped.delete(i);
+    save(host,{guide:{step,skipped:[...skipped],done:step===steps.length && !skipped.size}});
+    host.show("guide");
+  };
+  if(progress.step===steps.length){
+    el(main,"h1",skipped.size?"Fortsæt, når det passer dig":"Du er klar");
+    el(main,"p",skipped.size?"Vælg et trin, du sprang over.":"Du kan altid åbne guiden igen og ændre dine valg.");
+    const bar=el(main,"div","","actions");
+    for(const n of skipped)host.action(bar,steps[n],()=>jump(n),"secondary");
+    host.action(bar,"Start forfra uden at slette valg",()=>jump(0),"secondary");
+    host.action(bar,"Til forsiden",()=>host.show("home"));
+    return;
+  }
+  el(main,"small","Trin "+(i+1)+" af "+steps.length);
+  const meter=el(main,"progress");meter.max=steps.length;meter.value=i+1;
+  el(main,"h1",steps[i]);
+  const top=el(main,"div","","actions");
+  host.action(top,"Gem og luk",()=>{save(host,{guide:{step:i,skipped:[...skipped]}});host.show("home");},"secondary");
+  host.action(top,"Spring over",()=>jump(i+1,"skip"),"secondary");
+  const content=el(main,"div");
+  function link(text,target){
+    host.action(content,text,()=>{save(host,{guide:{step:i,skipped:[...skipped]}});host.show(target);},"secondary");
+  }
+  switch(i){
+    case 0:
+      el(content,"p","Brug kun det, du har brug for. Valgene gemmes i denne browser på din konto. Spring over for at vende tilbage senere.");
+      host.action(content,"Prøv demo",()=>host.demo(),"secondary");
+      break;
+    case 1:
+      el(content,"p","Start med ét modul. Vælg Installér, find HomeMate og vælg Konfigurer. Genstart efter installation. Tryk derefter på Sæt op ved dit modul.");
+      for(const [id,d] of Object.entries(host.data)){
+        const row=el(content,"div","","option");
+        el(row,"b",host.nameFor(id));
+        if(d.loaded) el(row,"span","Klar");
+        else if(host.h.user.is_admin){
+          el(row,"span","","detail");
+          host.controls(row,id);
+        }
+      }
+      break;
+    case 2:
+      calendarSettings(host,content,()=>host.show("guide"));break;
+    case 3:
+      busyRules(host,content,()=>jump(i+1,"done"));
+      content.querySelector("form button").textContent="Gem og fortsæt";
+      break;
+    case 4:
+      bookChoices(host,content);break;
+    case 5:
+      suggestionSettings(host,content);break;
+    case 6:
+      el(content,"p","Vælg vejr, lys og dine vigtigste genveje. Tryk på Gem, og fortsæt guiden fra forsiden.");
+      link("Tilpas forsiden","personal");break;
+    case 7:
+      el(content,"p","Brug paletten foroven til farve, tema, kontrast og større tekst.");
+      host.action(content,"Vælg udseende",()=>host.shadowRoot.querySelector(".palette").click(),"secondary");
+  }
+  const nav=el(main,"div","","actions");
+  if(i)host.action(nav,"Tilbage",()=>jump(i-1),"secondary");
+  if(i!==3)host.action(nav,i===steps.length-1?"Afslut":"Næste",()=>jump(i+1,"done"));
+  const menu=el(main,"details","","guide");
+  el(menu,"summary","Alle trin");
+  steps.forEach((text,n)=>host.action(el(menu,"div","","actions"),(n+1)+". "+text+(skipped.has(n)?" · Sprunget over":""),()=>jump(n),"secondary"));
+}
+
+export function bookChoices(host,main){
+  el(main,"p","Slå dine egne moduler til her. Oplysninger gemmes under din Home Assistant-bruger. Du kan skjule et modul uden at slette indholdet.");
+  for(const [id,[name,desc]] of Object.entries(books)){
+    const row=el(main,"div","","option");
+    const box=input(row,name+" · "+desc,"checkbox",host.prefs.enabled?.[id]);
+    box.onchange=()=>save(host,{enabled:{...host.prefs.enabled,[id]:box.checked}});
+  }
+}
+const tips={meal:"Hjælp med mad på travle dage",power:"Strøm og usædvanligt forbrug",post:"Pakker og huskeliste",home:"Vedligeholdelse og rum",clash:"Aftaler på samme tid"};
+export function suggestionSettings(host,main){
+  el(main,"p","Vælg forslag på din forside. De bruger lokale regler og starter ingen apparater. Slå dem til enkeltvis.");
+  for(const [key,name] of Object.entries(tips)){
+    const box=input(el(main,"div","","option"),name,"checkbox",host.prefs.tips?.[key]);
+    box.onchange=()=>save(host,{tips:{...host.prefs.tips,[key]:box.checked}});
+  }
+}
+export function hints(host,box,data,stamp){
+  const prefs=host.prefs, tips=prefs.tips || {};
+  const rows=data.week.filter(r=>r.app==="calendar");
+  if(Object.keys(prefs.busy || {}).length || rows.length) dayStrip(host,box,rows,stamp,data.calendarError);
+  const ready=id=>host.data[id]?.loaded;
+  const items=[];
+  for(const r of data.today){
+    if(!ready(r.app))continue;
+    if(tips.power && r.id==="wattmate:cheap")items.push(["Flyt en vask? "+r.text,r.app]);
+    if(tips.power && r.id?.endsWith(":odd") && ready("fixmate"))items.push([r.text+" · Tjek service i FixMate","fixmate"]);
+    if(tips.post && r.app==="postmate" && r.note)items.push([r.text+" · "+r.note,"postmate"]);
+    if(tips.home && ["fixmate","roommate"].includes(r.app) && r.level==="now")items.push([r.text,r.app]);
+  }
+  if(tips.meal && ready("menumate") && assess(prefs,stamp.day,rows).busy)
+    items.unshift(["Travl dag · Se efter rester eller vælg en hurtig ret","menumate"]);
+  if(tips.clash){
+    const timed=rows.filter(r=>r.day===stamp.day && r.interval);
+    if(timed.some((r,i)=>timed.slice(i+1).some(t=>t.interval[0]<r.interval[1] && t.interval[1]>r.interval[0])))
+      items.unshift(["To aftaler overlapper i dag · Se tider","days"]);
+  }
+  if(!items.length)return;
+  const section=el(box,"div","","group");
+  el(section,"h2","Forslag til dig");
+  for(const [text,view] of items.slice(0,4))host.action(section,text,()=>{host.selectedDay=stamp.day;host.show(view);},"secondary");
+}

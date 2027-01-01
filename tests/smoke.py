@@ -70,6 +70,61 @@ async def main():
             assert await hass.config_entries.async_set_disabled_by(entry.entry_id,config_entries.ConfigEntryDisabler.USER)
             assert await hass.config_entries.async_set_disabled_by(entry.entry_id,None)
             assert entry.state == config_entries.ConfigEntryState.LOADED
+        if phase=="restart":
+            from homeassistant.core import Context
+            from custom_components.homemate import appointments
+            from inspect import unwrap
+            from datetime import datetime, timezone
+            from homeassistant.components.calendar.const import DATA_COMPONENT
+            for name in ("Test Familie", "Test Firma"):
+                flow = await hass.config_entries.flow.async_init("local_calendar",context={"source":"user"})
+                result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"calendar_name":name})
+                assert result["result"].state == config_entries.ConfigEntryState.LOADED, result
+            await hass.async_block_till_done()
+            result, denied = [], []
+            user=SimpleNamespace(id="test-person",permissions=SimpleNamespace(check_entity=lambda *_: True))
+            conn=SimpleNamespace(user=user,send_result=lambda _,value:result.append(value),
+                send_error=lambda _,code,text:denied.append(code),context=lambda _:Context())
+            grant=unwrap(appointments.grants)
+            create=unwrap(appointments.create)
+            await grant(hass,conn,{"id":1})
+            assert not result[-1]["allowed"], result
+            family="calendar.test_familie"
+            assert family in result[-1]["options"],result
+            event={"id":2,"calendar":family,"summary":"Fiktivt besøg","start":"2030-04-04T10:00","end":"2030-04-04T11:00"}
+            await create(hass,conn,event)
+            await grant(hass,conn,{"id":3,"allowed":[family]})
+            await create(hass,conn,dict(event,calendar="calendar.test_firma"))
+            await create(hass,conn,dict(event,end=event["start"]))
+            await create(hass,conn,event)
+            assert result[-1] is True, (result,denied)
+            user.id="anden"
+            await create(hass,conn,event)
+            user.id="test-person"
+            await grant(hass,conn,{"id":4,"allowed":[]})
+            await create(hass,conn,event)
+            assert denied==["denied","denied","time","denied","denied"],denied
+            for entity,count in [(family,1),("calendar.test_firma",0)]:
+                rows=await hass.data[DATA_COMPONENT].get_entity(entity).async_get_events(
+                    hass,datetime(2030,4,4,tzinfo=timezone.utc),datetime(2030,4,5,tzinfo=timezone.utc))
+                assert len(rows)==count,rows
+            from unittest.mock import patch, AsyncMock
+            import httpx
+            feed="\r\n".join(["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//HomeMate//DK","BEGIN:VEVENT","UID:abc@example.invalid","DTSTAMP:20300101T100000Z","DTSTART:20300404T070000Z","DTEND:20300404T080000Z","SUMMARY:Testvagt","END:VEVENT","END:VCALENDAR",""])
+            response=httpx.Response(200,content=feed,request=httpx.Request("GET","https://example.invalid/test.ics"))
+            with patch("homeassistant.components.remote_calendar.config_flow.get_calendar",AsyncMock(return_value=response)), patch("homeassistant.components.remote_calendar.coordinator.get_calendar",AsyncMock(return_value=response)):
+                flow=await hass.config_entries.flow.async_init("remote_calendar",context={"source":"user"})
+                result=await hass.config_entries.flow.async_configure(flow["flow_id"],{"calendar_name":"Test ICS","url":"https://example.invalid/test.ics","verify_ssl":True})
+                assert result["result"].state==config_entries.ConfigEntryState.LOADED, result
+                await hass.async_block_till_done()
+                ics="calendar.test_ics"
+                rows=await hass.data[DATA_COMPONENT].get_entity(ics).async_get_events(hass,datetime(2030,4,4,tzinfo=timezone.utc),datetime(2030,4,5,tzinfo=timezone.utc))
+                assert rows[0].summary=="Testvagt"
+                assert ics not in appointments.destinations(hass,user)
+                await grant(hass,conn,{"id":5,"allowed":[ics]})
+                assert denied[-1]=="denied" and len(denied)==6
+                print("ICS læses og er skrivebeskyttet")
+            print("Kalenderrettigheder og oprettelse OK")
         print("PASS", flush=True)
     finally:
         await hass.async_stop(force=True)

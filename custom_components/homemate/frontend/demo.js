@@ -9,7 +9,7 @@ const dishes = [
 const days = ["Søndag","Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag"];
 const initial = () => ({
   plan:[0,1,2,1,0,2,1], bought:[], drinks:0, lime:true, fixed:false, parcel:false, waste:false,
-  grams:320, printing:false, prints:0, lights:[true,false,false,true], cheap:false, meter:0,
+  fed:false,km:42000,expense:0,grams:320, printing:false, prints:0, lights:[true,false,false,true], cheap:false, meter:0,
   hidden:[], color:"#116658", dark:false
 });
 
@@ -71,7 +71,7 @@ export function startDemo(root,catalog,exit) {
       b.style.setProperty("--tone",tone);
       b.innerHTML=`<ha-icon icon="mdi:${icon}"></ha-icon><span><strong>${name}</strong><small>${desc}</small></span>`;
     }
-    if(s.hidden.length===7) act(main,"Vis moduler",()=>go("options"));
+    if(s.hidden.length===Object.keys(catalog).length) act(main,"Vis moduler",()=>go("options"));
   }
   function render() {
     demo.style.setProperty("--accent",s.color);
@@ -166,6 +166,19 @@ export function startDemo(root,catalog,exit) {
         button("Sluk alt lys",()=>s.lights.fill(false));
         break;
       }
+      case "petmate":
+        text("Luna · Aftensmad kl. 18","h2");
+        button(s.fed?"Fodret ✓":"Giv Luna mad",()=>s.fed=!s.fed);
+        break;
+      case "carmate":
+        text("Kilometertæller · "+s.km+" km","h2");
+        text(s.km>=42500?"Tid til service":"Næste service ved 42.500 km");
+        button("Kør 100 km",()=>s.km+=100);
+        break;
+      case "budgetmate":
+        text("Tilbage i månedens budget · "+(3000-s.expense)+" kr.","h2");
+        button("Registrér 100 kr. til indkøb",()=>s.expense+=100);
+        break;
       case "wattmate":
         text("Forbrug i dag","h2");
         text("El · "+(9+s.meter*2)+" kWh    ·    Vand · "+(185+s.meter*45)+" liter    ·    Varme · 12 kWh");

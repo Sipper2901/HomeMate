@@ -2,11 +2,49 @@
 
 # HomeMate
 
-**0.2.0b5 · Dansk betaversion til Home Assistant 2026.2 eller nyere**
+**0.2.0b6 · Dansk betaversion til Home Assistant 2026.2 eller nyere**
+
+## Kom i gang i dit eget tempo
+
+Åbn **Hjem → Kom i gang**. Guiden fører dig gennem otte trin fra modulvalg til kalendere, travle dage, forslag og udseende. Brug **Spring over**, hvis et trin skal vente. **Gem og luk** husker trinnet, og **Fortsæt guiden** åbner det igen i samme browser med samme bruger. **Alle trin** åbner et valgfrit trin. Til sidst vises de trin, du sprang over. Gem regler og formularer, inden du forlader dem. Udfyldte linkfelter og ikke-gemte formularer gemmes ikke som kladder. Home Assistants egne integrationsguider har deres egen fremdrift.
+
+## Saml privat kalender og arbejde
+
+Vælg **Hjem → Kalendere**. Åbn en kalender, giv den dit eget navn og ikon og vælg **Vis i samlet kalender**. Gentag for hver kalender. **Ugen** viser dem sammen uden at kopiere aftaler mellem konti. Personlige navne og ikoner ændrer ikke kalenderen hos udbyderen. To kilder med samme møde kan vise mødet to gange.
+
+- **Konto eller lokal kalender** · En administrator kan tilføje en kalenderintegration i Home Assistant. Brug **Opdater listen**, når den er klar.
+- **Arbejde via ICS** · En administrator kan vælge **Indsæt ICS-link fra arbejde**, give kalenderen et navn og indsætte et godkendt HTTPS- eller webcal-abonnementslink. Vælg **Tilføj skrivebeskyttet kalender**. Home Assistant bruger Remote Calendar og kontrollerer HTTPS-certifikatet. Hvis kalenderen ikke vises straks, opdater listen og slå visning til. Remote Calendar i Home Assistant 2026.2 opdaterer normalt én gang i døgnet. Fjern abonnementet under **Indstillinger → Enheder og tjenester → Remote Calendar**.
+- **Kun en genvej** · Brug **Åbn arbejdskalender i en browser** med firmaets normale HTTPS-side uden parametre eller adgangskoder. Log ind hos firmaet som normalt. Der hentes ingen aftaler. Ryd feltet og gem for at fjerne genvejen.
+
+Del kun kalenderen, hvis firmaets regler tillader det. Et ICS-link kan i sig selv give adgang til møder. Behandl det som en adgangskode. Home Assistant gemmer det i integrationen, og det kan indgå i backup og fejllogning. Kalenderen kan være tilgængelig for andre brugere i hjemmet. Del helst kun ledig/optaget hos udbyderen. **Skjul titler** skjuler oplysninger i HomeMates samlede visning, men ændrer ikke adgangen hos udbyderen eller i andre apps. Firmaets login- og adgangskrav gælder stadig.
+
+### Opret en aftale
+
+Skrivning er som udgangspunkt slået fra. Åbn hver ønsket kalender og vælg **Tillad nye aftaler fra HomeMate**. HomeMate gemmer valget pr. Home Assistant-bruger og kontrollerer det på serveren ved oprettelse. Vælg **Ny aftale**, vælg én kalender, skriv titel og start- og sluttid i hjemmets tidszone, og bekræft. Slå tilladelsen fra samme sted. ICS-abonnementer kan aldrig vælges til oprettelse. Dette valg omfatter HomeMates oprettelsesfunktion og ændrer ikke andre apps eller Home Assistants rettigheder.
+
+### Travle dage
+
+Tryk på **Travle dage** og vælg dato. **Travl** og **Rolig** tilsidesætter reglerne, indtil du vælger **Automatisk**. Du kan vælge fremtidige datoer manuelt. Automatisk vurdering dækker i dag og de næste seks dage.
+
+Under **Kalendere** vælger du hvilke synlige kalendere der skal tælle. Vælg antal aftaler, antal timer eller ord som `nattevagt, kursus`. En enkelt opfyldt regel er nok. Tomme felter eller 0 slår reglen fra. Overlappende tidsrum tælles kun én gang. Heldagsaftaler kan tælle med i antal og ord. Titler kan matches lokalt, selv om de er skjult på forsiden, hvis de leveres af kalenderen. Tryk på dagen for at se forklaringen.
+
+## Personlige moduler og forslag
+
+Under **Hjem → Personlige moduler** kan du slå tre indbyggede moduler til. De kræver ingen ekstra installation. Poster gemmes pr. bruger i Home Assistant. Modulvalg, kalendernavne, regler og guiden gemmes i browseren. Du kan skjule et modul uden at slette posterne.
+
+| Modul | Første version |
+| --- | --- |
+| PetMate | Foder, pleje, medicin og dyrlæge med dato, beløb og udført-status |
+| CarMate | Service, syn, brændstof og opladning med kilometerstand og udgifter |
+| BudgetMate | Indtægter, udgifter, månedlige abonnementer og budgetgrænser |
+
+PetMate og CarMate viser forfaldne opgaver på forsiden. BudgetMate er en personlig manuel oversigt uden bankforbindelse. Gentagelser gælder fra den valgte måned. Redigering og sletning af en gentagen post gælder hele serien. Ingen af modulerne sender alarmer.
+
+Vælg også de lokale forslag, du vil se under dagsplanen. HomeMate kan blandt andet pege på overlappende aftaler, foreslå en hurtig ret på en travl dag, vise et billigere tidspunkt for en vask eller foreslå et servicetjek ved usædvanligt forbrug. Ingen apparater startes, og der oprettes ingen opgaver eller aftaler automatisk.
 
 ## Prøv først
 
-**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b5/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
+**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b6/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
 
 Start med at vælge **MenuMate → Byt ret**. Tryk på **Demohjem** for at se den nye aftensmad. Du kan også markere en pakke som hentet, skifte et filter, blande en alkoholfri drink, gennemføre et prøveprint, slukke lyset i fire rum og sammenligne prisen på en vask nu og kl. 22.
 
@@ -14,9 +52,9 @@ Start med at vælge **MenuMate → Byt ret**. Tryk på **Demohjem** for at se de
 
 ## Nyt på forsiden
 
-- **I dag** viser det vigtigste først. **Ugen** samler de tilsluttede modulers planer og aftaler fra én valgfri kalender. **Indbakke** viser modulernes aktuelle beskeder og opgaver, også dem der ellers står på særskilte kort. Indbakken gemmer ingen historik.
+- **I dag** viser det vigtigste først. **Ugen** samler de tilsluttede modulers planer og aftaler fra de valgte kalendere. **Indbakke** viser modulernes aktuelle beskeder og opgaver, også dem der ellers står på særskilte kort. Indbakken gemmer ingen historik.
 - Vælg **Tilpas forsiden** og træk genvejene i den rækkefølge, du vil have. På telefonen kan du bruge pilene. Vælg **Lille**, **Normal** eller **Bred** for hver genvej. Afslut med **Gem**.
-- Under **Fra Home Assistant** kan du vælge en vejrtjeneste, en familiekalender og op til to lamper. Vælg **Fra** for at fjerne dem. Valgene kræver, at dagens overblik er slået til og kontoen har adgang. Tryk på lampen for at åbne Home Assistants betjening. Du kan se vejret nu og aftaler, som starter inden for de næste syv kalenderdage.
+- Under **Fra Home Assistant** kan du vælge en vejrtjeneste og op til to lamper. Vælg **Fra** for at fjerne dem. Valgene kræver, at dagens overblik er slået til og kontoen har adgang. Tryk på lampen for at åbne Home Assistants betjening. Du kan se vejret nu og aftaler, som starter inden for de næste syv kalenderdage.
 - Hilsenen følger hjemmets tidszone. **Vægskærm** viser ur, dato og antallet af vigtige punkter i stedet for navne og detaljer. Valget huskes i browseren. Tryk på **Afslut vægskærm** for at komme tilbage. Alle med adgang til skærmen kan afslutte visningen, så brug en begrænset konto på en fælles enhed.
 
 ## Din egen forside
@@ -54,7 +92,7 @@ Tag altid en fuld Home Assistant-backup før opdatering. Modulkopien omfatter hv
 Tag en fuld sikkerhedskopi først. Brug en testinstallation til betaen.
 
 1. Åbn HACS → ⋮ → Brugerdefinerede repositories. Tilføj `https://github.com/Sipper2901/HomeMate` som **Integration**.
-2. Find HomeMate, vælg download, og slå visning af betaversioner til. Vælg **0.2.0b5**. Genstart Home Assistant.
+2. Find HomeMate, vælg download, og slå visning af betaversioner til. Vælg **0.2.0b6**. Genstart Home Assistant.
 3. Åbn **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. Vælg de moduler, du ønsker. Selvstændige installationer genbruges og udelades fra listen.
 4. Genstart Home Assistant igen, hvis du har valgt nye moduler. Home Assistant finder de nye integrationsmapper under opstart.
 5. Åbn **HomeMate → Moduler → Sæt op** ved hvert nyt modul. Følg dets guide. Hvis genvejen åbner integrationslisten, vælg **Tilføj integration** og søg på modulnavnet.
@@ -62,7 +100,7 @@ Tag en fuld sikkerhedskopi først. Brug en testinstallation til betaen.
 
 HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mappe i `/config/custom_components`. Modulerne bruger deres oprindelige integrationsnavne, så Home Assistant kan genkende eksisterende opsætning, sensorer og data. Der kræves skriveadgang til mappen.
 
-**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b5/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
+**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b6/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
 
 ## Moduler
 
@@ -89,7 +127,7 @@ Modulernes egne vejledninger beskriver også selvstændig installation. Spring d
 
 Kun administratorer kan styre moduler. Dagsoversigten følger fællesmenuens adgangsvalg, herunder *Kun antal*. Elprisen kræver læseadgang til sensoren. Genveje til de aktive moduler har modulernes egne rettigheder. Brug en konto med passende rettigheder på delte skærme.
 
-Beta 5 er testet med en udpakket HACS-pakke i Home Assistant 2026.2.0. Browserprøverne bruger de rigtige modulkomponenter med simulerede svar ved 320, 390, 768, 1024 og 1366 pixels. Opgradering testes i et midlertidigt hjem. HACS’ udpakning er testet med den hentede Beta 4-pakke. Download via selve HACS, fysisk iPad og opgradering i et beboet hjem mangler praktisk afprøvning.
+Beta 6 er testet med en udpakket HACS-pakke i Home Assistant 2026.2.0. Browserprøverne bruger de rigtige modulkomponenter med simulerede svar ved 320, 390, 768, 1024 og 1366 pixels. Opgradering testes i et midlertidigt hjem. HACS’ udpakning er testet med tidligere udgivelser. Download via selve HACS, fysisk iPad og opgradering i et beboet hjem mangler praktisk afprøvning.
 
 ## Udvikling
 
@@ -97,10 +135,10 @@ Kør fra projektets rod.
 
 - `python build.py` bygger `dist/HomeMate-demo.html` til offlinebrug, `dist/homemate.zip` til HACS og `dist/HomeMate-suite.zip` til manuel installation.
 - `python tests/install.py` kontrollerer beskyttelse af lokale filer og opdateringer.
-- `bash tests/check.sh` kræver et Python-miljø med Home Assistant 2026.2.0 og frontend. Det opretter en midlertidig installation, tilføjer moduler i to omgange og afprøver genstart, adgang og deaktivering.
+- `bash tests/check.sh` kræver et Python-miljø med Home Assistant 2026.2.0, ical 12.1.3 og frontend. Det opretter en midlertidig installation, tilføjer moduler i to omgange og afprøver genstart, adgang og deaktivering.
 - `python tests/browser.py` kræver Playwright og Chromium på Linux.
 - Opdater altid denne README på dansk sammen med funktionerne. Vent med oversættelse til den køreklare version.
 
 SOURCES angiver de oprindelige revisioner. Hvert modul beholder sin licens.
 
-Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.2.0b5` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.
+Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.2.0b6` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.

@@ -1,7 +1,7 @@
 // Udseendet: farve, stil, baggrund og tekststørrelse. Filen er ens i alle syv Mate-apps.
 // Valget ligger hos brugeren i Home Assistant, så det følger med til telefon, iPad og computer.
 const KEY = "mates_look";
-const APPS = { homemate: "HomeMate", barmate: "BarMate", fixmate: "FixMate", menumate: "MenuMate", postmate: "PostMate", printmate: "PrintMate", roommate: "RoomMate", wattmate: "WattMate" };
+const APPS = { petmate: "PetMate", carmate: "CarMate", budgetmate: "BudgetMate", homemate: "HomeMate", barmate: "BarMate", fixmate: "FixMate", menumate: "MenuMate", postmate: "PostMate", printmate: "PrintMate", roommate: "RoomMate", wattmate: "WattMate" };
 const COLORS = [["ha", "Som Home Assistant", "Like Home Assistant"], ["#8a5a00", "Rav", "Amber"], ["#b5452f", "Tegl", "Brick"], ["#b3325f", "Hindbær", "Raspberry"], ["#7a4bb0", "Viol", "Violet"], ["#3f5fa8", "Blæk", "Ink"], ["#0b6e94", "Fjord", "Fjord"], ["#2f7d6d", "Gran", "Spruce"], ["#4d7429", "Mos", "Moss"], ["#4a5560", "Skifer", "Slate"], ["#e8a317", "Sol", "Sun"]];
 const STYLES = [["", "Klassisk", "Classic"], ["soft", "Blød", "Soft"], ["clean", "Enkel", "Plain"], ["glass", "Glas", "Glass"], ["bold", "Farverig", "Colourful"]];
 const TONES = [["", "Som Home Assistant", "Like Home Assistant"], ["light", "Lys", "Light"], ["dark", "Mørk", "Dark"], ["black", "Helt sort", "Pure black"]];

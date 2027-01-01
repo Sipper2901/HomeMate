@@ -27,7 +27,7 @@ def build_demo(frontend: Path, target: Path):
 <button>Start demo</button></div></template>
 <script type="module">
 """ + code + """
-const icons={"silverware-fork-knife":"🍽️","glass-cocktail":"🍹",tools:"🔧","package-variant":"📦",
+const icons={paw:"🐾",car:"🚗",wallet:"👛","silverware-fork-knife":"🍽️","glass-cocktail":"🍹",tools:"🔧","package-variant":"📦",
 "printer-3d":"🖨️","floor-plan":"🏠","lightning-bolt":"⚡","chevron-right":"›"};
 customElements.define("ha-icon",class extends HTMLElement {
   static get observedAttributes(){return ["icon"]; }

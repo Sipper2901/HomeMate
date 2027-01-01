@@ -1,5 +1,8 @@
+import {appointment, calendarSettings, calendarStyle, calendars, daysPage, el, schedule} from "./calendar.js";
+import {bookChoices, guide, hints, suggestionSettings} from "./guide.js";
+import {books,openBook,personalAgenda} from "./books.js";
 
-import {personalStyles,preferences,personalize,order,scene,schedule,greeting} from "./personal.js";
+import {personalStyles,preferences,personalize,order,scene,greeting} from "./personal.js";
 import {wear, dress, openLook, lookOf, css, on, hex} from "./look.js";
 const logo = new URL("./homemate.svg",import.meta.url).href;
 import {dashboard, dashboardStyles, dateParts} from "./dashboard.js";
@@ -10,6 +13,9 @@ const catalog = {
   postmate: ["PostMate", "Pakker, affald og aftaler", "package-variant", "#3b60b1"],
   printmate: ["PrintMate", "3D-print og filament", "printer-3d", "#7751ad"],
   roommate: ["RoomMate", "Rum og enheder", "floor-plan", "#207387"],
+  petmate: ["PetMate","Foder, pleje og dyrlæge","paw","#a44468"],
+  carmate: ["CarMate","Service, syn og kilometer","car","#3568a2"],
+  budgetmate: ["BudgetMate","Månedsbudget og abonnementer","wallet","#176a53"],
   wattmate: ["WattMate", "El, vand og varme", "lightning-bolt", "#956807"]
 };
 
@@ -87,6 +93,8 @@ class HomeMatePanel extends HTMLElement {
     if (changed) {
       this.lastOK=null;
       this.calendarCache=null;
+      this.bookCache=null;
+      this.selectedDay=null;
       this.prefs = preferences(this);
       try {this.wall=localStorage.getItem(this.prefKey+".wall")==="1";} catch {this.wall=false;}
       this.period="today";this.all=false;
@@ -130,6 +138,7 @@ class HomeMatePanel extends HTMLElement {
 
   async refresh() {
     if (!this.h || this.busy || this.view==="demo" || document.hidden) return;
+    if (this.data && (["guide","calendars","days","appointment","personal","extras"].includes(this.view) || books[this.view])) return;
     const seq = ++this.seq;
     try {
       const data = await timed(this.h.callWS({type:"homemate/modules"}));
@@ -204,16 +213,19 @@ class HomeMatePanel extends HTMLElement {
     this.shadowRoot.querySelector("time").textContent = stamp.date;
     if (!box) return;
     const version = box.version = (box.version || 0) + 1;
-    let data = await timed(this.h.callWS({type:"mates/hub"})).catch(()=>null);
+    const connected=Object.values(this.data).some(d=>d.loaded);
+    let data=connected?await timed(this.h.callWS({type:"mates/hub"})).catch(()=>null):{today:[],week:[],saved:[]};
     if (!box.isConnected || seq !== this.seq || box.version !== version) return;
-    if (data && !data.access && !this.wall && this.prefs.calendar) {
-      const extra=await timed(Promise.resolve().then(()=>schedule(this,stamp,dateParts))).catch(()=>null);
-      if (extra) {
-        const week=[...(data.week || []),...extra];
-        week.sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time));
-        data={...data,week};
-      } else data={...data,calendarError:true};
-    } else this.calendarCache=null;
+    if(data && !data.access && !this.wall) {
+      const [extra,personal]=await Promise.all([
+        timed(schedule(this,stamp)).catch(()=>({rows:[],errors:["Kalender"]})),
+        timed(personalAgenda(this,stamp)).catch(()=>null)
+      ]);
+      const week=[...(data.week || []),...extra.rows,...(personal?.week || [])];
+      week.sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time));
+      data={...data,week,today:[...(data.today || []),...(personal?.today || [])],
+        calendarError:extra.errors.length>0,bookError:!personal};
+    } else {this.calendarCache=null;this.bookCache=null;}
     if (!box.isConnected || seq !== this.seq || box.version !== version) return;
     if (this.wall) {
       const count=data?.access==="count"?data.count:data?.access?null:data?.today?.filter(r=>["now","today"].includes(r.level)).length;
@@ -237,10 +249,16 @@ class HomeMatePanel extends HTMLElement {
       }
     }
     const sensor = this.h.states?.[this.data.wattmate?.price_entity];
-    const key = JSON.stringify([stamp.day,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
+    const key = JSON.stringify([stamp.day,data?.bookError,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
       data?.saved,data?.currency,sensor?.state,sensor?.attributes?.unit_of_measurement,!!data]);
     if (key !== box.last) {
       dashboard(this,box,data,stamp);
+      if(data && !data.access) {
+        const info=document.createElement("div");
+        info.className="advice";
+        box.prepend(info);
+        hints(this,info,data,stamp);
+      }
       box.last = key;
     }
   }
@@ -291,7 +309,7 @@ class HomeMatePanel extends HTMLElement {
     ++this.seq;
     this.child=null;
     this.scrollTop=0;
-    this.shadowRoot.innerHTML=`<style>${styles}${dashboardStyles}${personalStyles}</style>`;
+    this.shadowRoot.innerHTML=`<style>${styles}${dashboardStyles}${personalStyles}${calendarStyle}</style>`;
     const token=this.seq;
     const module=await import("./demo.js").catch(()=>null);
     if (token!==this.seq || this.view!=="demo") return;
@@ -316,7 +334,7 @@ class HomeMatePanel extends HTMLElement {
     this.view = view;
     this.child = null;
     this.scrollTop = 0;
-    root.innerHTML = `<style>${styles}${dashboardStyles}${personalStyles}</style><header><ha-menu-button></ha-menu-button>
+    root.innerHTML = `<style>${styles}${dashboardStyles}${personalStyles}${calendarStyle}</style><header><ha-menu-button></ha-menu-button>
       <span class="brand"><img src="${logo}" alt="">HomeMate</span><button class="palette" title="Udseende" aria-label="Udseende"><ha-icon icon="mdi:palette-outline"></ha-icon></button><nav></nav></header>
       <div role="alert"></div><main></main>`;
     root.querySelector("ha-menu-button").hass = this.h;
@@ -335,15 +353,34 @@ class HomeMatePanel extends HTMLElement {
     });
     this.appearance();
     const nav = root.querySelector("nav");
-    const active = Object.keys(catalog).filter(id => this.data[id]?.loaded);
+    const active = Object.keys(catalog).filter(id => this.data[id]?.loaded || (books[id] && this.prefs.enabled?.[id]));
     for (const [page,text] of [["home","Hjem"],["tools","Fælles"],["manage","Moduler"]]) {
-      if (!active.length && page === "tools") continue;
+      if (!active.some(id=>!books[id]) && page === "tools") continue;
       if (!admin && page === "manage") continue;
       const button = this.action(nav,text,()=>this.show(page));
       if (view === page) button.setAttribute("aria-current","page");
     }
     root.querySelector("[role=alert]").textContent = this.note;
     const main = root.querySelector("main");
+    if(["guide","calendars","days","appointment","extras"].includes(view) || books[view]){
+      main.className="wizard";
+      if(view==="guide")return guide(this,main);
+      if(view==="days")return daysPage(this,main);
+      if(view==="appointment")return appointment(this,main);
+      if(view==="extras"){
+        el(main,"h1","Personlige moduler");bookChoices(this,main);
+        el(main,"h2","Forslag");suggestionSettings(this,main);
+        this.action(main,"Til forsiden",()=>this.show("home"));
+        return;
+      }
+      if(books[view])return openBook(this,main,view);
+      el(main,"h1","Mine kalendere");
+      const bar=el(main,"div","","actions");
+      this.action(bar,"Ny aftale",()=>this.show("appointment"));
+      this.action(bar,"Travle dage",()=>this.show("days"),"secondary");
+      calendarSettings(this,main,()=>this.show("calendars"));
+      return;
+    }
     if (catalog[view]) {
       const space = document.createElement("div");
       space.className = "workspace " + view;
@@ -374,10 +411,20 @@ class HomeMatePanel extends HTMLElement {
       const quick=document.createElement("div");
       quick.className="quick";
       main.append(quick);
+      const progress=this.prefs.guide;
+      this.action(quick,progress?.done?"Opsætningsguide":progress?"Fortsæt guiden":"Kom i gang",()=>this.show("guide"),progress?.done?"secondary":"");
+      this.action(quick,"Kalendere",()=>this.show("calendars"),"secondary");
+      if(/^https:\/\//i.test(this.prefs.workPage || "")){
+        const link=this.action(quick,"Åbn arbejdskalender",this.prefs.workPage,"secondary");
+        link.target="_blank";link.rel="noopener noreferrer";
+      }
+      this.action(quick,"Travle dage",()=>this.show("days"),"secondary");
+      this.action(quick,"Personlige moduler",()=>this.show("extras"),"secondary");
       this.action(quick,"Prøv demo",()=>this.demo(),active.length?"secondary":"");
-      if(active.length) this.action(quick,"Tilpas forsiden",()=>this.show("personal"),"secondary");
-      if(active.length) this.action(quick,"Vægskærm",()=>this.wallMode(true),"secondary");
-      if (!active.length) {
+      const ready=active.length || Object.values(calendars(this.prefs)).some(c=>c.visible) || this.prefs.busy;
+      if(ready) this.action(quick,"Tilpas forsiden",()=>this.show("personal"),"secondary");
+      if(ready) this.action(quick,"Vægskærm",()=>this.wallMode(true),"secondary");
+      if (!ready) {
         const p = document.createElement("p");
         p.textContent = admin ? "Prøv et fiktivt hjem uden at ændre noget. Når du er klar, vælger du selv, hvad du vil bruge i dit hjem." : "Der er ingen aktive moduler.";
         main.append(p);
@@ -390,10 +437,10 @@ class HomeMatePanel extends HTMLElement {
         active.splice(0,active.length,...order(active,this.prefs));
         if (active.some(id=>this.prefs[id]!==false)) {
           main.insertAdjacentHTML("beforeend",'<h2>Genveje</h2><section></section>');
-        } else main.insertAdjacentHTML("beforeend","<p>Du har skjult alle genveje. Vælg Tilpas forsiden for at vise dem igen.</p>");
+        } else if(active.length) main.insertAdjacentHTML("beforeend","<p>Du har skjult alle genveje. Vælg Tilpas forsiden for at vise dem igen.</p>");
       }
     }
-    for (const id of manage ? Object.keys(catalog) : active) {
+    for (const id of manage ? Object.keys(catalog).filter(k=>!books[k]) : active) {
       if (!manage && this.prefs[id]===false) continue;
       const [name,desc,icon,tone] = catalog[id];
       const row = document.createElement(manage ? "article" : "button");

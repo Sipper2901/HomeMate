@@ -8,9 +8,10 @@ from homeassistant.core import callback
 
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_custom_components
+from . import appointments
 from .install import MODULES, choices
 
-URL = "/homemate-assets/0.2.0b5"
+URL = "/homemate-assets/0.2.0b6"
 
 
 async def refresh_packages(hass):
@@ -28,6 +29,7 @@ async def async_setup(hass, config):
         StaticPathConfig(URL, str(Path(__file__).parent / "frontend"), True)
     ])
     websocket_api.async_register_command(hass, modules)
+    await appointments.setup(hass)
     return True
 
 

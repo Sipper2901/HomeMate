@@ -80,7 +80,13 @@ export function personalize(host,main,active) {
     option("descriptions","Forklaring under appnavne");
     list.insertAdjacentHTML("beforeend","<h2>Fra Home Assistant</h2><p>Vælg de oplysninger, der skal vises i dagens overblik. Tryk på en lampe for at åbne dens betjening.</p>");
     selectEntity(host,list,draft,"weather","Vejr","weather");
-    selectEntity(host,list,draft,"calendar","Fælles kalender","calendar");
+    if(!draft.sources) selectEntity(host,list,draft,"calendar","Fælles kalender","calendar");
+    else elLink();
+    function elLink(){
+      const note=document.createElement("p");
+      note.textContent="Rediger kalendere under Hjem → Kalendere.";
+      list.append(note);
+    }
     selectEntity(host,list,draft,"light","Lampe 1","light");
     selectEntity(host,list,draft,"light2","Lampe 2","light");
     if (active.length) list.insertAdjacentHTML("beforeend","<h2>Genveje</h2><p>Træk et kort, eller brug pilene. Vælg størrelse ved hvert modul.</p>");
@@ -113,6 +119,9 @@ export function personalize(host,main,active) {
   };
   paint();
   host.action(actions,"Gem",()=>{
+    if(!Object.keys(draft).length){
+      for(const key of ["enabled","sources","guide","busy","tips","workPage"])if(host.prefs[key])draft[key]=host.prefs[key];
+    }
     host.prefs=draft;
     try {localStorage.setItem(host.prefKey,JSON.stringify(draft));}
     catch {host.note="Din browser kan kun huske valgene, indtil siden lukkes.";}
@@ -176,29 +185,4 @@ export function scene(host,box) {
     host.action(fragment,(entity.attributes.friendly_name||id)+" · "+state,()=>more(id),"secondary");
   }
   box.append(fragment);
-}
-
-export function schedule(host,stamp,dateParts) {
-  const id=host.prefs.calendar;
-  if(!id?.startsWith("calendar.") || !host.h.states?.[id]) return [];
-  const start=new Date(Date.parse(stamp.day+"T00:00:00Z")-86400000);
-  const end=new Date(+start+9*86400000);
-  const until=new Date(+start+8*86400000).toISOString().slice(0,10);
-  const cache=host.calendarCache;
-  if(cache && cache.id===id && cache.day===stamp.day && Date.now()-cache.time<60000) return cache.result;
-  const params=new URLSearchParams({start:start.toISOString(),end:end.toISOString()});
-  const result=host.h.callApi("GET","calendars/"+encodeURIComponent(id)+"?"+params).then(events=>{
-    const rows=[];
-    for(const event of events) {
-      const when=event.start?.dateTime;
-      if(when && !Number.isFinite(Date.parse(when))) continue;
-      const local=when?dateParts(host.h,new Date(when)):null;
-      const day=local?.day || event.start?.date;
-      if(!day || day<stamp.day || day>=until) continue;
-      rows.push({day,time:local?.time || "",text:event.summary || "Aftale",app:"calendar",entity:id});
-    }
-    return rows;
-  });
-  host.calendarCache={id,day:stamp.day,time:Date.now(),result};
-  return result;
 }

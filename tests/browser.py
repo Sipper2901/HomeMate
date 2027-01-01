@@ -89,6 +89,9 @@ with sync_playwright() as runtime:
         ("PrintMate","Start prøveprint","Afslut print"),
         ("RoomMate","Sluk alt lys","Stue · Sofa · Slukket"),
         ("WattMate","Planlæg vask kl. 22","Annuller vask"),
+        ("PetMate","Giv Luna mad","Fodret ✓"),
+        ("CarMate","Kør 100 km","42100"),
+        ("BudgetMate","Registrér 100 kr. til indkøb","2900"),
     ]:
         page.locator(".tile").filter(has_text=name).click()
         click(action)
@@ -101,9 +104,9 @@ with sync_playwright() as runtime:
     click("Mørkt tema · Fra")
     click("WattMate · Til")
     click("Demohjem")
-    assert page.locator(".tile").count()==6
+    assert page.locator(".tile").count()==9
     click("Fortryd")
-    assert page.locator(".tile").count()==7
+    assert page.locator(".tile").count()==10
     click("Nulstil")
     assert "Tomatsuppe" in page.locator(".overview").inner_text()
     assert "Skift filter" in page.locator(".overview").inner_text()
@@ -198,6 +201,103 @@ with sync_playwright() as runtime:
         assert page.locator(".urgent").count() == 1
         assert "Aftensmad <test>" in page.locator("aside").inner_text()
         print(width, "OK")
+    page.set_viewport_size({"width":360,"height":810})
+    page.evaluate("""() => {
+      const orig=api.callWS;
+      window.books={};window.permitted=[];
+      api.entities={};
+      api.callWS=async m=>{
+        if(m.type==="homemate/calendar_permissions"){
+          if(m.allowed) permitted=m.allowed;
+          return {options:["calendar.home"],allowed:permitted};
+        }
+        if(m.type==="homemate/create_appointment"){window.written=m;return true;}
+        if(m.type==="frontend/get_user_data")return {value:books[m.key] || null};
+        if(m.type==="frontend/set_user_data"){books[m.key]=m.value;return null;}
+        return orig(m);
+      };
+      api.callApi=async(method,url,data)=>{
+        if(method==="POST" && data.handler==="remote_calendar")return {type:"form",step_id:"user",flow_id:"abc"};
+        if(method==="POST" && url.endsWith("/abc") && data.url==="https://example.invalid/team.ics" && data.verify_ssl){
+          api.states["calendar.team"]={attributes:{friendly_name:"Firma"},state:"off"};
+          api.entities["calendar.team"]={config_entry_id:"team"};
+          return {type:"create_entry",result:{entry_id:"team"}};
+        }
+        if(method==="GET")return [{start:{dateTime:new Date().toISOString()},summary:url.includes("team")?"Fortrolig samtale":"Nattevagt"}];
+        throw Error();
+      };
+    }""")
+    click("Kom i gang")
+    click("Spring over")
+    click("Gem og luk")
+    click("Fortsæt guiden")
+    assert page.locator("main h1").inner_text()=="Vælg moduler"
+    click("Næste")
+    assert page.evaluate("""async()=>{
+      const {assess}=await import('/homemate/calendar.js');
+      const day="2030-05-01";
+      const events=[[480,600],[540,660]].map(interval=>({day,watch:true,interval,text:"Vagt"}));
+      const busy=rule=>assess({busy:rule},day,events).busy;
+      return !busy({hours:4}) && busy({hours:3}) && busy({count:2}) &&
+        !busy({count:2,days:{[day]:"calm"}}) && busy({words:"møde, VAGT"}) &&
+        !assess({busy:{count:1}},day,[{day,watch:false,text:"Skjult"}]).busy;
+    }""")
+    page.get_by_text("Åbn arbejdskalender i en browser",exact=True).click()
+    page.get_by_label("Kalenderens webadresse",exact=True).fill("https://portal.invalid/calendar")
+    click("Gem genvej")
+    page.get_by_text("Indsæt ICS-link fra arbejde",exact=True).click()
+    page.get_by_label("ICS-link",exact=True).fill("webcal://example.invalid/team.ics")
+    click("Tilføj skrivebeskyttet kalender")
+    page.get_by_text("🏢 Arbejde",exact=True).click()
+    assert page.get_by_text("Kun visning",exact=True).is_visible()
+    assert not page.evaluate("JSON.stringify(localStorage).includes('example.invalid')")
+    page.get_by_text("📅 Familie",exact=True).click()
+    family=page.locator("details").filter(has_text="calendar.home")
+    family.get_by_label("Mit navn").fill("Min private")
+    family.get_by_label("Ikon").select_option("🏠")
+    family.get_by_label("Vis i samlet kalender").check()
+    family.get_by_label("Tillad nye aftaler").check()
+    assert page.evaluate("permitted")==["calendar.home"]
+    click("Næste")
+    page.get_by_label("Ord i titlen").fill("nattevagt")
+    click("Gem og fortsæt")
+    click("Gem og luk")
+    assert page.get_by_role("link",name="Åbn arbejdskalender",exact=True).get_attribute("href")=="https://portal.invalid/calendar"
+    click("Travle dage")
+    page.get_by_text("Travl · Matcher “nattevagt”",exact=True).wait_for()
+    assert "Fortrolig samtale" not in page.locator("main").inner_text()
+    assert "🏠 Min private" in page.locator("main").inner_text()
+    click("Rolig")
+    assert "Rolig · Valgt af dig" in page.locator("main").inner_text()
+    click("Automatisk")
+    click("Hjem")
+    click("Kalendere")
+    click("Ny aftale")
+    page.get_by_label("Opret i",exact=True).select_option("calendar.home")
+    assert page.locator("form select option").count()==2
+    page.get_by_label("Titel",exact=True).fill("Fodbold")
+    page.get_by_label("Start",exact=True).fill("2030-04-04T10:00")
+    page.get_by_label("Slut",exact=True).fill("2030-04-04T11:00")
+    page.once("dialog",lambda dialog:dialog.accept())
+    click("Opret aftale")
+    assert page.evaluate("written.calendar")=="calendar.home"
+    click("Hjem")
+    click("Personlige moduler")
+    for app in ("PetMate","CarMate","BudgetMate"):
+        page.get_by_label(app+" ·").check()
+    click("Til forsiden")
+    for app,title,field in [("PetMate","Giv foder","Dyr og opgave"),("CarMate","Syn","Bil og opgave"),("BudgetMate","Elregning","Navn")]:
+        page.locator(".tile").filter(has_text=app).click()
+        click("Tilføj post" if app=="BudgetMate" else "Tilføj opgave")
+        page.get_by_label(field,exact=True).fill(title)
+        page.get_by_label("Beløb i").fill("100")
+        click("Gem")
+        page.get_by_text("Gemt",exact=True).wait_for()
+        assert title in page.locator("main").inner_text()
+        click("Hjem")
+    page.get_by_text("Giv foder",exact=True).wait_for()
+    assert page.evaluate("host.scrollWidth<=host.clientWidth")
+    print("Guide, abonnement, rettigheder, regler og tre moduler OK")
     page.locator(".palette").click()
     dialog = page.get_by_role("dialog",name="Udseende")
     dialog.locator('[data-k="tone"][data-v="dark"]').click()
@@ -232,7 +332,7 @@ with sync_playwright() as runtime:
         assert standalone.locator('.floor [aria-pressed=true]').count() == 0
         standalone.get_by_text("Afslut demo",exact=True).click()
         standalone.get_by_text("Start demo",exact=True).click()
-        assert standalone.locator(".tile").count()==7
+        assert standalone.locator(".tile").count()==10
         assert standalone.evaluate("app.scrollWidth<=app.clientWidth")
         if width==390: standalone.screenshot(path="/tmp/hm3demo.png")
     assert not errors, errors[:2]
