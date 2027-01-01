@@ -57,7 +57,8 @@ SETTINGS: dict[str, Any] = {
     "players": [], "kids": [], "star_value": 0.0, "star_check": False,
     # Den, der lavede opgaven, skal sige ja, når en anden har klaret den: "photo" (med et billede),
     # "yes" (uden) eller "" (nej)
-    "owner_check": "photo",
+    "owner_check": "yes",
+    "daily_count": 3, "daily_xp": 0,
     "std_points": 10, "std_xp": 10,
     "goal_xp": 0, "goal_text": "",  # ugens fælles mål, og hvad I får for det
     "dare_points": 20,  # point og XP for ugens udfordring. 0: ingen udfordring
@@ -423,6 +424,15 @@ class Book(Game, Machines, School, Pills, Cases, Lists, Votes, Sitter, Gifts, Si
         """Skriv en opgave ind eller ret den. Flere linjer bliver til flere opgaver."""
         key = str(raw.get("id") or "")
         old = self.task(key) if key else {}
+        review = raw.get("review", old.get("review", "default"))
+        if review not in ("default", "yes", "photo", ""):
+            raise BookError("invalid")
+        if old:
+            self._not_waiting(key)
+            if review != old.get("review", "default") and (not by or by != old["by"]):
+                raise BookError("owner")
+        if review in ("yes", "photo") and not (old.get("by") or _who(by)):
+            raise BookError("owner")
         lines = [str(raw.get("text") or "")] if key else str(raw.get("text") or "").splitlines()
         texts = [text for line in lines if (text := _text(line, 200))]
         if not texts:
@@ -444,6 +454,7 @@ class Book(Game, Machines, School, Pills, Cases, Lists, Votes, Sitter, Gifts, Si
             "every": every,
             "turn": bool(raw.get("turn")) and bool(every),
             "high": bool(raw.get("high")),
+            "review": review,
         }
         for name, std, top in (("stars", "std_points", MAX_POINTS), ("xp", "std_xp", MAX_XP)):
             was = old.get(name, self.settings[std])
@@ -466,12 +477,17 @@ class Book(Game, Machines, School, Pills, Cases, Lists, Votes, Sitter, Gifts, Si
             }  # fmt: skip
         return keys
 
+    def _not_waiting(self, key):
+        if any(r["task"] == key and r.get("deferred") and r["wait"] for r in self.stars):
+            raise BookError("owner")
+
     def move_task(
         self, key: Any, status: Any, by: str, today: date, hour: int | None = None, photo: str = "",
         minute: int = 0,
     ) -> bool:  # fmt: skip
         """Sæt i gang, lavet eller åben igen. En, der gentages, venter på næste gang."""
         task = self.task(key)
+        self._not_waiting(key)
         if status not in TASK:
             raise BookError("invalid")
         if status == task["status"] and not (task["every"] and status == "done"):
@@ -482,25 +498,34 @@ class Book(Game, Machines, School, Pills, Cases, Lists, Votes, Sitter, Gifts, Si
         if status == "done":
             turn = task["who"][:1] if task["turn"] else task["who"]
             star = self.award(key, task, by, turn, today, hour, photo, minute)
-            task["last"] = {"day": now, "by": _who(by)}
-            if star:
-                task["last"]["star"] = star
-            if task["every"]:
-                task["last"].update(before=task["day"], time=task["time"], who=list(task["who"]))
-                if task["time"] == NOW:  # det var kun denne gang, det hastede
-                    task["time"] = ""
-                due = date.fromisoformat(task["day"])
-                start = date.fromisoformat(task["start"])
-                task["day"] = after(start, task["every"], max(today, due)).isoformat()
-                if task["turn"]:
-                    task["who"] = [*task["who"][1:], *task["who"][:1]]
-                status = "open"
-        task["status"] = status
-        task["done"] = now if status == "done" else None
+            if star and any(r["id"] == star and r.get("deferred") for r in self.stars):
+                return True
+            self._finish(task, by, today, star)
+        else:
+            task.update(status=status, done=None)
         return True
+
+    def _finish(self, task, by, today, star):
+        now = today.isoformat()
+        status = "done"
+        task["last"] = {"day": now, "by": _who(by)}
+        if star:
+            task["last"]["star"] = star
+        if task["every"]:
+            task["last"].update(before=task["day"], time=task["time"], who=list(task["who"]))
+            if task["time"] == NOW:  # det var kun denne gang, det hastede
+                task["time"] = ""
+            due = date.fromisoformat(task["day"])
+            start = date.fromisoformat(task["start"])
+            task["day"] = after(start, task["every"], max(today, due)).isoformat()
+            if task["turn"]:
+                task["who"] = [*task["who"][1:], *task["who"][:1]]
+            status = "open"
+        task.update(status=status, done=now if status == "done" else None)
 
     def undo_task(self, key: Any) -> None:
         """Den, der gentages, var alligevel ikke lavet."""
+        self._not_waiting(key)
         task = self.task(key)
         last = task["last"] or {}
         if not last.get("before"):
@@ -514,6 +539,12 @@ class Book(Game, Machines, School, Pills, Cases, Lists, Votes, Sitter, Gifts, Si
         row = self.pending(key)
         who = super().approve(key, ok, by)
         task = self.tasks.get(row["task"])
+        if row.get("deferred") and task is not None:
+            if ok:
+                self._finish(task, row["submitter"], date.fromisoformat(row["day"]), key)
+            else:
+                task.update(status="open", done=None)
+            return who
         if ok or task is None or (task["last"] or {}).get("star") != key:
             return who
         if task["last"].get("before"):
@@ -525,12 +556,13 @@ class Book(Game, Machines, School, Pills, Cases, Lists, Votes, Sitter, Gifts, Si
     def show(self, key: Any, photo: str, by: str) -> dict[str, Any]:
         """Billedet kom først bagefter."""
         row = self.pending(key)
-        if by != row["who"] and by in self.settings["kids"]:
+        if not by or by != row.get("submitter", row["who"]):
             raise BookError("adult")
         row["photo"] = photo
         return row
 
     def take_task(self, key: Any, who: Any) -> None:
+        self._not_waiting(key)
         self.task(key)["who"] = _people(who)
 
     def add_word(self, key: Any, text: Any, by: str, today: date) -> None:
@@ -542,6 +574,7 @@ class Book(Game, Machines, School, Pills, Cases, Lists, Votes, Sitter, Gifts, Si
         del words[:-MAX_WORDS]
 
     def remove_task(self, key: Any) -> None:
+        self._not_waiting(key)
         self.task(key)
         del self.tasks[key]
 
@@ -754,6 +787,12 @@ class Book(Game, Machines, School, Pills, Cases, Lists, Votes, Sitter, Gifts, Si
                      "voice", "star_check", "returns", "admin_points"):  # fmt: skip
             if name in raw:
                 new[name] = bool(raw[name])
+        for name, low, high in (("daily_count", 0, 50), ("daily_xp", 0, 500)):
+            if name in raw:
+                value = _whole(raw[name], low, high)
+                if value is None:
+                    raise BookError("number")
+                new[name] = value
         if "owner_check" in raw:
             if raw["owner_check"] not in ("photo", "yes", ""):
                 raise BookError("invalid")

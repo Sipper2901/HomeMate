@@ -65,8 +65,10 @@ class OwnPriceMixin(_Base):
             return {}
         found = self.own_prices.get(self._own_key(row)[0], {})
         if row.pending:  # butikken er ikke valgt endnu, så prisen er kun et skøn
-            guess = found.get("price") or found.get("guess")
+            guess = self.manual_estimate(row) or found.get("price") or found.get("guess")
             return {"guess": guess} if guess else {}
+        if found.get("price") is None and (guess := self.manual_estimate(row)) is not None:
+            return {**found, "guess": guess}
         return found
 
     def shown_text(self, row: Row) -> str:

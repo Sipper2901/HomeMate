@@ -27,7 +27,7 @@ export function mediaPage(host,main,view){
   `);
   const nav=el(main,"div","","actions");
   for(const [id,title] of Object.entries(tabs)){
-    if(id==="servers"&&!host.h.user.is_admin) continue;
+    if(id==="servers"&&!host.can("servers")) continue;
     const b=host.action(nav,title,()=>host.show(id),view===id?"":"secondary");
     b.setAttribute("aria-pressed",view===id);
   }
@@ -36,7 +36,7 @@ export function mediaPage(host,main,view){
   status.setAttribute("role","status");
   const area=el(main,"div");
   if(view==="inbox")return inboxPage(host,area,status);
-  if(view==="servers"&&host.h.user.is_admin) return servers(host,area,status);
+  if(view==="servers"&&host.can("servers")) return servers(host,area,status);
   if(view==="movies") return movies(host,area,status);
   if(view==="music"||view==="consoles") return devices(host,area,status,view==="music");
 }
@@ -142,7 +142,7 @@ function movies(host,area,status){
         host.action(card,row.mine?"Fjern min stemme":"Stem",()=>poll("vote",row.id),row.mine?"secondary":"");
         host.action(card,"Vis film",()=>load("movie",row.id),"secondary");
       }
-      if(host.h.user.is_admin&&rows.length)host.action(grid,"Nulstil afstemning",()=>{
+      if(host.can("servers")&&rows.length)host.action(grid,"Nulstil afstemning",()=>{
         if(confirm("Fjern alle forslag og stemmer?"))poll("reset_poll");
       },"secondary");
     }catch(e){status.textContent=errorText(e);}

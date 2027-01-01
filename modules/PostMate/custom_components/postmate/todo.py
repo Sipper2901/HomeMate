@@ -56,7 +56,12 @@ class TaskList(PostMateEntity, TodoListEntity):
     def _by(self) -> str:
         return self.mate.person(self._context.user_id if self._context else None)
 
+    async def _can_edit(self):
+        return await self.mate.user_can(self._context.user_id if self._context else None, "tasks")
+
     async def async_create_todo_item(self, item: TodoItem) -> None:
+        if not await self._can_edit():
+            raise _refuse(BookError("admin"))
         raw = {"text": item.summary, "note": item.description, **_due(item)}
         try:
             keys = await self.mate.save_task(raw, self._by)
@@ -73,7 +78,12 @@ class TaskList(PostMateEntity, TodoListEntity):
             due = _due(item)
             if task["time"] == NOW and due["day"] == task["day"] and not due["time"]:
                 due["time"] = NOW  # listen kan kun vise dagen, så det haster stadig
-            await self.mate.save_task({**raw, **due}, self._by)
+            if await self._can_edit():
+                await self.mate.save_task({**raw, **due}, self._by)
+            elif (not self._by or task["done"] or (task["who"] and self._by not in self.mate.turn(task))
+                  or item.summary != task["text"] or (item.description or "") != task["note"]
+                  or (due["day"] or None) != task["day"] or (due["time"] or "") != task["time"]):
+                raise BookError("admin")
             done = item.status == TodoItemStatus.COMPLETED
             if done != bool(task["done"]):
                 await self.mate.move_task(key, "done" if done else "open", self._by)
@@ -81,8 +91,15 @@ class TaskList(PostMateEntity, TodoListEntity):
             raise _refuse(err) from err
 
     async def async_delete_todo_items(self, uids: list[str]) -> None:
-        for key in uids:
-            self.mate.book.tasks.pop(key, None)
+        if not await self._can_edit():
+            raise _refuse(BookError("admin"))
+        try:
+            for key in uids:
+                self.mate.book._not_waiting(key)
+            for key in uids:
+                self.mate.book.tasks.pop(key, None)
+        except BookError as err:
+            raise _refuse(err) from err
         await self.mate.changed()
 
 

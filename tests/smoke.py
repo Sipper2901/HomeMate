@@ -59,9 +59,10 @@ async def main():
         from types import SimpleNamespace
         for admin in (True, False):
             status = {}
-            connection = SimpleNamespace(user=SimpleNamespace(is_admin=admin, permissions=SimpleNamespace(check_entity=lambda *_: admin)), send_result=lambda _, value: status.update(value))
+            connection = SimpleNamespace(user=SimpleNamespace(id="test",is_owner=admin,is_admin=admin, permissions=SimpleNamespace(check_entity=lambda *_: admin)), send_result=lambda _, value: status.update(value))
             modules(hass, connection, {"id": 1})
             assert ("price_entity" in status["wattmate"]) == admin
+            assert ("shop" in status.pop("_rights")) == admin
             assert set(status) == set(MODULES)
             assert all(item["loaded"] and bool(item["entries"]) == admin for item in status.values())
         for entry in hass.config_entries.async_entries():
@@ -77,6 +78,31 @@ async def main():
             from datetime import datetime, timezone
             from homeassistant.components.calendar.const import DATA_COMPONENT
             from custom_components.homemate import activity
+            from homeassistant.exceptions import ServiceValidationError
+            menu = hass.config_entries.async_loaded_entries("menumate")[0].runtime_data
+            menu.add_manual("Testbrød", "Testbutik")
+            bread = next(r for r in menu.rows() if r.text == "Testbrød")
+            key = bread.key
+            menu.own_prices[menu._own_key(bread)[0]] = {"guess":12}
+            async def estimate(amount):
+                await hass.services.async_call("menumate", "set_price_estimate",
+                    {"key":key, "price":amount}, blocking=True, context=Context(user_id="guest"))
+            await estimate(19.95)
+            assert key not in menu.paid and key not in menu.checked
+            shop = next(s for s in menu.store_lists() if any(i["key"]==key for i in s["items"]))
+            line = next(i for i in shop["items"] if i["key"]==key)
+            assert line["guess"]==19.95 and line["manual_estimate"] and shop["total"]==19.95, shop
+            await estimate(None)
+            assert menu.own_price(bread)["guess"] == 12
+            menu.own_prices[menu._own_key(bread)[0]] = {"price":15}
+            try:
+                await estimate(9)
+            except ServiceValidationError:
+                pass
+            else:
+                raise AssertionError("Skøn må ikke erstatte kendt pris")
+            assert menu.own_price(bread)["price"] == 15
+            print("Fælles indkøbsskøn, samlet pris, rydning og beskyttet butikspris OK",flush=True)
             post = hass.data["postmate"]["mate"]
             who = "person.home_test"
             hass.states.async_set(who, "home", {"user_id": "test"})
@@ -108,6 +134,93 @@ async def main():
                     "data":{"id":pet,"meal":day+"T12:00","on":on}})
                 assert not errors and post.book.balance(who)==expected, errors
             print("Fælles XP, dagsgrænse, fodring og fortrydelse OK",flush=True)
+            from custom_components.homemate import automation
+            from unittest.mock import patch, AsyncMock
+            engine = hass.data[automation.KEY]
+            uid = "test"
+            called = []
+            async def scene(call):
+                called.append(call.data["entity_id"])
+            hass.services.async_register("scene", "turn_on", scene)
+            hass.states.async_set("scene.test", "off")
+            hass.states.async_set("sensor.test_price", "1")
+            rule = {"name":"Pris", "source":"sensor.test_price", "value":"0.5",
+                    "op":"below", "scene":"scene.test", "condition":who, "equals":"home"}
+            connection.user.is_active = True
+            connection.user.permissions = SimpleNamespace(check_entity=lambda *_: True)
+            connection.user.is_owner = False
+            async def add_rule(raw):
+                msg = automation.rules._ws_schema({"type":"homemate/rules","id":13,"action":"add","rule":raw})
+                await unwrap(automation.rules)(hass, connection, msg)
+            connection.user.is_admin = True
+            await add_rule(rule)
+            assert errors.pop()[1] == "denied"
+            connection.user.is_admin = True
+            connection.user.is_owner = True
+            await add_rule(rule)
+            assert not errors, errors
+            with patch.object(hass.auth, "async_get_user", AsyncMock(return_value=connection.user)):
+                hass.states.async_set("sensor.test_price", "0.3")
+                await hass.async_block_till_done()
+                assert called == ["scene.test"], (called, engine.results)
+                hass.states.async_set("sensor.test_price", "0.2")
+                await hass.async_block_till_done()
+                assert len(called) == 1
+                await add_rule(dict(name="Vask",source="sensor.test_price",op="is",value="done",
+                                    task="Tøm vaskemaskinen",person=who,review="photo"))
+                assert not errors, errors
+                hass.states.async_set("sensor.test_price","done")
+                await hass.async_block_till_done()
+                assert any(t["review"]=="photo" and t["by"]==who for t in post.book.tasks.values()), engine.results
+                assert await engine.execute(engine.rows[-1],connection.user) == "Opgaven er allerede åben"
+            print("AutomationMate adgang, prisgrænse, scene og opgave OK",flush=True)
+            from custom_components.homemate import family
+            connection.user.is_owner = False
+            async def post_action(name, raw):
+                await unwrap(ws_do)(hass, connection, {"id": 8, "action": name, "data": raw})
+            item = {"item":{"name":"Biograftur", "price":23}}
+            await post_action("item",item)
+            assert errors.pop()[1] == "admin"
+            await unwrap(family.access)(hass, connection, {"id": 7, "account":"test","areas":["shop"]})
+            assert errors.pop()[1] == "denied"
+            owner = SimpleNamespace(user=SimpleNamespace(is_owner=True),send_error=connection.send_error,send_result=connection.send_result)
+            connection.user.name = "Test"
+            connection.user.system_generated = False
+            with patch.object(hass.auth,"async_get_users", AsyncMock(return_value=[connection.user])):
+                await unwrap(family.access)(hass, owner, {"id":7, "account":"test","areas":["shop"]})
+                connection.user.is_admin = False
+                await post_action("item", item)
+                assert not errors and any(x["name"]=="Biograftur" and x["price"]==23 for x in post.book.shop.values()), errors
+                await post_action("settings", {"settings":{"daily_xp":99}})
+                assert errors.pop()[1]=="admin"
+                await unwrap(family.access)(hass, owner, {"id":7, "account":"test","areas":["xp"]})
+                await post_action("item", item)
+                assert errors.pop()[1]=="admin"
+            print("HA-admin afvist, separat butiksadgang, ændring og tilbagekaldelse OK",flush=True)
+            from io import BytesIO
+            from PIL import Image
+            from custom_components.postmate.book import BookError
+            profile = "person.owner"
+            hass.states.async_set(profile, "home", {"user_id":"account"})
+            [review] = post.book.save_task({"text":"Kontrollér", "review":"photo","who":[who]}, profile,post.today)
+            jpeg=BytesIO()
+            Image.new("RGB",(8,8)).save(jpeg,"JPEG")
+            photo=await post.save_photo(jpeg.getvalue(),who)
+            try:
+                await post._known(photo,profile)
+            except BookError:
+                pass
+            else:
+                raise AssertionError("En anden person brugte uploadet")
+            await post.move_task(review,"done",who,photo)
+            pending=next(r for r in post.book.stars if r["task"]==review)
+            assert pending["photo"]==photo and not post.book.task(review)["done"]
+            public=post.public()
+            assert any(r["photo"]==photo for r in post.seen_by(public,profile)["waiting"])
+            assert not any(r["photo"] for r in post.seen_by(public,"person.other")["waiting"])
+            await post.approve(pending["id"],True,profile)
+            assert post.book.task(review)["done"] and not pending["photo"]
+            print("Billedets afsender, synlighed og godkendelse OK",flush=True)
             for name in ("Test Familie", "Test Firma"):
                 flow = await hass.config_entries.flow.async_init("local_calendar",context={"source":"user"})
                 result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"calendar_name":name})

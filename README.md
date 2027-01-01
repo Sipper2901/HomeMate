@@ -2,7 +2,46 @@
 
 # HomeMate
 
-**HomeMate 0.4.1 · Dansk version til Home Assistant 2026.2 eller nyere**
+**Udviklingsversion 0.5.0.dev1 · Dansk version til Home Assistant 2026.2 eller nyere**
+
+## Nyheder i testpakken
+
+Den stabile udgivelse er fortsat 0.4.1. Tag en backup, installér testpakken manuelt, og opdatér både **PostMate og MenuMate** under **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer**. Genstart Home Assistant og genindlæs browseren. Den nye adgangskontrol i opgaver og butik kræver den medfølgende PostMate-version. HomeMate overtager ikke separat installerede moduler.
+
+### Rettigheder pr. konto
+
+Gå til **Hjem → Familie → Rettigheder** med ejerkontoen i Home Assistant. Vælg en konto, markér områderne og tryk **Gem rettigheder**. Fjern flueben for at tilbagekalde rettigheder. Ejerkontoen har som udgangspunkt alle områder og kan altid fordele dem igen. Andre konti, også HA-administratorer, starter uden disse styringsrettigheder. Gennemgå adgangen ved opgradering, da gamle PostMate-administratorvalg ikke kopieres.
+
+| Område | Hvem kan hvad |
+| --- | --- |
+| Familie | Opret og fjern familieprofiler. Rettigheder følger kontoen, så de skal fjernes særskilt. |
+| Opgaver | Opret, fordel, redigér og fjern opgaver. Vælg standardkrav og godkend børnepoint uden en udpeget ejer. |
+| XP | Vælg point, bonusser og udbetalinger. For at ændre belønningen på selve opgaven kræves også opgaveadgang. |
+| Butik | Opret varer, redigér priser og administrér sortimentet i RewardMate. |
+| Køb | Køb for andre, fordel udleveringer og refundér køb. Spillere kan normalt bruge egne point. |
+| AutomationMate | Styr regler. Opgaveregler kræver også opgaveadgang og en voksen personprofil. |
+| ServerMate | Styr serverforbindelser, Seerr og serverbeskeder. |
+| PostMate | Styr fælles indstillinger og spillerprofiler. |
+
+Rettighederne gælder HomeMates funktioner. Home Assistants egne tilladelser til installation, moduler, sikkerhedskopier, scener og enheder gælder stadig. Brug en separat konto og tilknyttet Home Assistant-person til hver opgaveløser og ejer. Børnebegrænsninger gælder fortsat.
+
+### TaskMate og RewardMate
+
+Vælg **TaskMate → Opgaver og bonusser** for at sætte familiens standard. På en opgave kan opretteren følge standarden, kræve ejergodkendelse med valgfrit eller obligatorisk billede eller slå ejergodkendelse fra. Nye installationer bruger godkendelse med valgfrit billede. Eksisterende valg bevares.
+
+Når en anden løser opgaven, skal opretteren godkende eller afvise under **Til godkendelse**. Kun opgavens ejer kan træffe den beslutning. Ved billedkrav skal den ansvarlige selv sende billedet. Opgaven, turnussen og belønningen venter på et ja. Ved afvisning kan opgaven indsendes igen. Billeder vises i det godkendte panel og fjernes fra visningen efter afgørelsen. De lokale filer ryddes senere af PostMate. Opgaver uden person som ejer har ingen ejergodkendelse. Voksenkontrol for børn er en selvstændig indstilling.
+
+**Hjem → RewardMate** åbner TaskMates fælles butik, mål og trofæer. En daglig bonus på 0 XP er slået fra. Vælg et fast antal forskellige opgaver, eller vælg antal 0 for at kræve alle dine tildelte opgaver med frist til og med i dag. Kun opgaver med XP eller point tæller. Samme opgave tæller højst én gang pr. dag. Genåbning kan trække bonussen tilbage.
+
+### Almindelige indkøb i MenuMate
+
+Alle med adgang til indkøbslisten kan vælge **Skriv prisskøn** på en åben vare med skøn eller uden pris. Skriv beløbet for hele varen i kroner. Butikkens forventede total opdateres. Varen bliver ikke krydset af, og skønnet registreres ikke som betaling. **Fjern skøn** viser det oprindelige beløb igen. En kendt butikspris eller en betalt pris kan ikke ændres gennem skøn. Det kræver ingen adgang til RewardMate-butikken.
+
+### AutomationMate
+
+Vælg **Hjem → AutomationMate → Ny regel**. Angiv en enhed, en ny tilstand eller en talgrænse og eventuelt en ekstra betingelse. Vælg en eksisterende scene eller en opgave til en bestemt person. En PS5 kan fx skifte til `playing` og aktivere en spilscene. En vaskemaskine kan skifte til `finished` og oprette en opgave. Brug de faktiske tilstande fra din integration.
+
+Regler reagerer på ændringer, springer ukendte og utilgængelige tilstande over og kører højst én gang i minuttet pr. regel. Der kan gemmes 50 regler. En tilsvarende åben opgave til samme person oprettes ikke igen. Rettigheder kontrolleres ved kørsel. Kun opretteren kan genaktivere en regel på sin konto.
 
 ## Film, musik, konsoller og servere
 
@@ -14,17 +53,17 @@
 
 - Statusbeskeder om egne Seerr-anmodninger er som standard aktive. Slå dem fra i indbakken, hvis du kun vil opdatere status manuelt.
 - Vælg et tidspunkt for en daglig påmindelse om åbne opgaver fra PostMate i TaskMate. Påmindelsen er som standard slået fra.
-- Administratorer kan aktivere beskeder ved forbindelsesfejl og genetableret kontakt til servere. De kan også vælge en mobil fra Home Assistants Companion App til generelle beskeder uden titler eller opgavenavne. Stilleperioden gælder mobilbeskeder og er som standard kl. 22–07.
+- Brugere med ServerMate-adgang kan aktivere beskeder ved forbindelsesfejl og genetableret kontakt til servere. De kan også vælge en mobil fra Home Assistants Companion App til generelle beskeder uden titler eller opgavenavne. Stilleperioden gælder mobilbeskeder og er som standard kl. 22–07.
 
 ### MediaMate · film og serier
 
-Som administrator vælger du **Servere → Forbindelser → Seerr / Jellyseerr**. Skriv baseadressen og API-nøglen. Gå til **Film**, vælg film eller serier og søg efter en titel. Ved serier vælger du én sæson ad gangen. Bekræft anmodningen, før den sendes. HomeMate kontrollerer først den aktuelle status.
+Med ServerMate-adgang vælger du **Servere → Forbindelser → Seerr / Jellyseerr**. Skriv baseadressen og API-nøglen. Gå til **Film**, vælg film eller serier og søg efter en titel. Ved serier vælger du én sæson ad gangen. Bekræft anmodningen, før den sendes. HomeMate kontrollerer først den aktuelle status.
 
 Under **Mine seneste anmodninger** finder du op til 20 af dine egne anmodninger fra HomeMate. Brug **Opdater status** for at spørge Seerr igen. Kontrollér status efter en afbrudt afsendelse. Seerr håndterer godkendelse og videre behandling.
 
-Gem personlige favoritter, eller vælg **Foreslå til filmaften**. Under **Familiens filmaften** kan familien stemme om op til 12 film. Hver konto har én stemme og kan skifte mening. En administrator kan nulstille afstemningen. Vinderen bestilles ikke automatisk. Biograftilstand aktiverer en eksisterende Home Assistant-scene, når du trykker på start.
+Gem personlige favoritter, eller vælg **Foreslå til filmaften**. Under **Familiens filmaften** kan familien stemme om op til 12 film. Hver konto har én stemme og kan skifte mening. En bruger med ServerMate-adgang kan nulstille afstemningen. Vinderen bestilles ikke automatisk. Biograftilstand aktiverer en eksisterende Home Assistant-scene, når du trykker på start.
 
-Som standard har kun Home Assistant-administratorer adgang til Seerr. Aktiverer du deling under Seerr, kan **alle** profiler under Familie søge, stemme og anmode med den fælles nøgles rettigheder. Det gælder også børn. En administrativ nøgle kan omgå Seerrs normale godkendelseskø. Brug kun deling, hvis disse rettigheder passer til hele familien.
+Som standard kræver Seerr adgang til ServerMate. Aktiverer du deling under Seerr, kan **alle** profiler under Familie søge, stemme og anmode med den fælles nøgles rettigheder. Det gælder også børn. En administrativ nøgle kan omgå Seerrs normale godkendelseskø. Brug kun deling, hvis disse rettigheder passer til hele familien.
 
 ### Spotify
 
@@ -52,7 +91,7 @@ Gå til **Konsoller** og vælg den rigtige enhed. Hvis PS5 endnu ikke er oprette
 
 Oversigten kan desuden vise op til 40 eksisterende Home Assistant-sensorer fra bl.a. Synology DSM, NUT, UniFi, Pi-hole, AdGuard Home og Uptime Kuma.
 
-Kun Home Assistant-administratorer kan se **Servere**. Brug **Forbindelser** til at tilføje én forbindelse pr. type. Angiv baseadressen fra Home Assistants netværk, fx `https://medier.example`, uden API-sti, login eller parametre. Vælg **Opdater serverstatus** for at hente nye tal. Serveroversigten kan ikke slette downloads, ændre indeksere eller genstarte servere.
+Kun brugere med ServerMate-adgang kan se **Servere**. Brug **Forbindelser** til at tilføje én forbindelse pr. type. Angiv baseadressen fra Home Assistants netværk, fx `https://medier.example`, uden API-sti, login eller parametre. Vælg **Opdater serverstatus** for at hente nye tal. Serveroversigten kan ikke slette downloads, ændre indeksere eller genstarte servere.
 
 | Tjeneste | Login og status |
 | --- | --- |
@@ -76,7 +115,7 @@ Brug HTTPS med gyldigt certifikat og begrænsede nøgler, hvor muligt. HTTP send
 
 Opdatér de HomeMate-administrerede kopier af MenuMate, FixMate og PostMate under **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer**, og genstart. En separat installation modtager ikke automatisk disse ændringer.
 
-En PostMate-administrator med pointrettigheder kan vælge **TaskMate → XP fra andre moduler** og angive XP og point for hver aktivitet. Alle fire er slået fra ved start.
+En bruger med XP-rettigheder kan vælge **TaskMate → XP fra andre moduler** og angive XP og point for hver aktivitet. Alle fire er slået fra ved start.
 
 - Markér dagens aftensmad som lavet i MenuMate.
 - Registrér en vedligeholdelsesopgave som udført i dag i FixMate.
@@ -111,19 +150,19 @@ Under **Kalendere** vælger du hvilke synlige kalendere der skal tælle. Vælg a
 
 ## Familieprofiler
 
-Under **Hjem → Familie** kan en administrator vælge en aktiv Home Assistant-konto, skrive et profilnavn og vælge **Gem profil**. Vælg kontoen igen for at omdøbe eller fjerne profilen. **Fjern profil** bevarer kontoen.
+Under **Hjem → Familie** kan en bruger med familieadgang vælge en aktiv Home Assistant-konto, skrive et profilnavn og vælge **Gem profil**. Vælg kontoen igen for at omdøbe eller fjerne profilen. **Fjern profil** bevarer kontoen.
 
-Kun administratorer og familiemedlemmer kan se listen over profilnavne. Brugere uden administratorrettigheder får ingen kontonavne eller konto-id’er fra familieoversigten. Profilerne ændrer ikke adgangen til enheder, kalendere eller personlige poster. Vælg **Opdater profiler** for at hente ændringer fra andre enheder.
+Kun brugere med familieadgang og familiemedlemmer kan se listen over profilnavne. Familieprofiler alene giver ingen adgang til kontonavne eller konto-id’er. Profilerne ændrer ikke adgangen til enheder, kalendere eller personlige poster. Vælg **Opdater profiler** for at hente ændringer fra andre enheder.
 
 ## TaskMate
 
 **TaskMate** har sit eget kort på forsiden, når PostMate er aktivt. Vælg **Tilpas forsiden** for at flytte, skjule eller ændre størrelsen på kortet. Opgavetavlen og belønningerne er flyttet fra den indbyggede PostMate-visning til TaskMate.
 
-1. Åbn **TaskMate → XP, trofæer og butik**. En PostMate-administrator kan vælge spillere og børneroller. For at få vist **Mit niveau** skal du være spiller og have en Home Assistant-person knyttet til din bruger. En familieprofil alene giver ingen spillerrolle.
+1. Åbn **TaskMate → XP, trofæer og butik**. En bruger med PostMate-adgang kan vælge spillere og børneroller. For at få vist **Mit niveau** skal du være spiller og have en Home Assistant-person knyttet til din bruger. En familieprofil alene giver ingen spillerrolle.
 2. Opret en opgave, vælg ansvarlig, frist og eventuel gentagelse. Brug personfilteret, vælg **I dag** eller **Forsinkede**, eller søg i opgaver og noter.
 3. Når en spiller udfører en opgave, registreres de valgte point og XP. Kræver opgaven godkendelse, venter belønningen på et ja. Tryk på **Mit niveau** for at se optjente trofæer, kommende mål og historik.
 
-TaskMate bruger PostMates eksisterende opgaver, spillere, rettigheder og belønninger. Ingen data skal flyttes. Hvis du slår PostMate fra under **Moduler**, stopper begge visninger. Den selvstændige PostMate-app, eksisterende telefonlinks og Home Assistant-kort virker fortsat som før.
+TaskMate bruger PostMates eksisterende opgaver, spillere og belønninger. Ingen data skal flyttes. Hvis du slår PostMate fra under **Moduler**, stopper begge visninger. Den medfølgende PostMate-kopi bruger også rettighederne i den separate visning.
 
 ## Personlige moduler og forslag
 

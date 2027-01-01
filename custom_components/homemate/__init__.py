@@ -8,10 +8,10 @@ from homeassistant.core import callback
 
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_custom_components
-from . import activity, appointments, family, media, notify
+from . import activity, automation, appointments, family, media, notify
 from .install import MODULES, choices
 
-URL = "/homemate-assets/0.4.1"
+URL = "/homemate-assets/0.5.0-dev"
 
 
 async def refresh_packages(hass):
@@ -34,13 +34,14 @@ async def async_setup(hass, config):
     await media.setup(hass)
     await notify.setup(hass)
     await activity.setup(hass)
+    await automation.setup(hass)
     return True
 
 
 @websocket_api.websocket_command({vol.Required("type"): "homemate/modules"})
 @callback
 def modules(hass, connection, msg):
-    result = {}
+    result = {"_rights": family.grants(hass, connection.user)}
     for domain in MODULES:
         entries = hass.config_entries.async_entries(domain, include_ignore=False)
         loaded = any(e.state.value == "loaded" for e in entries)
@@ -69,6 +70,8 @@ async def async_setup_entry(hass, entry):
     )
     hass.data["homemate_record"] = hass.data[activity.KEY].record
     notify.start(hass, entry)
+    hass.data[automation.KEY].listen(entry)
+    entry.async_on_unload(hass.data[automation.KEY].stop)
     entry.async_on_unload(lambda: frontend.async_remove_panel(hass, "homemate"))
     return True
 

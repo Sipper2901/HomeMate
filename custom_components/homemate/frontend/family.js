@@ -40,4 +40,40 @@ export function familyPage(host,main){
   const refresh=host.action(main,"Opdater profiler",()=>request(),"secondary");
   host.action(main,"Til forsiden",()=>host.show("home"),"secondary");
   request();
+  if(host.h.user.is_owner)accessPage(host,main);
+}
+
+function accessPage(host,main){
+  el(main,"h2","Rettigheder");
+  el(main,"p","Vælg en konto og giv adgang til de områder, personen må styre. En administrator i Home Assistant får ingen særrettigheder her. Kun ejerkontoen kan ændre listen.");
+  const status=el(main,"p");
+  status.setAttribute("role","status");
+  const box=el(main,"div","","group");
+  async function load(change={}){
+    box.inert=true;
+    try{
+      const data=await host.h.callWS({type:"homemate/access",...change});
+      if(!main.isConnected||!data.accounts)return;
+      box.replaceChildren();
+      const account=el(el(box,"label","Vælg konto til rettigheder"),"select");
+      data.accounts.forEach(a=>account.add(new Option(a.name+(a.owner?" · ejer":"")+" · "+a.id.slice(-6),a.id)));
+      if(change.account)account.value=change.account;
+      const fields=Object.entries(data.labels).map(([id,title])=>[id,input(box,title,"checkbox")]);
+      account.onchange=()=>{
+        status.textContent="";
+        const row=data.accounts[account.selectedIndex];
+        for(const [id,field] of fields)field.checked=row.areas.includes(id);
+      };
+      account.onchange();
+      host.action(box,"Gem rettigheder",()=>load({account:account.value,areas:fields.filter(([,field])=>field.checked).map(([id])=>id)}));
+      if(change.account){
+        status.textContent="Rettigheder gemt.";
+        if(change.account===host.h.user.id){
+          host.rights=change.areas;
+        }
+      }
+    }catch{status.textContent="Kunne ikke hente eller gemme rettigheder. Kontrollér ejerkontoen.";}
+    finally{box.inert=false;}
+  }
+  load();
 }

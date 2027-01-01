@@ -7,6 +7,8 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.helpers.storage import Store
 
+from .family import grants
+
 KEY = "homemate_activity"
 LABELS = {"meal": "Lav aftensmad", "fix": "Vedligehold hjemmet",
           "pet": "Giv kæledyret mad", "bag": "Pak skoletasken"}
@@ -84,8 +86,8 @@ async def setup(hass):
 async def settings(hass, connection, msg):
     mate = hass.data.get("postmate", {}).get("mate")
     user = connection.user
-    if not mate or not mate.boss(user) or not mate.pays(user) or mate.person(user.id) in mate.book.settings["kids"]:
-        connection.send_error(msg["id"], "denied", "Kræver administratoradgang i PostMate.")
+    if not mate or "xp" not in grants(hass, user) or not mate.pays(user) or mate.person(user.id) in mate.book.settings["kids"]:
+        connection.send_error(msg["id"], "denied", "Kræver adgang til XP i RewardMate.")
         return
     activity = hass.data[KEY]
     async with activity.lock:

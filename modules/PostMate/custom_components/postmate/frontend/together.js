@@ -47,7 +47,7 @@ export const withTogether = (Base) => class extends Base {
     const me = this.buyer();
     if (!p || !this.data.game[me]) return;
     const left = p.price - Object.values(p.paid).reduce((a, b) => a + b, 0);
-    const people = this.grown ? this.players() : [me];
+    const people = this.grown && this.canDo("orders") ? this.players() : [me];
     this.open(`${this.head(`${esc(p.icon)} ${esc(p.name)}`)}<form><p>${this.t("potLeft", { n: this.num(left) })}</p><div class="two"><label>${this.t("putWho")}<select name="who">${this.options(people.map((x) => [x, `${this.who(x) || x} (⭐ ${this.num(this.data.game[x].points)})`]), me)}</select></label><label>${this.t("points")}<input name="points" type="number" inputmode="numeric" min="1" max="${left}" value="${Math.max(1, Math.min(left, 10, this.data.game[me].points))}" required></label></div><small>${this.t("putRegret")}</small>
       <p class="err" role="alert"></p><div class="acts"><button class="btn go">${this.t("putIn")}</button><button class="btn" type="button" data-act="close">${this.t("cancel")}</button></div></form>`);
     this.onSave = async (data) => {
@@ -61,7 +61,7 @@ export const withTogether = (Base) => class extends Base {
   // --- ønsker ---
 
   wishCard() {
-    const rows = this.data.wishes.map((w) => `<div class="post"><span>${esc(w.icon)} ${esc(w.name)}<br><small>${esc(this.who(w.who) || "")}</small></span>${this.pays ? `<button class="btn go" data-act="wish-yes" data-id="${esc(w.id)}">${this.t("setPrice")}</button>` : ""}${this.grown || w.who === this.me() ? `<button class="btn" data-act="remove_wish" data-id="${esc(w.id)}" aria-label="${this.t("removeWish", { name: w.name })}">✕</button>` : ""}</div>`);
+    const rows = this.data.wishes.map((w) => `<div class="post"><span>${esc(w.icon)} ${esc(w.name)}<br><small>${esc(this.who(w.who) || "")}</small></span>${this.canDo("shop") ? `<button class="btn go" data-act="wish-yes" data-id="${esc(w.id)}">${this.t("setPrice")}</button>` : ""}${this.grown || w.who === this.me() ? `<button class="btn" data-act="remove_wish" data-id="${esc(w.id)}" aria-label="${this.t("removeWish", { name: w.name })}">✕</button>` : ""}</div>`);
     return `<section class="card"><h2><span>🌠 ${this.t("wishes")}</span><button data-act="wish" aria-label="${this.t("addWish")}">＋</button></h2>${rows.join("") || `<p class="sub">${this.t("noWishes")}</p>`}<div class="acts"><button class="btn" data-act="wish">＋ ${this.t("addWish")}</button></div></section>`;
   }
 

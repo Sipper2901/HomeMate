@@ -21,7 +21,7 @@ async def test():
     store = AsyncMock()
     saved = {}
     accounts = [SimpleNamespace(id=str(i), name=f"Login {i}", is_active=i != 3,
-                                system_generated=i == 4, is_admin=i == 0) for i in range(5)]
+                                system_generated=i == 4, is_owner=i == 0, is_admin=i < 2) for i in range(5)]
     hass = SimpleNamespace(data={code["KEY"]: (store, saved, asyncio.Lock())},
                            auth=SimpleNamespace(async_get_users=AsyncMock(return_value=accounts)))
 

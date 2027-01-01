@@ -1295,6 +1295,20 @@
         }
       }
     },
+    "set_price_estimate": {
+      "name": "Skriv prisskøn",
+      "description": "Prisskøn på en åben indkøbsvare uden kendt pris. Varen bliver ikke krydset af.",
+      "fields": {
+        "key": {
+          "name": "Vare",
+          "description": "Nøgle fra indkøbslisten"
+        },
+        "price": {
+          "name": "Skøn i kroner",
+          "description": "Udelad beløbet for at fjerne skønnet."
+        }
+      }
+    },
     "set_paid_price": {
       "name": "Skriv betalt pris",
       "description": "Skriv, hvad en vare fra menuen faktisk kostede. Varen krydses af, og prisen huskes til næste skøn.",

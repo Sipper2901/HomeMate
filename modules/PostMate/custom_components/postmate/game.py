@@ -130,6 +130,23 @@ class Game(Together):
         """De tællere, en opgave hører til."""
         return ["done", *row["tags"], *when(date.fromisoformat(row["day"]))]
 
+    def daily(self, who, day):
+        rows = [r for r in self.stars if r["day"] == day and r["who"] == who and not r["wait"]]
+        bonus = next((r for r in rows if r.get("daily")), None)
+        target = self.settings["daily_count"]
+        if bonus:
+            target = 0 if bonus.get("all_due") else bonus["daily"]
+        done = {r["task"] for r in rows if r["task"] and not r.get("unpaid")
+                and (target or r.get("assigned_due"))}
+        if not target:
+            # The current submission is credited before its next due date is advanced.
+            due = {key for key, t in self.tasks.items()
+                   if not t["done"] and t["day"] and t["day"] <= day
+                   and who in (t["who"][:1] if t["turn"] else t["who"])
+                   and (t["xp"] or t["own"].get(who, t["stars"]))}
+            target = len(done | due)
+        return len(done), bonus, bonus["daily"] if bonus else target
+
     def _earn(self, row: Mapping[str, Any]) -> None:
         tally = self._tally(row["who"])
         tally["xp"] += row["xp"]
@@ -146,6 +163,14 @@ class Game(Together):
         for old in sorted(days)[:-STREAK_DAYS]:
             del days[old]
 
+        xp = self.settings["daily_xp"]
+        if xp and row["who"] in self.settings["players"]:
+            count, bonus, target = self.daily(row["who"], row["day"])
+            if not bonus and target and count >= target:
+                self._earn(self._row(row["who"], 0, xp, "Dagens udfordring",
+                                     date.fromisoformat(row["day"]), daily=target,
+                                     all_due=not self.settings["daily_count"]))
+
     def _lose(self, row: Mapping[str, Any]) -> None:
         """Det var alligevel ikke lavet. Trofæer, det gav, går tilbage igen."""
         who = row["who"]
@@ -153,7 +178,13 @@ class Game(Together):
         for name, value in (("xp", row["xp"]), ("earned", row["stars"])):
             tally[name] = max(0, tally[name] - value)
         self.count_in(row, -1)
+        if row.get("daily"):
+            tally["bonus"] = max(0, tally["bonus"] - 1)
         if row["task"]:
+            count, bonus, _ = self.daily(who, row["day"])
+            if bonus and count < bonus["daily"]:
+                self.stars.remove(bonus)
+                self._lose(bonus)
             for name in self._names(row):
                 tally[name] = max(0, tally[name] - 1)
             left = tally["days"].get(row["day"], 0) - 1
@@ -394,15 +425,29 @@ class Game(Together):
         who = doer or next(iter(mine), "")
         # Den samme opgave kan give den ene mere end den anden
         stars = (task.get("own") or {}).get(who, task["stars"])
-        if not who or not (stars or task["xp"]):
+        mode = task.get("review", "default")
+        if mode == "default":
+            mode = self.settings["owner_check"]
+        owner = task["by"] if mode and task["by"] != by else ""
+        if mode == "photo" and task["by"] and by == task["by"] and turn and by not in turn:
+            raise BookError("photo")
+        if owner and (not by or owner == who):
+            raise BookError("owner")
+        if owner and mode == "photo" and (not photo or (turn and by not in turn)):
+            raise BookError("photo")
+        unpaid = not who or not (stars or task["xp"])
+        if unpaid and not owner:
             return ""
+        if unpaid:
+            who, stars = by, 0
         kid = self.settings["star_check"] and who in kids
-        owner = task["by"] if self.settings["owner_check"] else ""
-        if owner in (who, by) or (kid and owner in kids):
-            owner = ""
+        if kid and owner in kids:
+            raise BookError("adult")
         due, xp = task["day"], task["xp"]
         at = "" if hour is None else f"{hour:02}:{minute:02}"
         last = task["time"] if task["time"] not in ("", NOW) else "24:00"
+        if unpaid:
+            xp = 0
         if self.boost.get(who) == today.isoformat():
             xp *= 2
         tags: dict[str, Any] = {
@@ -415,6 +460,8 @@ class Game(Together):
         row = self._row(
             who, stars, xp, task["text"], today, task=key, tags=[t for t in TAGS if tags.get(t)],
             wait=bool(kid or owner), owner=owner, photo=photo if kid or owner else "",
+            deferred=bool(owner), submitter=by, unpaid=unpaid,
+            assigned_due=bool(key in self.tasks and who in turn and due and due <= today.isoformat()),
         )  # fmt: skip
         if not row["wait"]:
             self._earn(row)
@@ -425,7 +472,7 @@ class Game(Together):
         row = next((r for r in self.stars if star and r["id"] == star), None)
         if row:
             self.stars.remove(row)
-            if not row["wait"]:
+            if not row["wait"] and not row.get("unpaid"):
                 self._lose(row)
                 self._dare_lost(row["who"], date.fromisoformat(row["day"]))
                 self._team_lost(date.fromisoformat(row["day"]))
@@ -466,13 +513,11 @@ class Game(Together):
         return row
 
     def may_approve(self, row: Mapping[str, Any], by: str) -> bool:
-        """Den, der lavede opgaven, eller en anden voksen. Aldrig den, der skal have pointene."""
+        """Kun ejeren ved ejerkrav, ellers en voksen med egen profil."""
         kids = self.settings["kids"]
-        if not row["owner"] or not self.settings["owner_check"]:
-            return by not in kids
-        if by in (row["who"], row["owner"]):
-            return by == row["owner"]
-        return by not in kids and (row["who"] in kids or by in self.settings["players"])
+        if row["owner"]:
+            return bool(by) and by == row["owner"] and by != row["who"]
+        return bool(by) and by not in kids and by != row["who"]
 
     def approve(self, key: Any, ok: bool, by: str) -> str:
         """Sig ja eller nej til, at opgaven er lavet. Svarer med, hvem det gælder."""
@@ -481,7 +526,8 @@ class Game(Together):
             raise BookError("adult" if by in self.settings["kids"] else "owner")
         if ok:
             row.update(wait=False, photo="")
-            self._earn(row)
+            if not row.get("unpaid"):
+                self._earn(row)
         else:
             self.stars.remove(row)
         return row["who"]
@@ -748,6 +794,10 @@ class Game(Together):
                     "task": text(row["task"], 12), "wait": bool(row["wait"]),
                     "tags": [t for t in TAGS if t in row["tags"]], "item": text(row["item"], 12),
                     "open": bool(row["open"]), "owner": person(row["owner"]),
+                    "daily": whole(row.get("daily"), 1, 100000),
+                    "all_due": bool(row.get("all_due")), "assigned_due": bool(row.get("assigned_due")),
+                    "deferred": bool(row.get("deferred")), "unpaid": bool(row.get("unpaid")),
+                    "submitter": person(row.get("submitter", who)),
                     "photo": row["photo"] if PHOTO.fullmatch(str(row["photo"])) else "",
                     "to": people(row["to"]), "at": moment(row["at"]),
                     "shelf": row["shelf"] if row["shelf"] in PRIVATE else "",

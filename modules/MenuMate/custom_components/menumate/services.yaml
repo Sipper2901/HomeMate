@@ -874,6 +874,21 @@ set_history_days:
             - "182"
             - "365"
             - "730"
+set_price_estimate:
+  fields:
+    key:
+      required: true
+      selector:
+        text:
+    price:
+      required: false
+      selector:
+        number:
+          min: 0.01
+          max: 100000
+          step: 0.01
+          mode: box
+          unit_of_measurement: kr.
 set_paid_price:
   fields:
     key:

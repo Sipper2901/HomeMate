@@ -198,7 +198,7 @@ from .engine.service import (
     refresh_menu,
     replace_dishes,
 )
-from .engine.shopping import ShoppingItem, ShoppingList, offer_end_text
+from .engine.shopping import ShoppingItem, ShoppingList, offer_end_text, typical_price
 from .engine.steps import scaled_steps
 from .engine.stores import (
     COMMON_CHAINS,
@@ -388,6 +388,7 @@ class MenuMateManager(
         # Varer fra menuen, der er krydset af og derfor lagt på lageret (nøgle -> det lagte).
         self.bought: dict[str, PantryItem] = {}
         # Det, I selv har skrevet, at en vare fra menuen kostede (nøgle -> kr.).
+        self.estimates = {}
         self.paid: dict[str, float] = {}
         self.start_notified: date | None = None  # dagen, beskeden om at starte sidst blev sendt
         self.prices = PriceBook()  # priser, MenuMate har set, til skøn over normalpriser
@@ -818,6 +819,7 @@ class MenuMateManager(
             self.start_notified = date.fromisoformat(started) if started else None
         except (TypeError, ValueError):
             self.start_notified = None
+        self.estimates = dict(data.get("manual_estimates") or {})
         self.paid = {}
         for key, value in (data.get("paid") or {}).items():
             try:
@@ -924,6 +926,7 @@ class MenuMateManager(
             "shifted": sorted(self.shifted),
             "dropped": self.save_books(),
             "paid": self.paid,
+            "manual_estimates": self.estimates,
             **self.save_cookbook(),
             "start_notified": (self.start_notified.isoformat() if self.start_notified else None),
             "retry": self.retry,
@@ -1441,6 +1444,7 @@ class MenuMateManager(
         self.checked = {k for k in self.checked if k.startswith(("manual:", "ext:"))}
         self.removed = set()
         self.bought = {}  # det købte bliver på lageret; det hører bare ikke til en række mere
+        self.estimates = {}
         self.paid = {}
         self._prune_cooked()
         # En ny ret er ikke sprunget over, fordi den gamle på dagen var det.
@@ -2336,7 +2340,7 @@ class MenuMateManager(
             item = row.item
             paid = self.paid.get(key)
             amount = (
-                paid if paid is not None else item.price if item.price is not None else item.guess
+                paid if paid is not None else item.price if item.price is not None else self.manual_estimate(row) or item.guess
             )
             if not amount:
                 continue
@@ -2354,6 +2358,31 @@ class MenuMateManager(
                     saved=self.offer_saving(item, float(amount)),
                 )
             )
+
+    def manual_estimate(self, row):
+        saved = self.estimates.get(row.key)
+        if (not saved or saved["store"] != row.store or saved["text"] != row.text
+                or row.key in self.paid):
+            return None
+        if row.item and (row.item.price is not None or row.item.covered_by_pantry):
+            return None
+        return saved["price"]
+
+    async def async_estimate(self, key, price):
+        """A household estimate is never a payment or a learned store price."""
+        row = next((r for r in self.rows() if r.key == key), None)
+        if (not row or key in self.checked or key in self.paid
+                or (row.item and (row.item.price is not None or row.item.covered_by_pantry))
+                or (not row.item and self.own_price(row).get("price") is not None)):
+            raise ServiceValidationError("Varen mangler, er købt eller har allerede en butikspris.")
+        if price is None:
+            self.estimates.pop(key, None)
+        else:
+            if not 0.01 <= price <= 100000:
+                raise ServiceValidationError(self.tr("paid_positive"))
+            self.estimates[key] = {"price": round(price, 2), "text": row.text, "store": row.store}
+        await self.async_save()
+        self.notify()
 
     async def async_set_paid(self, key: str, price: float | None) -> None:
         """Skriv, hvad en vare fra menuen faktisk kostede (None = glem det igen).
@@ -2374,6 +2403,7 @@ class MenuMateManager(
             if price <= 0:
                 raise ServiceValidationError(self.tr("paid_positive"))
             price = round(float(price), 2)
+            self.estimates.pop(key, None)
             self.paid[key] = price
             today = dt_util.now().date()
             item = row.item
@@ -2712,6 +2742,7 @@ class MenuMateManager(
         self.checked = {k for k in self.checked if k.startswith("ext:")}
         self.removed = set()
         self.bought = {}
+        self.estimates = {}
         self.paid = {}
         self.list_stale = self.has_plan
         self.extra_rows = {}
@@ -3474,12 +3505,14 @@ class MenuMateManager(
         for store, rows in self.rows_by_store().items():
             wait = any(r.pending for r in rows)
             label = self.store_label(store)
+            adjustment = sum(guess - typical_price(r.item) for r in rows
+                             if r.item and (guess := self.manual_estimate(r)) is not None)
             result.append(
                 {
                     "store": self.tr("pending_store") if wait else label,
                     "pending": wait,
                     "generic": not store,  # ingen butik: navnet er kun en overskrift
-                    "total": round((totals.get(label) or 0) + self.own_total(store), 2) or None,
+                    "total": round((totals.get(label) or 0) + adjustment + self.own_total(store), 2) or None,
                     "items": [
                         {
                             "key": r.key,
@@ -3512,7 +3545,8 @@ class MenuMateManager(
                             "waste": f"{waste.store}: {waste.text(self.language)}"
                             if r.key not in self.checked and (waste := self.waste_for_row(r))
                             else "",
-                            "guess": (r.item.guess if r.item.price is None else None)
+                            "manual_estimate": bool(self.manual_estimate(r) and own.get("price") is None),
+                            "guess": ((self.manual_estimate(r) or r.item.guess) if r.item.price is None else None)
                             if r.item
                             else own.get("guess"),
                             "paid": self.paid.get(r.key),
@@ -3564,6 +3598,7 @@ class MenuMateManager(
     def remove_manual(self, key: str) -> None:
         key = key.split("|", 1)[0]  # en ældre dobbelt række har "|" bag nøglen
         self.manual_items = [t for t in self.manual_items if manual_key(t) != key]
+        self.estimates.pop(key, None)
         self.manual_stores.pop(key, None)
 
     def is_own_row(self, key: str) -> bool:
@@ -3604,6 +3639,7 @@ class MenuMateManager(
         external = {r.key: r.uid for r in self.rows() if r.uid}
         self.close_rows({k for k in keys if k in self.checked and k not in self.bought})
         for key in keys:
+            self.estimates.pop(key, None)
             if key.startswith("manual:"):
                 self.remove_manual(key)
             elif key in external:

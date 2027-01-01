@@ -467,6 +467,7 @@ const TEXT = {
     noPrice: "med skønnet normalpris",
     stores: "Butikker",
     estimated: "Skønnet pris",
+    estimateEdit: "Skriv prisskøn", estimateRemove: "Fjern skøn", estimateSaved: "Prisskøn opdateret",
     onOffer: "Tilbud",
     tagOffer: "tilbud",
     tagRegular: "normalpris",
@@ -1159,6 +1160,7 @@ const TEXT = {
     noPrice: "with an estimated regular price",
     stores: "Stores",
     estimated: "Estimated price",
+    estimateEdit: "Enter estimate", estimateRemove: "Remove estimate", estimateSaved: "Estimate updated",
     onOffer: "Offers",
     tagOffer: "on offer",
     tagRegular: "regular price",
@@ -6569,6 +6571,16 @@ class MenuMateCard extends HTMLElement {
         } else if (item.done && item.can_pay) {
           cost = `<button class="price pay" data-act="paid-open" data-key="${esc(item.key)}" title="${esc(t.paidEdit)}">${cost ? `${cost} · ` : ""}${esc(t.paidAsk)}</button>`;
         }
+        if (!item.done && item.can_pay && item.price == null && item.paid == null) {
+          cost = `<button class="price pay" data-act="estimate-open" data-key="${esc(item.key)}" title="${esc(t.estimateEdit)}">${cost ? cost+" · " : ""}${esc(item.manual_estimate?t.estimated:t.estimateEdit)}</button>`;
+          if(this._estimateKey===item.key){
+            const k="estimate:"+item.key;
+            cost=`<span class="payin"><input type="number" aria-label="${esc(t.estimated)}" inputmode="decimal" min="0.01" max="100000" step="0.01" data-input="${esc(k)}" data-enter="estimate-save" data-key="${esc(item.key)}" value="${esc(this._in[k]??item.guess??"")}">
+              <button class="btn primary" data-act="estimate-save" data-key="${esc(item.key)}">${esc(t.save)}</button>
+              ${item.manual_estimate?`<button class="link" data-act="estimate-clear" data-key="${esc(item.key)}">${esc(t.estimateRemove)}</button>`:""}
+              <button class="link" data-act="estimate-open" data-key="${esc(item.key)}">${esc(t.cancel)}</button></span>`;
+          }
+        }
         if (this._payKey === item.key) {
           const k = `paid:${item.key}`;
           cost = `<span class="payin"><input type="number" inputmode="decimal" min="0" step="0.5" data-input="${esc(k)}" data-enter="paid-save" data-key="${esc(item.key)}" placeholder="${esc(t.paidPlaceholder)}" value="${esc(this._in[k] ?? (item.paid ?? ""))}">
@@ -7331,6 +7343,26 @@ class MenuMateCard extends HTMLElement {
         this._armClear = false;
         this._call("menumate", "clear_shopping_list", {}, this.t.cleared);
         break;
+      case "estimate-open":
+        this._estimateKey=this._estimateKey===el.dataset.key?null:el.dataset.key;
+        delete this._in["estimate:"+el.dataset.key];
+        this._render();
+        break;
+      case "estimate-save":
+      case "estimate-clear": {
+        const key=el.dataset.key;
+        const field=this.shadowRoot.querySelector(`input[data-input="estimate:${CSS.escape(key)}"]`);
+        const data={key};
+        if(el.dataset.act!=="estimate-clear"){
+          const price=this._amount(field?.value||"");
+          if(!(price>=0.01 && price<=100000)){this._say(this.t.paidBad,true);break;}
+          data.price=price;
+        }
+        this._estimateKey=null;
+        delete this._in["estimate:"+key];
+        this._call("menumate","set_price_estimate",data,this.t.estimateSaved);
+        break;
+      }
       case "paid-open":
         this._payKey = this._payKey === el.dataset.key ? null : el.dataset.key;
         this._render();

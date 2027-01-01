@@ -32,19 +32,17 @@ export const withProof = (Base) => class extends Base {
   }
 
   /** Den, der skal sige ja, når jeg sætter krydset. Tom, når ingen skal. */
-  judge(task) {
-    const who = this.earner(task);
-    const { by } = task;
-    if (!this.data.settings.owner_check || !who || !by || by === who || by === this.me()) return "";
-    return this.pointsOf(task, who) || task.xp ? by : "";
+  reviewMode(task) {
+    return task.review == null || task.review === "default" ? this.data.settings.owner_check : task.review;
   }
 
-  /** Må jeg sige ja til den? Som may_approve i game.py. */
+  judge(task) {
+    return this.reviewMode(task) && task.by && task.by !== this.me() ? task.by : "";
+  }
+
   mayApprove(row) {
     const me = this.me();
-    if (!row.owner || !this.data.settings.owner_check) return this.grown;
-    if (me && (me === row.who || me === row.owner)) return me === row.owner;
-    return this.grown && (this.kids().includes(row.who) || this.players().includes(me));
+    return !!me && me !== row.who && (row.owner ? me === row.owner : this.grown && this.canDo("tasks"));
   }
 
   waitsFor(task) {
@@ -56,7 +54,7 @@ export const withProof = (Base) => class extends Base {
   // --- billedet ---
 
   /** Tag et billede, og se det, før det bliver sendt. send(id) gør resten. */
-  photoForm(title, text, send) {
+  photoForm(title, text, send, optional=false) {
     const pick = (label, more, css) => `<label class="btn file ${css}">${label}<input type="file" accept="image/*" ${more}></label>`;
     this.open(`${this.head(title)}<p>${text}</p><img class="proof" alt="${this.t("yourPhoto")}" hidden>
       <div class="acts">${pick(`📷 ${this.t("takePhoto")}`, 'capture="environment"', "go")}${pick(`🖼️ ${this.t("pickPhoto")}`, "", "")}</div>
@@ -64,6 +62,17 @@ export const withProof = (Base) => class extends Base {
     const box = this.dialog.querySelector(".box");
     const img = box.querySelector(".proof");
     const button = box.querySelector("[data-act=send-photo]");
+    if(optional){
+      const skip=document.createElement("button");
+      skip.type="button"; skip.className="btn"; skip.textContent=this.t("skipPhoto");
+      button.after(skip);
+      skip.onclick=async()=>{
+        if(button.disabled)return;
+        button.disabled=skip.disabled=true;
+        if(await send(""))this.dialog.close();
+        button.disabled=skip.disabled=false;
+      };
+    }
     let photo = null;
     box.addEventListener("change", async (e) => {
       const [file] = e.target.files || [];
@@ -110,6 +119,11 @@ export const withProof = (Base) => class extends Base {
 
   async finish(id) {
     const task = this.data.tasks.find((x) => x.id === id);
+    const waiting = this.data.waiting.find(r => r.task === id && r.deferred);
+    if (waiting) {
+      this.showProof(waiting.id);
+      return false;
+    }
     const judge = task && !task.done && this.judge(task);
     if (!judge) return super.finish(id);
     const who = this.who(judge);
@@ -118,8 +132,8 @@ export const withProof = (Base) => class extends Base {
       if (did) this.toast(this.t0("sentTo", { who }), did.undo);
       return !!did;
     };
-    if (this.data.settings.owner_check !== "photo") return done("");
-    this.photoForm(`📷 ${esc(task.text)}`, this.t("photoWhy", { who }), done);
+    const optional=this.reviewMode(task)!=="photo";
+    this.photoForm(`📷 ${esc(task.text)}`, this.t(optional?"photoOptional":"photoWhy", { who }), done, optional);
     return false; // først når billedet er sendt
   }
 
@@ -129,15 +143,17 @@ export const withProof = (Base) => class extends Base {
     if (!row) return;
     const may = this.mayApprove(row);
     this.open(`${this.head(`⏳ ${esc(row.text)}`)}<p>${this.t("pointsWait", { who: this.who(row.who) || "?", text: row.text, n: row.stars, xp: row.xp })}</p>${row.photo ? `<img class="proof" alt="${this.t("photoOf", { text: row.text })}" hidden>` : `<p class="sub">${this.t("noPhoto")}</p>`}
-      <p class="err" role="status"></p><div class="acts">${may ? `<button class="btn go" data-act="star" data-id="${esc(id)}" data-ok="1">✓ ${this.t("approve")}</button><button class="btn" data-act="star" data-id="${esc(id)}">✕ ${this.t("starNo")}</button>` : ""}${row.who === this.me() ? `<button class="btn" data-act="add-photo" data-id="${esc(id)}">📷 ${this.t(row.photo ? "newPhoto" : "addPhoto")}</button>` : ""}<button class="btn" data-act="close">${this.t("close")}</button></div>`);
+      <p class="err" role="status"></p><div class="acts">${may ? `<button class="btn go" data-act="star" data-id="${esc(id)}" data-ok="1">✓ ${this.t("approve")}</button><button class="btn" data-act="star" data-id="${esc(id)}">✕ ${this.t("starNo")}</button>` : ""}${(row.submitter || row.who) === this.me() ? `<button class="btn" data-act="add-photo" data-id="${esc(id)}">📷 ${this.t(row.photo ? "newPhoto" : "addPhoto")}</button>` : ""}<button class="btn" data-act="close">${this.t("close")}</button></div>`);
     if (!row.photo) return;
     const img = this.dialog.querySelector(".proof");
     const gone = () => img.isConnected && this.note("photoGone");
     try {
-      const { path } = await this._hass.callWS({ type: "auth/sign_path", path: `/api/postmate/photo/${row.photo}`, expires: 300 });
-      img.onload = () => (img.hidden = false);
-      img.onerror = gone;
-      img.src = this._hass.hassUrl ? this._hass.hassUrl(path) : path;
+      const response = await this._hass.fetchWithAuth("/api/postmate/photo/" + row.photo);
+      if (!response.ok) return gone();
+      const url = URL.createObjectURL(await response.blob());
+      img.onload = () => { URL.revokeObjectURL(url); img.hidden = false; };
+      img.onerror = () => { URL.revokeObjectURL(url); gone(); };
+      img.src = url;
     } catch {
       gone();
     }

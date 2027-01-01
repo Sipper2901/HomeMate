@@ -39,6 +39,8 @@ from .sitter import SitterView
 from .trophies import GROUPS, TROPHIES
 from .wishlist import WishlistView
 
+from .access import FULL, permitted, rights
+
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = ["sensor", "todo"]
 FRONTEND = Path(__file__).parent / "frontend"
@@ -117,7 +119,7 @@ def ws_subscribe(
         if mate := _mate(hass):
             user = connection.user
             seen = mate.seen_by(mate.public(), mate.person(user.id))
-            data = {**seen, "admin": mate.boss(user), "pays": mate.pays(user)}
+            data = {**seen, "admin": mate.boss(user), "pays": mate.pays(user), "rights": sorted(rights(hass, user))}
             connection.send_message(websocket_api.event_message(msg["id"], data))
 
     mates.watch(connection, msg["id"], async_dispatcher_connect(hass, SIGNAL, send))
@@ -246,8 +248,6 @@ async def _givers(mate: PostMate, data: dict[str, Any]) -> None:
 
 
 async def _serve(mate: PostMate, data: dict[str, Any]) -> None:
-    if not data["ok"] and not data["pays"]:
-        raise BookError("admin")
     await mate.serve(data["id"], bool(data["ok"]), data["by"])
 
 
@@ -710,10 +710,6 @@ ACTIONS: dict[str, Action] = {
     "trackers": _trackers,
     "test": _test,
 }
-ADMIN = ("share_wishes", "settings", "import", "suggest", "address", "test")
-# Kræver også en administrator, når de alene bestemmer point og priser
-PAYS = ("pay", "give", "item", "remove_item", "pack", "remove_pack", "machine", "remove_machine",
-        "goods", "restore_goods", "clear_goods", "next_dare")  # fmt: skip
 
 
 @websocket_api.websocket_command(
@@ -732,10 +728,10 @@ async def ws_do(
         return
     user = connection.user
     pays = mate.pays(user)
-    if (msg["action"] in ADMIN and not mate.boss(user)) or (msg["action"] in PAYS and not pays):
-        connection.send_error(msg["id"], "admin", "Only administrators can change this")
-        return
     try:
+        if not permitted(mate, user, msg["action"], msg["data"]):
+            connection.send_error(msg["id"], "admin", "Du mangler rettigheden i HomeMate.")
+            return
         mine = {"by": mate.person(user.id), "pays": pays, "owner": user.is_owner}
         record = hass.data.get("homemate_record")
         step = None
@@ -783,7 +779,7 @@ class BackupView(HomeAssistantView):
     async def get(self, request: web.Request) -> web.Response:
         if (mate := _mate(request.app[KEY_HASS])) is None:
             return self.json_message("not_loaded", 404)
-        if not mate.boss(request[KEY_HASS_USER]):
+        if not FULL <= rights(mate.hass, request[KEY_HASS_USER]):
             raise Unauthorized
         made = dt_util.now()
         head = {"app": "postmate", "version": BACKUP, "made": made.isoformat()}
@@ -802,7 +798,7 @@ class BackupView(HomeAssistantView):
         """Tag imod en backup, og svar med, hvad der er i den. Intet bliver ændret endnu."""
         if (mate := _mate(request.app[KEY_HASS])) is None:
             return self.json_message("not_loaded", 404)
-        if not mate.boss(request[KEY_HASS_USER]):
+        if not FULL <= rights(mate.hass, request[KEY_HASS_USER]):
             raise Unauthorized
         raw = bytearray()
         async for chunk in request.content.iter_chunked(65536):
@@ -854,7 +850,7 @@ class PhotosView(HomeAssistantView):
         if not raw.startswith(b"\xff\xd8\xff"):
             return self.json_message("photo", 415)
         try:
-            return self.json({"id": await mate.save_photo(bytes(raw))})
+            return self.json({"id": await mate.save_photo(bytes(raw), mate.person(request[KEY_HASS_USER].id))})
         except BookError as err:
             return self.json_message(str(err), 400)
         except OSError:
@@ -869,7 +865,15 @@ class PhotoView(HomeAssistantView):
 
     async def get(self, request: web.Request, photo: str) -> web.StreamResponse:
         mate = _mate(request.app[KEY_HASS])
-        if mate is None or not any(photo and r["photo"] == photo for r in mate.book.stars):
+        if not mate or not photo:
+            return self.json_message("gone", 404)
+        row = next((r for r in mate.book.stars if r["photo"] == photo and r["wait"]), None)
+        user = request[KEY_HASS_USER]
+        who = mate.person(user.id)
+        if not row or not who:
+            return self.json_message("gone", 404)
+        judge = mate.book.may_approve(row, who) and (row["owner"] or "tasks" in rights(mate.hass, user))
+        if not judge and who != row.get("submitter", row["who"]):
             return self.json_message("gone", 404)
         path = mate.folder / photo
         if not await mate.hass.async_add_executor_job(path.is_file):
@@ -879,7 +883,7 @@ class PhotoView(HomeAssistantView):
             headers={
                 "Content-Type": "image/jpeg",
                 "X-Content-Type-Options": "nosniff",
-                "Cache-Control": "private, max-age=3600",
+                "Cache-Control": "private, no-store",
             },
         )
 
@@ -912,6 +916,8 @@ def _register_services(hass: HomeAssistant) -> None:
             raise refuse(err) from err
 
     async def add_task(call: ServiceCall) -> None:
+        if not await mate().user_can(call.context.user_id, "tasks"):
+            raise refuse(BookError("admin"))
         day = call.data.get("day")
         raw = {**call.data, "day": day and day.isoformat(), "stars": call.data.get("points")}
         at = call.data.get("time")

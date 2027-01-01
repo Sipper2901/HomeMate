@@ -56,7 +56,7 @@ export function inboxPage(host,area,status){
       status.textContent=(action==="settings"?"Indstillinger gemt. ":"")+unread.length+" ulæste · "+data.items.length+" i alt";
       const bar=el(area,"div","","actions");
       host.action(bar,"Opdater indbakke",()=>load(),"secondary");
-      if(host.h.user.is_admin)host.action(bar,"Tjek nu",()=>load("check"));
+      if(host.can("servers"))host.action(bar,"Tjek nu",()=>load("check"));
       host.action(bar,"Læs alle",()=>load("read"),"secondary").disabled=!unread.length;
       host.action(bar,"Ryd læste",()=>{
         if(confirm("Fjern alle læste beskeder?"))load("clear");
@@ -67,7 +67,7 @@ export function inboxPage(host,area,status){
       const hours=Array.from({length:24},(_,i)=>[String(i),String(i).padStart(2,"0")+":00"]);
       const tasks=choose(settings,"Påmindelse om egne TaskMate-opgaver",[["-1","Fra"],...hours],String(data.tasks??-1));
       let servers,phone,start,end;
-      if(host.h.user.is_admin){
+      if(host.can("servers")){
         servers=input(settings,"Giv besked ved forbindelsesfejl og genoprettelse","checkbox",data.servers);
         phone=choose(settings,"Mobilbesked",[["","Kun indbakke"],...data.phones.map(p=>[p,p.replace(/^mobile_app_/,"")])],data.phone);
         const quiet=el(settings,"div","","pair");

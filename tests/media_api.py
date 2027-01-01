@@ -98,7 +98,7 @@ async def test():
     app.router.add_route("*", "/{path:.*}", service)
     async with TestServer(app) as server, aiohttp.ClientSession() as session:
         url = str(server.make_url("/"))
-        admin = SimpleNamespace(is_admin=True, id="a")
+        admin = SimpleNamespace(is_admin=True, is_owner=True, id="a")
         member = SimpleNamespace(is_admin=False, id="b")
         hass = SimpleNamespace(data={media.KEY: (AsyncMock(), {}, asyncio.Lock()),
                                      "homemate_family": (None, {"b": "Liv"}, None)})

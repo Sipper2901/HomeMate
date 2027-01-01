@@ -10,6 +10,7 @@ from homeassistant.components import websocket_api
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 
+from .family import grants
 from .servers import SERVERS, server_status
 
 KEY = "homemate_media"
@@ -163,8 +164,8 @@ async def handle(hass, user, msg):
     action = msg["action"]
     session = async_get_clientsession(hass)
     if action in ("settings", "save", "remove", "connections", "health"):
-        if not user.is_admin:
-            raise MediaError("Kun administratorer kan administrere forbindelser.")
+        if "servers" not in grants(hass, user):
+            raise MediaError("Du mangler adgang til ServerMate.")
         if action == "health":
             configs = list(saved.items())
             readings = await asyncio.gather(*(health(session, n, c) for n, c in configs))
@@ -199,18 +200,18 @@ async def handle(hass, user, msg):
 
     config = saved.get("seerr")
     family = hass.data.get("homemate_family")
-    if not user.is_admin and not (config and config["share"] and family and user.id in family[1]):
+    if "servers" not in grants(hass, user) and not (config and config["share"] and family and user.id in family[1]):
         raise MediaError("En administrator skal give familien adgang til Seerr.")
     if not config:
         raise MediaError("Tilføj Seerr under Forbindelser.")
     if action in ("poll", "nominate", "vote", "reset_poll"):
-        if action == "reset_poll" and not user.is_admin:
+        if action == "reset_poll" and "servers" not in grants(hass, user):
             raise MediaError("Kun en administrator kan nulstille afstemningen.")
         candidate = None
         if action == "nominate":
             candidate = await details(session, config, "movie", int(msg["movie"]))
         async with lock:
-            if config is not saved.get("seerr") or (not user.is_admin and user.id not in family[1]):
+            if config is not saved.get("seerr") or (not ("servers" in grants(hass, user)) and user.id not in family[1]):
                 raise MediaError("Adgang eller forbindelse er ændret.")
             poll = config.get("poll", {})
             choices = poll.get("choices", {}).copy()
@@ -257,7 +258,7 @@ async def handle(hass, user, msg):
         if saved.get("seerr") is not config:
             raise MediaError("Forbindelsen er ændret. Søg igen.")
         item = await details(session, config, kind, mid, season)
-        if not user.is_admin and user.id not in family[1]:
+        if "servers" not in grants(hass, user) and user.id not in family[1]:
             raise MediaError("Adgang til Seerr er fjernet.")
         if not item["canRequest"]:
             return item

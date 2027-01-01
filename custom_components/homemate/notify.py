@@ -12,6 +12,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .family import grants
 from . import media
 
 KEY = "homemate_inbox"
@@ -19,7 +20,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def can_see_media(hass, user, config):
-    return bool(config and (user.is_admin or (
+    return bool(config and (("servers" in grants(hass, user)) or (
         config.get("share") and user.id in hass.data["homemate_family"][1])))
 
 
@@ -27,7 +28,7 @@ def visible(hass, user, profile):
     config = hass.data[media.KEY][1].get("seerr")
     access = can_see_media(hass, user, config)
     allowed = set()
-    if user.is_admin:
+    if "servers" in grants(hass, user):
         allowed.add("servers")
     if access:
         allowed.add("movies")
@@ -82,7 +83,7 @@ class Inbox:
         config = services.get("seerr")
         users = {u.id: u for u in await hass.auth.async_get_users()
                  if u.is_active and not u.system_generated}
-        monitored = [u for u in users.values() if u.is_admin and
+        monitored = [u for u in users.values() if ("servers" in grants(hass, u)) and
                      self.data.get(u.id, {}).get("servers")]
         recent = config.get("recent", {}) if config else {}
         requests = {media.identity(item) for uid, items in recent.items()
@@ -167,7 +168,7 @@ class Inbox:
                 for uid, profile in updated.items():
                     items = profile.get("items", [])
                     old = self.data.get(uid, {}).get("items", [])
-                    if (items and items[:1] != old[:1] and uid in users and users[uid].is_admin
+                    if (items and items[:1] != old[:1] and uid in users and ("servers" in grants(hass, users[uid]))
                             and profile.get("phone") in phones(hass)
                             and not quiet(profile, dt_util.now().hour)):
                         outgoing.append(profile["phone"])
@@ -212,8 +213,8 @@ async def inbox(hass, connection, msg):
     box, user = hass.data[KEY], connection.user
     action = msg.get("action", "list")
     if action == "check":
-        if not user.is_admin:
-            connection.send_error(msg["id"], "denied", "Kun administratorer kan starte et tjek.")
+        if "servers" not in grants(hass, user):
+            connection.send_error(msg["id"], "denied", "Kræver adgang til ServerMate.")
             return
         await box.check()
     async with box.lock:
@@ -222,7 +223,7 @@ async def inbox(hass, connection, msg):
             for key in ("movies", "start", "end", "tasks"):
                 if key in msg:
                     profile[key] = msg[key]
-            if user.is_admin:
+            if "servers" in grants(hass, user):
                 profile["servers"] = msg.get("servers", False)
                 profile["phone"] = msg.get("phone") if msg.get("phone") in phones(hass) else ""
         if action == "read":
@@ -235,7 +236,7 @@ async def inbox(hass, connection, msg):
             await box.save({**box.data, user.id: profile})
         result = {"tasks": profile.get("tasks", -1), "items": visible(hass, user, profile), "movies": profile.get("movies", True),
                   "start": profile.get("start", 22), "end": profile.get("end", 7)}
-        if user.is_admin:
+        if "servers" in grants(hass, user):
             result.update(servers=profile.get("servers", False), phones=phones(hass),
                           phone=profile.get("phone", ""))
         connection.send_result(msg["id"], result)

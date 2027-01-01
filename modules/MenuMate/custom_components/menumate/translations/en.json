@@ -1295,6 +1295,20 @@
         }
       }
     },
+    "set_price_estimate": {
+      "name": "Set price estimate",
+      "description": "Estimate an unpriced shopping item without marking it as purchased.",
+      "fields": {
+        "key": {
+          "name": "Item",
+          "description": "Shopping list key"
+        },
+        "price": {
+          "name": "Estimate in DKK",
+          "description": "Omit to remove the estimate."
+        }
+      }
+    },
     "set_paid_price": {
       "name": "Enter price paid",
       "description": "Write what an item from the menu actually cost. The item is ticked off and the price is remembered for the next estimate.",

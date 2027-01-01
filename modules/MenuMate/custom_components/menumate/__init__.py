@@ -966,6 +966,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def remove_receipt(call: ServiceCall) -> None:
         await _manager(hass).async_remove_receipt(call.data["id"])
 
+    async def set_estimate(call: ServiceCall) -> None:
+        await _manager(hass).async_estimate(call.data["key"], call.data.get("price"))
+
     async def set_paid(call: ServiceCall) -> None:
         await _manager(hass).async_set_paid(call.data["key"], call.data.get("price"))
 
@@ -1470,6 +1473,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         (SERVICE_REVIEW, review, vol.Schema({})),
         (SERVICE_ANSWER, answer, ANSWER_SCHEMA),
         (SERVICE_UNDO_SWAP, undo_item, vol.Schema({vol.Required("item"): cv.string})),
+        ("set_price_estimate", set_estimate, PAID_SCHEMA),
         (SERVICE_SET_PAID, set_paid, PAID_SCHEMA),
         (SERVICE_ADD_RECIPE, add_recipe, RECIPE_SCHEMA),
         (SERVICE_RESTORE_RECIPE, restore_recipe, EXTRA_SCHEMA),

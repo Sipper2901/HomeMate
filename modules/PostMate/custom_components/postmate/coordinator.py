@@ -15,7 +15,6 @@ from typing import Any
 from urllib.parse import quote, urlencode
 
 from homeassistant.auth.models import User
-from homeassistant.components.http.auth import async_sign_path
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
@@ -56,6 +55,7 @@ from .const import (
     TASK_DONE,
 )  # fmt: skip
 from .fields import NOW
+from .access import FULL, rights
 from .game import MAX_XP, PHOTO, level
 from .gifts import same_person
 from .goods import PRIVATE, STANDARD
@@ -432,6 +432,7 @@ class PostMate:
             ),
         )
         self.folder = Path(hass.config.path(FILES))
+        self.uploads = {}
         self._states: dict[str, str] = {}  # maskine -> det, den sidst svarede
         self._ran: dict[str, datetime] = {}  # maskine -> da den sidst blev færdig
         self.did: dict[str, datetime] = {}  # hvornår opgaverne blev lavet
@@ -583,7 +584,7 @@ class PostMate:
                     if r["year"]
                 ],
                 undo=self.undo,
-                boss=self.boss,
+                boss=lambda user: FULL <= rights(self.hass, user),
             )
         )
 
@@ -2171,7 +2172,7 @@ class PostMate:
                     await post.send(self.hass, phone, data)
 
     async def move_task(self, key: str, status: str, by: str, photo: Any = "") -> None:
-        photo = await self._known(photo)
+        photo = await self._known(photo, by)
         if status != "done" and self.book.task(key)["done"]:
             self.late(key, by)
         had, levels = {r["id"] for r in self.book.stars}, self._levels()
@@ -2180,7 +2181,8 @@ class PostMate:
         if not self.book.move_task(key, status, by, self.today, hour, photo, minute):
             return
         task = self.book.tasks[key]
-        if status == "done":
+        pending = any(r.get("deferred") and r["wait"] and r["task"] == key for r in self.book.stars)
+        if status == "done" and not pending:
             self.did[key] = self.now
         self._cheer(levels)
         await self.changed()
@@ -2188,6 +2190,8 @@ class PostMate:
         for row in self.book.stars:
             if row["wait"] and row["id"] not in had:
                 asked += self._ask_star(row)
+        if pending:
+            return
         if status == "done" and self.book.settings["tasks"] and task["by"] != by:
             title = self.say("task_done", text=task["text"])
             who = self.name(by)
@@ -2250,6 +2254,10 @@ class PostMate:
     async def approve(self, key: str, ok: bool, by: str) -> None:
         levels, row = self._levels(), dict(self.book.pending(key))
         self.book.approve(key, ok, by)
+        if ok and row.get("deferred"):
+            self.did[row["task"]] = self.now
+            if self.book.tasks.get(row["task"], {}).get("turn"):
+                self._assigned([row["task"]], set(), by)
         self._cheer(levels)
         await self.changed()
         phones = self._judges(row)
@@ -2268,7 +2276,7 @@ class PostMate:
 
     async def show(self, key: str, photo: Any, by: str) -> None:
         """Læg et billede ved noget, der allerede venter på et ja."""
-        if not (known := await self._known(photo)):
+        if not (known := await self._known(photo, by)):
             raise BookError("photo")
         row = self.book.show(key, known, by)
         await self.changed()
@@ -2276,7 +2284,7 @@ class PostMate:
 
     # --- billeder af det, der er lavet -----------------------------------------------------
 
-    async def _known(self, photo: Any) -> str:
+    async def _known(self, photo: Any, by: str) -> str:
         """Kun et billede, der er sendt hertil. Ellers kunne det være hvad som helst."""
         if not photo:
             return ""
@@ -2285,18 +2293,36 @@ class PostMate:
             raise BookError("photo")
         if not await self.hass.async_add_executor_job((self.folder / name).is_file):
             raise BookError("photo")
+        if not by or self.uploads.get(name) != by:
+            raise BookError("photo")
+        del self.uploads[name]
         return name
 
-    async def save_photo(self, data: bytes) -> str:
+    async def save_photo(self, data: bytes, by: str) -> str:
+        if not by:
+            raise BookError("photo")
         name = secrets.token_hex(16)
 
         def write() -> None:
+            from io import BytesIO
+            from PIL import Image
+
+            try:
+                with Image.open(BytesIO(data), formats=["JPEG"]) as image:
+                    if image.width * image.height > 12_000_000:
+                        raise BookError("photo")
+                    image.load()
+            except (OSError, ValueError, Image.DecompressionBombError) as err:
+                raise BookError("photo") from err
             self.folder.mkdir(exist_ok=True)
             if sum(1 for _ in self.folder.iterdir()) >= MAX_PHOTOS:
                 raise BookError("full")
             (self.folder / name).write_bytes(data)
 
         await self.hass.async_add_executor_job(write)
+        if len(self.uploads) >= MAX_PHOTOS:
+            self.uploads.pop(next(iter(self.uploads)))
+        self.uploads[name] = by
         return name
 
     def _sweep(self) -> None:
@@ -2401,21 +2427,17 @@ class PostMate:
     # --- administratorer -------------------------------------------------------------------
 
     def boss(self, user: User) -> bool:
-        """Må ændre indstillingerne. Er der valgt nogen i PostMate, er det kun dem og husets ejer,
-        som altid kan, så man ikke kan låse sig ude."""
-        if chosen := self.book.settings["admins"]:
-            return user.is_owner or self.person(user.id) in chosen
-        return user.is_admin
+        return "post" in rights(self.hass, user)
 
     def pays(self, user: User) -> bool:
-        """Må bestemme point, priser og bonus. Uden en liste er det alle voksne."""
-        settings = self.book.settings
-        return not (settings["admins"] and settings["admin_points"]) or self.boss(user)
+        return "xp" in rights(self.hass, user)
 
-    async def user_pays(self, user: str | None) -> bool:
-        """Det samme for en handling. En automation har ingen bruger og må altid."""
+    async def user_can(self, user, area):
         found = await self.hass.auth.async_get_user(user) if user else None
-        return found is None or self.pays(found)
+        return bool(found and found.is_active and area in rights(self.hass, found))
+
+    async def user_pays(self, user):
+        return await self.user_can(user, "xp")
 
     async def save_settings(self, raw: Mapping[str, Any], by: str, owner: bool) -> None:
         """Man kan ikke fjerne sig selv som administrator ved et uheld."""
@@ -2438,9 +2460,12 @@ class PostMate:
         """Kæreste vises ikke for børn, og 18+ kun for voksne, vi ved, hvem er. En fælles skærm
         kan se, at der er købt noget, men ikke hvad."""
         adult, kid = self.book.adult(who), who in self.book.settings["kids"]
+        count, _, target = self.book.daily(who, self.today.isoformat())
         hide = () if adult else PRIVATE if kid else ("adult",)
 
         def quiet(row: dict[str, Any]) -> dict[str, Any]:
+            if row["photo"] and who != row.get("submitter", row["who"]) and not self.book.may_approve(row, who):
+                row = {**row, "photo": ""}
             return {**row, "text": self.say("secret")} if row["shelf"] in hide else row
 
         return {
@@ -2453,6 +2478,8 @@ class PostMate:
             "sitter_link": {} if kid else self._sitter_link(),
             "shop": [x for x in data["shop"] if x["shelf"] not in hide],
             "bought": [quiet(r) for r in data["bought"] if not (kid and r["shelf"] in hide)],
+            "waiting": [quiet(r) for r in data["waiting"]],
+            "daily": count, "daily_target": target,
             "star_rows": [quiet(r) for r in data["star_rows"]],
         }
 
@@ -2619,7 +2646,7 @@ class PostMate:
     def _judges(self, row: Mapping[str, Any]) -> list[str]:
         """Telefonen hos den, der lavede opgaven, ellers de voksnes."""
         settings, own = self.book.settings, self._own_phones([row["owner"]])
-        if own and not (settings["star_check"] and row["who"] in settings["kids"]):
+        if row["owner"]:
             return own
         return list(dict.fromkeys([*own, *self._grown_phones(row["who"])]))
 
@@ -2632,9 +2659,6 @@ class PostMate:
             {"action": STAR_NO + row["id"], "title": self.say("star_no")},
         ]
         image, phones = "", self._judges(row)
-        if row["photo"]:  # telefonen henter det selv, og linket virker kun et par dage
-            path = f"/api/{DOMAIN}/photo/{row['photo']}"
-            image = async_sign_path(self.hass, path, timedelta(days=2), use_content_user=True)
         text = self.say("star_text", n=row["stars"], xp=row["xp"])
         tag = f"postmate-{row['id']}"
         self._later(title, text, tag, actions, phones, row["id"], "points", image)
@@ -2892,21 +2916,27 @@ class PostMate:
             task = self.book.tasks.get(key)
             # To tryk på samme besked må ikke springe en gang over
             if task and (task["last"] or {}).get("day") != self.today.isoformat():
-                await self.move_task(key, "done", self.person(event.context.user_id))
+                by = self.person(event.context.user_id)
+                if by and (not task["who"] or by in self.turn(task) or await self.user_can(event.context.user_id, "tasks")):
+                    with suppress(BookError):
+                        await self.move_task(key, "done", by)
             return
         if action.startswith((STAR_OK, STAR_NO)):
             try:
                 key, ok = action.split(":", 1)[1], action.startswith(STAR_OK)
-                await self.approve(key, ok, self.person(event.context.user_id))
+                if self.book.pending(key)["owner"] or await self.user_can(event.context.user_id, "tasks"):
+                    await self.approve(key, ok, self.person(event.context.user_id))
             except BookError:
                 return  # nogen har allerede svaret, eller det var barnet selv
             return
         by = self.person(event.context.user_id)
         try:
             if action.startswith(SERVED):
-                await self.serve(action.removeprefix(SERVED), True, by)
+                if await self.user_can(event.context.user_id, "orders"):
+                    await self.serve(action.removeprefix(SERVED), True, by)
             elif action.startswith(GIFT):
-                await self.buy_gift(action.removeprefix(GIFT), by)
+                if await self.user_can(event.context.user_id, "tasks"):
+                    await self.buy_gift(action.removeprefix(GIFT), by)
             elif action.startswith(BAG):
                 day, _, who = action.removeprefix(BAG).partition(":")
                 self.book.pack_bag(who, day, self.today)

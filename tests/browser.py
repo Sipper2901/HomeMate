@@ -58,9 +58,9 @@ with sync_playwright() as runtime:
         entries:[{id,disabled:null,state:'loaded'}]}]));
       window.host = document.querySelector("homemate-panel");
       window.api = {connection,language:'da',states:{},config:{time_zone:'Europe/Copenhagen'},
-        user:{id:'1',is_admin:true},locale:{language:'da'},callWS:async msg => {
+        user:{id:'1',is_admin:true,is_owner:true},locale:{language:'da'},callWS:async msg => {
           if(msg.type==="mates/hub") return {today:[{app:"menumate",id:"menumate:dinner",text:"Aftensmad <test>"},{app:"fixmate",level:"now",text:"Skift filter"}],week:[],saved:[{month:14.5,app:"wattmate",text:"El",guess:true}],apps:{},night:[]};
-          if(msg.type==='homemate/modules') return structuredClone(data);
+          if(msg.type==='homemate/modules') return {...structuredClone(data),_rights:host.h.user.is_owner?["automation","servers","family"]:[]};
           if(msg.type==='config_entries/disable') {
             const row = data[msg.entry_id];
             row.loaded = !msg.disabled_by;
@@ -74,11 +74,28 @@ with sync_playwright() as runtime:
       host.hass = api;
     }""", [p.name for p in modules])
     # En helt ny bruger uden installerede moduler.
+    assert page.evaluate("""()=>{
+      const card=document.createElement("menumate-card");
+      card._lang=()=>"da";
+      const list={store:"Test",items:[
+        {key:"x",text:"Brød",can_pay:true,guess:10},
+        {key:"y",text:"Mælk",can_pay:true,price:11}]};
+      card._render=()=>card.shadowRoot.innerHTML=card._storeList(list,"blue");
+      card._render();
+      const find=action=>card.shadowRoot.querySelector('[data-act="'+action+'"]');
+      if(card.shadowRoot.querySelectorAll('[data-act="estimate-open"]').length!==1)return false;
+      card._act(find("estimate-open"));
+      card.shadowRoot.querySelector('input').value="12.95";
+      let command;
+      card._call=(domain,action,data)=>{command=[domain,action,data]};
+      card._act(find("estimate-save"));
+      return command[1]==="set_price_estimate"&&command[2].key==="x"&&command[2].price===12.95;
+    }""")
     page.set_viewport_size({"width":320,"height":700})
     page.evaluate("""async () => {
       window.calls=[];
       window.live=api.callWS;
-      api.callWS=async m=>{calls.push(m.type);return {}};
+      api.callWS=async m=>{calls.push(m.type);return {_rights:["automation","servers"]}};
       await host.refresh();
     }""")
     def click(name):
@@ -305,12 +322,20 @@ with sync_playwright() as runtime:
     page.evaluate("""() => {
       let name="";
       api.callWS=async m=>{
+        if(m.type==="homemate/access"){
+          if(m.account)window.areas=m.areas;
+          return {labels:{shop:"Butikspriser",xp:"XP"},accounts:[{id:"2",name:"Kim",areas:window.areas||[]}]};
+        }
         if(m.type!=="homemate/family") return live(m);
         if(m.change) name=m.change.name;
         return {accounts:[{id:"1",label:"Konto",name}],members:name?[{name,me:true}]:[]};
       };
     }""")
     click("Familie")
+    page.get_by_label("Butikspriser").check()
+    click("Gem rettigheder")
+    page.get_by_text("Rettigheder gemt.",exact=True).wait_for()
+    assert page.evaluate("areas.join()")=="shop"
     page.get_by_label("Profilnavn").fill("Liv <test>")
     click("Gem profil")
     page.get_by_text("Liv <test> (dig)",exact=True).wait_for()
@@ -327,7 +352,7 @@ with sync_playwright() as runtime:
             assert message["action"]=="move_task" and message["data"]["id"]==task_key
             book.move_task(task_key,message["data"]["status"],PERSON,TODAY,12)
             book.check_won(PERSON,TODAY)
-        return dict(today=TODAY.isoformat(),admin=True,pays=True,settings=book.settings,game=book.standing(TODAY),
+        return dict(today=TODAY.isoformat(),admin=True,pays=True,rights=["tasks","xp","orders","shop","post"],settings=book.settings,game=book.standing(TODAY),
                     tasks=book.all_tasks(),waiting=[],bought=[],wishes=[],pots=[],shop=[],star_rows=[])
 
     page.expose_function("taskData",task_data)
@@ -366,6 +391,28 @@ with sync_playwright() as runtime:
         return {rules:{},labels:{meal:"Lav aftensmad"}};
       };
     }""")
+    page.locator('[data-act="new-task"]').first.click()
+    page.locator('select[name="review"]').select_option("photo")
+    page.keyboard.press("Escape")
+    page.evaluate("""()=>{
+      const panel=host.child, task=panel.data.tasks[0];
+      window.savedTask={...task};
+      task.by="person.ejer";
+      task.review="photo";
+      api.states[task.by]={entity_id:task.by,attributes:{friendly_name:"Ejer"}};
+      panel.finish(task.id);
+    }""")
+    page.locator("dialog input[type=file]").first.wait_for(state="attached")
+    assert not page.get_by_text("Send uden billede",exact=True).count()
+    page.keyboard.press("Escape")
+    page.evaluate("""()=>{
+      const panel=host.child, task=panel.data.tasks[0];
+      task.review="yes";
+      panel.finish(task.id);
+    }""")
+    page.get_by_text("Send uden billede",exact=True).wait_for()
+    page.keyboard.press("Escape")
+    page.evaluate("()=>{host.child.data.tasks[0]=window.savedTask;}")
     click("XP fra andre moduler")
     page.get_by_label("Lav aftensmad").check()
     page.get_by_label("XP",exact=True).fill("25")
@@ -387,6 +434,36 @@ with sync_playwright() as runtime:
     page.keyboard.press("Escape")
     click("🏆 XP, trofæer og butik")
     page.locator(".players .player").wait_for()
+    click("Hjem")
+    click("RewardMate")
+    page.get_by_role("heading",name="🏆 RewardMate").wait_for()
+    click("Hjem")
+    page.evaluate("""()=>{
+      api.states["scene.game"]={entity_id:"scene.game",state:"off",attributes:{friendly_name:"Spiltid"}};
+      api.states["media_player.ps5"]={entity_id:"media_player.ps5",state:"idle",attributes:{friendly_name:"PS5"}};
+      const prev=api.callWS;
+      let saved=[];
+      api.callWS=async m=>{
+        if(m.type!=="homemate/rules")return prev(m);
+        if(m.action==="add")saved.push({...m.rule,id:"1",enabled:true});
+        if(m.action==="toggle")saved[0].enabled=!saved[0].enabled;
+        if(m.action==="remove")saved=[];
+        return saved;
+      };
+    }""")
+    click("AutomationMate")
+    page.get_by_text("Ny regel",exact=True).click()
+    page.get_by_label("Reglens navn").fill("Spil på PS5")
+    page.get_by_label("Når enhed",exact=True).select_option("media_player.ps5")
+    page.get_by_label("Tilstand eller grænse").fill("playing")
+    page.get_by_label("Scene",exact=True).select_option("scene.game")
+    click("Gem og aktivér regel")
+    page.get_by_text("Aktivér Spiltid",exact=True).wait_for()
+    click("Sæt på pause")
+    click("Aktivér regel")
+    page.once("dialog",lambda d:d.accept())
+    click("Slet regel")
+    page.get_by_text("Ingen regler endnu.",exact=True).wait_for()
     click("Hjem")
     page.evaluate("restorePost()")
     print("TaskMate, XP, trofæer, demo, familie og synkronisering OK")

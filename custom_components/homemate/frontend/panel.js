@@ -1,3 +1,4 @@
+import {automationPage} from "./automation.js";
 import {badge} from "./hub-ui.js";
 import {mediaPage} from "./media.js";
 import {suitePanel} from "./tasks.js";
@@ -92,6 +93,8 @@ class HomeMatePanel extends HTMLElement {
     this.resume = () => this.refresh();
   }
 
+  can(area){return this.rights?.includes(area)??false;}
+
   set hass(value) {
     const changed = this.h?.connection !== value.connection ||
       this.h?.user?.id !== value.user?.id || this.h?.user?.is_admin !== value.user?.is_admin;
@@ -154,7 +157,11 @@ class HomeMatePanel extends HTMLElement {
     try {
       const data = await timed(this.h.callWS({type:"homemate/modules"}));
       if (seq !== this.seq || this.busy) return;
-      if (this.data && JSON.stringify(data) === JSON.stringify(this.data)) {
+      const rights=data._rights||[];
+      delete data._rights;
+      const sameRights=JSON.stringify(this.rights)===JSON.stringify(rights);
+      this.rights=rights;
+      if (sameRights && this.data && JSON.stringify(data) === JSON.stringify(this.data)) {
         if(this.view==="home" && !this.wall)badge(this);
         await this.updateOverview(seq);
         return;
@@ -342,6 +349,8 @@ class HomeMatePanel extends HTMLElement {
   }
 
   show(view) {
+    this.rewardStart=view==="rewardmate";
+    if(this.rewardStart)view="taskmate";
     const root = this.shadowRoot;
     const admin = this.h.user.is_admin;
     if (this.wall) view="home";
@@ -380,6 +389,7 @@ class HomeMatePanel extends HTMLElement {
     }
     root.querySelector("[role=alert]").textContent = this.note;
     const main = root.querySelector("main");
+    if(view==="automation" && this.can("automation")){main.className="wizard";return automationPage(this,main);}
     if(["inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","extras"].includes(view) || books[view]){
       main.className="wizard";
       if(["inbox","movies","music","consoles","servers"].includes(view))return mediaPage(this,main,view);
@@ -444,6 +454,8 @@ class HomeMatePanel extends HTMLElement {
       this.action(quick,"NotifyMate",()=>this.show("inbox"),"secondary").dataset.inbox="1";
       badge(this);
       this.action(quick,"Film og musik",()=>this.show("movies"),"secondary");
+      if(this.can("automation"))this.action(quick,"AutomationMate",()=>this.show("automation"),"secondary");
+      if(this.data.postmate?.loaded)this.action(quick,"RewardMate",()=>this.show("rewardmate"),"secondary");
       this.action(quick,"Familie",()=>this.show("family"),"secondary");
       this.action(quick,"Prøv demo",()=>this.demo(),active.length?"secondary":"");
       const ready=active.length || Object.values(calendars(this.prefs)).some(c=>c.visible) || this.prefs.busy;
@@ -543,6 +555,7 @@ class HomeMatePanel extends HTMLElement {
     timed(customElements.whenDefined(tag)).then(() => {
       if (!container.isConnected) return;
       const element = tag==="postmate-panel"?suitePanel(this.view==="taskmate"):document.createElement(tag);
+      if(this.rewardStart && this.view==="taskmate")element.lane="points";
       if (tag.endsWith("-card")) element.setConfig({type:"custom:"+tag});
       else {
         element.panel = this.h.panels?.[id] || {config:{}};
