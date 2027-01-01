@@ -1,1 +1,33 @@
-{"config":{"step":{"user":{"title":"HomeMate","description":"Existing modules appear automatically. Select Moduler in HomeMate to add or disable modules."}},"abort":{"single_instance_allowed":"HomeMate is already installed."}}}
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vælg moduler",
+        "description": "Vælg de moduler, du vil installere eller opdatere. Eksisterende installationer bevares. Er listen tom, er der ingen nye moduler. Efter filændringer skal du genstarte Home Assistant og åbne HomeMate → Moduler for at færdiggøre opsætningen.",
+        "data": {
+          "modules": "Installér eller opdater"
+        }
+      }
+    },
+    "error": {
+      "install_failed": "Installationen mislykkedes. Tjek skriveadgang, ledig plads og loggen."
+    },
+    "abort": {
+      "single_instance_allowed": "HomeMate er allerede installeret."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vælg moduler",
+        "description": "Vælg de moduler, du vil installere eller opdatere. Eksisterende installationer bevares. Er listen tom, er der ingen nye moduler. Efter filændringer skal du genstarte Home Assistant og åbne HomeMate → Moduler for at færdiggøre opsætningen.",
+        "data": {
+          "modules": "Installér eller opdater"
+        }
+      }
+    },
+    "error": {
+      "install_failed": "Installationen mislykkedes. Tjek skriveadgang, ledig plads og loggen."
+    }
+  }
+}

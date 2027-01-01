@@ -71,7 +71,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: PostMateEntry) -> bool:
         hass,
         frontend_url_path=PANEL_URL,
         webcomponent_name="postmate-panel",
-        sidebar_title="PostMate",
+        sidebar_title=None if any(
+            e.disabled_by is None
+            for e in hass.config_entries.async_entries("homemate", include_ignore=False)
+        ) else "PostMate",
         sidebar_icon="mdi:mailbox-up-outline",
         module_url=url,
         embed_iframe=False,

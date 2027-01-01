@@ -1,3 +1,4 @@
+import {dashboard, dashboardStyles, dateParts} from "./dashboard.js";
 const catalog = {
   menumate: ["MenuMate", "Madplan og indkøb", "silverware-fork-knife", "#147a59"],
   barmate: ["BarMate", "Drinks og hjemmebar", "glass-cocktail", "#ae3773"],
@@ -5,130 +6,304 @@ const catalog = {
   postmate: ["PostMate", "Pakker, affald og aftaler", "package-variant", "#3b60b1"],
   printmate: ["PrintMate", "3D-print og filament", "printer-3d", "#7751ad"],
   roommate: ["RoomMate", "Rum og enheder", "floor-plan", "#207387"],
-  wattmate: ["WattMate", "Energi og elpriser", "lightning-bolt", "#956807"]
+  wattmate: ["WattMate", "El, vand og varme", "lightning-bolt", "#956807"]
 };
+
+const settings = "/config/integrations/integration/homemate";
+const styles = `
+:host{display:block;height:100%;overflow:auto;color:var(--primary-text-color);background:var(--primary-background-color);--accent:#116658;--line:var(--divider-color,#d7e0dc);--surface:var(--card-background-color,#fff)}
+*{box-sizing:border-box}
+header,nav,article,.tile,.brand{display:flex;align-items:center;gap:12px}
+header{background:var(--surface);padding:10px max(12px,calc((100% - 1040px)/2));border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-size:20px;letter-spacing:-.6px;font-weight:700;flex:1}
+.brand ha-icon{color:#249b83}
+main{max-width:1040px;margin:auto;padding:30px 20px 60px}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1px;margin:6px 0 20px}
+h2{font-size:18px;margin:24px 0 12px}
+small,p,time{color:var(--secondary-text-color);line-height:1.55}
+p{margin:8px 0 16px}
+time{font-size:15px;text-transform:capitalize}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px}
+button,a{font:inherit;font-weight:500;cursor:pointer;text-decoration:none;color:white;background:var(--accent);border:0;border-radius:12px;padding:12px 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,a:focus-visible{outline:3px solid var(--primary-color,#319dcc);outline-offset:3px}
+nav{gap:4px}nav button{background:transparent;color:inherit}
+nav button[aria-current=page]{background:var(--accent);color:white}
+.tile,article{background:var(--surface);border:1px solid var(--line);border-radius:18px;justify-content:start;padding:18px;text-align:left;color:inherit}
+.tile:hover{border-color:var(--tone);box-shadow:0 3px 12px #16392912}
+.tile>ha-icon:first-child,article>ha-icon{background:color-mix(in srgb,var(--tone) 12%,var(--surface));color:color-mix(in srgb,var(--tone) 75%,currentColor);padding:12px;border-radius:14px;box-sizing:content-box}
+strong{font-size:18px;display:block;margin-bottom:3px}
+small{display:block;font-size:14px;font-weight:400}
+.detail{flex:1;min-width:120px}
+article{flex-wrap:wrap}
+.list{display:grid;gap:10px}
+article button,article a,.secondary{color:inherit;background:transparent;border:1px solid var(--line)}
+footer{margin-top:24px}
+[role=alert]:not(:empty){border-left:4px solid #d99021;padding:12px;margin:12px;background:var(--surface)}
+.workspace{height:calc(100% - var(--top,70px));overflow:auto}
+.workspace.menumate{max-width:960px;margin:auto;padding:16px}
+@media(max-width:600px){main{padding:22px 12px}header{gap:4px}nav button{padding:8px 10px}.brand{gap:5px;font-size:17px}.brand ha-icon{display:none}article,.tile{padding:14px}article>ha-icon{display:none}}
+`;
 
 class HomeMatePanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({mode:"open"});
+    this.view = "home";
+    this.seq = 0;
+    this.resume = () => this.refresh();
   }
 
   set hass(value) {
-    const changed = this.h?.connection !== value.connection || this.h?.user?.id !== value.user?.id;
+    const changed = this.h?.connection !== value.connection ||
+      this.h?.user?.id !== value.user?.id || this.h?.user?.is_admin !== value.user?.is_admin;
     this.h = value;
-    if (changed && this.isConnected) this.refresh();
-    if (this.card) this.card.hass = value;
+    if (changed) {
+      this.view = "home";
+      this.data = null;
+      this.note = "";
+      this.shadowRoot.replaceChildren();
+      this.child = null;
+      if (this.isConnected) this.refresh();
+    }
+    if (this.child) this.child.hass = value;
+  }
+
+  set narrow(value) {
+    this.compact = this.clientWidth ? this.clientWidth < 740 : value;
+    if (this.child) this.child.narrow = this.compact;
   }
 
   connectedCallback() {
     this.refresh();
-    this.timer = setInterval(() => this.refresh(), 15000);
+    this.resize = new ResizeObserver(([entry]) => {
+      this.narrow = entry.contentRect.width < 740;
+      this.fit();
+    });
+    this.resize.observe(this);
+    this.timer = setInterval(this.resume, 15000);
+    window.addEventListener("focus",this.resume);
   }
 
-  disconnectedCallback() { clearInterval(this.timer); }
+  disconnectedCallback() {
+    this.resize?.disconnect();
+    ++this.seq;
+    clearInterval(this.timer);
+    window.removeEventListener("focus",this.resume);
+  }
 
   async refresh() {
     if (!this.h || this.busy) return;
-    const seq = this.seq = (this.seq || 0) + 1;
+    const seq = ++this.seq;
     try {
       const data = await this.h.callWS({type:"homemate/modules"});
       if (seq !== this.seq || this.busy) return;
-      if (this.data && JSON.stringify(data) === JSON.stringify(this.data)) return;
+      if (this.data && JSON.stringify(data) === JSON.stringify(this.data)) {
+        await this.updateOverview(seq);
+        return;
+      }
       this.data = data;
-      if (!data.menumate?.loaded) this.menu = false;
-      this.render();
+      if (catalog[this.view] && data[this.view]?.loaded) return;
+      this.show(catalog[this.view] ? "home" : this.view);
     } catch {
+      if (seq !== this.seq) return;
       this.data = null;
+      this.child = null;
+      this.view = "home";
       this.shadowRoot.textContent = "Kan ikke hente HomeMate. Prøver igen om lidt.";
     }
   }
 
-  async toggle(entry) {
-    if (this.busy) return;
+  fit() {
+    const header = this.shadowRoot.querySelector("header");
+    if (header) this.style.setProperty("--top",header.offsetHeight+"px");
+  }
+
+  icon(id) { return catalog[id][2]; }
+  nameFor(id) { return catalog[id][0]; }
+
+  async updateOverview(seq) {
+    const box = this.shadowRoot.querySelector(".overview");
+    if (!box || this.view !== "home") return;
+    const stamp = dateParts(this.h);
+    const version = box.version = (box.version || 0) + 1;
+    this.shadowRoot.querySelector(".clock").textContent = stamp.time;
+    this.shadowRoot.querySelector("time").textContent = stamp.date;
+    const data = await this.h.callWS({type:"mates/hub"}).catch(()=>null);
+    if (!box.isConnected || seq !== this.seq || box.version !== version) return;
+    const sensor = this.h.states?.[this.data.wattmate?.price_entity];
+    const key = JSON.stringify([stamp.day,data?.today,data?.week,data?.access,data?.count,
+      data?.saved,data?.currency,sensor?.state,sensor?.attributes?.unit_of_measurement,!!data]);
+    if (key !== box.last) {
+      dashboard(this,box,data,stamp);
+      box.last = key;
+    }
+  }
+
+  async toggle(id, entry) {
+    if (this.busy || !this.h.user.is_admin) return;
+    if (!entry.disabled && !confirm("Slå " + catalog[id][0] + " fra for hele hjemmet? Automatiseringer kan miste deres sensorer. Data bevares.")) return;
     this.busy = true;
+    const seq = ++this.seq;
+    this.shadowRoot.querySelectorAll("button").forEach(el => el.disabled = true);
     try {
       const result = await this.h.callWS({
-        type:"config_entries/disable", entry_id:entry.id,
-        disabled_by:entry.disabled ? null : "user"
+        type:"config_entries/disable", entry_id:entry.id, disabled_by:entry.disabled ? null : "user"
       });
-      this.note = result.require_restart ? "Genstart Home Assistant for at afslutte ændringen." : "";
+      if (seq === this.seq) this.note = result.require_restart ? "Genstart Home Assistant for at afslutte ændringen." : "";
     } catch {
       this.note = "Ændringen mislykkedes. Tjek integrationen i Indstillinger.";
     } finally {
       this.busy = false;
       this.data = null;
-      await this.refresh();
+      if (this.isConnected) this.refresh();
     }
   }
 
-  render() {
+  action(parent, label, target, css="") {
+    const link = typeof target === "string";
+    const el = document.createElement(link ? "a" : "button");
+    el.textContent = label;
+    el.className = css;
+    if (link) el.href = target;
+    else el.onclick = target;
+    parent.append(el);
+    return el;
+  }
+
+  show(view) {
     const root = this.shadowRoot;
     const admin = this.h.user.is_admin;
-    const manage = admin && this.manage;
-    const active = Object.keys(catalog).filter(id => this.data[id]?.loaded);
-    root.innerHTML = `<style>
-      :host{display:block;height:100%;overflow:auto;background:var(--primary-background-color);color:var(--primary-text-color)}
-      main{max-width:860px;margin:auto;padding:20px}
-      header,article{display:flex;align-items:center;gap:14px}
-      header{margin-bottom:26px} h1{font-size:25px;margin:0;flex:1}
-      section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
-      article{background:var(--card-background-color);padding:20px;border-radius:20px;flex-wrap:wrap}
-      ha-icon{color:white;padding:12px;border-radius:15px}
-      strong{font-size:18px} small{display:block;margin-top:5px;color:var(--secondary-text-color);font-size:14px}
-      button,a{font:inherit;border:0;border-radius:22px;padding:10px 15px;background:#156757;color:white;cursor:pointer;text-decoration:none}
-      div{flex:1} footer{margin-top:22px}
-    </style><main><header><ha-menu-button></ha-menu-button><h1>HomeMate</h1></header>
-    <p role="status"></p><section></section><footer></footer></main>`;
+    if (view === "manage" && !admin) view = "home";
+    this.view = view;
+    this.child = null;
+    this.scrollTop = 0;
+    root.innerHTML = `<style>${styles}${dashboardStyles}</style><header><ha-menu-button></ha-menu-button>
+      <span class="brand"><ha-icon icon="mdi:home-heart"></ha-icon>HomeMate</span><nav></nav></header>
+      <div role="alert"></div><main></main>`;
     root.querySelector("ha-menu-button").hass = this.h;
-    const action = (parent, name, target) => {
-      const link = typeof target === "string";
-      const el = document.createElement(link ? "a" : "button");
-      el.textContent = name;
-      if (link) el.href = target;
-      else el.onclick = target;
-      parent.append(el);
-    };
-    if (admin || this.menu) action(root.querySelector("header"), manage || this.menu ? "Hjem" : "Moduler", () => {
-      this.manage = !this.menu && !manage;
-      this.menu = false;
-      this.render();
+    const nav = root.querySelector("nav");
+    const active = Object.keys(catalog).filter(id => this.data[id]?.loaded);
+    for (const [page,text] of [["home","Hjem"],["tools","Fælles"],["manage","Moduler"]]) {
+      if (!active.length && page === "tools") continue;
+      if (!admin && page === "manage") continue;
+      const button = this.action(nav,text,()=>this.show(page));
+      if (view === page) button.setAttribute("aria-current","page");
+    }
+    root.querySelector("[role=alert]").textContent = this.note;
+    const main = root.querySelector("main");
+    if (catalog[view]) {
+      const space = document.createElement("div");
+      space.className = "workspace " + view;
+      main.replaceWith(space);
+      this.fit();
+      this.mount(space,view === "menumate" ? "menumate-card" : view+"-panel",view);
+      return;
+    }
+    if (view === "tools" && active.length) {
+      this.mount(main,"mates-card");
+      return;
+    }
+    const manage = view === "manage";
+    if (manage) {
+      main.innerHTML = `<h1>Moduler</h1><p>Ændringer gælder hele hjemmet. Du kan slå et modul fra uden at slette dets data.</p>
+        <div class="list"></div>`;
+    } else {
+      const stamp = dateParts(this.h);
+      main.innerHTML = `<div class="today"><div><h1>Dit hjem</h1><time>${stamp.date}</time></div>
+        <span class="clock">${stamp.time}</span></div>`;
+      if (!active.length) {
+        const p = document.createElement("p");
+        p.textContent = admin ? "Vælg først dine moduler. Efter installationen skal du genstarte Home Assistant og sætte dem op." : "Der er ingen aktive moduler.";
+        main.append(p);
+        if (admin) this.action(main,"Vælg moduler",()=>this.show("manage"));
+      } else {
+        main.insertAdjacentHTML("beforeend",'<div class="overview">Henter dagens overblik…</div><h2>Genveje</h2><section></section>');
+        this.updateOverview(this.seq);
+      }
+    }
+    for (const id of manage ? Object.keys(catalog) : active) {
+      const [name,desc,icon,tone] = catalog[id];
+      const row = document.createElement(manage ? "article" : "button");
+      row.style.setProperty("--tone",tone);
+      row.innerHTML = `<ha-icon icon="mdi:${icon}"></ha-icon><span class="detail"><strong>${name}</strong><small>${desc}</small></span>`;
+      main.querySelector(manage ? ".list" : "section").append(row);
+      if (manage) this.controls(row,id);
+      else {
+        row.className = "tile";
+        row.onclick = () => this.show(id);
+        row.insertAdjacentHTML("beforeend",'<ha-icon icon="mdi:chevron-right"></ha-icon>');
+      }
+    }
+  }
+
+  controls(row,id) {
+    const data = this.data[id];
+    const state = data.package;
+    const status = document.createElement("small");
+    row.querySelector(".detail").append(status);
+    if (state === "new") {
+      status.textContent = "Vælg Konfigurer under HomeMate";
+      this.action(row,"Installér",settings);
+      return;
+    }
+    if (state === "restart") {
+      status.textContent = "Genstart Home Assistant";
+      return;
+    }
+    if (state === "update") this.action(row,"Opdater",settings);
+    if (state === "changed") status.textContent = "Lokale ændringer bevares";
+    if (state === "external") status.textContent = "Installeret separat";
+    if (state === "unavailable") status.textContent = "Modulpakke mangler";
+    if (!data.entries.length && state !== "unavailable") {
+      if (this.h.panels?._my_redirect) {
+        this.action(row,"Sæt op","/_my_redirect/config_flow_start?domain="+id);
+      } else {
+        status.textContent = "Vælg Tilføj integration → "+catalog[id][0];
+        this.action(row,"Sæt op","/config/integrations");
+      }
+    }
+    for (const [index,entry] of data.entries.entries()) {
+      const suffix = data.entries.length > 1 ? " ("+(index+1)+")" : "";
+      if (entry.disabled && entry.disabled !== "user" || !entry.disabled && entry.state !== "loaded") {
+        this.action(row,"Tjek opsætning"+suffix,"/config/integrations/integration/"+id);
+      }
+      if (!entry.disabled || entry.disabled === "user") {
+        const label = (entry.disabled ? "Slå til" : "Slå fra")+suffix;
+        this.action(row,label,()=>this.toggle(id,entry)).setAttribute("aria-label",label+" · "+catalog[id][0]);
+      }
+    }
+  }
+
+  mount(container,tag,id) {
+    if (!id) {
+      container.textContent = "Indlæser fællesmenuen… ";
+      this.action(container,"Genindlæs",()=>location.reload());
+    }
+    if (id) {
+      container.textContent = "Indlæser "+catalog[id][0]+"… ";
+      if (id !== "menumate") this.action(container,"Åbn separat","/"+id);
+      else this.action(container,"Genindlæs",()=>location.reload());
+    }
+    customElements.whenDefined(tag).then(() => {
+      if (!container.isConnected) return;
+      const element = document.createElement(tag);
+      if (tag.endsWith("-card")) element.setConfig({type:"custom:"+tag});
+      else {
+        element.panel = this.h.panels?.[id] || {config:{}};
+        element.route = {prefix:"/"+id,path:""};
+      }
+      element.narrow = this.compact ?? this.clientWidth < 700;
+      element.hass = this.h;
+      container.replaceChildren(element);
+      this.child = element;
+    }).catch(error => {
+      console.error("HomeMate",tag,error);
+      if (!container.isConnected) return;
+      container.textContent = "Indholdet kunne ikke vises. ";
+      this.action(container,"Genindlæs",()=>location.reload());
+      if (id && id !== "menumate") this.action(container,"Åbn separat","/"+id);
     });
-    root.querySelector("p").textContent = this.note || (manage ?
-      "Slå moduler til eller fra. Dine data bevares. Ændringer gælder hele hjemmet." :
-      this.menu ? "Madplan" : active.length ? "Dit hjem i dag" :
-      admin ? "Velkommen! Vælg Moduler for at komme i gang." : "Der er ingen aktive moduler.");
-    const section = root.querySelector("section");
-    for (const id of this.menu ? [] : manage ? Object.keys(catalog) : active) {
-      const [name, desc, icon, color] = catalog[id];
-      const row = document.createElement("article");
-      row.innerHTML = `<ha-icon style="background:${color}" icon="mdi:${icon}"></ha-icon><div><strong>${name}</strong><small>${desc}</small></div>`;
-      section.append(row);
-      if (!manage) {
-        action(row,"Åbn", id === "menumate" ? () => {this.menu=true;this.render();} : "/"+id);
-        continue;
-      }
-      const entries = this.data[id]?.entries || [];
-      if (!entries.length) action(row,"Tilføj","/_my_redirect/config_flow_start?domain="+id);
-      for (const entry of entries) {
-        if (!entry.disabled && entry.state !== "loaded") action(row,"Tjek","/config/integrations/integration/"+id);
-        if (!entry.disabled || entry.disabled === "user") action(row,entry.disabled ? "Slå til" : "Slå fra",()=>this.toggle(entry));
-      }
-    }
-    this.card = null;
-    if (!manage && active.length) {
-      const tag = this.menu ? "menumate-card" : "mates-card";
-      const footer = root.querySelector("footer");
-      if (this.menu) footer.textContent = "Indlæser MenuMate… Genindlæs siden, hvis kortet mangler.";
-      customElements.whenDefined(tag).then(() => {
-        if (!footer.isConnected) return;
-        const card = document.createElement(tag);
-        card.setConfig({type:"custom:"+tag});
-        card.hass = this.h;
-        footer.replaceChildren(card);
-        this.card = card;
-      });
-    }
   }
 }
 if (!customElements.get("homemate-panel")) customElements.define("homemate-panel", HomeMatePanel);

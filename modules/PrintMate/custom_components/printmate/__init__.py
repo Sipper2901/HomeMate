@@ -65,7 +65,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: PrintMateEntry) -> bool:
         hass,
         frontend_url_path=PANEL_URL,
         webcomponent_name="printmate-panel",
-        sidebar_title="PrintMate",
+        sidebar_title=None if any(
+            e.disabled_by is None
+            for e in hass.config_entries.async_entries("homemate", include_ignore=False)
+        ) else "PrintMate",
         sidebar_icon="mdi:printer-3d-nozzle",
         module_url=url,
         embed_iframe=False,

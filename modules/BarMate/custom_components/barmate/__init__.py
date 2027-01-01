@@ -61,7 +61,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: BarMateEntry) -> bool:
         hass,
         frontend_url_path=PANEL_URL,
         webcomponent_name="barmate-panel",
-        sidebar_title="BarMate",
+        sidebar_title=None if any(
+            e.disabled_by is None
+            for e in hass.config_entries.async_entries("homemate", include_ignore=False)
+        ) else "BarMate",
         sidebar_icon="mdi:glass-cocktail",
         module_url=url,
         embed_iframe=False,

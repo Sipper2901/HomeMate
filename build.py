@@ -1,4 +1,4 @@
-"""Build the complete manual distribution and the HACS hub-only zip."""
+"""Byg den samlede HACS-pakke og en tilsvarende manuel installation."""
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -11,13 +11,19 @@ hub = root / "custom_components/homemate"
 with ZipFile(dist / "HomeMate-suite.zip", "w", ZIP_DEFLATED) as suite, ZipFile(
     dist / "homemate.zip", "w", ZIP_DEFLATED
 ) as hacs:
+    def add(path, name):
+        suite.write(path, "custom_components/homemate/" + name)
+        hacs.write(path, name)
+
     for component in [hub, *components]:
+        prefix = "" if component == hub else f"pakke/{component.name}/"
         for path in sorted(component.rglob("*")):
-            if not path.is_file() or "__pycache__" in path.parts:
-                continue
-            suite.write(path, "custom_components/" + str(path.relative_to(component.parent)))
-            if component == hub:
-                hacs.write(path, path.relative_to(hub))
-    for pattern in ("LICENSE", "README.md", "SOURCES", "modules/*/LICENSE", "modules/*/THIRD_PARTY.md"):
-        for path in root.glob(pattern):
-            suite.write(path, path.relative_to(root))
+            if path.is_file() and "__pycache__" not in path.parts:
+                add(path, prefix + path.relative_to(component).as_posix())
+        if component != hub:
+            for name in ("LICENSE", "THIRD_PARTY.md"):
+                path = component.parent.parent / name
+                if path.exists():
+                    add(path, prefix + name)
+    for name in ("LICENSE", "README.md", "SOURCES"):
+        add(root / name, name)

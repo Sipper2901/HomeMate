@@ -64,7 +64,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: FixMateEntry) -> bool:
         hass,
         frontend_url_path=PANEL_URL,
         webcomponent_name="fixmate-panel",
-        sidebar_title="FixMate",
+        sidebar_title=None if any(
+            e.disabled_by is None
+            for e in hass.config_entries.async_entries("homemate", include_ignore=False)
+        ) else "FixMate",
         sidebar_icon="mdi:tools",
         module_url=url,
         embed_iframe=False,

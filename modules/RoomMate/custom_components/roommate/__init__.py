@@ -234,7 +234,11 @@ class RoomMate:
                 self.hass,
                 frontend_url_path=path,
                 webcomponent_name="roommate-panel",
-                sidebar_title=title,
+                sidebar_title=title if home_id or not any(
+                    e.disabled_by is None for e in self.hass.config_entries.async_entries(
+                        "homemate", include_ignore=False
+                    )
+                ) else None,
                 sidebar_icon="mdi:home-outline" if home_id else "mdi:home-city-outline",
                 module_url=self.url,
                 embed_iframe=False,

@@ -1,4 +1,4 @@
-"""HomeMate uses the existing Home Assistant config entries as source of truth."""
+"""HomeMate bruger Home Assistants eksisterende integrationsposter."""
 from pathlib import Path
 
 import voluptuous as vol
@@ -6,11 +6,24 @@ from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import callback
 
-MODULES = ("menumate", "barmate", "fixmate", "postmate", "printmate", "roommate", "wattmate")
-URL = "/homemate-assets/v1"
+from homeassistant.helpers import entity_registry as er
+from homeassistant.loader import async_get_custom_components
+from .install import MODULES, choices
+
+URL = "/homemate-assets/0.2.0b1"
+
+
+async def refresh_packages(hass):
+    known = await async_get_custom_components(hass)
+    states = await hass.async_add_executor_job(choices)
+    hass.data["homemate_packages"] = {
+        domain: state if domain in known or state in ("new", "unavailable") else "restart"
+        for domain, state in states.items()
+    }
 
 
 async def async_setup(hass, config):
+    await refresh_packages(hass)
     await hass.http.async_register_static_paths([
         StaticPathConfig(URL, str(Path(__file__).parent / "frontend"), True)
     ])
@@ -33,6 +46,12 @@ def modules(hass, connection, msg):
                     for e in entries
                 ] if connection.user.is_admin else [],
             }
+            if loaded and domain == "wattmate":
+                price = er.async_get(hass).async_get_entity_id("sensor", domain, "price")
+                if price and connection.user.permissions.check_entity(price, "read"):
+                    result[domain]["price_entity"] = price
+            if connection.user.is_admin:
+                result[domain]["package"] = hass.data["homemate_packages"][domain]
     connection.send_result(msg["id"], result)
 
 

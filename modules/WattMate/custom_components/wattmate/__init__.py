@@ -62,7 +62,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: WattMateEntry) -> bool:
         hass,
         frontend_url_path=PANEL_URL,
         webcomponent_name="wattmate-panel",
-        sidebar_title="WattMate",
+        sidebar_title=None if any(
+            e.disabled_by is None
+            for e in hass.config_entries.async_entries("homemate", include_ignore=False)
+        ) else "WattMate",
         sidebar_icon="mdi:lightning-bolt",
         module_url=url,
         embed_iframe=False,

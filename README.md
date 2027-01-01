@@ -1,61 +1,65 @@
-# HomeMate · Dit hjem samlet
+# HomeMate
 
-Dansk kontrolpanel til Home Assistant 2026.2 eller nyere. Første testversion.
-Vælg selv de dele, du bruger. HomeMate læser status fra Home Assistant og
-bruger de oprindelige integrationer til data, sensorer og automatiseringer.
+**0.2.0b1 · Dansk betaversion til Home Assistant 2026.2 eller nyere**
+
+Åbn **HomeMate → Hjem** for at se, hvad der kræver opmærksomhed nu. Vælg et punkt for at åbne det relevante modul. Tryk på **Ugen** for at se de næste dages planer og på **Hjem** for at komme tilbage.
+
+Forsiden henter data fra dine aktive moduler. Den viser dagens aftensmad, elprisen, et billigt tidspunkt og månedens besparelser, når oplysningerne findes. Tryk på besparelsen for at se fordelingen. *Ca.* betyder, at mindst ét beløb er et skøn. Der vises ingen opdigtede tal. Overblikket opdateres hvert 15. sekund og ved tilbagevenden til vinduet.
+
+På en smal skærm kommer dagsplanen først. På en bredere skærm står nøgletal og dagsplan ved siden af hinanden. Layoutet følger panelets bredde, også når du drejer en tablet, åbner sidemenuen eller bruger delt skærm.
+
+**Fælles** åbner den eksisterende fællesmenu med blandt andet planer og søgning. **Moduler** er for administratorer.
+
+## Installation med HACS
+
+Tag en fuld sikkerhedskopi først. Brug en testinstallation til betaen.
+
+1. Åbn HACS → ⋮ → Brugerdefinerede repositories. Tilføj `https://github.com/Sipper2901/HomeMate` som **Integration**.
+2. Find HomeMate, vælg download, og slå visning af betaversioner til. Vælg **0.2.0b1**. Genstart Home Assistant.
+3. Åbn **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. Vælg de moduler, du ønsker. Selvstændige installationer genbruges og udelades fra listen.
+4. Genstart Home Assistant igen, hvis du har valgt nye moduler. Home Assistant finder de nye integrationsmapper under opstart.
+5. Åbn **HomeMate → Moduler → Sæt op** ved hvert nyt modul. Følg dets guide. Hvis genvejen åbner integrationslisten, vælg **Tilføj integration** og søg på modulnavnet.
+6. Genindlæs siden efter opsætning, hvis et modul stadig viser en indlæsningsbesked.
+
+HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mappe i `/config/custom_components`. Modulerne bruger deres oprindelige integrationsnavne, så Home Assistant kan genkende eksisterende opsætning, sensorer og data. Der kræves skriveadgang til mappen.
+
+**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b1/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
+
+## Moduler
 
 | Modul | Funktion |
 | --- | --- |
-| [MenuMate](modules/MenuMate/README.md) | Madplan, lager og indkøb direkte i HomeMate |
-| [BarMate](modules/BarMate/README.md) | Opskrifter og hjemmebar |
-| [FixMate](modules/FixMate/README.md) | Service, kvitteringer og garantier |
+| [MenuMate](modules/MenuMate/README.md) | Madplan, lager og indkøb |
+| [BarMate](modules/BarMate/README.md) | Drinks og hjemmebar |
+| [FixMate](modules/FixMate/README.md) | Vedligeholdelse, garantier og kvitteringer |
 | [PostMate](modules/PostMate/README.md) | Pakker, affald og aftaler |
-| [PrintMate](modules/PrintMate/README.md) | Filament, printkø og pris |
+| [PrintMate](modules/PrintMate/README.md) | 3D-print, filament og pris |
 | [RoomMate](modules/RoomMate/README.md) | Interaktiv plantegning |
-| [WattMate](modules/WattMate/README.md) | Elpriser og planlægning |
+| [WattMate](modules/WattMate/README.md) | Elpriser og Forbrug med målere for vand, fjernvarme eller gas |
 
-## Prøv HomeMate
+Modulernes egne vejledninger beskriver også selvstændig installation. Spring deres installationstrin over, når du bruger HomeMate-pakken.
 
-1. Tag en fuld backup. Brug først en testinstallation.
-2. Pak HomeMate-suite.zip ud på computeren. Kopiér mapperne i custom_components
-   til /config/custom_components/. Spring alle eksisterende mapper over.
-   Har du allerede alle syv apps, skal du kun kopiere homemate.
-3. Genstart Home Assistant. Vælg Indstillinger → Enheder og tjenester →
-   Tilføj integration → HomeMate. Genindlæs browseren.
-4. Åbn HomeMate → Moduler som administrator. Vælg Tilføj og gennemfør
-   modulets egen guide. Det kræver Home Assistants My-integration til
-   genvejen. Du kan også tilføje modulet ved navn via Indstillinger.
-5. Gå tilbage til HomeMate. Status opdateres inden for 15 sekunder.
-   Brug Slå fra og Slå til for at sætte en integration på pause eller genoptage den.
-   Stop først aktive planer og kontrollér fysiske apparater. Automatiseringer
-   kan miste deres sensorer. Genstart hvis Home Assistant beder om det.
+## Tilføj, opdater eller slå fra
 
-## Eksisterende hjem og adgang
+- Tilføj flere moduler via **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer**. Når HACS har opdateret HomeMate, genstart og vælg tilgængelige modulopdateringer samme sted. Genstart efter filændringer.
+- Fra 0.1.0 kan du beholde dine nuværende integrationsposter. Separat installerede moduler opdateres fortsat separat og kan beholde egne punkter i sidemenuen. HomeMate overskriver hverken disse eller lokalt ændrede moduler.
+- Vælg **Moduler → Slå fra** for at sætte en integration på pause for hele hjemmet. Stop aktive planer først, og kontrollér fysiske apparater. Automatiseringer kan miste sensorer. Brug **Slå til** for at genoptage med samme data.
+- Vil du fjerne HomeMate, så aktivér først de moduler, der skal fortsætte. Fjern HomeMate og genstart. Modulmapper og integrationsposter bliver liggende. HomeMate fortryder ikke ændringer af modulernes status.
 
-Behold eksisterende integrationsposter. Der er ingen databasekonvertering.
-Ved tilbagerulning aktiverer du først de ønskede moduler og fjerner derefter
-kun HomeMate. Modulerne fortsætter uafhængigt. Fjernelse af HomeMate fortryder
-ikke tidligere ændringer af modulernes status.
+## Adgang og test
 
-HomeMate viser aktive moduler og det fælles mates-card, når kortet er indlæst.
-Seks moduler åbner deres egne paneler og beholder deres sidepanelspunkter.
-Menukortet vises direkte. Kun administratorer ser modulstyring. Adgang til
-moduler og fællesmenu styres fortsat af de enkelte integrationer.
-Ingen nye skytjenester er påkrævet af forsiden. Se hvert moduls privatlivsafsnit.
+Kun administratorer kan styre moduler. Dagsoversigten følger fællesmenuens adgangsvalg, herunder *Kun antal*. Elprisen kræver læseadgang til sensoren. Genveje til de aktive moduler har modulernes egne rettigheder. Brug en konto med passende rettigheder på delte skærme.
 
-## Byg og test
+Første beta er testet med en udpakket HACS-pakke i Home Assistant 2026.2.0. Browserprøverne bruger de rigtige modulkomponenter med simulerede svar ved 320, 390, 768, 1024 og 1366 pixels. Installation gennem selve HACS, fysisk iPad og opgradering i et eksisterende hjem mangler praktisk afprøvning.
 
-Kør python build.py fra roden. dist/HomeMate-suite.zip indeholder alle otte
-integrationsmapper til manuel installation. dist/homemate.zip er kun kernen
-til en fremtidig HACS-udgivelse. HACS opdaterer ikke de medfølgende moduler
-fra denne pakke. HACS-installation af hele pakken er endnu ikke understøttet.
+## Udvikling
 
-Kør node --check custom_components/homemate/frontend/panel.js og python -m
-compileall custom_components modules. Til integrationstesten pakkes suiten ud i
-en tom midlertidig mappe. Kør derfra python /sti/til/HomeMate/tests/smoke.py
-med Home Assistant 2026.2.0 og frontend installeret. Brug aldrig dit live-konfigurationsbibliotek.
-SOURCES viser de importerede revisioner. Modulerne beholder deres licenser.
+Kør fra projektets rod.
 
-Næste test i browseren bør dække opsætning af madplan, almindelig brugerkonto,
-mobilnavigation og genstart med eksisterende data. Fælles AI, planer og backup
-leveres fortsat af modulernes eksisterende fællesmenu.
+- `python build.py` bygger `dist/homemate.zip` til HACS og `dist/HomeMate-suite.zip` til manuel installation.
+- `python tests/install.py` kontrollerer beskyttelse af lokale filer og opdateringer.
+- `bash tests/check.sh` kræver et Python-miljø med Home Assistant 2026.2.0 og frontend. Det opretter en midlertidig installation, tilføjer moduler i to omgange og afprøver genstart, adgang og deaktivering.
+- `python tests/browser.py` kræver Playwright og Chromium på Linux.
+- Opdater altid denne README på dansk sammen med funktionerne. Vent med oversættelse til den køreklare version.
+
+SOURCES angiver de oprindelige revisioner. Hvert modul beholder sin licens.
