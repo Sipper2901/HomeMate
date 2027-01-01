@@ -4,7 +4,7 @@ import json
 
 import aiohttp
 
-SERVERS = ("jellyfin", "qbittorrent", "transmission", "deluge", "unraid", "truenas", "truenas_rest", "sabnzbd")
+SERVERS = ("proxmox", "portainer", "bazarr", "jellyfin", "qbittorrent", "transmission", "deluge", "unraid", "truenas", "truenas_rest", "sabnzbd")
 
 
 def rates(down, up):
@@ -34,7 +34,7 @@ async def truenas(session, url, key):
                     return answer["result"]
 
         if await rpc(1, "auth.login_with_api_key", [key]) is not True:
-            return "Adgang afvist"
+            raise PermissionError
         return pools(await rpc(2, "pool.query", []))
 
 
@@ -60,6 +60,26 @@ async def read(session, name, url, user, key):
                 return None, cookie
             return json.loads(body), cookie
 
+    if name == "proxmox":
+        rows, _ = await call("/api2/json/cluster/resources",
+                             headers={"Authorization": "PVEAPIToken=" + key})
+        nodes = [r for r in rows["data"] if r["type"] == "node"]
+        guests = [r for r in rows["data"] if r["type"] in ("qemu", "lxc")]
+        return (f"{sum(n['status']=='online' for n in nodes)}/{len(nodes)} noder online · "
+                f"{sum(g['status']=='running' for g in guests)}/{len(guests)} VM/LXC kører")
+    if name == "portainer":
+        rows, _ = await call("/api/endpoints", headers={"X-API-Key": key})
+        snapshots = [r["Snapshots"][0] for r in rows if r.get("Snapshots")]
+        count = sum(int(s.get("RunningContainerCount", 0)) for s in snapshots)
+        return f"{sum(r['Status']==1 for r in rows)}/{len(rows)} miljøer online" + (
+            f" · {count} containere kører" if snapshots else "")
+    if name == "bazarr":
+        missing = []
+        for kind in ("movies", "episodes"):
+            data, _ = await call(f"/api/{kind}/wanted", params={"length": 1},
+                                 headers={"X-API-KEY": key})
+            missing.append(int(data["total"]))
+        return f"{missing[0]} film og {missing[1]} afsnit mangler undertekster"
     if name == "truenas":
         return await truenas(session, url, key)
     if name == "truenas_rest":
@@ -112,8 +132,9 @@ async def server_status(name, config):
     try:
         # Keep login cookies and authentication separate between applications.
         async with asyncio.timeout(12), aiohttp.ClientSession(cookie_jar=aiohttp.DummyCookieJar()) as session:
-            return await read(session, name, config["url"], config.get("username", ""), config["key"])
+            text = await read(session, name, config["url"], config.get("username", ""), config["key"])
+            return True, text
     except PermissionError:
-        return "Adgang afvist. Kontrollér login."
+        return False, "Adgang afvist. Kontrollér login."
     except (TimeoutError, aiohttp.ClientError, OSError, TypeError, ValueError, KeyError, AttributeError):
-        return "Kan ikke hente status. Kontrollér adresse, API-version og adgang."
+        return False, "Kan ikke hente status. Kontrollér adresse, API-version og adgang."

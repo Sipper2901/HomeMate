@@ -1,3 +1,4 @@
+import {badge} from "./hub-ui.js";
 import {mediaPage} from "./media.js";
 import {suitePanel} from "./tasks.js";
 import {familyPage} from "./family.js";
@@ -148,12 +149,13 @@ class HomeMatePanel extends HTMLElement {
 
   async refresh() {
     if (!this.h || this.busy || this.view==="demo" || document.hidden) return;
-    if (this.data && (["movies","music","consoles","servers","family","guide","calendars","days","appointment","personal","extras"].includes(this.view) || books[this.view])) return;
+    if (this.data && (["inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","personal","extras"].includes(this.view) || books[this.view])) return;
     const seq = ++this.seq;
     try {
       const data = await timed(this.h.callWS({type:"homemate/modules"}));
       if (seq !== this.seq || this.busy) return;
       if (this.data && JSON.stringify(data) === JSON.stringify(this.data)) {
+        if(this.view==="home" && !this.wall)badge(this);
         await this.updateOverview(seq);
         return;
       }
@@ -378,9 +380,9 @@ class HomeMatePanel extends HTMLElement {
     }
     root.querySelector("[role=alert]").textContent = this.note;
     const main = root.querySelector("main");
-    if(["movies","music","consoles","servers","family","guide","calendars","days","appointment","extras"].includes(view) || books[view]){
+    if(["inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","extras"].includes(view) || books[view]){
       main.className="wizard";
-      if(["movies","music","consoles","servers"].includes(view))return mediaPage(this,main,view);
+      if(["inbox","movies","music","consoles","servers"].includes(view))return mediaPage(this,main,view);
       if(view==="family")return familyPage(this,main);
       if(view==="guide")return guide(this,main);
       if(view==="days")return daysPage(this,main);
@@ -439,6 +441,8 @@ class HomeMatePanel extends HTMLElement {
       }
       this.action(quick,"Travle dage",()=>this.show("days"),"secondary");
       this.action(quick,"Personlige moduler",()=>this.show("extras"),"secondary");
+      this.action(quick,"NotifyMate",()=>this.show("inbox"),"secondary").dataset.inbox="1";
+      badge(this);
       this.action(quick,"Film og musik",()=>this.show("movies"),"secondary");
       this.action(quick,"Familie",()=>this.show("family"),"secondary");
       this.action(quick,"Prøv demo",()=>this.demo(),active.length?"secondary":"");

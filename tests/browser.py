@@ -86,12 +86,23 @@ with sync_playwright() as runtime:
 
     page.evaluate("""()=>{
       window.oldApi=api.callWS;
+      window.previousHttp=api.callApi;
+      api.callApi=async(method,path)=>{
+        if(method!=="GET"||!path.includes("filter_entity_id=media_player.ps5"))throw Error(path);
+        return [[{state:"playing",last_changed:new Date(Date.now()-3600000).toISOString()},
+          {state:"off",last_changed:new Date(Date.now()-1800000).toISOString()}]];
+      };
       window.commands=[];
+      const storage={};
+      let alerts=[{id:"one",time:"2026-03-15T20:01:00Z",target:"movies",text:"Ny film klar",read:false}];
       api.callService=async (...cmd)=>commands.push(cmd);
       api.states={
         "media_player.spotify_liv":{entity_id:"media_player.spotify_liv",state:"playing",
           attributes:{media_title:"Testnummer",supported_features:131072+2048+512+1+4+32,source_list:["Køkken","Stue"],source:"Stue",volume_level:.4}},
         "media_player.xbox":{entity_id:"media_player.xbox",state:"off",attributes:{supported_features:128}},
+        "scene.cinema":{entity_id:"scene.cinema",state:"unknown",attributes:{friendly_name:"Biograf"}},
+        "sensor.steam":{entity_id:"sensor.steam",state:"online",attributes:{game:"Testspil Steam"}},
+        "sensor.ups":{entity_id:"sensor.ups",state:"75",attributes:{friendly_name:"UPS-batteri",unit_of_measurement:"%"}},
         "remote.xbox":{entity_id:"remote.xbox",state:"on",attributes:{}},
         "media_player.ps4":{entity_id:"media_player.ps4",state:"on",attributes:{}},
         "media_player.ps5":{entity_id:"media_player.ps5",state:"playing",attributes:{media_title:"Testspil"}},
@@ -100,19 +111,34 @@ with sync_playwright() as runtime:
         "sensor.ps5_status":{entity_id:"sensor.ps5_status",state:"Online",attributes:{friendly_name:"PS5"}}
       };
       api.services={ps4:{send_command:{}},remote:{send_command:{}},button:{press:{}}};
-      api.entities={"sensor.liv_guld":{platform:"playstation_network",translation_key:"earned_trophies_gold"},
+      api.entities={"sensor.steam":{platform:"steam_online"},"sensor.ups":{platform:"nut"},"sensor.liv_guld":{platform:"playstation_network",translation_key:"earned_trophies_gold"},
         "media_player.ps5":{platform:"playstation_network"}};
       api.callWS=async m=>{
+        if(m.type==="frontend/get_user_data")return {value:storage[m.key]||null};
+        if(m.type==="frontend/set_user_data"){storage[m.key]=m.value;return {};}
+        if(m.type==="homemate/inbox"){
+          if(m.action==="read")alerts[0].read=true;
+          if(m.action==="clear")alerts=[];
+          return {items:alerts,phones:[],movies:true,start:22,end:7};
+        }
         if(m.type==="media_player/browse_media")return {title:"Mit bibliotek",children:[
           {title:"Testliste",media_content_type:"playlist",media_content_id:"spotify:playlist:test",can_play:true}]};
         if(m.type!=="homemate/media")return oldApi(m);
         const film={id:123,title:"Fiktiv film <test>",year:"2026",status:"Ukendt",canRequest:true};
+        if(m.kind==="tv"){
+          const show={...film,kind:"tv",title:"Testserie",seasons:[1,2]};
+          if(m.action==="search")return [show];
+          if(m.action==="request"){window.season=m.season;return {...show,status:"Sendt",canRequest:false};}
+          return {...show,status:"Klar til bestilling"};
+        }
         if(m.action==="recent")return [];
         if(m.action==="search")return [film];
         if(m.action==="request"){window.requested=m.movie;return {...film,canRequest:false,status:"Godkendt"};}
         if(m.action==="movie")return {...film,canRequest:false,status:"Tilgængelig"};
         if(m.action==="settings")return {jellyfin:{url:"http://test.local"}};
-        if(m.action==="connections")return {jellyfin:"2 aktive afspilninger"};
+        if(m.action==="nominate")return [{...film,mine:false,count:0}];
+        if(m.action==="vote")return [{...film,mine:true,count:1}];
+        if(m.action==="health")return {jellyfin:{ok:true,value:"2 aktive afspilninger"}};
         throw Error(m.action);
       };
     }""")
@@ -126,6 +152,30 @@ with sync_playwright() as runtime:
     click("Opdater status")
     page.get_by_text("Tilgængelig",exact=True).wait_for()
     assert page.evaluate("host.scrollWidth<=host.clientWidth")
+    click("Gem favorit")
+    click("Mine favoritter")
+    page.get_by_role("button",name="Fjern favorit").wait_for()
+    page.get_by_text("Fiktiv film <test>",exact=True).wait_for()
+    page.once("dialog",lambda d:d.accept())
+    click("Foreslå til filmaften")
+    click("Stem")
+    page.get_by_text("1 stemme",exact=True).wait_for()
+    page.get_by_label("Søg efter",exact=True).select_option("tv")
+    page.get_by_label("Serietitel").fill("Testserie")
+    click("Søg i Seerr")
+    page.get_by_label("Sæson · Testserie").select_option("2")
+    page.once("dialog",lambda d:d.accept())
+    click("Anmod om sæson")
+    page.get_by_text("Sendt",exact=True).wait_for()
+    assert page.evaluate("window.season")==2
+    click("Indbakke")
+    page.get_by_text("Ny film klar",exact=True).wait_for()
+    click("Markér læst")
+    page.get_by_text("0 ulæste · 1 i alt",exact=True).wait_for()
+    page.get_by_text("Biograftilstand",exact=True).click()
+    page.get_by_label("Home Assistant-scene").select_option("scene.cinema")
+    click("Start biograftilstand")
+    assert page.evaluate("commands.pop()[2].entity_id")=="scene.cinema"
     click("Spotify")
     page.get_by_label("Lydudgang").select_option("Køkken")
     click("Pause")
@@ -139,6 +189,12 @@ with sync_playwright() as runtime:
     page.get_by_text("Testliste",exact=True).wait_for()
     click("Konsoller")
     page.get_by_text("Online",exact=True).wait_for()
+    page.get_by_text("Testspil Steam",exact=True).wait_for()
+    page.get_by_text("Mine spil og ønsker",exact=True).click()
+    page.get_by_label("Spiltitel",exact=True).fill("Mit nye spil")
+    click("Tilføj spil")
+    page.get_by_label("Status for Mit nye spil").select_option("playing")
+    page.get_by_text("Spiller 1",exact=False).wait_for()
     click("Tænd")
     assert page.evaluate("commands.at(-1)[2].entity_id")=="media_player.xbox"
     click("Startside")
@@ -149,19 +205,23 @@ with sync_playwright() as runtime:
     page.get_by_label("Konsol",exact=True).select_option("media_player.ps5")
     page.get_by_text("Spiller nu",exact=True).wait_for()
     page.get_by_text("Testspil",exact=True).wait_for()
+    page.get_by_text("Konsolaktivitet de sidste 7 dage",exact=True).click()
+    click("Hent aktivitet")
+    page.get_by_text("Anslået aktivitet i alt · 30 min",exact=True).wait_for()
     page.get_by_text("Guld",exact=True).wait_for()
     assert page.get_by_role("button",name="Sluk",exact=True).count()==0
     page.once("dialog",lambda d:d.accept())
     click("Væk PS5")
     assert page.evaluate("commands.at(-1)[2].entity_id")=="button.ps5_wake"
     click("Servere")
+    page.get_by_text("UPS-batteri",exact=True).wait_for()
     page.get_by_text("2 aktive afspilninger").wait_for()
     page.get_by_text("Forbindelser",exact=True).click()
     page.get_by_label("Tjeneste",exact=True).select_option("qbittorrent")
     page.get_by_label("Brugernavn").wait_for()
     assert page.evaluate("host.scrollWidth<=host.clientWidth")
     click("Hjem")
-    page.evaluate("()=>{api.states={};api.services={};api.entities={};api.callWS=oldApi;}")
+    page.evaluate("()=>{api.states={};api.services={};api.entities={};api.callWS=oldApi;api.callApi=previousHttp;}")
     print("Seerr, Spotify, konsoller og servere OK")
 
     click("Prøv demo")

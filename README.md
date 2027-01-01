@@ -8,13 +8,23 @@
 
 Åbn **Hjem → Film og musik**. Alle faner virker uafhængigt. Spotify og konsoller bruger Home Assistants eksisterende enheder. Du behøver ingen medieserver for at bruge dem.
 
-### Film
+### NotifyMate
 
-Som administrator vælger du **Servere → Forbindelser → Seerr / Jellyseerr**. Skriv baseadressen og API-nøglen. Gå til **Film**, søg på en titel, og vælg **Anmod om film**. Bekræft filmen, før anmodningen sendes. HomeMate henter først filmens aktuelle status og sender kun en anmodning, når filmen ikke allerede er registreret som bestilt eller tilgængelig.
+Åbn **Hjem → NotifyMate** for at læse beskeder, markere dem som læst og rydde læste beskeder. Indbakken gemmer op til 100 beskeder pr. konto. HomeMate tjekker ændringer hvert femte minut.
 
-Under **Mine seneste anmodninger** finder du de seneste 20 film, som du selv har anmodet om herfra. Vælg **Opdater status** for at spørge Seerr igen. Listen viser den status, der blev gemt ved afsendelsen, indtil du opdaterer. Hvis en afsendelse afbrydes, bør du kontrollere status, før du prøver igen. Seerr håndterer godkendelse og videre behandling. HomeMate sender kun filmanmodninger.
+- Statusbeskeder om egne Seerr-anmodninger er som standard aktive. Slå dem fra i indbakken, hvis du kun vil opdatere status manuelt.
+- Vælg et tidspunkt for en daglig påmindelse om åbne opgaver fra PostMate i TaskMate. Påmindelsen er som standard slået fra.
+- Administratorer kan aktivere beskeder ved forbindelsesfejl og genetableret kontakt til servere. De kan også vælge en mobil fra Home Assistants Companion App til generelle beskeder uden titler eller opgavenavne. Stilleperioden gælder mobilbeskeder og er som standard kl. 22–07.
 
-Som standard har kun Home Assistant-administratorer adgang. Aktiverer du deling under Seerr, kan **alle** profiler under Familie søge og anmode med den fælles nøgles rettigheder. Det gælder også børn. En administrativ nøgle kan omgå Seerrs normale godkendelseskø. Brug kun deling, hvis disse rettigheder passer til hele familien.
+### MediaMate · film og serier
+
+Som administrator vælger du **Servere → Forbindelser → Seerr / Jellyseerr**. Skriv baseadressen og API-nøglen. Gå til **Film**, vælg film eller serier og søg efter en titel. Ved serier vælger du én sæson ad gangen. Bekræft anmodningen, før den sendes. HomeMate kontrollerer først den aktuelle status.
+
+Under **Mine seneste anmodninger** finder du op til 20 af dine egne anmodninger fra HomeMate. Brug **Opdater status** for at spørge Seerr igen. Kontrollér status efter en afbrudt afsendelse. Seerr håndterer godkendelse og videre behandling.
+
+Gem personlige favoritter, eller vælg **Foreslå til filmaften**. Under **Familiens filmaften** kan familien stemme om op til 12 film. Hver konto har én stemme og kan skifte mening. En administrator kan nulstille afstemningen. Vinderen bestilles ikke automatisk. Biograftilstand aktiverer en eksisterende Home Assistant-scene, når du trykker på start.
+
+Som standard har kun Home Assistant-administratorer adgang til Seerr. Aktiverer du deling under Seerr, kan **alle** profiler under Familie søge, stemme og anmode med den fælles nøgles rettigheder. Det gælder også børn. En administrativ nøgle kan omgå Seerrs normale godkendelseskø. Brug kun deling, hvis disse rettigheder passer til hele familien.
 
 ### Spotify
 
@@ -23,7 +33,11 @@ Som standard har kun Home Assistant-administratorer adgang. Aktiverer du deling 
 3. Åbn musikbiblioteket, hvis afspilleren tilbyder det, eller indsæt et Spotify-link til et nummer, album eller en playliste. Vælg **Afspil på valgt enhed**.
 4. Afspilleren afgør, om du kan skifte nummer, justere lydstyrken og sætte på pause. En Music Assistant-afspiller med Spotify kan også vælges. HomeMate sender kommandoer til Home Assistant. Der kopieres ingen musik.
 
-### Konsoller
+### GameMate · konsoller
+
+Under **Mine spil og ønsker** kan du registrere op til 100 spil pr. konto med platform og status. Listen oprettes manuelt. HomeMate kan vise aktuelle spil fra Steam Online i Home Assistant. Spiltilstand kan starte en eksisterende scene.
+
+Vælg en konsol og åbn **Konsolaktivitet de sidste 7 dage → Hent aktivitet**. Oversigten kræver adgang til Home Assistants historik og tæller den tid, afspilleren har haft status `playing` siden midnat for seks dage siden. Estimatet gælder hele enheden. Andre afspilninger og huller i historikken kan påvirke det.
 
 | Integration i Home Assistant | Funktioner i HomeMate |
 | --- | --- |
@@ -34,12 +48,17 @@ Som standard har kun Home Assistant-administratorer adgang. Aktiverer du deling 
 
 Gå til **Konsoller** og vælg den rigtige enhed. Hvis PS5 endnu ikke er oprettet, start et spil, mens PSN-integrationen er tilsluttet, og åbn siden igen. Aktivér eventuelle deaktiverede sensorer i Home Assistant. Spilkonsollernes trofæer er adskilt fra TaskMate-XP.
 
-### Servere og downloadstatus
+### ServerMate · servere og downloadstatus
+
+Oversigten kan desuden vise op til 40 eksisterende Home Assistant-sensorer fra bl.a. Synology DSM, NUT, UniFi, Pi-hole, AdGuard Home og Uptime Kuma.
 
 Kun Home Assistant-administratorer kan se **Servere**. Brug **Forbindelser** til at tilføje én forbindelse pr. type. Angiv baseadressen fra Home Assistants netværk, fx `https://medier.example`, uden API-sti, login eller parametre. Vælg **Opdater serverstatus** for at hente nye tal. Serveroversigten kan ikke slette downloads, ændre indeksere eller genstarte servere.
 
 | Tjeneste | Login og status |
 | --- | --- |
+| Proxmox VE | API-token i formatet `user@realm!tokenid=secret` uden præfiks. Brug læserettigheder til klyngens ressourcer |
+| Portainer | API-nøgle, miljøer og containere fra tilgængelige snapshots |
+| Bazarr | API-nøgle og manglende undertekster |
 | Plex | Plex-token og antal biblioteker |
 | Jellyfin | API-nøgle, aktive afspilninger og sessioner |
 | Sonarr, Radarr og Lidarr | API-nøgle og antal i kø |

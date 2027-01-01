@@ -1,6 +1,7 @@
+import {inboxPage,consoleHistory,gameList,scenePicker,serverSensors,collection} from "./hub-ui.js";
 import {el, input, choose} from "./calendar.js";
 
-const services={seerr:"Seerr / Jellyseerr",plex:"Plex",jellyfin:"Jellyfin",sonarr:"Sonarr",
+const services={proxmox:"Proxmox VE",portainer:"Portainer",bazarr:"Bazarr",seerr:"Seerr / Jellyseerr",plex:"Plex",jellyfin:"Jellyfin",sonarr:"Sonarr",
   radarr:"Radarr",prowlarr:"Prowlarr",lidarr:"Lidarr",qbittorrent:"qBittorrent",
   transmission:"Transmission",deluge:"Deluge Web",sabnzbd:"SABnzbd",unraid:"Unraid",
   truenas:"TrueNAS",truenas_rest:"TrueNAS (ældre REST)"};
@@ -9,7 +10,7 @@ const errorText=e=>e?.message||"Handlingen mislykkedes. Kontrollér forbindelsen
 const label=s=>s.attributes.friendly_name||s.entity_id;
 const platform=(h,s)=>[h.entities?.[s.entity_id]?.platform,s.entity_id,label(s)].join(" ");
 const players=h=>Object.values(h.states).filter(s=>s.entity_id.startsWith("media_player."));
-const tabs={movies:"Film",music:"Spotify",consoles:"Konsoller",servers:"Servere"};
+const tabs={movies:"Film",music:"Spotify",consoles:"Konsoller",servers:"Servere",inbox:"Indbakke"};
 
 export function mediaPage(host,main,view){
   main.classList.add("media-page");
@@ -30,10 +31,11 @@ export function mediaPage(host,main,view){
     const b=host.action(nav,title,()=>host.show(id),view===id?"":"secondary");
     b.setAttribute("aria-pressed",view===id);
   }
-  el(main,"h1",({movies:"Film i Seerr",music:"Spotify",consoles:"PlayStation og Xbox",servers:"Serverstatus"})[view]);
+  el(main,"h1",({movies:"MediaMate",music:"Spotify",consoles:"GameMate",servers:"ServerMate",inbox:"NotifyMate"})[view]);
   const status=el(main,"p");
   status.setAttribute("role","status");
   const area=el(main,"div");
+  if(view==="inbox")return inboxPage(host,area,status);
   if(view==="servers"&&host.h.user.is_admin) return servers(host,area,status);
   if(view==="movies") return movies(host,area,status);
   if(view==="music"||view==="consoles") return devices(host,area,status,view==="music");
@@ -93,59 +95,139 @@ function servers(host,area,status){
         return;
       }
       status.textContent="Kontrollerer serverne…";
-      const result=await call(host,"connections");
+      const result=await call(host,"health");
+      const up=Object.values(result).filter(v=>v.ok).length;
       for(const [key,value] of Object.entries(result)){
         const card=el(cards,"div","","group");
         el(card,"strong",services[key]);
-        el(card,"span",value);
+        card.style.borderTop="4px solid "+(value.ok?"#278064":"#cf7725");
+        el(card,"small",value.ok?"Forbindelse OK":"Kræver eftersyn");
+        el(card,"span",value.value);
         host.action(card,"Rediger "+services[key],()=>{
           service.value=key;change();setup.open=true;url.focus();
         },"secondary");
       }
-      status.textContent="Senest kontrolleret "+new Date().toLocaleTimeString("da-DK");
+      status.textContent=up+" af "+Object.keys(result).length+" svarer · "+new Date().toLocaleTimeString("da-DK");
     }catch(e){status.textContent=errorText(e);}
     finally{refresh.disabled=false;form.inert=false;}
   }
+  serverSensors(host,area);
   change();load();
 }
 
 function movies(host,area,status){
+  scenePicker(host,area,"cinema");
   const form=el(area,"form","","group");
-  const query=input(form,"Filmtitel","search","",{maxLength:100,placeholder:"Søg efter en film…",required:true});
-  el(form,"button","Søg i Seerr").type="submit";
-  const recent=host.action(area,"Mine seneste anmodninger",()=>load("recent"),"secondary");
+  const kind=choose(form,"Søg efter",[["movie","Film"],["tv","Serier"]]);
+  const query=input(form,"Filmtitel","search","",{maxLength:100,placeholder:"Søg efter en titel…",required:true});
+  const submit=el(form,"button","Søg i Seerr");
+  submit.type="submit";
+  kind.onchange=()=>{query.parentElement.firstChild.textContent=kind.value==="tv"?"Serietitel":"Filmtitel";};
+  const bar=el(area,"div","","actions");
+  host.action(bar,"Mine seneste anmodninger",()=>load("recent"),"secondary");
+  host.action(bar,"Mine favoritter",()=>load("favorites"),"secondary");
   const grid=el(area,"div","","pair");
-  async function load(action){
-    if(recent.disabled)return;
-    form.inert=true;recent.disabled=true;status.textContent="Henter film…";
+  const key="homemate_media_favorites_v1";
+  async function poll(action="poll",movie){
+    grid.inert=true;
+    try{
+      const rows=await call(host,action,movie?{movie}:{});
+      if(!area.isConnected)return;
+      grid.replaceChildren();
+      status.textContent=rows.length?"Én stemme pr. konto. Vælg en anden film for at flytte din stemme.":"Tilføj en film fra søgeresultaterne.";
+      for(const row of rows.sort((a,b)=>b.count-a.count)){
+        const card=el(grid,"div","","group");
+        el(card,"strong",row.title);
+        el(card,"span",row.count+(row.count===1?" stemme":" stemmer"));
+        host.action(card,row.mine?"Fjern min stemme":"Stem",()=>poll("vote",row.id),row.mine?"secondary":"");
+        host.action(card,"Vis film",()=>load("movie",row.id),"secondary");
+      }
+      if(host.h.user.is_admin&&rows.length)host.action(grid,"Nulstil afstemning",()=>{
+        if(confirm("Fjern alle forslag og stemmer?"))poll("reset_poll");
+      },"secondary");
+    }catch(e){status.textContent=errorText(e);}
+    finally{grid.inert=false;}
+  }
+  host.action(bar,"Familiens filmaften",()=>poll(),"secondary");
+  async function load(action,id){
+    if(bar.inert||grid.inert)return;
+    form.inert=bar.inert=true;status.textContent="Henter titler…";
     grid.replaceChildren();
     try{
-      const items=await call(host,action,action==="search"?{query:query.value.trim()}:{});
+      const items=action==="movie"?[await call(host,"movie",{movie:id})]:action==="favorites"?await collection(host,key):await call(host,action,action==="search"?{query:query.value.trim(),kind:kind.value}:{});
       if(!area.isConnected)return;
-      status.textContent=action==="recent"?"Anmodninger sendt herfra · brug Opdater status for at hente den aktuelle status.":items.length+" film fundet";
-      if(!items.length)el(grid,"p",action==="recent"?"Ingen anmodninger endnu.":"Prøv en anden titel.");
+      status.textContent=action==="recent"?"Anmodninger sendt herfra · kontrollér aktuel status med Opdater status.":items.length+" titler";
+      if(!items.length)el(grid,"p",action==="recent"?"Ingen anmodninger endnu.":action==="favorites"?"Gem en titel fra søgningen.":"Prøv en anden titel.");
       for(const item of items){
+        const type=item.kind||"movie", tv=type==="tv";
         const card=el(grid,"div","","group");
-        el(card,"strong",[item.title,item.year].filter(Boolean).join(" · "));
+        el(card,"small",[tv?"Serie":"Film",item.year,item.rating?"★ "+item.rating+" / 10":""].filter(Boolean).join(" · "));
+        el(card,"strong",item.title);
+        if(/^\/[A-Za-z0-9_-]+[.](?:jpg|png)$/.test(item.poster||"")){
+          const poster=host.action(card,"Hent plakat fra TMDB",()=>{
+            const img=el(card,"img");
+            img.alt=item.title;img.referrerPolicy="no-referrer";
+            img.style.cssText="max-width:100%;border-radius:12px";
+            img.src="https://image.tmdb.org/t/p/w342"+item.poster;
+            poster.replaceWith(img);
+          },"secondary");
+        }
+        if(item.overview){
+          const details=el(card,"details");
+          el(details,"summary","Beskrivelse");
+          el(details,"p",item.overview);
+        }
+        let season=item.season||null;
+        const seasonBox=el(card,"div");
         const state=el(card,"span",item.status);
         state.setAttribute("role","status");
         const actions=el(card,"div","","actions");
-        async function update(kind){
-          if(actions.inert)return;
-          if(kind==="request"&&!confirm("Send en anmodning til Seerr om "+item.title+"?"))return;
-          actions.inert=true;state.textContent="Henter status…";
-          try{
-            const info=await call(host,kind,{movie:item.id});
-            state.textContent=info.status;request.hidden=!info.canRequest;
-          }catch(e){state.textContent=errorText(e);}
-          finally{actions.inert=false;}
+        function seasons(options){
+          seasonBox.replaceChildren();
+          if(!options?.length)return;
+          const field=choose(seasonBox,"Sæson · "+item.title,[["","Vælg sæson"],...options.map(n=>[String(n),"Sæson "+n])],season?String(season):"");
+          field.onchange=()=>{
+            season=Number(field.value)||null;
+            request.hidden=true;
+            if(season)update("movie");
+          };
         }
-        const request=host.action(actions,"Anmod om film",()=>update("request"));
-        request.hidden=!item.canRequest;
-        host.action(actions,"Opdater status",()=>update("movie"),"secondary");
+        async function update(operation){
+          if(actions.inert)return;
+          const title=item.title+(season?" · sæson "+season:"");
+          if(operation==="request"&&!confirm("Send en anmodning til Seerr om "+title+"?"))return;
+          actions.inert=seasonBox.inert=true;
+          state.textContent="Henter status…";
+          try{
+            const info=await call(host,operation,{movie:item.id,kind:type,...(season?{season}:{})});
+            if(tv)seasons(info.seasons);
+            state.textContent=info.status;
+            request.hidden=!info.canRequest||(tv&&!season);
+            check.textContent="Opdater status";
+          }catch(e){state.textContent=errorText(e);}
+          finally{actions.inert=seasonBox.inert=false;}
+        }
+        const request=host.action(actions,tv?"Anmod om sæson":"Anmod om film",()=>update("request"));
+        request.hidden=!item.canRequest||(tv&&!season);
+        const check=host.action(actions,tv&&!item.seasons?.length?"Hent sæsoner":"Opdater status",()=>update("movie"),"secondary");
+        if(tv)seasons(item.seasons);
+        if(!tv)host.action(actions,"Foreslå til filmaften",()=>{
+          if(confirm("Del titlen med alle, der har adgang til Seerr i HomeMate?"))poll("nominate",item.id);
+        },"secondary");
+        const favorite=host.action(actions,action==="favorites"?"Fjern favorit":"Gem favorit",async()=>{
+          favorite.disabled=true;
+          try{
+            await collection(host,key,rows=>{
+              const others=rows.filter(r=>r.id!==item.id||(r.kind||"movie")!==type);
+              return action==="favorites"?others:[item,...others];
+            });
+            if(action==="favorites")card.remove();
+            else favorite.textContent="Gemt";
+          }catch(e){favorite.disabled=false;status.textContent=errorText(e);}
+        },"secondary");
       }
     }catch(e){status.textContent=errorText(e);}
-    finally{form.inert=false;recent.disabled=false;}
+    finally{form.inert=bar.inert=false;}
   }
   form.onsubmit=e=>{e.preventDefault();load("search");};
   load("recent");
@@ -158,13 +240,14 @@ function spotifyUri(value){
 
 function devices(host,area,status,music){
   const isPS5=x=>/playstation[ _-]*5|ps5/i.test(platform(host.h,x));
-  const consolePattern=/playstation|xbox|\bps[345n]\b|(?:^|[._ ])ps[345n](?:[._ ]|$)/i;
+  const consolePattern=/steam_online|playstation|xbox|\bps[345n]\b|(?:^|[._ ])ps[345n](?:[._ ]|$)/i;
   const options=players(host.h).filter(s=>music?
     /spotify|music_assistant|music assistant/i.test(platform(host.h,s)):consolePattern.test(platform(host.h,s)));
   const all=players(host.h);
   el(area,"p",music?"Vælg din Spotify-konto i Home Assistant og derefter en aktiv Spotify Connect-enhed. En Music Assistant-afspiller med Spotify kan også bruges.":"Status og betjening kommer fra Home Assistant. Knapper vises kun for funktioner, som afspilleren understøtter.");
   const device=choose(area,music?"Musikafspiller":"Konsol",[["","Vælg enhed"],...all.map(s=>[s.entity_id,label(s)])],options[0]?.entity_id||"");
   if(!options.length)el(area,"p",music?"Ingen Spotify-afspiller fundet automatisk. Tilføj Spotify i Home Assistant, eller vælg en kompatibel afspiller ovenfor.":"Ingen konsolafspiller fundet automatisk. Brug Home Assistants Xbox- eller PlayStation-integration eller vælg enheden ovenfor.");
+  if(!music){gameList(host,area);consoleHistory(host,area,device);}
   const live=el(area,"div");
   const play=music?el(area,"form","","group"):null;
   let uri,submit;
@@ -220,7 +303,7 @@ function devices(host,area,status,music){
     const remotes=music?[]:Object.values(host.h.states).filter(x=>x.entity_id.startsWith("remote.") && /xbox/i.test(platform(host.h,x)));
     const buttons=music?[]:Object.values(host.h.states).filter(x=>x.entity_id.startsWith("button.")&&isPS5(x)&&x.state!=="unavailable"&&
       /(?:^|[ _.-])(wake|wake_up|rest|rest_mode|standby|væk|hviletilstand|power_on|turn_on|tænd)(?:$|[ _.-])/i.test(platform(host.h,x)));
-    const key=JSON.stringify([buttons.map(label),remotes.map(r=>[r.entity_id,r.state]),device.value,s?.state,s?.attributes,info.map(x=>[x.entity_id,x.state])]);
+    const key=JSON.stringify([buttons.map(label),remotes.map(r=>[r.entity_id,r.state]),device.value,s?.state,s?.attributes,info.map(x=>[x.entity_id,x.state,x.attributes.game])]);
     if(key===previous)return;
     previous=key;
     live.replaceChildren();sensors.replaceChildren();
@@ -242,6 +325,11 @@ function devices(host,area,status,music){
     for(const x of info){
       const card=el(sensors,"div","","group");
       const entry=host.h.entities?.[x.entity_id];
+      if(entry?.platform==="steam_online"){
+        el(card,"small","Steam · "+label(x));
+        el(card,"strong",x.attributes.game||x.state);
+        continue;
+      }
       const field=entry?.translation_key;
       const title=entry?.platform==="playstation_network"&&psnNames[field];
       el(card,"strong",title||label(x));

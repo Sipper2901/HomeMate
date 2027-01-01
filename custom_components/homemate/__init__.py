@@ -8,10 +8,10 @@ from homeassistant.core import callback
 
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_custom_components
-from . import activity, appointments, family, media
+from . import activity, appointments, family, media, notify
 from .install import MODULES, choices
 
-URL = "/homemate-assets/0.3.0-media"
+URL = "/homemate-assets/0.3.0-hub"
 
 
 async def refresh_packages(hass):
@@ -32,6 +32,7 @@ async def async_setup(hass, config):
     await appointments.setup(hass)
     await family.setup(hass)
     await media.setup(hass)
+    await notify.setup(hass)
     await activity.setup(hass)
     return True
 
@@ -67,6 +68,7 @@ async def async_setup_entry(hass, entry):
         module_url=f"{URL}/panel.js", embed_iframe=False, require_admin=False,
     )
     hass.data["homemate_record"] = hass.data[activity.KEY].record
+    notify.start(hass, entry)
     entry.async_on_unload(lambda: frontend.async_remove_panel(hass, "homemate"))
     return True
 

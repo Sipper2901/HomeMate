@@ -1,0 +1,241 @@
+"""Private inbox and optional background monitoring for HomeMate."""
+import asyncio
+from copy import deepcopy
+from datetime import timedelta
+import logging
+from uuid import uuid4
+
+import voluptuous as vol
+from homeassistant.components import websocket_api
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
+
+from . import media
+
+KEY = "homemate_inbox"
+_LOGGER = logging.getLogger(__name__)
+
+
+def can_see_media(hass, user, config):
+    return bool(config and (user.is_admin or (
+        config.get("share") and user.id in hass.data["homemate_family"][1])))
+
+
+def visible(hass, user, profile):
+    config = hass.data[media.KEY][1].get("seerr")
+    access = can_see_media(hass, user, config)
+    allowed = set()
+    if user.is_admin:
+        allowed.add("servers")
+    if access:
+        allowed.add("movies")
+    if hass.data.get("postmate", {}).get("mate"):
+        allowed.add("taskmate")
+    return [r for r in profile.get("items", []) if r["target"] in allowed]
+
+
+def quiet(options, hour):
+    start, end = options.get("start", 22), options.get("end", 7)
+    return start <= hour < end if start <= end else hour >= start or hour < end
+
+
+def add(profile, target, text, urgent=False):
+    row = {"id": uuid4().hex, "time": dt_util.utcnow().isoformat(), "target": target,
+           "text": text, "urgent": urgent, "read": False}
+    profile["items"] = [row, *profile.get("items", [])][:100]
+
+
+def phones(hass):
+    return sorted(k for k in hass.services.async_services().get("notify", {})
+                  if k.startswith("mobile_app_"))
+
+
+class Inbox:
+    def __init__(self, hass, store, data):
+        self.hass = hass
+        self.store = store
+        self.data = data
+        self.lock = asyncio.Lock()
+        self.running = False
+
+    async def save(self, data):
+        await self.store.async_save(data)
+        self.data = data
+
+    async def check(self, now=None):
+        if self.running or "homemate_record" not in self.hass.data:
+            return
+        self.running = True
+        try:
+            async with asyncio.timeout(240):
+                await self.poll()
+        except TimeoutError:
+            _LOGGER.warning("NotifyMate nåede ikke alle tjenester inden for tidsgrænsen")
+        finally:
+            self.running = False
+
+    async def poll(self):
+        hass = self.hass
+        media_store, services, media_lock = hass.data[media.KEY]
+        config = services.get("seerr")
+        users = {u.id: u for u in await hass.auth.async_get_users()
+                 if u.is_active and not u.system_generated}
+        monitored = [u for u in users.values() if u.is_admin and
+                     self.data.get(u.id, {}).get("servers")]
+        recent = config.get("recent", {}) if config else {}
+        requests = {media.identity(item) for uid, items in recent.items()
+                    if uid in users and can_see_media(hass, users[uid], config)
+                    and self.data.get(uid, {}).get("movies", True)
+                    for item in items if item["status"] not in ("Tilgængelig", "Afvist", "Mislykket")}
+        now = dt_util.now()
+        today = now.date().isoformat()
+        post = hass.data.get("postmate", {}).get("mate")
+        reminders = [uid for uid, p in self.data.items() if post and uid in users
+                     and 0 <= p.get("tasks", -1) <= now.hour and p.get("last") != today]
+        if not requests and not monitored and not reminders:
+            return
+        session = async_get_clientsession(hass)
+        limit = asyncio.Semaphore(4)
+
+        async def lookup(identity):
+            async with limit:
+                try:
+                    return await media.details(session, config, *identity)
+                except (media.MediaError, KeyError, ValueError, TypeError, AttributeError):
+                    return None
+
+        async def probe(name, conn):
+            async with limit:
+                ok, _ = await media.health(session, name, conn)
+                return name, conn, ok
+
+        checks = list(services.items()) if monitored else []
+        results, health = await asyncio.gather(
+            asyncio.gather(*(lookup(i) for i in requests)),
+            asyncio.gather(*(probe(n, c) for n, c in checks)))
+        latest = {media.identity(item): item for item in results if item}
+        outgoing = []
+        async with media_lock, self.lock:
+            if "homemate_record" not in hass.data:
+                return
+            updated = deepcopy(self.data)
+            film_changes = {}
+            if post and post is hass.data.get("postmate", {}).get("mate") and post.book.settings["tasks"]:
+                for uid in reminders:
+                    profile = updated[uid]
+                    if not 0 <= profile.get("tasks", -1) <= now.hour:
+                        continue
+                    count = len(post.brief(uid) or [])
+                    if count:
+                        add(profile,"taskmate",f"TaskMate · {count} opgave" + ("r" if count != 1 else "") + " med frist i dag eller tidligere")
+                        profile["last"] = today
+            if config and services.get("seerr") is config:
+                for uid, items in config["recent"].items():
+                    if uid not in users or not can_see_media(hass, users[uid], config):
+                        continue
+                    profile = updated.setdefault(uid, {})
+                    if not profile.get("movies", True):
+                        continue
+                    for old in items:
+                        new = latest.get(media.identity(old))
+                        if not new or old["status"] == new["status"]:
+                            continue
+                        # Seerr can briefly return an unknown state just after submission.
+                        if new["status"] == "Ukendt":
+                            continue
+                        label = new["title"]
+                        if new.get("season"):
+                            label += f" · Sæson {new['season']}"
+                        add(profile, "movies", label+" · "+new["status"])
+                        film_changes.setdefault(uid, {})[media.identity(old)] = new
+            for user in monitored:
+                profile = updated[user.id]
+                if not profile.get("servers"):
+                    continue
+                previous = profile.setdefault("health", {})
+                for name, conn, ok in health:
+                    if services.get(name) is not conn:
+                        continue
+                    if previous.get(name, True) != ok:
+                        add(profile, "servers", name+" · "+(
+                            "Forbindelsen virker igen" if ok else "Kan ikke hente status"), not ok)
+                    previous[name] = ok
+                profile["health"] = {n: v for n, v in previous.items() if n in services}
+            if updated != self.data:
+                for uid, profile in updated.items():
+                    items = profile.get("items", [])
+                    old = self.data.get(uid, {}).get("items", [])
+                    if (items and items[:1] != old[:1] and uid in users and users[uid].is_admin
+                            and profile.get("phone") in phones(hass)
+                            and not quiet(profile, dt_util.now().hour)):
+                        outgoing.append(profile["phone"])
+                await self.save(updated)
+            if film_changes:
+                history = {uid: [film_changes.get(uid, {}).get(media.identity(r), r) for r in items]
+                           for uid, items in config["recent"].items()}
+                await media_store.async_save({**services, "seerr": {**config, "recent": history}})
+                config["recent"] = history
+        for phone in set(outgoing):
+            try:
+                await hass.services.async_call("notify", phone, {
+                    "title": "HomeMate", "message": "Du har nyt i NotifyMate."}, blocking=True)
+            except Exception:
+                _LOGGER.warning("NotifyMate kunne ikke levere en mobilbesked")
+
+
+async def setup(hass):
+    store = Store(hass, 1, KEY, private=True)
+    hass.data[KEY] = Inbox(hass, store, await store.async_load() or {})
+    websocket_api.async_register_command(hass, inbox)
+
+
+def start(hass, entry):
+    entry.async_on_unload(async_track_time_interval(
+        hass, hass.data[KEY].check, timedelta(minutes=5)))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "homemate/inbox",
+    vol.Optional("action", default="list"): vol.In(["list", "read", "clear", "settings", "check"]),
+    vol.Optional("item"): str,
+    vol.Optional("movies"): bool,
+    vol.Optional("tasks"): vol.All(int, vol.Range(min=-1, max=23)),
+    vol.Optional("servers"): bool,
+    vol.Optional("phone"): str,
+    vol.Optional("start"): vol.All(int, vol.Range(min=0, max=23)),
+    vol.Optional("end"): vol.All(int, vol.Range(min=0, max=23)),
+})
+@websocket_api.async_response
+async def inbox(hass, connection, msg):
+    box, user = hass.data[KEY], connection.user
+    action = msg.get("action", "list")
+    if action == "check":
+        if not user.is_admin:
+            connection.send_error(msg["id"], "denied", "Kun administratorer kan starte et tjek.")
+            return
+        await box.check()
+    async with box.lock:
+        profile = deepcopy(box.data.get(user.id, {}))
+        if action == "settings":
+            for key in ("movies", "start", "end", "tasks"):
+                if key in msg:
+                    profile[key] = msg[key]
+            if user.is_admin:
+                profile["servers"] = msg.get("servers", False)
+                profile["phone"] = msg.get("phone") if msg.get("phone") in phones(hass) else ""
+        if action == "read":
+            for row in visible(hass, user, profile):
+                if not msg.get("item") or row["id"] == msg["item"]:
+                    row["read"] = True
+        if action == "clear":
+            profile["items"] = [r for r in profile.get("items", []) if not r["read"]]
+        if action in ("settings", "read", "clear"):
+            await box.save({**box.data, user.id: profile})
+        result = {"tasks": profile.get("tasks", -1), "items": visible(hass, user, profile), "movies": profile.get("movies", True),
+                  "start": profile.get("start", 22), "end": profile.get("end", 7)}
+        if user.is_admin:
+            result.update(servers=profile.get("servers", False), phones=phones(hass),
+                          phone=profile.get("phone", ""))
+        connection.send_result(msg["id"], result)
