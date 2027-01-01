@@ -654,6 +654,31 @@ with sync_playwright() as runtime:
       };
     }""")
     click("Kom i gang")
+    assert page.evaluate("""async()=>{
+      const {nextClash,hints}=await import('/homemate/guide.js');
+      const day="2030-12-31",tomorrow="2031-01-01",stamp={day,time:"10:00"};
+      const event=(start,end,date=day)=>({day:date,app:"calendar",hidden:true,
+        text:"Privat aftale",interval:[start,end]});
+      const week=[event(600,680,tomorrow),event(540,600),event(550,610),
+        event(610,700),event(570,630,tomorrow),{app:"calendar",day,allDay:true}];
+      const clash=nextClash(week,stamp);
+      if(nextClash(week.slice(1),stamp)!==null ||
+        nextClash(week,{day,time:"09:59"}).stop!==600)return false;
+      const box=document.createElement("div");
+      const host={prefs:{tips:{}},data:{},show(view){this.view=view;},
+        action(parent,text,fn){
+          const button=document.createElement("button");
+          button.textContent=text;button.onclick=fn;parent.append(button);return button;
+        }};
+      hints(host,box,{today:[],week},stamp,null);
+      if(box.textContent.includes("overlapper"))return false;
+      box.replaceChildren();host.prefs.tips.clash=true;
+      hints(host,box,{today:[],week},stamp,clash);
+      const suggestion=box.querySelector(".group button");
+      suggestion.click();
+      return suggestion.textContent.includes("i morgen kl. 10:00–10:30") &&
+        !box.textContent.includes("Privat aftale") && host.view==="days" && host.selectedDay===tomorrow;
+    }""")
     assert page.get_by_role("progressbar",name="Trin i opsætningen").is_visible()
     page.get_by_text("Alle trin",exact=True).click()
     page.get_by_role("button",name="3. Kalendere",exact=True).press("Enter")

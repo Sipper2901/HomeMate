@@ -31,6 +31,7 @@
 - [x] Undgå læsning af uvedkommende sensorværdier i MusicMate. Test med 1.000 sensorer.
 
 ## 0.9.4 og frem
+- [x] Vis nærmeste kalenderoverlap i syvdagesoversigten og åbn den relevante dag uden at vise titler i forslaget.
 - [ ] Gennemgå kontrast og navigation i de enkelte moduler. Mål CPU-tid ved mange entiteter.
 - [ ] Saml dagsforslag, familieindbakke og personlig dagsoversigt i eksisterende forside og beskeder.
 - [ ] Forbind kalender, madplan, indkøb, budget og opgaver med valgfrie rutiner.

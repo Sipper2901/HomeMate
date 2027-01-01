@@ -9,7 +9,7 @@ import {mediaPage} from "./media.js";
 import {suitePanel} from "./tasks.js";
 import {familyPage} from "./family.js";
 import {appointment, calendarSettings, calendarStyle, calendars, daysPage, el, input, schedule} from "./calendar.js";
-import {bookChoices, guide, hints, suggestionSettings} from "./guide.js";
+import {bookChoices, guide, hints, nextClash, suggestionSettings} from "./guide.js";
 import {books,openBook,personalAgenda} from "./books.js";
 
 import {personalStyles,watchLayout,preferences,personalize,order,scene,greeting} from "./personal.js";
@@ -307,7 +307,8 @@ class HomeMatePanel extends HTMLElement {
       else pet.replaceChildren();
     }
     const sensor = this.h.states?.[this.data.wattmate?.price_entity];
-    const key = JSON.stringify([stamp.day,data?.bookError,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
+    const clash=this.prefs.tips?.clash && data && !data.access ? nextClash(data.week,stamp) : null;
+    const key = JSON.stringify([stamp.day,clash,data?.bookError,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
       data?.saved,data?.currency,sensor?.state,sensor?.attributes?.unit_of_measurement,!!data]);
     if (key !== box.last) {
       dashboard(this,box,data,stamp);
@@ -315,7 +316,7 @@ class HomeMatePanel extends HTMLElement {
         const info=document.createElement("div");
         info.className="advice";
         box.prepend(info);
-        hints(this,info,data,stamp);
+        hints(this,info,data,stamp,clash);
       }
       box.last = key;
     }

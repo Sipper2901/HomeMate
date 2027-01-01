@@ -1,3 +1,11 @@
+# 0.9.4.dev0 · kun lokalt
+
+Gren feature/personal-094 fra a219e8a. GitHub bekræftede v0.9.3 som seneste stabile udgivelse. Alle tre downloads matchede GitHubs SHA-256, og tests/package.py bekræftede samme indhold og syv moduler i begge offentlige pakker.
+
+Det valgfrie forslag Aftaler på samme tid viser nu nærmeste aktive eller kommende overlap i kalenderens syvdagesperiode. Det åbner den korrekte dato uden at vise titler i forslaget. Windows-suiten bestod inklusive årsskifte, fravalg, udløb og direkte navigation. Opgradering fra den hentede 0.9.3 til udviklingsversionen bestod i HomeMateTest på HA 2026.2.0 og 2026.12.4 med old093.zip.
+
+Næste trin er at udvide den eksisterende NotifyMate-indbakke i frontend/hub-ui.js og notify.py. Undersøg først afgrænsningen mellem brugerens egne og familiens fælles beskeder. Test forskellige modtagere og tilbagekaldt adgang. Ingen godkendelse af udgivelse efter 0.9.3.
+
 # 0.9.3 · stabil udgivelse
 
 Gren feature/quality-093 fra cc0e4ce. Stabil udgivelse v0.9.3 godkendt. Ingen kontakt med det rigtige hjem.
@@ -8,7 +16,7 @@ HA 2026.2.0 og 2026.12.4 bestod 10 domænetests, medietest, nyinstallation, begg
 
 Derefter bestod hele Windows-suiten igen med tastaturtest for hovedmenu og guide samt MusicMate med 1.000 simulerede sensorer. Ved 50 opdateringer læses ingen af de 1.000 sensorværdier. Nøglerne gennemgås stadig. Rumvalg genbruger afspillerlisten. Der er ikke målt CPU-tid.
 
-Kontrollér GitHub-tag v0.9.3, stabil release og de tre filer før 0.9.4. Fortsæt med personlige forslag i den eksisterende forside. Kontrollér også kontrast og tastaturnavigation i MenuMate og FixMate ved 320 og 768 px. Ingen fysisk enhedstest.
+Den endelige 0.9.3 bestod Windows-suiten og alle fire installationsforløb på begge HA-versioner. Ingen fysisk enhedstest.
 
 # Samlet installation
 

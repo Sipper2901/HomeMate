@@ -304,6 +304,8 @@ PetMate og CarMate viser forfaldne opgaver på forsiden. BudgetMates personlige 
 
 Vælg også de lokale forslag, du vil se under dagsplanen. HomeMate kan blandt andet pege på overlappende aftaler, foreslå en hurtig ret på en travl dag, vise et billigere tidspunkt for en vask eller foreslå et servicetjek ved usædvanligt forbrug. Ingen apparater startes, og der oprettes ingen opgaver eller aftaler automatisk.
 
+I 0.9.4 under udvikling viser **Aftaler på samme tid** det nærmeste overlap i dag eller de næste seks dage. Tryk på forslaget for at åbne den pågældende dag. Forslaget viser tidsrummet uden aftaletitler. Afsluttede overlap, heldagsaftaler og aftaler uden sluttid tæller ikke med.
+
 ## Prøv først
 
 **[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.9.0/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.

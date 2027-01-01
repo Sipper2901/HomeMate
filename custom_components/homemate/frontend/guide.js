@@ -1,4 +1,4 @@
-import {el, input, calendarSettings, busyRules, save, assess, dayStrip} from "./calendar.js";
+import {el, input, calendarSettings, busyRules, save, assess, dayStrip, nextDay, dayName} from "./calendar.js";
 import {books} from "./books.js";
 
 const steps=["Velkommen","Vælg moduler","Kalendere","Travle dage","Personlige moduler","Forslag","Forside","Udseende"];
@@ -105,7 +105,23 @@ export function suggestionSettings(host,main){
     box.onchange=()=>save(host,{tips:{...host.prefs.tips,[key]:box.checked}});
   }
 }
-export function hints(host,box,data,stamp){
+// Kalenderen leverer lokale minutintervaller for de næste syv dage.
+export function nextClash(rows,stamp){
+  const [hours,minutes]=stamp.time.split(":").map(Number);
+  const now=hours*60+minutes;
+  const timed=rows.filter(r=>r.app==="calendar" && r.interval && r.day>=stamp.day &&
+    r.interval[1]>r.interval[0] && (r.day!==stamp.day || r.interval[1]>now));
+  timed.sort((a,b)=>a.day.localeCompare(b.day)||a.interval[0]-b.interval[0]);
+  let day,end;
+  for(const row of timed){
+    const [start,stop]=row.interval;
+    if(row.day===day && start<end)return {day,start,stop:Math.min(end,stop)};
+    day=row.day;end=stop;
+  }
+  return null;
+}
+
+export function hints(host,box,data,stamp,clash){
   const prefs=host.prefs, tips=prefs.tips || {};
   const rows=data.week.filter(r=>r.app==="calendar");
   if(Object.keys(prefs.busy || {}).length || rows.length) dayStrip(host,box,rows,stamp,data.calendarError);
@@ -120,13 +136,13 @@ export function hints(host,box,data,stamp){
   }
   if(tips.meal && ready("menumate") && assess(prefs,stamp.day,rows).busy)
     items.unshift(["Travl dag · Se efter rester eller vælg en hurtig ret","menumate"]);
-  if(tips.clash){
-    const timed=rows.filter(r=>r.day===stamp.day && r.interval);
-    if(timed.some((r,i)=>timed.slice(i+1).some(t=>t.interval[0]<r.interval[1] && t.interval[1]>r.interval[0])))
-      items.unshift(["To aftaler overlapper i dag · Se tider","days"]);
+  if(tips.clash && clash){
+    const when=clash.day===stamp.day?"i dag":clash.day===nextDay(stamp.day,1)?"i morgen":dayName(clash.day);
+    const time=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+    items.unshift(["Aftaler overlapper "+when+" kl. "+time(clash.start)+"–"+time(clash.stop)+" · Se dagen","days",clash.day]);
   }
   if(!items.length)return;
   const section=el(box,"div","","group");
   el(section,"h2","Forslag til dig");
-  for(const [text,view] of items.slice(0,4))host.action(section,text,()=>{host.selectedDay=stamp.day;host.show(view);},"secondary");
+  for(const [text,view,day=stamp.day] of items.slice(0,4))host.action(section,text,()=>{host.selectedDay=day;host.show(view);},"secondary");
 }

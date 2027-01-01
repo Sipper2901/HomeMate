@@ -9,3 +9,4 @@
 - Ved minimumstest bruges versionen i hacs.json i et separat virtuelt miljø. Installér også kravene fra HA's frontend/manifest.json og local_calendar/manifest.json, da tests/smoke.py slår automatisk pakkeinstallation fra. Kør tests/check.sh med LF-linjeskift.
 - Test direkte fra 0.9.2 med PREVIOUS_ZIP ud over de to veje fra 0.9.0. Kontrollér at genstart bevarer modulernes ID’er, også når der ikke tilbydes manuelle opdateringer.
 - Skeln mellem antal læste sensorværdier i tests/spaces.py og faktisk tidsforbrug ved rapportering af MusicMate-ydelse.
+- Genbrug kalenderens lokale intervaller i forsideforslag. Test fravalg, private titler, dato ved årsskifte og at afsluttede overlap forsvinder.
