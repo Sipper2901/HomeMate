@@ -2,7 +2,7 @@
 
 # HomeMate
 
-**0.2.0b6 · Dansk betaversion til Home Assistant 2026.2 eller nyere**
+**0.3.0b1 · Dansk betaversion til Home Assistant 2026.2 eller nyere**
 
 ## Kom i gang i dit eget tempo
 
@@ -44,7 +44,7 @@ Vælg også de lokale forslag, du vil se under dagsplanen. HomeMate kan blandt a
 
 ## Prøv først
 
-**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b6/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
+**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.3.0b1/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
 
 Start med at vælge **MenuMate → Byt ret**. Tryk på **Demohjem** for at se den nye aftensmad. Du kan også markere en pakke som hentet, skifte et filter, blande en alkoholfri drink, gennemføre et prøveprint, slukke lyset i fire rum og sammenligne prisen på en vask nu og kl. 22.
 
@@ -100,7 +100,7 @@ Tag altid en fuld Home Assistant-backup før opdatering. Modulkopien omfatter hv
 Tag en fuld sikkerhedskopi først. Brug en testinstallation til betaen.
 
 1. Åbn HACS → ⋮ → Brugerdefinerede repositories. Tilføj `https://github.com/Sipper2901/HomeMate` som **Integration**.
-2. Find HomeMate, vælg download, og slå visning af betaversioner til. Vælg **0.2.0b6**. Genstart Home Assistant.
+2. Find HomeMate, vælg download, og slå visning af betaversioner til. Vælg **0.3.0b1**. Genstart Home Assistant.
 3. Åbn **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. Vælg de moduler, du ønsker. Selvstændige installationer genbruges og udelades fra listen.
 4. Genstart Home Assistant igen, hvis du har valgt nye moduler. Home Assistant finder de nye integrationsmapper under opstart.
 5. Åbn **HomeMate → Moduler → Sæt op** ved hvert nyt modul. Følg dets guide. Hvis genvejen åbner integrationslisten, vælg **Tilføj integration** og søg på modulnavnet.
@@ -108,7 +108,7 @@ Tag en fuld sikkerhedskopi først. Brug en testinstallation til betaen.
 
 HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mappe i `/config/custom_components`. Modulerne bruger deres oprindelige integrationsnavne, så Home Assistant kan genkende eksisterende opsætning, sensorer og data. Der kræves skriveadgang til mappen.
 
-**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b6/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
+**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.3.0b1/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
 
 ## Moduler
 
@@ -149,4 +149,4 @@ Kør fra projektets rod.
 
 SOURCES angiver de oprindelige revisioner. Hvert modul beholder sin licens.
 
-Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.2.0b6` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.
+Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.3.0b1` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.

@@ -1,7 +1,9 @@
-Dansk beta med trinvis opsætning, flere kalendere, skrivebeskyttet ICS, personlige kalenderikoner, travle dage og valgfrie lokale forslag. PetMate, CarMate og BudgetMate kan aktiveres under Personlige moduler.
+HomeMate kan nu dele forsidens layout mellem enheder med samme Home Assistant-bruger.
 
-- Uden installation kan du hente `HomeMate-demo.html` og åbne den i din browser.
-- HACS bruger `homemate.zip`. Slå visning af betaversioner til.
-- Til manuel installation skal du hente `HomeMate-suite.zip`.
+- På første enhed vælger du **Tilpas forsiden → Synkroniser layout på denne enhed → Gem**.
+- På næste enhed vælger du **Hent layout fra min konto**, slår synkronisering til og gemmer.
+- Kalender, vægskærm, lamper og visning ved forbindelsesfejl forbliver lokale.
 
-Tag en backup først. Følg [den danske vejledning](https://github.com/Sipper2901/HomeMate/blob/v0.2.0b6/README.md). Pakken er testet udpakket i Home Assistant 2026.2.0. Download via HACS og brug på fysisk iPad mangler praktisk afprøvning.
+Tag en backup før opdatering. Slå betaversioner til i HACS (homemate.zip), eller hent HomeMate-suite.zip til manuel installation. HomeMate-demo.html viser en selvstændig demo uden kontoforbindelse.
+
+[Dansk vejledning](https://github.com/Sipper2901/HomeMate/blob/v0.3.0b1/README.md). Layoutsynkronisering er browsertestet med simuleret forbindelse. Afprøvning på en fysisk installation udestår.
