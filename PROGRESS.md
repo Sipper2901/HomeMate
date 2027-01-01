@@ -1,11 +1,11 @@
 # Samlet installation
 
-Gren `feature/unified-modules` inkl. MusicMate. 0.9.2.dev0 er kun bygget lokalt i dist. Ingen udgivelse eller ændring af kørende hjem. Brug README for den aktuelle installationsvej.
+Version 0.9.2 inkl. MusicMate og samlet installation. Udgivelsen er godkendt. Tjek GitHub-tag v0.9.2 og release før videre arbejde på en ny gren fra main. Ingen ændring af kørende hjem. Brug README for den aktuelle installationsvej.
 
 - HomeMateTest 2026.12.4 bestod nyinstallation og begge veje fra 0.9.0, både Saml moduler og Konfigurer. Gendannelse og genanvendelse med fiktive data bestod. 10 domænetests og lokale medietests bestod.
 - Windows bestod 9 installationstests, familie, belønninger, begge Chromium-forløb, demo og pakkesammenligning. Simuleret skrivefejl efter rotation gendanner også den gamle sikkerhedskopi. Manglende mapper med eksisterende integrationsposter oprettes ikke automatisk.
 - Gentag i midlertidig kopi med aktiveret ~/ha i HomeMateTest. Kør `bash tests/check.sh` uden variabler, dernæst med `PREVIOUS_ZIP=/absolut/sti/til/old09.zip` og sidst med samme variabel plus `VIA_OPTIONS=1`. Brug HACS-arkivet fra 0.9.0 som old09.zip.
-- Næste trin før udgivelse er test med ældste understøttede HA og fysisk udstyr efter aftale. Der kræves særskilt godkendelse til udgivelse og kontakt med rigtigt hjem.
+- Næste trin frem mod 1.0.0 er test med ældste understøttede HA og fysisk udstyr efter aftale. Der kræves særskilt godkendelse til udgivelse og kontakt med rigtigt hjem.
 
 ## Tidligere etaper
 0.9.2.dev0 · Direkte aktivering gennem oprindelige konfigurationsforløb bestået for syv moduler i HA 2026.12.4. Afvist adgang, ugyldigt input og dobbelt oprettelse er testet. Mobiltest med MenuMate og FixMate bestået.

@@ -1,5 +1,5 @@
 # Arbejdsregler for HomeMate
-- Arbejd lokalt på feature/unified-modules. Ingen push, tags, udgivelse eller kontakt til et rigtigt hjem uden godkendelse.
+- Arbejd på en separat lokal gren fra seneste main. Ingen push, tags, udgivelse eller kontakt til et rigtigt hjem uden godkendelse.
 - Bevar eksisterende Store-nøgler, modulvalg, konfigurationsposter og rettigheder. Kontrollér adgang på serveren ved hver handling. Brug textContent til brugerdata.
 - Brug dansk og eksisterende panelkomponenter. Moduler skal være tilvalg. Hold personlig økonomi og hemmelige reservationer adskilt fra fælles visninger og beskeder.
 - Kør tests/install.py, tests/family.py, tests/rewards.py, build.py, tests/package.py og derefter tests/browser.py og tests/spaces.py i Windows-miljøet. Kør tests/club.py og tests/media_api.py i HA-miljøet. Kør tests/check.sh i en midlertidig kopi i HomeMateTest med ~/ha aktiveret. Brug aldrig en rigtig konfigurationsmappe til tests.

@@ -1,19 +1,19 @@
-# HomeMate 0.9.0
+# HomeMate 0.9.2
 
-Åbn **Udforsk** på forsiden. Her kan du vælge de nye funktioner og selv tilføje widgets.
+**Én opdatering til hele HomeMate.** MenuMate, BarMate, FixMate, PostMate, PrintMate, RoomMate og WattMate følger med. Vælg selv, hvilke moduler der skal være aktive.
 
-- Leg med Milo, indret værelset og besøg familiens dyr. Del pasning, nedtællinger og udfordringer med XP og medaljer.
-- Brug WallMate som billedramme og SmartHomeMate til rum, batterier, vinduer og hurtige handlinger.
-- Prøv MoneyMate med virtuelle lommepenge og godkendelser, WishMate med hemmelige reservationer og MenuMate med afstemning og indkøb.
-- Planlæg rengøring, bilservice, have, rejser og fødselsdage. Hold styr på lager, energi og minder eller spil en familiequiz.
-- Se samlet Wrapped, vælg familiebeskeder og flyt dine visningsindstillinger.
+**MusicMate** samler afspillere, favoritter og timere. Vælg højttaler eller lydudgang, når integrationen understøtter det. Søgning, kø og grupper afhænger af dine musiktjenester og enheder.
 
-## Opdatering
+### Opdater fra 0.9.0
 
-Tag en sikkerhedskopi. Opdatér HomeMate i HACS og genstart Home Assistant. Genindlæs panelet. Knyt deltagernes konti til profiler under **Familie**, og gennemgå rettighederne til opgaver, XP og statistik. De nye værktøjer i Udforsk kræver ingen separat installation.
+1. Tag en fuld sikkerhedskopi af Home Assistant.
+2. Opdater HomeMate i HACS og genstart Home Assistant.
+3. Åbn **HomeMate → Moduler** som administrator. Vælg **Saml moduler**, hvis knappen vises, og genstart efter sammenlægningen.
 
-WallMates PIN beskytter afslutningsknappen i fanen. Brug en begrænset konto på fælles skærme. Hold-XP er adskilt fra PostMate-point. Testet med Home Assistant 2026.12.4, herunder opgradering fra 0.8.0. Push og fysiske enheder er testet med simuleringer.
+Eksisterende integrationsposter bevares. Selvstændige installationer og lokalt ændrede moduler springes over. De små kompatibilitetsmapper kræver, at HomeMate forbliver installeret.
 
-[Dansk vejledning](https://github.com/Sipper2901/HomeMate/blob/v0.9.0/README.md) · [Offline-demo](https://github.com/Sipper2901/HomeMate/releases/download/v0.9.0/HomeMate-demo.html)
+### Ny installation
 
-Brug homemate.zip til HACS og HomeMate-suite.zip til manuel installation.
+Hent HomeMate i HACS eller pak **HomeMate-suite.zip** ud i konfigurationsmappen. Genstart, tilføj HomeMate under Enheder og tjenester og genstart igen. Vælg **Slå til** under **Moduler**.
+
+Nyinstallation og opgradering er afprøvet i Home Assistant 2026.12.4. Musikstyring er testet med simulerede enheder og tjenester.

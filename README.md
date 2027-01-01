@@ -2,28 +2,32 @@
 
 # HomeMate
 
-**Lokal udviklingsversion 0.9.2.dev0 · Udgivet version 0.9.0**
+**HomeMate 0.9.2 · Dansk version til Home Assistant 2026.2 eller nyere**
 
-## Én samlet installation i udviklingsversionen
+## Én samlet installation
 
 HomeMate indeholder MenuMate, BarMate, FixMate, PostMate, PrintMate, RoomMate og WattMate. De syv moduler er valgfrie. MusicMate ligger også i HomeMate. Du behøver kun at hente HomeMate for at opdatere de indbyggede moduler.
 
-### Ny lokal installation
+### Installation med HACS
 
-1. Kør `python build.py`. Pak `dist/HomeMate-suite.zip` ud i en separat Home Assistant-testkonfiguration og genstart.
+Tilføj `https://github.com/Sipper2901/HomeMate` som integration under HACS → Brugerdefinerede repositories. Hent HomeMate 0.9.2 og genstart. Fortsæt fra trin 2 nedenfor ved nyinstallation. Har du allerede HomeMate, så følg i stedet afsnittet om overgang fra 0.9.0.
+
+### Manuel installation og første opsætning
+
+1. Hent `HomeMate-suite.zip` fra [GitHub](https://github.com/Sipper2901/HomeMate/releases/tag/v0.9.2). Pak den ud i Home Assistants konfigurationsmappe og genstart.
 2. Vælg **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. HomeMate skal kunne skrive i `custom_components`.
 3. Genstart én gang, så Home Assistant opdager de syv små kompatibilitetsmapper. Ingen af modulerne aktiveres automatisk.
 4. Åbn **HomeMate → Moduler** som administrator og vælg **Slå til** ved de ønskede moduler. Vælg **Indstil MenuMate** for at oprette husstanden eller gendanne en eksisterende opsætning. **Slå fra** sætter et modul på pause for hele hjemmet.
 
 ### Overgang fra 0.9.0
 
-Tag først en fuld sikkerhedskopi. Afprøv opgraderingen i en kopi af hjemmet. Udskift kun `custom_components/homemate` med mappen fra testpakken og genstart. Under **HomeMate → Moduler** viser **Saml moduler** hvilke ældre moduler der kan flyttes. Bekræft og genstart igen. Du kan også vælge enkelte moduler under **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer**.
+Tag først en fuld sikkerhedskopi. Afprøv opgraderingen i en kopi af hjemmet. Opdater HomeMate i HACS eller udskift kun `custom_components/homemate` med mappen fra `HomeMate-suite.zip` og genstart. Under **HomeMate → Moduler** viser **Saml moduler** hvilke ældre moduler der kan flyttes. Bekræft og genstart igen. Du kan også vælge enkelte moduler under **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer**.
 
 Home Assistant bevarer integrationsposter og entitets-ID’er gennem de oprindelige modulnavne. Koden ligger i `homemate/bundled`. HomeMate vedligeholder selv uændrede kompatibilitetsmapper ved opstart. Selvstændigt installerede eller lokalt ændrede moduler springes over og skal stadig vedligeholdes separat.
 
 **Gendan tidligere modulfiler** under HomeMates konfiguration kan gendanne den forrige modulkopi efter sammenlægning. Genstart bagefter. Kopien omfatter kun modulfiler. Ved nedgradering eller fjernelse skal du sikre, at modulerne har selvstændig kode igen, eller gendanne den fulde sikkerhedskopi. De indbyggede moduler kræver HomeMate.
 
-## Udgivet version 0.9.0
+## Funktioner fra 0.9.0
 
 Version 0.9.0 samler alle de nye funktioner. Nyinstallation og opgradering fra 0.8.0 er testet med Home Assistant 2026.12.4.
 
@@ -174,11 +178,11 @@ Gem personlige favoritter, eller vælg **Foreslå til filmaften**. Under **Famil
 
 Som standard kræver Seerr adgang til ServerMate. Aktiverer du deling under Seerr, kan **alle** profiler under Familie søge, stemme og anmode med den fælles nøgles rettigheder. Det gælder også børn. En administrativ nøgle kan omgå Seerrs normale godkendelseskø. Brug kun deling, hvis disse rettigheder passer til hele familien.
 
-### Modultjek · lokal udvikling
+### Modultjek · 0.9.2
 
 Som administrator kan du vælge **Moduler → Kontrollér moduler**. Udvid et modul for at se konfigurationsposter og entitets-ID’er. Kontrollen læser status uden at ændre filer. Hvis der er opdateringer, fører **Åbn fælles opdatering** til HomeMates indstillinger.
 
-### MusicMate · lokal udvikling
+### MusicMate · 0.9.2
 
 Vælg **MusicMate** på forsiden eller **Film og musik → Spotify**. Vælg først en afspiller, derefter en aktiv lydudgang, hvis afspilleren tilbyder flere. Valget huskes lokalt. Brug Spotify Premium med Spotify Connect eller tilføj en Music Assistant-afspiller for at bruge dens tilsluttede tjenester og højttalere.
 

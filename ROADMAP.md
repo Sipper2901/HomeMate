@@ -6,12 +6,12 @@
 - [x] CleanMate, CarMate, GardenMate, TravelMate, InventoryMate, BirthdayMate, FunMate, MemoryMate og EnergyMate
 - [x] Demo, widgets, søgning, beskeder, statistik og dansk vejledning
 
-## MusicMate · lokal udvikling
+## MusicMate · 0.9.2
 - [x] Musikdashboard, lydudgange, bibliotek, favoritter, kø, grupper og timere.
 - [x] Automatiske tests af funktioner, rettigheder og kompatibilitet.
 - [ ] Afprøv på fysiske højttalere efter godkendelse.
 
-## Samlet installation
+## Samlet installation · 0.9.2
 - [x] Fælles opdateringsvalg for moduler administreret af HomeMate.
 - [x] Kortlæg domæner, konfigurationsposter og entitets-ID’er i administratorens modultjek.
 - [x] Kontrollér lagre og data før en reversibel pilotmigrering.
