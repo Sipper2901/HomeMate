@@ -77,12 +77,13 @@ export function dashboard(host,box,data,stamp) {
     add(box,"p",data.access==="count" ? "Vigtige punkter i dag: "+data.count : "Overblikket er skjult for denne konto.");
     return;
   }
+  if(data.calendarError) add(box,"p","Kalenderen kan ikke hentes. Kontrollér valget under Tilpas forsiden.");
   const board = add(box,"div",null,"board");
   const agenda = add(board,"div",null,"agenda");
   const aside = add(board,"aside");
   const active = id => Object.hasOwn(host.data,id) && host.data[id].loaded;
   const now = (data.today || []).filter(r=>active(r.app));
-  const week = (data.week || []).filter(r=>active(r.app));
+  const week = (data.week || []).filter(r=>active(r.app) || (r.app==="calendar" && r.entity===host.prefs?.calendar));
   const showSummary = host.prefs?.summary!==false;
   const dinner = showSummary && now.find(r=>r.id==="menumate:dinner");
   const cheap = showSummary && now.find(r=>r.id==="wattmate:cheap");
@@ -121,21 +122,24 @@ export function dashboard(host,box,data,stamp) {
   const render = () => {
     agenda.replaceChildren();
     const nav = add(agenda,"nav");
-    for (const [mode,title] of [["today","I dag"],["week","Ugen"]]) {
+    const modes=[["today","I dag"],["week","Ugen"],["inbox","Indbakke"]];
+    for (const [mode,title] of modes) {
       const button = host.action(nav,title,()=>{host.period=mode;host.all=false;render();});
       if ((host.period || "today")===mode) button.setAttribute("aria-current","page");
     }
-    const rows = host.period==="week" ? week : today;
+    const rows = host.period==="week" ? week : host.period==="inbox" ? now : today;
     if (!rows.length) add(agenda,"p",host.period==="week"?"Ingen planlagte punkter i ugen.":"Ingen flere punkter i dag.");
     const limit = Math.max(4,rows.filter(r=>r.level==="now").length);
     for (const row of rows.slice(0,host.all ? rows.length : limit)) {
-      const button = host.action(agenda,"",()=>host.show(row.app),"event"+(row.level==="now"?" urgent":""));
-      add(button,"ha-icon").setAttribute("icon","mdi:"+host.icon(row.app));
+      const calendar=row.app==="calendar";
+      const open=()=>calendar?host.dispatchEvent(new CustomEvent("hass-more-info",{detail:{entityId:row.entity},bubbles:true,composed:true})):host.show(row.app);
+      const button = host.action(agenda,"",open,"event"+(row.level==="now"?" urgent":""));
+      add(button,"ha-icon").setAttribute("icon",calendar?"mdi:calendar":"mdi:"+host.icon(row.app));
       const body = add(button,"span");
       const day = row.day && row.day!==stamp.day ? new Date(row.day+"T12:00:00Z").toLocaleDateString("da-DK",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}) : "";
       const when = row.time || (row.when && Number.isFinite(Date.parse(row.when)) ? dateParts(host.h,new Date(row.when)).time : "");
       const priority = row.level==="now" ? "Nu" : row.level==="running" ? "I gang" : "";
-      add(body,"small",[priority,day,when,host.nameFor(row.app)].filter(Boolean).join(" · "));
+      add(body,"small",[priority,day,when,calendar?"Kalender":host.nameFor(row.app)].filter(Boolean).join(" · "));
       add(body,"b",row.text);
       if (row.note) add(body,"small",row.note);
       add(button,"ha-icon").setAttribute("icon","mdi:chevron-right");

@@ -1,5 +1,5 @@
 
-import {personalStyles,preferences,personalize} from "./personal.js";
+import {personalStyles,preferences,personalize,order,scene,schedule,greeting} from "./personal.js";
 import {wear, dress, openLook, lookOf, css, on, hex} from "./look.js";
 const logo = new URL("./homemate.svg",import.meta.url).href;
 import {dashboard, dashboardStyles, dateParts} from "./dashboard.js";
@@ -86,7 +86,9 @@ class HomeMatePanel extends HTMLElement {
     this.h = value;
     if (changed) {
       this.lastOK=null;
+      this.calendarCache=null;
       this.prefs = preferences(this);
+      try {this.wall=localStorage.getItem(this.prefKey+".wall")==="1";} catch {this.wall=false;}
       this.period="today";this.all=false;
       this.view = "home";
       this.data = null;
@@ -162,6 +164,8 @@ class HomeMatePanel extends HTMLElement {
     warning.textContent="Ikke opdateret · Sidst hentet "+this.lastOK+". ";
     this.action(warning,"Prøv igen",this.resume);
     box.inert=true;
+    const shortcuts=this.shadowRoot.querySelector(".scene-actions");
+    if(shortcuts) shortcuts.inert=true;
     box.style.opacity=".75";
   }
 
@@ -191,20 +195,49 @@ class HomeMatePanel extends HTMLElement {
 
   async updateOverview(seq) {
     const box = this.shadowRoot.querySelector(".overview");
-    if (!box || this.view !== "home") return;
+    if (this.view !== "home") return;
     const stamp = dateParts(this.h);
-    const version = box.version = (box.version || 0) + 1;
+    const heading=this.shadowRoot.querySelector(".today h1");
+    if (!heading) return;
+    heading.textContent=greeting(stamp.time);
     this.shadowRoot.querySelector(".clock").textContent = stamp.time;
     this.shadowRoot.querySelector("time").textContent = stamp.date;
-    const data = await timed(this.h.callWS({type:"mates/hub"})).catch(()=>null);
+    if (!box) return;
+    const version = box.version = (box.version || 0) + 1;
+    let data = await timed(this.h.callWS({type:"mates/hub"})).catch(()=>null);
     if (!box.isConnected || seq !== this.seq || box.version !== version) return;
+    if (data && !data.access && !this.wall && this.prefs.calendar) {
+      const extra=await timed(Promise.resolve().then(()=>schedule(this,stamp,dateParts))).catch(()=>null);
+      if (extra) {
+        const week=[...(data.week || []),...extra];
+        week.sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time));
+        data={...data,week};
+      } else data={...data,calendarError:true};
+    } else this.calendarCache=null;
+    if (!box.isConnected || seq !== this.seq || box.version !== version) return;
+    if (this.wall) {
+      const count=data?.access==="count"?data.count:data?.access?null:data?.today?.filter(r=>["now","today"].includes(r.level)).length;
+      box.textContent=Number.isInteger(count)?(count===1?"1 vigtigt punkt i dag":count+" vigtige punkter i dag"):data?"Oplysninger er skjult":"Forbindelsen mangler";
+      this.shadowRoot.querySelector("[role=alert]").textContent="";
+      return;
+    }
     if (!data && this.lastOK && this.prefs.offline===true) return this.stale();
     this.lastOK=data && !data.access ? stamp.date+" kl. "+stamp.time : null;
     box.inert=false;
     box.style.opacity="";
     this.shadowRoot.querySelector("[role=alert]").textContent=this.note;
+    const shortcuts=this.shadowRoot.querySelector(".scene-actions");
+    if (shortcuts) {
+      shortcuts.inert=false;
+      const key=JSON.stringify([!!data,data?.access,...[this.prefs.weather,this.prefs.light,this.prefs.light2].map(id=>this.h.states?.[id]?.last_updated)]);
+      if(key!==shortcuts.last) {
+        shortcuts.last=key;
+        shortcuts.replaceChildren();
+        if(data && !data.access) scene(this,shortcuts);
+      }
+    }
     const sensor = this.h.states?.[this.data.wattmate?.price_entity];
-    const key = JSON.stringify([stamp.day,data?.today,data?.week,data?.access,data?.count,
+    const key = JSON.stringify([stamp.day,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
       data?.saved,data?.currency,sensor?.state,sensor?.attributes?.unit_of_measurement,!!data]);
     if (key !== box.last) {
       dashboard(this,box,data,stamp);
@@ -243,6 +276,16 @@ class HomeMatePanel extends HTMLElement {
     return el;
   }
 
+  wallMode(enabled) {
+    this.wall=enabled;
+    this.calendarCache=null;
+    try {
+      if(enabled) localStorage.setItem(this.prefKey+".wall","1");
+      else localStorage.removeItem(this.prefKey+".wall");
+    } catch {this.note="Visningen gælder kun, til siden lukkes.";}
+    this.show("home");
+  }
+
   async demo() {
     this.view="demo";
     ++this.seq;
@@ -267,6 +310,7 @@ class HomeMatePanel extends HTMLElement {
   show(view) {
     const root = this.shadowRoot;
     const admin = this.h.user.is_admin;
+    if (this.wall) view="home";
     if (view === "manage" && !admin) view = "home";
     this.lastOK=null;
     this.view = view;
@@ -276,6 +320,15 @@ class HomeMatePanel extends HTMLElement {
       <span class="brand"><img src="${logo}" alt="">HomeMate</span><button class="palette" title="Udseende" aria-label="Udseende"><ha-icon icon="mdi:palette-outline"></ha-icon></button><nav></nav></header>
       <div role="alert"></div><main></main>`;
     root.querySelector("ha-menu-button").hass = this.h;
+    if(this.wall) {
+      root.querySelector("header").remove();
+      const main=root.querySelector("main");
+      main.className="wall";
+      main.innerHTML='<div class="today"><div><h1></h1><time></time></div><span class="clock"></span></div><p class="count overview"></p><p>Vægskærm · Kun antal vises</p>';
+      this.action(main,"Afslut vægskærm",()=>this.wallMode(false),"secondary");
+      this.updateOverview(this.seq);
+      return;
+    }
     const target = catalog[view] ? view : "homemate";
     root.querySelector(".palette").onclick = () => openLook(this.h,target,{
       accent:catalog[target]?.[3] || "#116658"
@@ -316,13 +369,14 @@ class HomeMatePanel extends HTMLElement {
         </ol></details><div class="list"></div>`;
     } else {
       const stamp = dateParts(this.h);
-      main.innerHTML = `<div class="today"><div><h1>Dit hjem</h1><time>${stamp.date}</time></div>
+      main.innerHTML = `<div class="today"><div><h1>${greeting(stamp.time)}</h1><time>${stamp.date}</time></div>
         <span class="clock">${stamp.time}</span></div>`;
       const quick=document.createElement("div");
       quick.className="quick";
       main.append(quick);
       this.action(quick,"Prøv demo",()=>this.demo(),active.length?"secondary":"");
       if(active.length) this.action(quick,"Tilpas forsiden",()=>this.show("personal"),"secondary");
+      if(active.length) this.action(quick,"Vægskærm",()=>this.wallMode(true),"secondary");
       if (!active.length) {
         const p = document.createElement("p");
         p.textContent = admin ? "Prøv et fiktivt hjem uden at ændre noget. Når du er klar, vælger du selv, hvad du vil bruge i dit hjem." : "Der er ingen aktive moduler.";
@@ -330,10 +384,10 @@ class HomeMatePanel extends HTMLElement {
         if (admin) this.action(main,"Vælg moduler",()=>this.show("manage"));
       } else {
         if (this.prefs.overview!==false) {
-          main.insertAdjacentHTML("beforeend",'<div class="overview">Henter dagens overblik…</div>');
+          main.insertAdjacentHTML("beforeend",'<div class="scene-actions"></div><div class="overview">Henter dagens overblik…</div>');
           this.updateOverview(this.seq);
         }
-        active.sort((a,b)=>Number(b===this.prefs.first)-Number(a===this.prefs.first));
+        active.splice(0,active.length,...order(active,this.prefs));
         if (active.some(id=>this.prefs[id]!==false)) {
           main.insertAdjacentHTML("beforeend",'<h2>Genveje</h2><section></section>');
         } else main.insertAdjacentHTML("beforeend","<p>Du har skjult alle genveje. Vælg Tilpas forsiden for at vise dem igen.</p>");
@@ -351,6 +405,8 @@ class HomeMatePanel extends HTMLElement {
       else {
         if(this.prefs.descriptions===false) row.querySelector("small").remove();
         row.className = "tile";
+        const size=this.prefs["size_"+id];
+        if (["small","wide"].includes(size)) row.classList.add(size);
         row.onclick = () => this.show(id);
         row.insertAdjacentHTML("beforeend",'<ha-icon icon="mdi:chevron-right"></ha-icon>');
       }

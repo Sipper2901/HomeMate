@@ -114,7 +114,7 @@ with sync_playwright() as runtime:
     page.evaluate("async ()=>{api.callWS=live;await host.refresh()}")
     click("Tilpas forsiden")
     page.get_by_label("BarMate",exact=True).uncheck()
-    page.locator(".option").filter(has_text="WattMate").get_by_role("button").click()
+    page.locator(".option").filter(has_text="WattMate").get_by_role("button",name="Vis øverst").click()
     page.get_by_label("Behold seneste",exact=False).check()
     click("Gem")
     page.locator(".urgent").wait_for()
@@ -130,6 +130,42 @@ with sync_playwright() as runtime:
     click("Gem")
     assert page.locator(".tile").count()==7
     print("Demo og personlige valg OK")
+    page.evaluate("""() => {
+      api.states={
+       "light.room":{attributes:{friendly_name:"Loftslys"},state:"on"},
+       "weather.house":{attributes:{friendly_name:"Hjemme",temperature:13},state:"sunny"},
+       "calendar.home":{attributes:{friendly_name:"Familie"},state:"off"}};
+      api.callApi=async(method,url)=>{
+        if(method!=="GET" || !url.startsWith("calendars/calendar.home?")) throw Error("Kalender");
+        return [{start:{dateTime:new Date().toISOString()},summary:"Familiefrokost"}];
+      };
+      host.addEventListener("hass-more-info",e=>window.opened=e.detail.entityId);
+    }""")
+    click("Tilpas forsiden")
+    page.get_by_label("Vejr",exact=True).select_option("weather.house")
+    page.get_by_label("Fælles kalender",exact=True).select_option("calendar.home")
+    page.get_by_label("Lampe 1",exact=True).select_option("light.room")
+    page.get_by_label("Størrelse på BarMate").select_option("wide")
+    click("Flyt BarMate op")
+    click("Gem")
+    page.get_by_text("Familiefrokost",exact=True).wait_for()
+    assert "BarMate" in page.locator(".tile").first.inner_text()
+    assert page.locator(".wide.tile").count()==1
+    assert "13 °C" in page.locator(".scene-actions").inner_text()
+    click("Loftslys · Tændt")
+    assert page.evaluate("opened")=="light.room"
+    click("Indbakke")
+    assert "Skift filter" in page.locator(".agenda").inner_text()
+    click("I dag")
+    click("Vægskærm")
+    page.get_by_text("1 vigtigt punkt i dag",exact=True).wait_for()
+    assert "Familiefrokost" not in page.locator(".wall").inner_text()
+    assert page.locator(".tile").count()==0
+    click("Afslut vægskærm")
+    click("Tilpas forsiden")
+    click("Gendan standard")
+    click("Gem")
+    print("Kalender, vejr, lys, størrelser og vægskærm OK")
     for width in (320, 390, 768, 1024, 1366):
         page.set_viewport_size({"width":width, "height":1024 if width==768 else 768})
         assert page.locator(".tile").count() == 7

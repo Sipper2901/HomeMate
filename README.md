@@ -2,15 +2,22 @@
 
 # HomeMate
 
-**0.2.0b4 · Dansk betaversion til Home Assistant 2026.2 eller nyere**
+**0.2.0b5 · Dansk betaversion til Home Assistant 2026.2 eller nyere**
 
 ## Prøv først
 
-**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b4/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
+**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b5/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
 
 Start med at vælge **MenuMate → Byt ret**. Tryk på **Demohjem** for at se den nye aftensmad. Du kan også markere en pakke som hentet, skifte et filter, blande en alkoholfri drink, gennemføre et prøveprint, slukke lyset i fire rum og sammenligne prisen på en vask nu og kl. 22.
 
 **Tilpas demo** skifter farve, mørkt tema og synlige moduler. **Fortryd** går ét trin tilbage. **Nulstil** genskaber eksemplerne. **Afslut demo** sletter ændringerne og lukker øvelseshjemmet. Demoen simulerer udvalgte handlinger. Den kan ikke styre udstyr eller teste dine rigtige målere, automatiseringer og AI-tjenester.
+
+## Nyt på forsiden
+
+- **I dag** viser det vigtigste først. **Ugen** samler de tilsluttede modulers planer og aftaler fra én valgfri kalender. **Indbakke** viser modulernes aktuelle beskeder og opgaver, også dem der ellers står på særskilte kort. Indbakken gemmer ingen historik.
+- Vælg **Tilpas forsiden** og træk genvejene i den rækkefølge, du vil have. På telefonen kan du bruge pilene. Vælg **Lille**, **Normal** eller **Bred** for hver genvej. Afslut med **Gem**.
+- Under **Fra Home Assistant** kan du vælge en vejrtjeneste, en familiekalender og op til to lamper. Vælg **Fra** for at fjerne dem. Valgene kræver, at dagens overblik er slået til og kontoen har adgang. Tryk på lampen for at åbne Home Assistants betjening. Du kan se vejret nu og aftaler, som starter inden for de næste syv kalenderdage.
+- Hilsenen følger hjemmets tidszone. **Vægskærm** viser ur, dato og antallet af vigtige punkter i stedet for navne og detaljer. Valget huskes i browseren. Tryk på **Afslut vægskærm** for at komme tilbage. Alle med adgang til skærmen kan afslutte visningen, så brug en begrænset konto på en fælles enhed.
 
 ## Din egen forside
 
@@ -47,7 +54,7 @@ Tag altid en fuld Home Assistant-backup før opdatering. Modulkopien omfatter hv
 Tag en fuld sikkerhedskopi først. Brug en testinstallation til betaen.
 
 1. Åbn HACS → ⋮ → Brugerdefinerede repositories. Tilføj `https://github.com/Sipper2901/HomeMate` som **Integration**.
-2. Find HomeMate, vælg download, og slå visning af betaversioner til. Vælg **0.2.0b4**. Genstart Home Assistant.
+2. Find HomeMate, vælg download, og slå visning af betaversioner til. Vælg **0.2.0b5**. Genstart Home Assistant.
 3. Åbn **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. Vælg de moduler, du ønsker. Selvstændige installationer genbruges og udelades fra listen.
 4. Genstart Home Assistant igen, hvis du har valgt nye moduler. Home Assistant finder de nye integrationsmapper under opstart.
 5. Åbn **HomeMate → Moduler → Sæt op** ved hvert nyt modul. Følg dets guide. Hvis genvejen åbner integrationslisten, vælg **Tilføj integration** og søg på modulnavnet.
@@ -55,7 +62,7 @@ Tag en fuld sikkerhedskopi først. Brug en testinstallation til betaen.
 
 HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mappe i `/config/custom_components`. Modulerne bruger deres oprindelige integrationsnavne, så Home Assistant kan genkende eksisterende opsætning, sensorer og data. Der kræves skriveadgang til mappen.
 
-**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b4/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
+**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b5/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
 
 ## Moduler
 
@@ -82,7 +89,7 @@ Modulernes egne vejledninger beskriver også selvstændig installation. Spring d
 
 Kun administratorer kan styre moduler. Dagsoversigten følger fællesmenuens adgangsvalg, herunder *Kun antal*. Elprisen kræver læseadgang til sensoren. Genveje til de aktive moduler har modulernes egne rettigheder. Brug en konto med passende rettigheder på delte skærme.
 
-Beta 4 er testet med en udpakket HACS-pakke i Home Assistant 2026.2.0. Browserprøverne bruger de rigtige modulkomponenter med simulerede svar ved 320, 390, 768, 1024 og 1366 pixels. Installation gennem selve HACS, fysisk iPad og opgradering i et eksisterende hjem mangler praktisk afprøvning.
+Beta 5 er testet med en udpakket HACS-pakke i Home Assistant 2026.2.0. Browserprøverne bruger de rigtige modulkomponenter med simulerede svar ved 320, 390, 768, 1024 og 1366 pixels. Opgradering testes i et midlertidigt hjem. HACS’ udpakning er testet med den hentede Beta 4-pakke. Download via selve HACS, fysisk iPad og opgradering i et beboet hjem mangler praktisk afprøvning.
 
 ## Udvikling
 
@@ -96,4 +103,4 @@ Kør fra projektets rod.
 
 SOURCES angiver de oprindelige revisioner. Hvert modul beholder sin licens.
 
-Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.2.0b4` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.
+Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.2.0b5` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.
