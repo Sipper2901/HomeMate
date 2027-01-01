@@ -16,6 +16,7 @@ jobs:
       - name: Kontrollér version og byg begge pakker
         run: |
           test "$GITHUB_REF_NAME" = "v$(jq -r .version custom_components/homemate/manifest.json)"
+          python -m pip install "aiohttp>=3.12,<4"
           python tests/install.py
           python tests/family.py
           python tests/rewards.py
