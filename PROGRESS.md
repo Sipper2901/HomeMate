@@ -1,10 +1,10 @@
-# 0.9.4.dev0 · kun lokalt
+# 0.9.4 · stabil udgivelse
 
 Gren feature/personal-094 fra a219e8a. GitHub bekræftede v0.9.3 som seneste stabile udgivelse. Alle tre downloads matchede GitHubs SHA-256, og tests/package.py bekræftede samme indhold og syv moduler i begge offentlige pakker.
 
 Det valgfrie forslag Aftaler på samme tid viser nu nærmeste aktive eller kommende overlap i kalenderens syvdagesperiode. Det åbner den korrekte dato uden at vise titler i forslaget. Windows-suiten bestod inklusive årsskifte, fravalg, udløb og direkte navigation. Opgradering fra den hentede 0.9.3 til udviklingsversionen bestod i HomeMateTest på HA 2026.2.0 og 2026.12.4 med old093.zip.
 
-Næste trin er at udvide den eksisterende NotifyMate-indbakke i frontend/hub-ui.js og notify.py. Undersøg først afgrænsningen mellem brugerens egne og familiens fælles beskeder. Test forskellige modtagere og tilbagekaldt adgang. Ingen godkendelse af udgivelse efter 0.9.3.
+Godkendelsen gælder stabil 0.9.4. Næste trin er at udvide den eksisterende NotifyMate-indbakke i frontend/hub-ui.js og notify.py. Test forskellige modtagere og tilbagekaldt adgang. Resten af ønskerne er samlet under 0.9.5 i ROADMAP.md.
 
 # 0.9.3 · stabil udgivelse
 

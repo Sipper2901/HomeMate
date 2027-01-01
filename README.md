@@ -2,7 +2,7 @@
 
 # HomeMate
 
-**HomeMate 0.9.3 · Dansk version til Home Assistant 2026.2 eller nyere**
+**HomeMate 0.9.4 · Dansk version til Home Assistant 2026.2 eller nyere**
 
 ## Én samlet installation
 
@@ -10,11 +10,11 @@ HomeMate indeholder MenuMate, BarMate, FixMate, PostMate, PrintMate, RoomMate og
 
 ### Installation med HACS
 
-Tilføj `https://github.com/Sipper2901/HomeMate` som integration under HACS → Brugerdefinerede repositories. Hent HomeMate 0.9.3 og genstart. Fortsæt fra trin 2 nedenfor ved nyinstallation. Fra 0.9.2 skal du blot tage en sikkerhedskopi, opdatere HomeMate i HACS og genstarte. Fra 0.9.0 følger du vejledningen nedenfor.
+Tilføj `https://github.com/Sipper2901/HomeMate` som integration under HACS → Brugerdefinerede repositories. Hent HomeMate 0.9.4 og genstart. Fortsæt fra trin 2 nedenfor ved nyinstallation. Fra 0.9.2 eller 0.9.3 skal du blot tage en sikkerhedskopi, opdatere HomeMate i HACS og genstarte. Fra 0.9.0 følger du vejledningen nedenfor.
 
 ### Manuel installation og første opsætning
 
-1. Hent `HomeMate-suite.zip` fra [GitHub](https://github.com/Sipper2901/HomeMate/releases/tag/v0.9.3). Pak den ud i Home Assistants konfigurationsmappe og genstart.
+1. Hent `HomeMate-suite.zip` fra [GitHub](https://github.com/Sipper2901/HomeMate/releases/tag/v0.9.4). Pak den ud i Home Assistants konfigurationsmappe og genstart.
 2. Vælg **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. HomeMate skal kunne skrive i `custom_components`.
 3. Genstart én gang, så Home Assistant opdager de syv små kompatibilitetsmapper. Ingen af modulerne aktiveres automatisk.
 4. Åbn **HomeMate → Moduler** som administrator og vælg **Slå til** ved de ønskede moduler. Vælg **Indstil MenuMate** for at oprette husstanden eller gendanne en eksisterende opsætning. **Slå fra** sætter et modul på pause for hele hjemmet.
@@ -304,7 +304,7 @@ PetMate og CarMate viser forfaldne opgaver på forsiden. BudgetMates personlige 
 
 Vælg også de lokale forslag, du vil se under dagsplanen. HomeMate kan blandt andet pege på overlappende aftaler, foreslå en hurtig ret på en travl dag, vise et billigere tidspunkt for en vask eller foreslå et servicetjek ved usædvanligt forbrug. Ingen apparater startes, og der oprettes ingen opgaver eller aftaler automatisk.
 
-I 0.9.4 under udvikling viser **Aftaler på samme tid** det nærmeste overlap i dag eller de næste seks dage. Tryk på forslaget for at åbne den pågældende dag. Forslaget viser tidsrummet uden aftaletitler. Afsluttede overlap, heldagsaftaler og aftaler uden sluttid tæller ikke med.
+I 0.9.4 viser **Aftaler på samme tid** det nærmeste overlap i dag eller de næste seks dage. Tryk på forslaget for at åbne den pågældende dag. Forslaget viser tidsrummet uden aftaletitler. Afsluttede overlap, heldagsaftaler og aftaler uden sluttid tæller ikke med.
 
 ## Prøv først
 

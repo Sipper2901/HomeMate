@@ -10,3 +10,4 @@
 - Test direkte fra 0.9.2 med PREVIOUS_ZIP ud over de to veje fra 0.9.0. Kontrollér at genstart bevarer modulernes ID’er, også når der ikke tilbydes manuelle opdateringer.
 - Skeln mellem antal læste sensorværdier i tests/spaces.py og faktisk tidsforbrug ved rapportering af MusicMate-ydelse.
 - Genbrug kalenderens lokale intervaller i forsideforslag. Test fravalg, private titler, dato ved årsskifte og at afsluttede overlap forsvinder.
+- Kør HA-versionernes tests/check.sh efter hinanden. Begge starter en midlertidig HTTP-server på samme port. Test også direkte fra seneste stabile HACS-pakke.

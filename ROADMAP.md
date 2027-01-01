@@ -30,12 +30,21 @@
 - [x] Flyt tastaturfokus ved sideskift i hovedmenuen og ved trinskift i guiden.
 - [x] Undgå læsning af uvedkommende sensorværdier i MusicMate. Test med 1.000 sensorer.
 
-## 0.9.4 og frem
+## 0.9.4 · stabil
 - [x] Vis nærmeste kalenderoverlap i syvdagesoversigten og åbn den relevante dag uden at vise titler i forslaget.
+
+## 0.9.5 · samlet udviklingsmål
 - [ ] Gennemgå kontrast og navigation i de enkelte moduler. Mål CPU-tid ved mange entiteter.
-- [ ] Saml dagsforslag, familieindbakke og personlig dagsoversigt i eksisterende forside og beskeder.
-- [ ] Forbind kalender, madplan, indkøb, budget og opgaver med valgfrie rutiner.
-- [ ] Udbyg energiråd, Milo, WallMate og MusicMate med respekt for personlige rettigheder.
+- [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
+- [ ] Udbyg den personlige forside med relevante forslag og dagsoversigt for hvert medlem.
+- [ ] Saml familieindbakke og notifikationscenter i NotifyMate med individuelle læsevalg.
+- [ ] Udbyg AutomationMate med valgfrie automatiske rutiner på tværs af moduler.
+- [ ] Forbind kalender, madplan, indkøb, økonomi og opgaver uden at vise private poster.
+- [ ] Udbyg energistyring og beregn besparelsesforslag med WattMate.
+- [ ] Lad Milo prioritere personlige dagsforslag.
+- [ ] Forbedr WallMate med en diskret familieoversigt og MusicMate med bedre Spotify-betjening.
+- [ ] Undersøg manglende funktioner med udgangspunkt i det eksisterende moduludvalg.
+- [ ] Gentag test af samlet installation, opgradering og rettigheder på begge HA-versioner.
 
 ## Frem mod 1.0.0
 - [ ] Afslut gennemgang af sikkerhed, rettigheder, stabilitet, demo, dansk dokumentation og HACS.

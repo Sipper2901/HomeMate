@@ -11,7 +11,7 @@ from homeassistant.loader import async_get_custom_components
 from . import activation, club, activity, automation, appointments, family, household, media, music, notify
 from .install import MODULES, choices, prepare
 
-URL = "/homemate-assets/0.9.4.dev0"
+URL = "/homemate-assets/0.9.4"
 
 
 async def refresh_packages(hass):
