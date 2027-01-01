@@ -1,4 +1,5 @@
 """Installér valgte moduler uden at overtage selvstændige installationer."""
+from contextlib import ExitStack
 from hashlib import sha256
 import json
 import logging
@@ -20,13 +21,15 @@ def is_adapter(folder, domain):
             and marker.read_text(encoding="utf-8").strip() == domain)
 
 
-def prepare(domains, root=ROOT):
+def prepare(domains, root=ROOT, protected=()):
     """Prepare discovery files only. Legacy modules need an explicit migration."""
     changed = []
     for name in domains:
         try:
             with _lock:
                 state = inspect_module(name, root)
+                if state == "new" and name in protected:
+                    continue
                 if state not in ("new", "update"):
                     continue
                 source = root / "pakke" / name
@@ -140,8 +143,11 @@ def _apply(selected, expected, root, restore, *, metadata_only=False):
             if fingerprint(temp) != checksum:
                 raise ValueError("Ufuldstændig kopi")
             staged.append((name, temp, state))
-        done = []
-        try:
+        with ExitStack() as rollback:
+            def move(source, destination):
+                source.rename(destination)
+                rollback.callback(destination.rename, source)
+
             for name, temp, state in staged:
                 if inspect_module(name, root) != state:
                     raise ValueError("Modulstatus er ændret")
@@ -159,16 +165,9 @@ def _apply(selected, expected, root, restore, *, metadata_only=False):
                     if backup.exists():
                         if not backup.is_dir() or (backup / MARKER).read_text() != fingerprint(backup):
                             raise ValueError("Sikkerhedskopien er ændret")
-                        backup.rename(Path(work) / ("previous-" + name))
-                    fresh.rename(backup)
+                        move(backup, Path(work) / ("previous-" + name))
+                    move(fresh, backup)
                 if state != "new":
-                    target.rename(old)
-                done.append((target, old, temp))
-                temp.rename(target)
-        except Exception:
-            for target, old, temp in reversed(done):
-                if not temp.exists():
-                    target.rename(temp)
-                if old.exists():
-                    old.rename(target)
-            raise
+                    move(target, old)
+                move(temp, target)
+            rollback.pop_all()

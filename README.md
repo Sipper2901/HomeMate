@@ -2,7 +2,28 @@
 
 # HomeMate
 
-**HomeMate 0.9.0 · Dansk version til Home Assistant 2026.2 eller nyere**
+**Lokal udviklingsversion 0.9.2.dev0 · Udgivet version 0.9.0**
+
+## Én samlet installation i udviklingsversionen
+
+HomeMate indeholder MenuMate, BarMate, FixMate, PostMate, PrintMate, RoomMate og WattMate. De syv moduler er valgfrie. MusicMate ligger også i HomeMate. Du behøver kun at hente HomeMate for at opdatere de indbyggede moduler.
+
+### Ny lokal installation
+
+1. Kør `python build.py`. Pak `dist/HomeMate-suite.zip` ud i en separat Home Assistant-testkonfiguration og genstart.
+2. Vælg **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. HomeMate skal kunne skrive i `custom_components`.
+3. Genstart én gang, så Home Assistant opdager de syv små kompatibilitetsmapper. Ingen af modulerne aktiveres automatisk.
+4. Åbn **HomeMate → Moduler** som administrator og vælg **Slå til** ved de ønskede moduler. Vælg **Indstil MenuMate** for at oprette husstanden eller gendanne en eksisterende opsætning. **Slå fra** sætter et modul på pause for hele hjemmet.
+
+### Overgang fra 0.9.0
+
+Tag først en fuld sikkerhedskopi. Afprøv opgraderingen i en kopi af hjemmet. Udskift kun `custom_components/homemate` med mappen fra testpakken og genstart. Under **HomeMate → Moduler** viser **Saml moduler** hvilke ældre moduler der kan flyttes. Bekræft og genstart igen. Du kan også vælge enkelte moduler under **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer**.
+
+Home Assistant bevarer integrationsposter og entitets-ID’er gennem de oprindelige modulnavne. Koden ligger i `homemate/bundled`. HomeMate vedligeholder selv uændrede kompatibilitetsmapper ved opstart. Selvstændigt installerede eller lokalt ændrede moduler springes over og skal stadig vedligeholdes separat.
+
+**Gendan tidligere modulfiler** under HomeMates konfiguration kan gendanne den forrige modulkopi efter sammenlægning. Genstart bagefter. Kopien omfatter kun modulfiler. Ved nedgradering eller fjernelse skal du sikre, at modulerne har selvstændig kode igen, eller gendanne den fulde sikkerhedskopi. De indbyggede moduler kræver HomeMate.
+
+## Udgivet version 0.9.0
 
 Version 0.9.0 samler alle de nye funktioner. Nyinstallation og opgradering fra 0.8.0 er testet med Home Assistant 2026.12.4.
 
@@ -332,7 +353,7 @@ Når du opdaterer en HomeMate-administreret modulmappe, gemmes den tidligere kod
 
 Tag altid en fuld Home Assistant-backup før opdatering. Modulkopien omfatter hverken HomeMate-kernen, konfiguration eller brugerdata. Hvis en ny version har ændret dataformat, kan en fuld gendannelse være nødvendig.
 
-## Installation med HACS
+## Installation med HACS i 0.9.0
 
 Tag en fuld sikkerhedskopi først.
 
@@ -362,7 +383,7 @@ HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mapp
 
 Modulernes egne vejledninger beskriver også selvstændig installation. Spring deres installationstrin over, når du bruger HomeMate-pakken.
 
-## Tilføj, opdater eller slå fra
+## Tilføj, opdater eller slå fra i 0.9.0
 
 - Tilføj flere moduler via **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer**. Når HACS har opdateret HomeMate, genstart og vælg tilgængelige modulopdateringer samme sted. Genstart efter filændringer.
 - Fra 0.1.0 kan du beholde dine nuværende integrationsposter. Separat installerede moduler opdateres fortsat separat og kan beholde egne punkter i sidemenuen. HomeMate overskriver hverken disse eller lokalt ændrede moduler.

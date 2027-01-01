@@ -162,7 +162,30 @@ with sync_playwright() as runtime:
     page.get_by_role("button", name="Slå fra · MenuMate").wait_for()
     assert page.evaluate("activated.map(m=>m.domain)") == ["fixmate", "menumate"]
     assert page.evaluate("activated[1].children") == "Alma 6"
-    print("Indbyggede moduler og MenuMate-husstand OK")
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel");
+      const data=host.data;
+      data.fixmate.package="update";
+      data.barmate.package="external";
+      host.h.callWS=async m=>{
+        if(m.type==="homemate/combine"){
+          window.combined=m.domains;
+          data.fixmate.package="restart";
+          return {restart:m.domains};
+        }
+        if(m.type==="homemate/modules")return structuredClone(data);
+        return {};
+      };
+      host.show("manage");
+    }""")
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    click("Saml moduler (1)")
+    assert page.evaluate("window.combined===undefined")
+    page.once("dialog", lambda dialog: dialog.accept())
+    click("Saml moduler (1)")
+    page.get_by_text("Genstart Home Assistant", exact=True).first.wait_for()
+    assert page.evaluate("combined") == ["fixmate"]
+    print("Indbyggede moduler, MenuMate-husstand og samlet opdatering OK")
     assert not errors, errors
     print("Milo, SmartHomeMate og WallMate OK")
     browser.close()

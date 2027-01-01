@@ -102,7 +102,10 @@ async def async_setup_entry(hass, entry):
     states = hass.data["homemate_packages"]
     candidates = [domain for domain in MODULES if states.get(domain) in ("new", "update")]
     if candidates:
-        changed = await hass.async_add_executor_job(prepare, candidates)
+        # A missing folder with an existing entry may belong to another installation.
+        protected = {name for name in candidates if hass.config_entries.async_entries(name)
+                     or name in hass.config.components}
+        changed = await hass.async_add_executor_job(prepare, candidates, Path(__file__).parent, protected)
         for domain in changed:
             states[domain] = "restart" if states[domain] == "new" else "current"
     await panel_custom.async_register_panel(

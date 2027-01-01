@@ -3,6 +3,7 @@ from pathlib import Path
 import runpy
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 package = runpy.run_path("custom_components/homemate/install.py")
 inspect_module = package["inspect_module"]
@@ -18,6 +19,11 @@ class Installation(unittest.TestCase):
         self.src.mkdir(parents=True)
         self.dest = self.root.parent / "fixmate"
         (self.src / "manifest.json").write_text('{"domain":"fixmate"}')
+
+    def test_missing_folder_with_existing_entry(self):
+        (self.src / ".homemate-adapter").write_text("fixmate")
+        self.assertEqual(package["prepare"](["fixmate"], self.root, {"fixmate"}), [])
+        self.assertFalse(self.dest.exists())
 
     def test_existing(self):
         self.dest.mkdir()
@@ -85,6 +91,39 @@ class Installation(unittest.TestCase):
         with self.assertRaises(ValueError):
             install(["fixmate"], {"fixmate":"new"}, self.root)
         self.assertFalse(self.dest.exists())
+
+    def test_failure_after_backup_rotation(self):
+        names = ["fixmate", "barmate"]
+        for version in ("first", "second", "third"):
+            for name in names:
+                src = self.root / "pakke" / name
+                src.mkdir(exist_ok=True)
+                (src / "manifest.json").write_text('{"domain":"' + name + '"}')
+                (src / "version").write_text(version)
+            states = {name: inspect_module(name, self.root) for name in names}
+            if version != "third":
+                install(names, states, self.root)
+
+        rename = Path.rename
+        def fail_second_module(path, target):
+            if path.name == "barmate" and target == self.root.parent / "barmate":
+                raise OSError("simuleret skrivefejl")
+            return rename(path, target)
+
+        with patch.object(Path, "rename", fail_second_module), self.assertRaises(OSError):
+            install(names, states, self.root)
+        for name in names:
+            self.assertEqual((self.root.parent / name / "version").read_text(), "second")
+            backup = package["backup_path"](self.root, name)
+            self.assertEqual((backup / "version").read_text(), "first")
+        self.assertCountEqual(package["restorable"](self.root), names)
+
+    def test_external_skipped_by_prepare(self):
+        self.make_adapter()
+        self.dest.mkdir()
+        (self.dest / "mine.py").write_text("mine")
+        self.assertEqual(package["prepare"](["fixmate"], self.root), [])
+        self.assertEqual([p.name for p in self.dest.iterdir()], ["mine.py"])
 
     def test_unknown(self):
         with self.assertRaises(ValueError):

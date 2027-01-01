@@ -55,10 +55,27 @@ async def main():
             updates = [name for name, state in packages.items() if state == "update"]
             if updates:
                 assert "update_all" in form["data_schema"].schema
-                result = await options.async_configure(form["flow_id"], {"update_all": True})
+                if (directory / "via-options").exists():
+                    result = await options.async_configure(form["flow_id"], {"update_all": True})
+                    assert result["type"] == FlowResultType.CREATE_ENTRY, result
+                else:
+                    options.async_abort(form["flow_id"])
+                    from custom_components.homemate.activation import combine
+                    from inspect import unwrap
+                    from types import SimpleNamespace
+                    answers, failures = [], []
+                    conn = SimpleNamespace(user=SimpleNamespace(is_admin=False, is_active=True, system_generated=False),
+                        send_result=lambda _, value: answers.append(value), send_error=lambda _, code, text: failures.append(code))
+                    cmd = {"id": 20, "domains": updates}
+                    await unwrap(combine)(hass, conn, cmd)
+                    assert failures.pop() == "unauthorized"
+                    conn.user.is_admin = True
+                    await unwrap(combine)(hass, conn, cmd)
+                    assert answers == [{"restart": updates}], failures
+                    await unwrap(combine)(hass, conn, cmd)
+                    assert failures == ["changed"]
                 after = await hass.async_add_executor_job(choices)
                 assert all(after[name] == "current" for name in updates), after
-                assert result["type"] == FlowResultType.CREATE_ENTRY, result
             if "fixmate" in updates:
                 (directory / "check-restore").touch()
             print("Moduler opdateret", updates, flush=True)

@@ -477,7 +477,7 @@ class HomeMatePanel extends HTMLElement {
         <details class="guide"><summary>Sådan tilføjer du et modul</summary><ol>
           <li>Alle syv moduler følger med HomeMate. Genstart Home Assistant efter første opsætning.</li>
           <li>Vælg Slå til på det ønskede modul. MenuMate skal kende husstanden.</li>
-          <li>Fra en ældre udgave skal du vælge Konfigurer i HomeMate og opdatere de administrerede moduler én gang. Genstart bagefter.</li>
+          <li>Fra en ældre udgave kan du vælge Saml moduler her og genstarte bagefter. Selvstændige installationer og lokale ændringer springes over.</li>
           <li>Brug Slå fra til at holde pause. Slå til genbruger dine data.</li>
         </ol></details><div class="group wizard"></div><div class="list"></div>`;
       this.moduleCheck(main.querySelector(".group"));
@@ -552,6 +552,31 @@ class HomeMatePanel extends HTMLElement {
   }
 
   moduleCheck(box) {
+    const updates=Object.keys(catalog).filter(id=>this.data[id]?.package==="update");
+    if(updates.length){
+      const summary=updates.map(id=>catalog[id][0]).join(", ");
+      el(box,"h2","Skift til samlet vedligeholdelse");
+      el(box,"p","Disse moduler kan følge HomeMate fremover: "+summary+". Indstillinger og data bevares.");
+      const note=el(box,"p");
+      note.setAttribute("role","status");
+      const button=this.action(box,"Saml moduler ("+updates.length+")",async()=>{
+        if(this.busy||!this.h.user.is_admin)return;
+        if(!confirm("Skift "+summary+" til den indbyggede kode? Tag først en sikkerhedskopi. Genstart Home Assistant bagefter."))return;
+        this.busy=true;button.disabled=true;
+        const connection=this.h.connection;
+        try{
+          const answer=await this.h.callWS({type:"homemate/combine",domains:updates});
+          if(!answer?.restart?.length)throw Error("Kontrollér modulstatus før du prøver igen.");
+          if(connection!==this.h.connection)return;
+          this.note="Modulerne er samlet. Genstart Home Assistant for at bruge den nye kode.";
+          this.data=null;
+        }catch(e){note.textContent=e.message||"Kunne ikke samle modulerne. Kontrollér igen.";}
+        finally{
+          this.busy=false;button.disabled=false;
+          if(!this.data&&this.isConnected)this.refresh();
+        }
+      });
+    }
     const labels={new:"Ikke installeret",current:"Følger HomeMate",update:"Opdatering klar",
       external:"Separat installation · bevares",changed:"Lokale ændringer · bevares",
       unavailable:"Modulpakke mangler",restart:"Afventer genstart"};
@@ -562,7 +587,7 @@ class HomeMatePanel extends HTMLElement {
         const data=await this.h.callWS({type:"homemate/module_check"});
         if(!box.isConnected)return;
         report.replaceChildren();
-        let updates=0;
+        let countUpdates=0;
         for(const [id,row] of Object.entries(data)){
           const entries=Object.entries(row.entries);
           const details=el(report,"details");
@@ -573,11 +598,11 @@ class HomeMatePanel extends HTMLElement {
             el(details,"small","Konfigurationspost · "+entry);
             for(const entity of ids)el(details,"div",entity);
           }
-          if(row.package==="update")updates++;
+          if(row.package==="update")countUpdates++;
         }
-        if(updates){
+        if(countUpdates){
           el(report,"p","Vælg Konfigurer og derefter Opdatér alle. Genstart efter opdateringen.");
-          this.action(report,"Åbn fælles opdatering ("+updates+")",settings);
+          this.action(report,"Åbn fælles opdatering ("+countUpdates+")",settings);
         }
       }catch{report.textContent="Kontrollen mislykkedes. Tjek administratoradgang og forbindelse.";}
       finally{run.disabled=false;}

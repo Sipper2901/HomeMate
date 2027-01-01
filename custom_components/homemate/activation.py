@@ -5,7 +5,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api as ws
 from homeassistant.data_entry_flow import FlowResultType
 
-from .install import MODULES, ROOT, inspect_module, is_adapter
+from .install import MODULES, ROOT, inspect_module, install, is_adapter
 
 LOCK = "homemate_activation_lock"
 
@@ -18,6 +18,41 @@ def managed(domain):
 def setup(hass):
     hass.data[LOCK] = asyncio.Lock()
     ws.async_register_command(hass, activate)
+    ws.async_register_command(hass, combine)
+
+
+def _combine(domains):
+    for domain in domains:
+        if not is_adapter(ROOT / "pakke" / domain, domain):
+            raise ValueError("Manglende kompatibilitetsfiler")
+    # install() checks fingerprints again under the same lock as the options flow.
+    install(domains, dict.fromkeys(domains, "update"))
+
+
+@ws.websocket_command({
+    vol.Required("type"): "homemate/combine",
+    vol.Required("domains"): vol.All([vol.In(MODULES)], vol.Length(min=1, max=len(MODULES))),
+})
+@ws.async_response
+async def combine(hass, connection, msg):
+    user = connection.user
+    if not user.is_admin or not user.is_active or user.system_generated:
+        connection.send_error(msg["id"], "unauthorized", "Kun administratorer kan samle moduler.")
+        return
+    async with hass.data[LOCK]:
+        states = hass.data["homemate_packages"]
+        domains = list(dict.fromkeys(msg["domains"]))
+        if (not hass.config_entries.async_loaded_entries("homemate")
+                or any(states.get(d) != "update" for d in domains)):
+            connection.send_error(msg["id"], "changed", "Modulstatus er ændret. Kontrollér igen.")
+            return
+        try:
+            await hass.async_add_executor_job(_combine, domains)
+        except (OSError, ValueError):
+            connection.send_error(msg["id"], "failed", "Kunne ikke samle moduler. Kontrollér filer og skriveadgang.")
+            return
+        states.update(dict.fromkeys(domains, "restart"))
+        connection.send_result(msg["id"], {"restart": domains})
 
 
 @ws.websocket_command({

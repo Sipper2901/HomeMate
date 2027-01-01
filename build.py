@@ -1,4 +1,5 @@
 """Byg den samlede HACS-pakke og en tilsvarende manuel installation."""
+import json
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -50,8 +51,13 @@ with ZipFile(dist / "HomeMate-suite.zip", "w", ZIP_DEFLATED) as suite, ZipFile(
                 code = adapter(relative, domain)
                 if code:
                     generated(prefix + name, code)
+                elif name == "manifest.json":
+                    manifest = json.loads(path.read_text(encoding="utf-8"))
+                    manifest["documentation"] = "https://github.com/Sipper2901/HomeMate"
+                    manifest["issue_tracker"] = manifest["documentation"] + "/issues"
+                    generated(prefix + name, json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
                 elif relative.parts[0] in ("translations", "brand") or name in (
-                    "manifest.json", "icons.json", "strings.json", "services.yaml"
+                    "icons.json", "strings.json", "services.yaml"
                 ):
                     add(path, prefix + name)
         if component != hub:

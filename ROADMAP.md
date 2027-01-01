@@ -18,7 +18,9 @@
 - [x] Afprøv FixMate med en lille kompatibilitetsmappe og kode i HomeMate.
 - [x] Overfør alle syv og test genstart og automatisk vedligeholdelse.
 - [x] Gør aktivering tilgængelig fra modulets kort og test administratoradgang.
-- [ ] Test afbrudt opdatering, sikkerhedskopier og beskyttelse af separate installationer.
+- [x] Test afbrudt opdatering, sikkerhedskopier og beskyttelse af separate installationer.
+- [x] Test Saml moduler, annullering og beskyttelse af manglende mapper.
+- [x] Sammenlign HACS-pakken med den manuelle pakke og kontrollér alle syv moduler.
 
 ## Frem mod 1.0.0
 - [ ] Indsaml erfaringer fra 0.9.0 og ret rapporterede fejl.
