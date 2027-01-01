@@ -63,3 +63,5 @@ Kør fra projektets rod.
 - Opdater altid denne README på dansk sammen med funktionerne. Vent med oversættelse til den køreklare version.
 
 SOURCES angiver de oprindelige revisioner. Hvert modul beholder sin licens.
+
+Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.2.0b1` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer til GitHub Releases.
