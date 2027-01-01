@@ -1,3 +1,4 @@
+import {mood,playroom} from "./play.js";
 import {zoo,animalPicker} from "./zoo.js";
 import {records} from "./books.js";
 import {save as savePrefs} from "./calendar.js";
@@ -104,12 +105,12 @@ export function briefing(host,node,data,stamp){
     lines.splice(rows[0]?.linked?1:0,0,weatherNames[weather.state]+(Number.isFinite(temperature)?" "+temperature+" "+(temperature_unit||"°C"):"")+" lige nu");
   }
   const title=["Her er dit overblik","Det er da til at overskue","Deres program er klar","Situationsrapport fra hovedkvarteret"][p.voice||0];
-  const key=JSON.stringify([lines,title,p.name,p.animal,p.symbol,p.color,p.hat,evening]);
+  const key=JSON.stringify([stamp.time.slice(0,2),host.play,lines,title,p.name,p.animal,p.symbol,p.color,p.hat,evening]);
   if(node.childElementCount&&node.dataset.key===key)return;
   node.dataset.key=key;
-  mascot(node,p,evening);
+  mascot(node,p,parseInt(stamp.time)>=22||parseInt(stamp.time)<6);
   const copy=el(node,"span");
-  el(copy,"b",nameOf(p)+"  ·  "+title+"  ·  "+(evening?"I morgen":"I dag"));
+  el(copy,"b",nameOf(p)+" · "+mood(host,node,stamp)+" · "+title+"  ·  "+(evening?"I morgen":"I dag"));
   el(copy,"small",lines.slice(0,2).join("  •  ")+(lines.length>2?"  +"+(lines.length-2):"")||"Ingen punkter at vise");
 }
 
@@ -118,7 +119,7 @@ export function lounge(host,main,active){
   el(main,"h1","Husets hjørne");
   const search=input(main,"Søg i HomeMate","search","",{placeholder:"Fx film, madplan eller chat"});
   const results=el(main,"div","","actions");
-  const pages={home:"Hjem",family:"Familie",board:"Familietavle · chat, opslag, afstemninger og Wrapped",
+  const pages={moments:"Nedtællinger, roulette og Wrapped",home:"Hjem",family:"Familie",board:"Familietavle · chat, opslag, afstemninger og Wrapped",
     calendars:"Kalendere",days:"Travle dage",appointment:"Ny aftale",movies:"Film og serier",music:"Spotify",
     consoles:"Konsoller",inbox:"NotifyMate",extras:"Personlige moduler",guide:"Kom i gang"};
   if(host.can("servers"))pages.servers="ServerMate · serverrack";
@@ -148,7 +149,8 @@ export function lounge(host,main,active){
   const group=el(main,"div","","group");
   const draw=()=>{
     mascot(pet,p,false);
-    el(pet,"b",nameOf(p)+" · "+animalOf(p).name+" · "+(p.pets||0)+" kæl");
+    const feeling=mood(host,pet,dateParts(host.h));
+    el(pet,"b",nameOf(p)+" · "+animalOf(p).name+" · "+(p.pets||0)+" kæl · "+feeling);
     cuddle.textContent="Kæl for "+nameOf(p);
     host.shadowRoot.querySelector("nav [aria-current]").textContent="Søg og "+nameOf(p);
   };
@@ -160,8 +162,9 @@ export function lounge(host,main,active){
   const cuddle=host.action(group,"",()=>{
     p.pets=(p.pets||0)+1;
     save();
-    pet.lastChild.textContent+=" · "+animalOf(p).sound+" ❤️";
+    reward(animalOf(p).sound);
   });
+  const reward=playroom(host,group,cuddle,draw);
   const name=input(group,"Kæledyrets navn","text",nameOf(p),{maxLength:24,placeholder:"Milo"});
   name.oninput=()=>{p.name=name.value.trim();save();};
   name.onblur=()=>{name.value=nameOf(p);};
@@ -199,10 +202,10 @@ export function lounge(host,main,active){
     }catch{message.textContent="Kun gemt på denne enhed.";}
     finally{sync.disabled=false;}
   });
-  const care=el(main,"div","","group");
-  el(care,"h2","Mit rigtige kæledyr");
+  const care=el(main,host.prefs.enabled?.petmate?"div":"details","","group");
+  el(care,host.prefs.enabled?.petmate?"h2":"summary","Mit rigtige kæledyr");
   el(care,"small","Knyt opgaver til din virtuelle ven i PetMate. Kun din konto ser dem. Virtuelle kæl tæller aldrig som pasning.");
-  host.action(care,"Åbn PetMate",()=>{
+  host.action(care,host.prefs.enabled?.petmate?"Åbn PetMate":"Aktivér PetMate",()=>{
     if(!host.prefs.enabled?.petmate)savePrefs(host,{enabled:{...host.prefs.enabled,petmate:true}});
     host.show("petmate");
   });

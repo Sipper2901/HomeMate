@@ -1,6 +1,12 @@
-HomeMate 0.7.0 til Home Assistant 2026.2 eller nyere
+HomeMate 0.8.0 til Home Assistant 2026.2 eller nyere
 
 Tag en sikkerhedskopi. Opdatér HomeMate og genstart Home Assistant. Vælg derefter **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer** og opdatér **PostMate** til den medfølgende 0.23.2. Genstart igen og genindlæs browseren. HomeMate overtager ikke separat installerede moduler.
+
+- Leg med din maskot uden PetMate. Kæl, giv virtuelle godbidder og spil vendespil. Optjen op til tre hjerter om dagen og lås op for en sløjfe, en medalje og en diamant.
+- Se næste nedtælling på forsiden, og brug rouletten til at vælge mellem familiens idéer.
+- Se fire ugers opgaver og XP i Wrapped med adgang til familiestatistik.
+
+## Fra tidligere versioner
 
 - Under **Mit kæledyr** kan du give maskotten dit eget navn, vælge mellem 106 dyr eller tilføje en egen art med emoji. Brugere med familierettigheder kan give hver familieprofil sit eget dyr.
 - **PetMate** kobler rigtige pasningsopgaver til dit virtuelle dyr med personlige påmindelser i HomeMate og valgfri daglig eller ugentlig gentagelse.
@@ -17,4 +23,4 @@ Ejerkontoen kan tildele **Familiestatistik** og **BudgetMate** hver for sig unde
 
 Deling af Seerr giver alle familieprofiler, også børn, adgang med den fælles nøgles rettigheder. Eksterne tjenester og konsoller er testet med simuleringer. Funktionerne afhænger af dine integrationer og enheder.
 
-[Dansk vejledning](https://github.com/Sipper2901/HomeMate/blob/v0.7.0/README.md) · Hent HomeMate-demo.html for at prøve den selvstændige demo.
+[Dansk vejledning](https://github.com/Sipper2901/HomeMate/blob/v0.8.0/README.md) · Hent HomeMate-demo.html for at prøve den selvstændige demo.

@@ -56,6 +56,26 @@ async def test():
     assert await pet(0, account="1", pet=gift) is None
     assert await pet(1) == dict(gift, color=4, symbol="")
     assert await pet(2) is None
+    play_store = AsyncMock()
+    hass.data[code["PLAY"]] = (play_store, {})
+    async def play(index, **msg):
+        connection = Mock(user=accounts[index])
+        await code["playtime"](hass, connection, {"id": 4, **msg})
+        if connection.send_error.called:
+            return connection.send_error.call_args.args[1]
+        return connection.send_result.call_args.args[1]
+
+    with patch.dict(code["playtime"].__globals__, play_day=lambda:"2026-03-01"):
+        assert await play(1, badge=1) == "locked"
+        await asyncio.gather(play(1, action="pairs"), play(1, action="pairs"))
+        assert (await play(1))["hearts"] == 1
+        assert (await play(2))["hearts"] == 0
+        assert (await play(1, badge=1))["badge"] == 1
+        assert play_store.async_save.await_count == 2
+    with patch.dict(code["playtime"].__globals__, play_day=lambda:"2026-03-02"):
+        assert (await play(1))["done"] == []
+        assert (await play(1, action="pairs"))["hearts"] == 2
+
     board_store = AsyncMock()
     hass.data[code["BOARD"]] = (board_store, [])
 

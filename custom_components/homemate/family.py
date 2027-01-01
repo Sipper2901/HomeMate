@@ -24,6 +24,9 @@ async def setup(hass):
     pets = Store(hass, 1, PETS, private=True)
     hass.data[PETS] = (pets, await pets.async_load() or {})
     websocket_api.async_register_command(hass, pet)
+    play = Store(hass, 1, PLAY, private=True)
+    hass.data[PLAY] = (play, await play.async_load() or {})
+    websocket_api.async_register_command(hass, playtime)
 
 
 @websocket_api.websocket_command({
@@ -227,3 +230,42 @@ async def pet(hass, connection, msg):
             await store.async_save({**pets, uid: value})
             pets[uid] = value
         connection.send_result(msg["id"], None if "account" in msg else pets.get(uid))
+
+
+PLAY = "homemate_play"
+
+
+def play_day():
+    from homeassistant.util import dt
+    return dt.now().date().isoformat()
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "homemate/play",
+    vol.Optional("action"): vol.In(["cuddle", "pairs", "treat"]),
+    vol.Optional("badge"): vol.All(int, vol.Range(min=0, max=3)),
+})
+@websocket_api.async_response
+async def playtime(hass, connection, msg):
+    """Cosmetic rewards belong to the account, independent of all optional modules."""
+    uid = connection.user.id
+    store, players = hass.data[PLAY]
+    async with hass.data[KEY][2]:
+        day = play_day()
+        previous = players.get(uid, {})
+        state = {"day": day, "hearts": 0, "badge": 0, "done": [], **previous}
+        if state["day"] != day:
+            state.update(day=day, done=[])
+        action = msg.get("action")
+        if action and action not in state["done"]:
+            state["done"] = [*state["done"], action]
+            state["hearts"] += 1
+        if "badge" in msg:
+            if state["hearts"] < (0, 1, 3, 7)[msg["badge"]]:
+                connection.send_error(msg["id"], "locked", "Optjen flere hjerter først.")
+                return
+            state["badge"] = msg["badge"]
+        if state != previous and (action or "badge" in msg):
+            await store.async_save({**players, uid: state})
+            players[uid] = state
+        connection.send_result(msg["id"], state)

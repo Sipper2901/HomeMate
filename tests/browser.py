@@ -247,11 +247,39 @@ with sync_playwright() as runtime:
     page.evaluate("()=>{api.states={};api.services={};api.entities={};api.callWS=oldApi;api.callApi=previousHttp;}")
     print("Seerr, Spotify, konsoller og servere OK")
 
+    page.evaluate("""()=>{
+      const old=api.callWS;
+      const done=new Set();
+      api.callWS=async m=>{
+        if(m.type!=="homemate/play")return old(m);
+        if(m.action)done.add(m.action);
+        return {day:new Date().toISOString().slice(0,10),done:[...done],hearts:done.size,badge:m.badge||0};
+      };
+    }""")
+    click("Nedtællinger og roulette")
+    page.get_by_label("Begivenhed",exact=True).fill("Sommerfest")
+    click("Gem nedtælling")
+    click("Drej rouletten")
+    page.get_by_text("🎯",exact=False).wait_for()
+    click("Hjem")
+    page.get_by_role("button",name="Sommerfest · I dag",exact=False).wait_for()
     click("Søg og Milo")
     page.get_by_label("Søg i HomeMate").fill("film")
     page.get_by_role("button", name="Film og serier").wait_for()
     click("Kæl for Milo")
     page.get_by_text("Mrrrr", exact=False).wait_for()
+    click("Giv virtuel godbid")
+    assert not page.evaluate("!!host.prefs.enabled?.petmate")
+    page.evaluate("window.originalRandom=Math.random;Math.random=()=>0.99999;undefined")
+    click("Spil vendespil")
+    page.evaluate("()=>{Math.random=originalRandom;}")
+    for i in (1,4,2,5,3,6):
+        click(f"Kort {i}")
+    page.get_by_text("Alle tre par på 3 forsøg!",exact=False).wait_for()
+    page.get_by_label("Tilbehør",exact=True).select_option("2")
+    page.get_by_text("Tilbehør gemt",exact=True).wait_for()
+    assert "🏅" in page.locator(".milo").text_content()
+    assert not page.evaluate("!!host.prefs.enabled?.petmate")
     page.get_by_label("Kæledyrets navn").fill("Buster")
     assert page.get_by_label("Dyreart").locator("option").count()>100
     page.get_by_label("Dyregruppe").select_option(label="Fugle")
@@ -265,7 +293,7 @@ with sync_playwright() as runtime:
         assert animal in page.locator(".milo").inner_text()
     page.get_by_label("Pelsfarve").select_option(label="Mint")
     click("Kæl for Buster")
-    assert "Vov!" in page.locator(".milo").inner_text()
+    page.get_by_text("Vov!",exact=False).wait_for()
     click("Hjem")
     click("Søg og Buster")
     assert page.get_by_label("Kæledyrets navn").input_value()=="Buster"
@@ -719,6 +747,10 @@ with sync_playwright() as runtime:
     assert page.evaluate("books.homemate_petmate[1].date>books.homemate_petmate[1].completed")
     click("Søg og Buster")
     page.get_by_text("Buster jubler!",exact=False).wait_for()
+    click("Hjem")
+    page.locator("[data-event]").click()
+    click("Vis familiens resultater")
+    page.get_by_text("2 opgaver · 75 XP",exact=True).wait_for()
     click("Hjem")
     print("Guide, abonnement, rettigheder, regler og tre moduler OK")
     page.locator(".palette").click()

@@ -2,7 +2,17 @@
 
 # HomeMate
 
-**HomeMate 0.7.0 · Dansk version til Home Assistant 2026.2 eller nyere**
+**HomeMate 0.8.0 · Dansk version til Home Assistant 2026.2 eller nyere**
+
+## Nyt i 0.8.0
+
+**Søg og Milo → Mit kæledyr** virker også i en helt tom HomeMate-installation. Kæl, giv en virtuel godbid, eller find tre par i vendespillet. Hver af de tre aktiviteter giver ét hjerte første gang pr. dag i Home Assistants tidszone. Du kan fortsætte med at lege bagefter. Hjerter udløber ikke. Vælg sløjfe ved ét hjerte, medalje ved tre eller diamant ved syv under **Tilbehør**.
+
+Hjerter, dagens aktiviteter og valgt tilbehør gemmes automatisk på din konto. De følger med, hvis du skifter dyr. Humøret afhænger af tidspunkt, dagens leg og eventuel regn fra din valgte vejrudsigt. Leg påvirker hverken TaskMate-point eller rigtige pasningsopgaver. Aktivér kun PetMate, hvis du vil holde styr på et rigtigt dyr.
+
+Åbn **Nedtællinger og roulette** fra forsiden. Du kan gemme personlige begivenheder i browseren eller lade rouletten vælge mellem dine forslag. Knappen viser den nærmeste begivenhed, når du har gemt en dato. Vælg samme knap for at tilføje flere eller fjerne en dato. Siden kan også findes via søgefeltet.
+
+**HomeMate Wrapped** på samme side viser familiens opgaver og XP for indeværende uge og de tre foregående uger. Det kræver PostMate med aktive opgaver og adgang til familiestatistik.
 
 ## Nyt i 0.7.0
 
@@ -230,7 +240,7 @@ Vælg også de lokale forslag, du vil se under dagsplanen. HomeMate kan blandt a
 
 ## Prøv først
 
-**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.7.0/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
+**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.8.0/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
 
 Start med at vælge **MenuMate → Byt ret**. Tryk på **Demohjem** for at se den nye aftensmad. Du kan også markere en pakke som hentet, skifte et filter, blande en alkoholfri drink, gennemføre et prøveprint, slukke lyset i fire rum og sammenligne prisen på en vask nu og kl. 22.
 
@@ -286,7 +296,7 @@ Tag altid en fuld Home Assistant-backup før opdatering. Modulkopien omfatter hv
 Tag en fuld sikkerhedskopi først.
 
 1. Åbn HACS → ⋮ → Brugerdefinerede repositories. Tilføj `https://github.com/Sipper2901/HomeMate` som **Integration**.
-2. Find HomeMate, vælg download og derefter **0.7.0**. Genstart Home Assistant.
+2. Find HomeMate, vælg download og derefter **0.8.0**. Genstart Home Assistant.
 3. Åbn **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. Vælg de moduler, du ønsker. Selvstændige installationer genbruges og udelades fra listen.
 4. Genstart Home Assistant igen, hvis du har valgt nye moduler. Home Assistant finder de nye integrationsmapper under opstart.
 5. Åbn **HomeMate → Moduler → Sæt op** ved hvert nyt modul. Følg dets guide. Hvis genvejen åbner integrationslisten, vælg **Tilføj integration** og søg på modulnavnet.
@@ -294,7 +304,7 @@ Tag en fuld sikkerhedskopi først.
 
 HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mappe i `/config/custom_components`. Modulerne bruger deres oprindelige integrationsnavne, så Home Assistant kan genkende eksisterende opsætning, sensorer og data. Der kræves skriveadgang til mappen.
 
-**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.7.0/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
+**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.8.0/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
 
 ## Moduler
 
@@ -338,4 +348,4 @@ Kør fra projektets rod.
 
 SOURCES angiver de oprindelige revisioner. Hvert modul beholder sin licens.
 
-Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.7.0` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.
+Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.8.0` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.

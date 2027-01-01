@@ -1,3 +1,4 @@
+import {moments,nextEvent} from "./moments.js";
 import {tablet} from "./household.js";
 import {automationPage} from "./automation.js";
 
@@ -108,7 +109,12 @@ class HomeMatePanel extends HTMLElement {
       this.bookCache=null;
       this.selectedDay=null;
       this.prefs = preferences(this);
-      this.petReady=fetchPet(this);
+      this.play=null;
+      const key=this.prefKey;
+      const play=Promise.resolve().then(()=>value.callWS({type:"homemate/play"})).then(state=>{
+        if(this.prefKey===key&&Array.isArray(state?.done))this.play=state;
+      }).catch(()=>{});
+      this.petReady=Promise.all([fetchPet(this),play]);
       this.stopLayout?.();
       if(this.isConnected) this.stopLayout=watchLayout(this,Object.keys(tiles));
       try {this.wall=localStorage.getItem(this.prefKey+".wall")==="1";} catch {this.wall=false;}
@@ -156,7 +162,7 @@ class HomeMatePanel extends HTMLElement {
 
   async refresh() {
     if (!this.h || this.busy || this.view==="demo" || document.hidden) return;
-    if (this.data && (["lounge","board","inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","personal","extras"].includes(this.view) || books[this.view])) return;
+    if (this.data && (["moments","lounge","board","inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","personal","extras"].includes(this.view) || books[this.view])) return;
     const seq = ++this.seq;
     try {
       const [data] = await Promise.all([timed(this.h.callWS({type:"homemate/modules"})),timed(this.petReady).catch(()=>{})]);
@@ -240,6 +246,8 @@ class HomeMatePanel extends HTMLElement {
     heading.textContent=greeting(stamp.time);
     this.shadowRoot.querySelector(".clock").textContent = stamp.time;
     this.shadowRoot.querySelector("time").textContent = stamp.date;
+    const eventLink=this.shadowRoot.querySelector("[data-event]");
+    if(eventLink)eventLink.textContent=nextEvent(this,stamp.day)||"Nedtællinger og roulette";
     if (!box) return;
     const version = box.version = (box.version || 0) + 1;
     const connected=Object.values(this.data).some(d=>d.loaded);
@@ -405,6 +413,7 @@ class HomeMatePanel extends HTMLElement {
     if(view==="tablet" && this.can("statistics"))return tablet(this,main);
     if(view==="automation" && this.can("automation")){main.className="wizard";return automationPage(this,main);}
 
+    if(view==="moments")return moments(this,main);
     if(view==="lounge")return lounge(this,main,active);
     if(view==="board")return board(this,main);
     if(["inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","extras"].includes(view) || books[view]){
@@ -475,6 +484,7 @@ class HomeMatePanel extends HTMLElement {
       if(this.can("automation"))this.action(quick,"AutomationMate",()=>this.show("automation"),"secondary");
       if(this.data.postmate?.loaded)this.action(quick,"RewardMate",()=>this.show("rewardmate"),"secondary");
 
+      this.action(quick,nextEvent(this,stamp.day)||"Nedtællinger og roulette",()=>this.show("moments"),"secondary").dataset.event="1";
       this.action(quick,"Familietavle",()=>this.show("board"),"secondary");
       this.action(quick,"Familie",()=>this.show("family"),"secondary");
       this.action(quick,"Prøv demo",()=>this.demo(),active.length?"secondary":"");
