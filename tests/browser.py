@@ -36,8 +36,18 @@ with sync_playwright() as runtime:
       customElements.define('home-assistant',class extends HTMLElement {});
       await import('/homemate/panel.js');
       const connection = new EventTarget();
-      connection.subscribeMessage = async () => () => {};
-      connection.sendMessagePromise = async () => ({});
+      const listeners = new Set();
+      connection.subscribeMessage = async (fn,msg) => {
+        if(msg.type==="frontend/subscribe_user_data") listeners.add(fn);
+        return ()=>listeners.delete(fn);
+      };
+      connection.sendMessagePromise = async m => {
+        if(m.type==="frontend/set_user_data") {
+          window.savedLook=m.value;
+          listeners.forEach(fn=>fn({value:m.value}));
+        }
+        return {};
+      };
       const data = Object.fromEntries(ids.map(id => [id, {package:'current',loaded:true,
         entries:[{id,disabled:null,state:'loaded'}]}]));
       window.host = document.querySelector("homemate-panel");
@@ -72,6 +82,11 @@ with sync_playwright() as runtime:
         for module in modules:
             page.locator(".tile").filter(has_text=module.parents[1].name).click()
             page.locator(".workspace > "+module.name+("-card" if module.name=="menumate" else "-panel")).wait_for(state="attached")
+            if width == 390:
+                page.locator(".palette").click()
+                dialog = page.get_by_role("dialog",name="Udseende")
+                assert dialog.get_by_text("Kun "+module.parents[1].name,exact=True).count() == 1
+                dialog.locator("[data-done]").click()
             page.locator("nav button").first.click()
         page.locator("header nav button").last.click()
         assert page.evaluate("host.scrollWidth <= host.clientWidth")
@@ -84,6 +99,16 @@ with sync_playwright() as runtime:
         assert page.locator(".urgent").count() == 1
         assert "Aftensmad <test>" in page.locator("aside").inner_text()
         print(width, "OK")
+    page.locator(".palette").click()
+    dialog = page.get_by_role("dialog",name="Udseende")
+    dialog.locator('[data-k="tone"][data-v="dark"]').click()
+    dialog.locator('[data-k="style"][data-v="soft"]').click()
+    dialog.locator('[data-all="1"]').click()
+    dialog.locator('[data-k="color"][data-v="#b3325f"]').click()
+    page.wait_for_function("window.savedLook?.all?.color === '#b3325f'")
+    assert page.evaluate("savedLook.homemate.tone==='dark' && host.dataset.look==='soft'")
+    assert page.evaluate("host.shadowRoot.querySelector('.tile').style.getPropertyValue('--tone')==='#b3325f'")
+    dialog.locator("[data-done]").click()
     page.evaluate("host.hass={...api,user:{id:'2',is_admin:false}}")
     assert page.locator("header nav button").count() == 2
     page.evaluate("""async () => {

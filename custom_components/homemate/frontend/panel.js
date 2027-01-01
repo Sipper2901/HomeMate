@@ -1,3 +1,5 @@
+import {wear, dress, openLook, lookOf, css, on, hex} from "./look.js";
+const logo = new URL("./homemate.svg",import.meta.url).href;
 import {dashboard, dashboardStyles, dateParts} from "./dashboard.js";
 const catalog = {
   menumate: ["MenuMate", "Madplan og indkøb", "silverware-fork-knife", "#147a59"],
@@ -11,6 +13,19 @@ const catalog = {
 
 const settings = "/config/integrations/integration/homemate";
 const styles = `
+.brand img{width:34px;height:34px}
+.palette{background:transparent;color:inherit;padding:8px;min-width:44px}
+.palette:hover{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+:host([data-look=soft]) :is(.tile,.agenda,.summary,article){border-radius:26px;border-color:transparent;box-shadow:0 6px 18px #0001}
+:host([data-look=soft]) button{border-radius:26px}
+:host([data-look=clean]) :is(.tile,.agenda,.summary,article){border-radius:3px;box-shadow:none}
+:host([data-look=clean]) header{border-bottom:3px solid var(--accent)}
+:host([data-look=glass]) main{background:radial-gradient(ellipse at 85% 0,color-mix(in srgb,var(--accent) 27%,transparent),transparent 72%)}
+:host([data-look=glass]) :is(.tile,.agenda,article){background:color-mix(in srgb,var(--surface) 63%,transparent);backdrop-filter:blur(15px)}
+:host([data-look=bold]) :is(.tile,article){background:color-mix(in srgb,var(--tone) 14%,var(--surface));border-color:var(--tone)}
+:host([data-look=bold]) header{background:var(--accent);color:var(--on,white)}
+:host([data-look=bold]) header nav button[aria-current=page]{background:var(--surface);color:var(--primary-text-color)}
+
 :host{display:block;height:100%;overflow:auto;color:var(--primary-text-color);background:var(--primary-background-color);--accent:#116658;--line:var(--divider-color,#d7e0dc);--surface:var(--card-background-color,#fff)}
 *{box-sizing:border-box}
 header,nav,article,.tile,.brand{display:flex;align-items:center;gap:12px}
@@ -24,11 +39,11 @@ small,p,time{color:var(--secondary-text-color);line-height:1.55}
 p{margin:8px 0 16px}
 time{font-size:15px;text-transform:capitalize}
 section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px}
-button,a{font:inherit;font-weight:500;cursor:pointer;text-decoration:none;color:white;background:var(--accent);border:0;border-radius:12px;padding:12px 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+button,a{font:inherit;font-weight:500;cursor:pointer;text-decoration:none;color:var(--on,white);background:var(--accent);border:0;border-radius:12px;padding:12px 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 button:disabled{opacity:.55;cursor:wait}
 button:focus-visible,a:focus-visible{outline:3px solid var(--primary-color,#319dcc);outline-offset:3px}
 nav{gap:4px}nav button{background:transparent;color:inherit}
-nav button[aria-current=page]{background:var(--accent);color:white}
+nav button[aria-current=page]{background:var(--accent);color:var(--on,white)}
 .tile,article{background:var(--surface);border:1px solid var(--line);border-radius:18px;justify-content:start;padding:18px;text-align:left;color:inherit}
 .tile:hover{border-color:var(--tone);box-shadow:0 3px 12px #16392912}
 .tile>ha-icon:first-child,article>ha-icon{background:color-mix(in srgb,var(--tone) 12%,var(--surface));color:color-mix(in srgb,var(--tone) 75%,currentColor);padding:12px;border-radius:14px;box-sizing:content-box}
@@ -114,6 +129,22 @@ class HomeMatePanel extends HTMLElement {
     }
   }
 
+  appearance() {
+    const id = catalog[this.view] ? this.view : "homemate";
+    wear(this,id,this.h,look=>{
+      // Modulerne anvender selv deres baggrund og størrelse.
+      dress(this,id === "homemate" ? look : {color:look.color},"--accent");
+      const color = hex(look.color);
+      if (color) this.style.setProperty("--on",on(color));
+      this.style.setProperty("--highlight",css(look.color) || "#11594f");
+      for (const tile of this.shadowRoot.querySelectorAll("[data-module]")) {
+        const name = tile.dataset.module;
+        tile.style.setProperty("--tone",css(lookOf(name).color) || catalog[name][3]);
+      }
+      this.fit();
+    });
+  }
+
   fit() {
     const header = this.shadowRoot.querySelector("header");
     if (header) this.style.setProperty("--top",header.offsetHeight+"px");
@@ -179,9 +210,14 @@ class HomeMatePanel extends HTMLElement {
     this.child = null;
     this.scrollTop = 0;
     root.innerHTML = `<style>${styles}${dashboardStyles}</style><header><ha-menu-button></ha-menu-button>
-      <span class="brand"><ha-icon icon="mdi:home-heart"></ha-icon>HomeMate</span><nav></nav></header>
+      <span class="brand"><img src="${logo}" alt="">HomeMate</span><button class="palette" title="Udseende" aria-label="Udseende"><ha-icon icon="mdi:palette-outline"></ha-icon></button><nav></nav></header>
       <div role="alert"></div><main></main>`;
     root.querySelector("ha-menu-button").hass = this.h;
+    const target = catalog[view] ? view : "homemate";
+    root.querySelector(".palette").onclick = () => openLook(this.h,target,{
+      accent:catalog[target]?.[3] || "#116658"
+    });
+    this.appearance();
     const nav = root.querySelector("nav");
     const active = Object.keys(catalog).filter(id => this.data[id]?.loaded);
     for (const [page,text] of [["home","Hjem"],["tools","Fælles"],["manage","Moduler"]]) {
@@ -225,7 +261,8 @@ class HomeMatePanel extends HTMLElement {
     for (const id of manage ? Object.keys(catalog) : active) {
       const [name,desc,icon,tone] = catalog[id];
       const row = document.createElement(manage ? "article" : "button");
-      row.style.setProperty("--tone",tone);
+      row.dataset.module = id;
+      row.style.setProperty("--tone",css(lookOf(id).color) || tone);
       row.innerHTML = `<ha-icon icon="mdi:${icon}"></ha-icon><span class="detail"><strong>${name}</strong><small>${desc}</small></span>`;
       main.querySelector(manage ? ".list" : "section").append(row);
       if (manage) this.controls(row,id);

@@ -11,8 +11,8 @@ aside{display:grid;gap:12px}
 .summary,.agenda{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .summary{display:grid;text-align:left;justify-content:stretch;gap:5px;padding:18px;color:inherit;overflow-wrap:anywhere;min-width:0}
 .summary b{font-size:23px;letter-spacing:-.5px}
-.summary:first-child{background:#11594f;color:#fff;border-color:transparent}
-.summary:first-child small{color:#dcf4ea}
+.summary:first-child{background:var(--highlight,#11594f);color:var(--on,#fff);border-color:transparent}
+.summary:first-child small{color:inherit}
 .summary span{display:flex;align-items:center;gap:10px;font-size:15px}
 .agenda nav{padding:10px;justify-content:space-between;border-bottom:1px solid var(--line)}
 .agenda nav button{flex:1}
@@ -39,10 +39,10 @@ nav button,.summary,.tile,.event,article button,article a{touch-action:manipulat
  .tile>ha-icon:last-child,article>ha-icon{display:none}
  .tile>ha-icon:first-child{padding:8px}
 }
-@container(max-width:410px){
+@container(max-width:540px){
  header nav{width:100%;justify-content:space-evenly}
  header nav button{flex:1}
- .brand{justify-content:center;margin-right:44px}
+ .brand{justify-content:center;margin-right:0}
  .event{padding:13px 10px;gap:8px}
  .agenda nav{padding:6px}
 }

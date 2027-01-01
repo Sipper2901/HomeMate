@@ -10,7 +10,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_custom_components
 from .install import MODULES, choices
 
-URL = "/homemate-assets/0.2.0b1"
+URL = "/homemate-assets/0.2.0b2"
 
 
 async def refresh_packages(hass):

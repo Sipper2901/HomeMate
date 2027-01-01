@@ -1,6 +1,8 @@
+![HomeMate](custom_components/homemate/brand/logo.png)
+
 # HomeMate
 
-**0.2.0b1 · Dansk betaversion til Home Assistant 2026.2 eller nyere**
+**0.2.0b2 · Dansk betaversion til Home Assistant 2026.2 eller nyere**
 
 Åbn **HomeMate → Hjem** for at se, hvad der kræver opmærksomhed nu. Vælg et punkt for at åbne det relevante modul. Tryk på **Ugen** for at se de næste dages planer og på **Hjem** for at komme tilbage.
 
@@ -10,12 +12,18 @@ På en smal skærm kommer dagsplanen først. På en bredere skærm står nøglet
 
 **Fælles** åbner den eksisterende fællesmenu med blandt andet planer og søgning. **Moduler** er for administratorer.
 
+## Farver og temaer
+
+Tryk på **paletten** i toppen af HomeMate. På forsiden tilpasser du HomeMate. Inde i et modul tilpasser du det åbne modul. Vælg **Alle Mate-apps** for at dele en indstilling på tværs af apps. Det erstatter særvalg for den indstilling. Vælg derefter en enkelt app for at give den sit eget udtryk.
+
+Vælg en farve eller brug farvevælgeren. Skift mellem klassisk, blød, enkel, glas og farverig stil. Du kan vælge lys, mørk eller sort baggrund, ændre tekststørrelse, øge kontrasten og reducere bevægelse. Valgene gemmes på din Home Assistant-konto. Modulernes egne visninger kan have forskellige muligheder. **Nulstil** gælder det valgte område.
+
 ## Installation med HACS
 
 Tag en fuld sikkerhedskopi først. Brug en testinstallation til betaen.
 
 1. Åbn HACS → ⋮ → Brugerdefinerede repositories. Tilføj `https://github.com/Sipper2901/HomeMate` som **Integration**.
-2. Find HomeMate, vælg download, og slå visning af betaversioner til. Vælg **0.2.0b1**. Genstart Home Assistant.
+2. Find HomeMate, vælg download, og slå visning af betaversioner til. Vælg **0.2.0b2**. Genstart Home Assistant.
 3. Åbn **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. Vælg de moduler, du ønsker. Selvstændige installationer genbruges og udelades fra listen.
 4. Genstart Home Assistant igen, hvis du har valgt nye moduler. Home Assistant finder de nye integrationsmapper under opstart.
 5. Åbn **HomeMate → Moduler → Sæt op** ved hvert nyt modul. Følg dets guide. Hvis genvejen åbner integrationslisten, vælg **Tilføj integration** og søg på modulnavnet.
@@ -23,7 +31,7 @@ Tag en fuld sikkerhedskopi først. Brug en testinstallation til betaen.
 
 HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mappe i `/config/custom_components`. Modulerne bruger deres oprindelige integrationsnavne, så Home Assistant kan genkende eksisterende opsætning, sensorer og data. Der kræves skriveadgang til mappen.
 
-**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b1/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
+**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.2.0b2/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
 
 ## Moduler
 
@@ -64,4 +72,4 @@ Kør fra projektets rod.
 
 SOURCES angiver de oprindelige revisioner. Hvert modul beholder sin licens.
 
-Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.2.0b1` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer til GitHub Releases.
+Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.2.0b2` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer til GitHub Releases.
