@@ -1,5 +1,5 @@
 import {sharedBudget} from "./household.js";
-import {el, input, choose, dayName} from "./calendar.js";
+import {el, input, choose, dayName, nextDay} from "./calendar.js";
 import {dateParts} from "./dashboard.js";
 
 export const books={
@@ -8,7 +8,7 @@ export const books={
   budgetmate:["BudgetMate","Månedsbudget og abonnementer","wallet","#176a53"]
 };
 const categories={
-  petmate:["Foder","Pleje","Medicin","Dyrlæge","Andet"],
+  petmate:["Foder","Vand","Gåtur","Leg","Pleje","Medicin","Dyrlæge","Andet"],
   carmate:["Service","Syn","Brændstof","Opladning","Andet"],
   budgetmate:["Indtægt","Udgift","Abonnement","Budgetgrænse"]
 };
@@ -19,9 +19,11 @@ export async function records(host,id){
   return response.value || [];
 }
 
+const taskName=r=>r.real?r.real+" · "+r.name:r.name;
+
 export function upcoming(id,items,today){
   return items.filter(r=>!r.done && r.kind!=="Budgetgrænse" && !r.monthly && r.date<=today).map(r=>({
-    app:id,id:id+":"+r.key,text:r.name,note:r.kind+" · "+dayName(r.date),
+    app:id,id:id+":"+r.key,text:taskName(r),linked:!!r.real,note:r.kind+" · "+dayName(r.date),
     level:r.date<today?"now":"today"
   }));
 }
@@ -61,6 +63,9 @@ export async function openBook(host,main,id){
     const title=input(form,budget?"Navn":car?"Bil og opgave":"Dyr og opgave","text",item.name || "",{required:true,maxLength:85});
     const kind=choose(form,"Kategori",categories[id].map(k=>[k,k]),item.kind);
     const date=input(form,budget?"Dato":"Dato for opgaven","date",item.date || today,{required:true});
+    const real=id==="petmate"&&input(form,"Rigtigt kæledyr (valgfrit)","text",item.real||"",{maxLength:40,placeholder:"Fx Bella"});
+    const repeat=real&&choose(form,"Gentag efter udførelse",[["0","Kun én gang"],["1","Dagligt"],["7","Ugentligt"]],String(item.repeat||0));
+    if(real)el(form,"small","Skriv dyrets navn for at vise opgaven hos dit virtuelle dyr. Brug fx Frisk vand som opgavetitel.");
     const cost=input(form,"Beløb i "+(host.h.config.currency || "DKK"),"number",item.cost?item.cost/100:"",{min:0,max:100000000,step:0.01,required:budget});
     const km=car && input(form,"Kilometertæller","number",item.km ?? "",{min:0,max:9999999});
     const monthly=budget && input(form,"Gentag hver måned fra denne måned","checkbox",item.monthly);
@@ -74,6 +79,11 @@ export async function openBook(host,main,id){
       const record={...item,key:item.key || crypto.randomUUID?.() || String(Date.now()),name:title.value.trim(),
         kind:kind.value,date:date.value,cost:Math.round(Number(cost.value)*100),note:note.value.trim(),
         km:km?km.value:"",monthly:!!monthly?.checked,done:!!item.done};
+      if(real){
+        record.real=real.value.trim();
+        record.repeat=Number(repeat.value);
+        if(record.date!==item.date||record.repeat!==item.repeat)delete record.previous;
+      }
       commit(item.key?items.map(r=>r.key===item.key?record:r):[...items,record]);
     };
     title.focus();
@@ -98,10 +108,31 @@ export async function openBook(host,main,id){
     if(!rows.length)el(area,"p",budget?"Ingen poster i den valgte måned.":"Tilføj en opgave. Den vises på forsiden, når det er tid.");
     for(const item of [...rows].sort((a,b)=>Number(a.done)-Number(b.done)||a.date.localeCompare(b.date))){
       const line=el(area,"div","","group");
-      el(line,"strong",item.name);
+      el(line,"strong",taskName(item));
+      if(item.repeat)el(line,"small",item.repeat===1?"Dagligt":"Ugentligt");
+      if(item.completed)el(line,"small","Sidst udført "+item.completed);
       el(line,"small",[item.kind,item.date,item.monthly?"Hver måned":"",item.cost?money(item.cost):"",item.km?item.km+" km":"",item.note].filter(Boolean).join(" · "));
       const bar=el(line,"div","","actions");
-      if(!budget)host.action(bar,item.done?"Markér som ugjort":"Markér udført",()=>commit(items.map(r=>r.key===item.key?{...r,done:!r.done}:r)));
+      if(id==="petmate"){
+        const undo=item.done||!!item.previous;
+        const finish=host.action(bar,item.done?"Markér som ugjort":"Markér udført",()=>{
+          const day=dateParts(host.h).day;
+          if(!item.done&&item.real&&!confirm("Har du udført opgaven i virkeligheden? "+taskName(item)))return;
+          const changed={...item,done:!item.done,completed:item.done?"":day};
+          if(!item.done&&item.repeat){
+            changed.previous={date:item.date,completed:item.completed||""};
+            changed.done=false;
+            changed.date=nextDay(day,item.repeat);
+          }
+          commit(items.map(r=>r.key===item.key?changed:r));
+        });
+        finish.disabled=!!item.repeat&&!item.done&&item.date>dateParts(host.h).day;
+        if(undo&&item.previous)host.action(bar,"Fortryd seneste pasning",()=>{
+          const changed={...item,...item.previous};
+          delete changed.previous;
+          commit(items.map(r=>r.key===item.key?changed:r));
+        },"secondary");
+      }else if(!budget)host.action(bar,item.done?"Markér som ugjort":"Markér udført",()=>commit(items.map(r=>r.key===item.key?{...r,done:!r.done}:r)));
       host.action(bar,"Rediger",()=>edit(item),"secondary");
       host.action(bar,"Slet",()=>{if(confirm("Slet "+item.name+"?"))commit(items.filter(r=>r.key!==item.key));},"secondary");
     }
@@ -115,7 +146,7 @@ export async function personalAgenda(host,stamp){
   if(host.bookCache?.key===key && Date.now()-host.bookCache.time<30000)return host.bookCache.result;
   const result=Promise.all(ids.map(async id=>[id,await records(host,id)])).then(pairs=>({
     today:pairs.flatMap(([id,rows])=>upcoming(id,rows,stamp.day)),
-    week:pairs.flatMap(([id,rows])=>rows.filter(r=>!r.done && r.date>=stamp.day && Date.parse(r.date)<Date.parse(stamp.day)+7*86400000).map(r=>({app:id,day:r.date,time:"",text:r.name})))
+    week:pairs.flatMap(([id,rows])=>rows.filter(r=>!r.done && r.date>=stamp.day && Date.parse(r.date)<Date.parse(stamp.day)+7*86400000).map(r=>({app:id,day:r.date,time:"",text:taskName(r)})))
   }));
   host.bookCache={key,time:Date.now(),result};
   return result;

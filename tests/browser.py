@@ -247,6 +247,47 @@ with sync_playwright() as runtime:
     page.evaluate("()=>{api.states={};api.services={};api.entities={};api.callWS=oldApi;api.callApi=previousHttp;}")
     print("Seerr, Spotify, konsoller og servere OK")
 
+    click("Søg og Milo")
+    page.get_by_label("Søg i HomeMate").fill("film")
+    page.get_by_role("button", name="Film og serier").wait_for()
+    click("Kæl for Milo")
+    page.get_by_text("Mrrrr", exact=False).wait_for()
+    page.get_by_label("Kæledyrets navn").fill("Buster")
+    assert page.get_by_label("Dyreart").locator("option").count()>100
+    page.get_by_label("Dyregruppe").select_option(label="Fugle")
+    page.get_by_label("Søg efter dyr").fill("ping")
+    page.get_by_label("Dyreart").select_option(label="Pingvin")
+    assert "🐧" in page.locator(".milo").text_content()
+    page.get_by_label("Søg efter dyr").fill("")
+    page.get_by_label("Dyregruppe").select_option(value="")
+    for animal in ("Kanin","Bjørn","Ræv","Kat","Hund"):
+        page.get_by_label("Dyreart").select_option(label=animal)
+        assert animal in page.locator(".milo").inner_text()
+    page.get_by_label("Pelsfarve").select_option(label="Mint")
+    click("Kæl for Buster")
+    assert "Vov!" in page.locator(".milo").inner_text()
+    click("Hjem")
+    click("Søg og Buster")
+    assert page.get_by_label("Kæledyrets navn").input_value()=="Buster"
+    assert "Hund" in page.locator(".milo").inner_text()
+    assert page.locator(".milo svg g").first.get_attribute("fill")=="#8bdbbd"
+    page.get_by_label("Personlighed").select_option(label="Jysk")
+    click("Start pauseskærm")
+    click("Afslut pauseskærm")
+    page.evaluate("""()=>{
+      window.beforeBoard=api.callWS;
+      api.callWS=async m=>m.type!=="homemate/board"?beforeBoard(m):m.post?
+        [{...m.post, name:"Liv", id:"1", counts:[0,0], created:new Date().toISOString()}]:[];
+    }""")
+    click("Åbn familietavlen")
+    page.get_by_label("Indlægstype").select_option("poll")
+    page.get_by_label("Besked eller spørgsmål").fill("Pizza?")
+    page.get_by_label("Svar adskilt med komma").fill("Ja,Nej")
+    click("Send")
+    page.get_by_role("button", name="Ja · 0").wait_for()
+    assert page.evaluate("host.scrollWidth<=host.clientWidth")
+    page.evaluate("()=>{api.callWS=beforeBoard;}")
+    click("Hjem")
     click("Prøv demo")
     page.evaluate("calls.length=0")
     for name,action,result in [
@@ -661,6 +702,24 @@ with sync_playwright() as runtime:
         click("Hjem")
     page.get_by_text("Giv foder",exact=True).wait_for()
     assert page.evaluate("host.scrollWidth<=host.clientWidth")
+    click("Søg og Buster")
+    click("Åbn PetMate")
+    click("Tilføj opgave")
+    page.get_by_label("Dyr og opgave").fill("Gåtur")
+    page.get_by_label("Rigtigt kæledyr (valgfrit)").fill("Fido")
+    page.get_by_label("Gentag efter udførelse").select_option("1")
+    click("Gem")
+    click("Hjem")
+    page.locator(".milo").filter(has_text="Fido · Gåtur").click()
+    click("Kæl for Buster")
+    assert not page.evaluate("books.homemate_petmate[1].completed")
+    click("Åbn PetMate")
+    page.once("dialog",lambda d:d.accept())
+    page.locator(".group").filter(has_text="Fido").get_by_text("Markér udført").click()
+    assert page.evaluate("books.homemate_petmate[1].date>books.homemate_petmate[1].completed")
+    click("Søg og Buster")
+    page.get_by_text("Buster jubler!",exact=False).wait_for()
+    click("Hjem")
     print("Guide, abonnement, rettigheder, regler og tre moduler OK")
     page.locator(".palette").click()
     dialog = page.get_by_role("dialog",name="Udseende")
@@ -673,7 +732,8 @@ with sync_playwright() as runtime:
     assert page.evaluate("host.shadowRoot.querySelector('.tile').style.getPropertyValue('--tone')==='#b3325f'")
     dialog.locator("[data-done]").click()
     page.evaluate("host.hass={...api,user:{id:'2',is_admin:false}}")
-    assert page.locator("header nav button").count() == 2
+    page.get_by_role("button",name="Søg og Milo",exact=True).wait_for()
+    assert page.locator("header nav button").all_text_contents() == ["Hjem", "Fælles", "Søg og Milo"]
     page.evaluate("""async () => {
       const original=host.h.callWS;
       host.h.callWS=async m => m.type==="mates/hub" ? {access:"count",count:3} : original(m);

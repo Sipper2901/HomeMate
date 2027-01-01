@@ -97,6 +97,13 @@ function servers(host,area,status){
       status.textContent="Kontrollerer serverne…";
       const result=await call(host,"health");
       const up=Object.values(result).filter(v=>v.ok).length;
+      const rack=el(cards,"div","","rack");
+      rack.style.gridColumn="1 / -1";
+      for(const [id,state] of Object.entries(result)){
+        const unit=host.action(rack,services[id]+(state.ok?" · Online":" · Fejl"),()=>{service.value=id;change();setup.open=true;url.focus();});
+        const led=document.createElement("i");
+        led.style.color=state.ok?"#65efb9":"#ffad60";unit.prepend(led);
+      }
       for(const [key,value] of Object.entries(result)){
         const card=el(cards,"div","","group");
         el(card,"strong",services[key]);

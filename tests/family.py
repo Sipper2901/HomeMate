@@ -39,6 +39,51 @@ async def test():
     assert len(admin.send_result.call_args.args[1]["accounts"]) == 3
     (await call(1)).send_result.assert_called_once_with(1, {"members": [{"name": "Liv", "me": True}]})
     (await call(2)).send_result.assert_called_once_with(1, {"members": []})
+    hass.data[code["PETS"]] = (AsyncMock(), {})
+
+    async def pet(index, **msg):
+        connection = Mock(user=accounts[index])
+        await code["pet"](hass, connection, {"id": 3, **msg})
+        if connection.send_error.called:
+            return connection.send_error.call_args.args[1]
+        return connection.send_result.call_args.args[1]
+
+    gift = dict(name="Luna", animal="Pingvin")
+    assert await pet(1, account="2", pet=gift) == "unauthorized"
+    assert await pet(0, account="2", pet=gift) == "unauthorized"
+    assert await pet(0, account="1") == "unauthorized"
+    assert await pet(1, pet=dict(gift, color=4, animal="Kat"))
+    assert await pet(0, account="1", pet=gift) is None
+    assert await pet(1) == dict(gift, color=4, symbol="")
+    assert await pet(2) is None
+    board_store = AsyncMock()
+    hass.data[code["BOARD"]] = (board_store, [])
+
+    async def board(index, **msg):
+        connection = Mock(user=accounts[index])
+        await code["board"](hass, connection, {"id": 2, **msg})
+        if connection.send_error.called:
+            return connection.send_error.call_args.args[1]
+        return connection.send_result.call_args.args[1]
+
+    assert await board(0) == "unauthorized"
+    assert await board(2) == "unauthorized"
+    poll = dict(kind="poll", text="Pizza?", options=["Ja", "Nej"])
+    assert await board(1, post=dict(poll, options=["Ja", " Ja"])) == "invalid"
+    row, = await board(1, post=poll)
+    assert "author" not in row and "votes" not in row
+    target = row["id"]
+    await call(0, change={"account": "2", "name": "Bo"})
+    assert await board(2, delete=target) == "unauthorized"
+    assert await board(2, vote=dict(id=target, choice=2)) == "invalid"
+    await board(2, vote=dict(id=target, choice=0))
+    voted, = await board(2, vote=dict(id=target, choice=1))
+    assert voted["counts"] == [0, 1] and voted["mine"] == 1
+    assert (await board(1))[0]["mine"] is None
+    await call(0, change={"account": "2", "name": ""})
+    assert await board(2) == "unauthorized"
+    assert await board(1, delete=target) == []
+    board_store.async_save.assert_awaited_with([])
     await call(0, change=dict(change, name=""))
     assert not saved
     store.async_save.assert_awaited_with({})

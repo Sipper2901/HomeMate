@@ -261,7 +261,7 @@ export function greeting(time) {
   return hour<5?"Godnat":hour<11?"Godmorgen":hour<18?"Goddag":"Godaften";
 }
 
-const weatherNames={
+export const weatherNames={
   sunny:"Sol",cloudy:"Skyet",partlycloudy:"Let skyet",rainy:"Regn",pouring:"Kraftig regn",
   snowy:"Sne",fog:"Tåge",windy:"Blæst","clear-night":"Klart","windy-variant":"Blæst",
   lightning:"Torden","lightning-rainy":"Torden og regn",hail:"Hagl","snowy-rainy":"Slud",exceptional:"Usædvanligt vejr"

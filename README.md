@@ -2,7 +2,34 @@
 
 # HomeMate
 
-**HomeMate 0.6.0 · Dansk version til Home Assistant 2026.2 eller nyere**
+**HomeMate 0.7.0 · Dansk version til Home Assistant 2026.2 eller nyere**
+
+## Nyt i 0.7.0
+
+- Åbn **Søg og Milo** for at finde sider, aktive moduler og synlige Home Assistant-entiteter. Vælg et søgeresultat for at åbne siden eller enhedens detaljer.
+- Under **Søg og Milo → Mit kæledyr** kan du vælge mellem 106 dyr og fantasifigurer i ni grupper. Søg efter fx pingvin, eller åbn **Mangler dit dyr?** og skriv selv en art og en emoji. Kat, hund, kanin, bjørn og ræv har egne tegninger. De øvrige bruger enhedens emoji med en farvet ramme. Nogle symboler kræver nyere systemsoftware.
+- Vælg navn, farve, hat og personlighed. Menuen følger navnet. Dine valg og antal kæl gemmes automatisk lokalt pr. bruger. **Gem kæledyr på min konto** gemmer udseende, navn, personlighed og avatar til andre enheder ved næste åbning. Antal kæl bliver på enheden.
+- Brugere med familierettigheder kan vælge en aktiv profil under **Familie** og bruge **Giv kæledyr**. Bekræftelsen erstatter kontoens gemte navn og art. Hver bruger kan selv ændre sit dyr bagefter.
+- Du kan også vælge en TaskMate-avatar. TaskMate viser din rang og afstand til næste niveau ud fra eksisterende XP.
+- Når dagsoversigten er aktiv og tilgængelig, viser kæledyret to uddrag fra din oversigt, inklusive vejret hvis valgt. Fra kl. 18 viser det morgendagens program og eventuelle akutte punkter. Tider følger Home Assistant.
+- Start **Pauseskærm** under **Søg og Milo** for at vise ur og dato med en baggrund, der skifter mellem dag og nat. Tryk på afslut eller Escape. Skærmen låser ikke kontoen.
+- Under **Film og musik → Servere** kan administratorer åbne en tjeneste fra det virtuelle serverrack. Brug **Opdater serverstatus** for at kontrollere forbindelserne igen.
+
+### Pasning i virkeligheden
+
+Vælg **Søg og Milo → Mit rigtige kæledyr → Åbn PetMate**. Det aktiverer PetMate på denne enhed. Tilføj fx opgaven *Giv frisk vand*, skriv *Bella* under **Rigtigt kæledyr**, og vælg dato og eventuelt daglig eller ugentlig gentagelse. Du kan også redigere en eksisterende opgave. Brug flere navne, hvis du passer flere dyr.
+
+Dagens tilknyttede opgaver vises i det virtuelle dyrs briefing, når dagsoversigten er aktiv. Du kan se kommende opgaver under **Mit rigtige kæledyr**. Påmindelserne vises i HomeMate og sender ingen pushbeskeder. De er personlige, så aftal hvem der passer dyret, hvis I er flere.
+
+Vælg **Markér udført** i PetMate efter den virkelige aktivitet og bekræft. Ved gentagelse flyttes opgaven én eller syv dage frem fra udførelsesdagen. Du kan fortryde seneste pasning. Det virtuelle dyr fejrer dagens udførte opgaver. Kæl på skærmen ændrer aldrig pasningsopgaver.
+
+### Familietavle
+
+Opret profiler under **Familie**, også for administratorer, som skal bruge tavlen. Åbn **Hjem → Familietavle**. Alle aktive familieprofiler, inklusive børn, kan se hinandens indlæg og afsendernavne. Vælg chat, opslag eller afstemning. Angiv 2–6 forskellige svar adskilt med komma. Hver konto har én stemme og kan ændre den. Kun afsenderen og profiler med familierettigheder kan slette et indlæg.
+
+Home Assistant gemmer de seneste 100 indlæg samlet, inklusive navn ved afsendelse og konto-id'er for afsendere og stemmer. Data kan indgå i backup. Profilfjernelse stopper adgangen, men bevarer tidligere indlæg og stemmer. Andre profiler ser stemmetal og eget valg. Brug **Opdater** efter behov. Tavlen tjekker også efter nyt hvert 15. sekund, når du ikke interagerer med den.
+
+**HomeMate Wrapped** på tavlen tæller denne måneds tilbageværende indlæg, afstemninger og stemmer på disse afstemninger. Den selvstændige demo viser fortsat de syv oprindelige moduler.
 
 ## Nyheder i 0.6.0
 
@@ -203,7 +230,7 @@ Vælg også de lokale forslag, du vil se under dagsplanen. HomeMate kan blandt a
 
 ## Prøv først
 
-**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.6.0/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
+**[Hent demoen](https://github.com/Sipper2901/HomeMate/releases/download/v0.7.0/HomeMate-demo.html)** og åbn filen i en browser. Den kan bruges uden internet, konto eller Home Assistant. Har du allerede HomeMate, så vælg **Hjem → Prøv demo**. Det virker også uden aktive moduler.
 
 Start med at vælge **MenuMate → Byt ret**. Tryk på **Demohjem** for at se den nye aftensmad. Du kan også markere en pakke som hentet, skifte et filter, blande en alkoholfri drink, gennemføre et prøveprint, slukke lyset i fire rum og sammenligne prisen på en vask nu og kl. 22.
 
@@ -259,7 +286,7 @@ Tag altid en fuld Home Assistant-backup før opdatering. Modulkopien omfatter hv
 Tag en fuld sikkerhedskopi først.
 
 1. Åbn HACS → ⋮ → Brugerdefinerede repositories. Tilføj `https://github.com/Sipper2901/HomeMate` som **Integration**.
-2. Find HomeMate, vælg download og derefter **0.6.0**. Genstart Home Assistant.
+2. Find HomeMate, vælg download og derefter **0.7.0**. Genstart Home Assistant.
 3. Åbn **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. Vælg de moduler, du ønsker. Selvstændige installationer genbruges og udelades fra listen.
 4. Genstart Home Assistant igen, hvis du har valgt nye moduler. Home Assistant finder de nye integrationsmapper under opstart.
 5. Åbn **HomeMate → Moduler → Sæt op** ved hvert nyt modul. Følg dets guide. Hvis genvejen åbner integrationslisten, vælg **Tilføj integration** og søg på modulnavnet.
@@ -267,7 +294,7 @@ Tag en fuld sikkerhedskopi først.
 
 HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mappe i `/config/custom_components`. Modulerne bruger deres oprindelige integrationsnavne, så Home Assistant kan genkende eksisterende opsætning, sensorer og data. Der kræves skriveadgang til mappen.
 
-**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.6.0/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
+**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.7.0/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
 
 ## Moduler
 
@@ -311,4 +338,4 @@ Kør fra projektets rod.
 
 SOURCES angiver de oprindelige revisioner. Hvert modul beholder sin licens.
 
-Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.6.0` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.
+Ved udgivelse opdateres UDGIVELSE.md og README. Et versionsmærke som `v0.7.0` skal matche manifestet. GitHub Actions bygger og vedhæfter begge ZIP-filer og demoen til GitHub Releases.

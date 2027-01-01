@@ -18,6 +18,13 @@ async def setup(hass):
     hass.data["homemate_grants"] = lambda user: grants(hass, user)
     websocket_api.async_register_command(hass, access)
 
+    board_store = Store(hass, 1, BOARD, private=True)
+    hass.data[BOARD] = (board_store, await board_store.async_load() or [])
+    websocket_api.async_register_command(hass, board)
+    pets = Store(hass, 1, PETS, private=True)
+    hass.data[PETS] = (pets, await pets.async_load() or {})
+    websocket_api.async_register_command(hass, pet)
+
 
 @websocket_api.websocket_command({
     vol.Required("type"): "homemate/family",
@@ -114,3 +121,109 @@ async def access(hass, connection, msg):
         connection.send_result(msg["id"], {"labels": AREAS, "accounts": [
             {"id": u.id, "name": u.name or "Uden navn", "areas": grants(hass, u),
              "owner": u.is_owner} for u in users]})
+
+BOARD = "homemate_board"
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "homemate/board",
+    vol.Optional("post"): {
+        vol.Required("kind"): vol.In(["chat", "note", "poll"]),
+        vol.Required("text"): vol.All(str, vol.Length(min=1, max=400)),
+        vol.Optional("options"): vol.All([vol.All(str, vol.Length(max=60))], vol.Length(max=6)),
+    },
+    vol.Optional("delete"): str,
+    vol.Optional("vote"): {
+        vol.Required("id"): str,
+        vol.Required("choice"): vol.All(int, vol.Range(min=0, max=5)),
+    },
+})
+@websocket_api.async_response
+async def board(hass, connection, msg):
+    from datetime import datetime, timezone
+    from uuid import uuid4
+
+    _, members, lock = hass.data[KEY]
+    store, rows = hass.data[BOARD]
+    uid = connection.user.id
+    async with lock:
+        if uid not in members or not connection.user.is_active:
+            connection.send_error(msg["id"], "unauthorized", "En aktiv familieprofil er nødvendig.")
+            return
+        updated = list(rows)
+        if "post" in msg:
+            post = msg["post"]
+            choices = [s.strip() for s in post.get("options", [])] if post["kind"] == "poll" else []
+            text = post["text"].strip()
+            if not text or (post["kind"] == "poll" and (
+                    len(choices) < 2 or not all(choices) or len(set(choices)) != len(choices))):
+                connection.send_error(msg["id"], "invalid", "Skriv tekst og forskellige svar til afstemningen.")
+                return
+            updated.insert(0, dict(id=uuid4().hex, author=uid, name=members[uid],
+                                   created=datetime.now(timezone.utc).isoformat(),
+                                   kind=post["kind"], text=text, options=choices, votes={}))
+            updated = updated[:100]
+        elif "delete" in msg or "vote" in msg:
+            vote = msg.get("vote", {})
+            target = msg.get("delete", vote.get("id"))
+            row = next((r for r in rows if r["id"] == target), None)
+            if row is None:
+                connection.send_error(msg["id"], "missing", "Opslaget findes ikke længere.")
+                return
+            if "delete" in msg:
+                if row["author"] != uid and "family" not in grants(hass, connection.user):
+                    connection.send_error(msg["id"], "unauthorized", "Du kan kun slette egne opslag.")
+                    return
+                updated.remove(row)
+            elif 0 <= vote["choice"] < len(row["options"]):
+                updated[rows.index(row)] = dict(row, votes={**row["votes"], uid: vote["choice"]})
+            else:
+                connection.send_error(msg["id"], "invalid", "Ukendt svar.")
+                return
+        if updated != rows:
+            await store.async_save(updated)
+            rows[:] = updated
+        connection.send_result(msg["id"], [
+            {**{k: row[k] for k in ("id", "kind", "created", "name", "text", "options")},
+             "can_delete": row["author"] == uid or "family" in grants(hass, connection.user),
+             "mine": row["votes"].get(uid),
+             "counts": [list(row["votes"].values()).count(i) for i in range(len(row["options"]))]}
+            for row in rows
+        ])
+
+
+PETS = "homemate_pets"
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "homemate/pet",
+    vol.Optional("account"): str,
+    vol.Optional("pet"): {
+        vol.Required("name"): vol.All(str, vol.Length(max=24)),
+        vol.Required("animal"): vol.All(str, vol.Length(min=1, max=50)),
+        vol.Optional("symbol"): vol.All(str, vol.Length(max=16)),
+        **{vol.Optional(k): vol.All(int, vol.Range(min=0, max=n))
+           for k, n in (("hat", 3), ("color", 6), ("voice", 3), ("avatar", 4))},
+    },
+})
+@websocket_api.async_response
+async def pet(hass, connection, msg):
+    _, members, lock = hass.data[KEY]
+    store, pets = hass.data[PETS]
+    user = connection.user
+    uid = msg.get("account", user.id)
+    async with lock:
+        if not user.is_active or ("account" in msg and (
+                "family" not in grants(hass, user) or "pet" not in msg or uid not in members or
+                not any(a.id == uid and a.is_active and not a.system_generated
+                        for a in await hass.auth.async_get_users()))):
+            connection.send_error(msg["id"], "unauthorized", "Kontrollér familieprofilen.")
+            return
+        if "pet" in msg:
+            value = msg["pet"]
+            if "account" in msg:
+                value = {**pets.get(uid, {}), "name": value["name"],
+                         "animal": value["animal"], "symbol": ""}
+            await store.async_save({**pets, uid: value})
+            pets[uid] = value
+        connection.send_result(msg["id"], None if "account" in msg else pets.get(uid))

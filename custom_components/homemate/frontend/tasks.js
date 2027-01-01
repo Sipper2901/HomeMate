@@ -52,10 +52,10 @@ export function suitePanel(tasks){
           const late=open.filter(t=>t.day && this.isLate(t)).length;
           const today=open.filter(t=>t.day===data.today||t.time==="now").length;
           const tab=(action,id,title,on)=>`<button data-act="${action}" data-id="${id}" aria-pressed="${on}">${title}</button>`;
-          const stats=mine?`<button class="player" data-act="my-progress"><b>Mit niveau · ${this.num(mine.level)}</b>
+          const stats=mine?`<button class="player" data-act="my-progress"><b>${this.avatarIcon||""} Mit niveau · ${this.num(mine.level)}</b>
             ${this.meter(mine.xp,mine.from,mine.to)}
             <span class="nums"><span>${this.num(mine.xp)} XP</span><span>⭐ ${this.num(mine.points)} point</span>
-            <span>🏆 ${Object.keys(mine.won||{}).length} trofæer</span></span></button>`:"";
+            <span>🏆 ${Object.keys(mine.won||{}).length} trofæer</span></span><span>${mine.level>=10?"Husets legende":mine.level>=5?"Hverdagshelt":mine.level>=2?"Hjælper":"Nybegynder"} · ${this.num(Math.max(0,mine.to-mine.xp))} XP til næste niveau</span></button>`:"";
           const tabs=`<div class="tabs" role="group" aria-label="TaskMate">
             ${tab("view","1","Opgaver",this.lane==="1")}
             ${tab("view","points","🏆 XP, trofæer og butik",this.lane==="points")}</div>`;

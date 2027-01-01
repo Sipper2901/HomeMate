@@ -1,3 +1,4 @@
+import {zoo} from "./zoo.js";
 import {el,input} from "./calendar.js";
 
 export function familyPage(host,main){
@@ -27,7 +28,26 @@ export function familyPage(host,main){
         if(confirm("Fjern profilen fra familien? Home Assistant-kontoen bevares.")) request({account:select.value,name:""});
       },"secondary");
       field.oninput=()=>{save.disabled=!field.value.trim();};
+      const gift=el(content,"div","","group");
+      el(gift,"strong","Giv et virtuelt kæledyr");
+      el(gift,"small","Erstatter navn og dyreart på den valgte profil. Brugeren ser ændringen næste gang HomeMate åbnes.");
+      const petName=input(gift,"Gavens navn","text","Milo",{maxLength:24});
+      const species=el(el(gift,"label","Vælg dyr til profilen"),"select");
+      for(const a of [...zoo].sort((a,b)=>a.name.localeCompare(b.name,"da")))
+        species.add(new Option(a.icon+" "+a.name,a.name));
+      const give=host.action(gift,"Giv kæledyr",async()=>{
+        const account=select.value;
+        const name=petName.value.trim()||"Milo";
+        if(!confirm("Giv "+species.value+" med navnet "+name+" til "+select.selectedOptions[0].text+"?"))return;
+        content.inert=true;
+        try{
+          await host.h.callWS({type:"homemate/pet",account,pet:{name,animal:species.value}});
+          status.textContent="Kæledyret er givet.";
+        }catch{status.textContent="Kæledyret kunne ikke gives.";}
+        finally{content.inert=false;}
+      });
       select.onchange=()=>{
+        give.disabled=!data.accounts[select.selectedIndex].name;
         field.value=data.accounts[select.selectedIndex].name;
         remove.disabled=!field.value;
         field.oninput();

@@ -1,5 +1,7 @@
 import {tablet} from "./household.js";
 import {automationPage} from "./automation.js";
+
+import {fetchPet,petName,loungeStyle,lounge,board,avatar,briefing} from "./lounge.js";
 import {badge} from "./hub-ui.js";
 import {mediaPage} from "./media.js";
 import {suitePanel} from "./tasks.js";
@@ -65,7 +67,7 @@ section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px
 button,a{font:inherit;font-weight:500;cursor:pointer;text-decoration:none;color:var(--on,white);background:var(--accent);border:0;border-radius:12px;padding:12px 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 button:disabled{opacity:.55;cursor:wait}
 button:focus-visible,a:focus-visible{outline:3px solid var(--primary-color,#319dcc);outline-offset:3px}
-nav{gap:4px}nav button{background:transparent;color:inherit}
+nav{gap:4px;flex-wrap:wrap;min-width:0}nav button{max-width:100%;overflow-wrap:anywhere;background:transparent;color:inherit}
 nav button[aria-current=page]{background:var(--accent);color:var(--on,white)}
 .tile,article{background:var(--surface);border:1px solid var(--line);border-radius:18px;justify-content:start;padding:18px;text-align:left;color:inherit}
 .tile:hover{border-color:var(--tone);box-shadow:0 3px 12px #16392912}
@@ -106,6 +108,7 @@ class HomeMatePanel extends HTMLElement {
       this.bookCache=null;
       this.selectedDay=null;
       this.prefs = preferences(this);
+      this.petReady=fetchPet(this);
       this.stopLayout?.();
       if(this.isConnected) this.stopLayout=watchLayout(this,Object.keys(tiles));
       try {this.wall=localStorage.getItem(this.prefKey+".wall")==="1";} catch {this.wall=false;}
@@ -153,10 +156,10 @@ class HomeMatePanel extends HTMLElement {
 
   async refresh() {
     if (!this.h || this.busy || this.view==="demo" || document.hidden) return;
-    if (this.data && (["inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","personal","extras"].includes(this.view) || books[this.view])) return;
+    if (this.data && (["lounge","board","inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","personal","extras"].includes(this.view) || books[this.view])) return;
     const seq = ++this.seq;
     try {
-      const data = await timed(this.h.callWS({type:"homemate/modules"}));
+      const [data] = await Promise.all([timed(this.h.callWS({type:"homemate/modules"})),timed(this.petReady).catch(()=>{})]);
       if (seq !== this.seq || this.busy) return;
       const rights=data._rights||[];
       delete data._rights;
@@ -226,6 +229,7 @@ class HomeMatePanel extends HTMLElement {
 
   icon(id) { return tiles[id][2]; }
   nameFor(id) { return tiles[id][0]; }
+  descriptionFor(id) { return tiles[id][1]; }
 
   async updateOverview(seq) {
     const box = this.shadowRoot.querySelector(".overview");
@@ -272,6 +276,12 @@ class HomeMatePanel extends HTMLElement {
         shortcuts.replaceChildren();
         if(data && !data.access) scene(this,shortcuts);
       }
+    }
+    const pet=this.shadowRoot.querySelector(".milo");
+    if(pet){
+      pet.hidden=!data||!!data.access;
+      if(!pet.hidden)briefing(this,pet,data,stamp);
+      else pet.replaceChildren();
     }
     const sensor = this.h.states?.[this.data.wattmate?.price_entity];
     const key = JSON.stringify([stamp.day,data?.bookError,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
@@ -334,7 +344,7 @@ class HomeMatePanel extends HTMLElement {
     ++this.seq;
     this.child=null;
     this.scrollTop=0;
-    this.shadowRoot.innerHTML=`<style>${styles}${dashboardStyles}${personalStyles}${calendarStyle}</style>`;
+    this.shadowRoot.innerHTML=`<style>${styles}${dashboardStyles}${personalStyles}${calendarStyle}${loungeStyle}.wizard [hidden]{display:none}</style>`;
     const token=this.seq;
     const module=await import("./demo.js").catch(()=>null);
     if (token!==this.seq || this.view!=="demo") return;
@@ -363,7 +373,7 @@ class HomeMatePanel extends HTMLElement {
     this.view = view;
     this.child = null;
     this.scrollTop = 0;
-    root.innerHTML = `<style>${styles}${dashboardStyles}${personalStyles}${calendarStyle}</style><header><ha-menu-button></ha-menu-button>
+    root.innerHTML = `<style>${styles}${dashboardStyles}${personalStyles}${calendarStyle}${loungeStyle}.wizard [hidden]{display:none}</style><header><ha-menu-button></ha-menu-button>
       <span class="brand"><img src="${logo}" alt="">HomeMate</span><button class="palette" title="Udseende" aria-label="Udseende"><ha-icon icon="mdi:palette-outline"></ha-icon></button><nav></nav></header>
       <div role="alert"></div><main></main>`;
     root.querySelector("ha-menu-button").hass = this.h;
@@ -384,7 +394,7 @@ class HomeMatePanel extends HTMLElement {
     const nav = root.querySelector("nav");
     const active = Object.keys(catalog).filter(id => this.data[id]?.loaded || (books[id] && this.prefs.enabled?.[id]));
     if(this.data.postmate?.loaded && view!=="manage") active.push("taskmate");
-    for (const [page,text] of [["home","Hjem"],["tools","Fælles"],["manage","Moduler"]]) {
+    for (const [page,text] of [["home","Hjem"],["tools","Fælles"],["lounge","Søg og "+petName(this)],["manage","Moduler"]]) {
       if (!active.some(id=>!books[id]) && page === "tools") continue;
       if (!admin && page === "manage") continue;
       const button = this.action(nav,text,()=>this.show(page));
@@ -394,6 +404,9 @@ class HomeMatePanel extends HTMLElement {
     const main = root.querySelector("main");
     if(view==="tablet" && this.can("statistics"))return tablet(this,main);
     if(view==="automation" && this.can("automation")){main.className="wizard";return automationPage(this,main);}
+
+    if(view==="lounge")return lounge(this,main,active);
+    if(view==="board")return board(this,main);
     if(["inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","extras"].includes(view) || books[view]){
       main.className="wizard";
       if(["inbox","movies","music","consoles","servers"].includes(view))return mediaPage(this,main,view);
@@ -443,6 +456,7 @@ class HomeMatePanel extends HTMLElement {
       const stamp = dateParts(this.h);
       main.innerHTML = `<div class="today"><div><h1>${greeting(stamp.time)}</h1><time>${stamp.date}</time></div>
         <span class="clock">${stamp.time}</span></div>`;
+      this.action(main,petName(this),()=>this.show("lounge"),"milo").hidden=true;
       const quick=document.createElement("div");
       quick.className="quick";
       main.append(quick);
@@ -460,6 +474,8 @@ class HomeMatePanel extends HTMLElement {
       this.action(quick,"Film og musik",()=>this.show("movies"),"secondary");
       if(this.can("automation"))this.action(quick,"AutomationMate",()=>this.show("automation"),"secondary");
       if(this.data.postmate?.loaded)this.action(quick,"RewardMate",()=>this.show("rewardmate"),"secondary");
+
+      this.action(quick,"Familietavle",()=>this.show("board"),"secondary");
       this.action(quick,"Familie",()=>this.show("family"),"secondary");
       this.action(quick,"Prøv demo",()=>this.demo(),active.length?"secondary":"");
       const ready=active.length || Object.values(calendars(this.prefs)).some(c=>c.visible) || this.prefs.busy;
@@ -567,6 +583,7 @@ class HomeMatePanel extends HTMLElement {
         element.route = {prefix:"/"+id,path:""};
       }
       element.narrow = this.compact ?? this.clientWidth < 700;
+      if(this.view==="taskmate")element.avatarIcon=avatar(this);
       element.hass = this.h;
       container.replaceChildren(element);
       this.child = element;
