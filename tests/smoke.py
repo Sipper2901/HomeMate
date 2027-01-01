@@ -10,8 +10,9 @@ from homeassistant.data_entry_flow import FlowResultType
 async def main():
     directory = Path.cwd()
     assert (directory / "custom_components/homemate").is_dir()
+    from preservation import check
     phase = sys.argv[1]
-    assert phase in ("install", "start", "upgrade", "restart")
+    assert phase in ("install", "start", "upgrade", "restore", "reapply", "restart")
     assert (directory / "custom_components/homemate/pakke").is_dir()
     assert (directory / ".homemate-test").is_file()
     if phase == "install":
@@ -23,6 +24,21 @@ async def main():
     await bootstrap.async_from_config_dict({"homeassistant":{"latitude":55,"longitude":12,"time_zone":"Europe/Copenhagen","elevation":1,"unit_system":"metric"}}, hass)
     try:
         from custom_components.homemate import MODULES
+        if phase in ("upgrade", "restore", "reapply", "restart"):
+            await check(hass)
+        if phase in ("restore", "reapply"):
+            from custom_components.homemate.install import choices, restorable
+            options = hass.config_entries.options
+            entry = hass.config_entries.async_entries("homemate")[0]
+            form = await options.async_init(entry.entry_id)
+            packages = await hass.async_add_executor_job(choices)
+            backups = await hass.async_add_executor_job(restorable)
+            assert "fixmate" in backups
+            assert packages["fixmate"] == ("current" if phase == "restore" else "update")
+            result = await options.async_configure(form["flow_id"], {"restore": ["fixmate"]})
+            assert result["type"] == FlowResultType.CREATE_ENTRY, result
+            print("FixMate", phase, "OK")
+            return
         if phase == "upgrade":
             import json
             from custom_components.homemate import module_inventory
@@ -41,6 +57,8 @@ async def main():
                 after = await hass.async_add_executor_job(choices)
                 assert all(after[name] == "current" for name in updates), after
                 assert result["type"] == FlowResultType.CREATE_ENTRY, result
+            if "fixmate" in updates:
+                (directory / "check-restore").touch()
             print("Moduler opdateret", updates, flush=True)
             return
         if phase == "restart":
@@ -71,6 +89,8 @@ async def main():
             entry = result["result"]
             print(domain, entry.state,flush=True)
             assert entry.state == config_entries.ConfigEntryState.LOADED
+        if phase == "start":
+            await check(hass, seed=True)
         if phase == "restart":
             import json
             from custom_components.homemate import club, module_check, module_inventory

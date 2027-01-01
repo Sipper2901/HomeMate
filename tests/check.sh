@@ -12,6 +12,10 @@ for phase in install start restart; do
     mv custom_components/homemate previous
     unzip -q "$base/dist/homemate.zip" -d custom_components/homemate
     timeout 100 python "$base/tests/smoke.py" upgrade
+    if [[ -f check-restore ]]; then
+      timeout 100 python "$base/tests/smoke.py" restore
+      timeout 100 python "$base/tests/smoke.py" reapply
+    fi
   fi
   timeout 100 python "$base/tests/smoke.py" "$phase"
 done

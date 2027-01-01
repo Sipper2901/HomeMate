@@ -14,7 +14,9 @@
 ## Samlet installation
 - [x] Fælles opdateringsvalg for moduler administreret af HomeMate.
 - [x] Kortlæg domæner, konfigurationsposter og entitets-ID’er i administratorens modultjek.
-- [ ] Kontrollér lagre og data før en reversibel pilotmigrering.
+- [x] Kontrollér lagre og data før en reversibel pilotmigrering.
+- [ ] Afprøv FixMate med en lille kompatibilitetsmappe og kode i HomeMate.
+- [ ] Overfør resten, og test adgang, genstart og automatisk vedligeholdelse.
 
 ## Frem mod 1.0.0
 - [ ] Indsaml erfaringer fra 0.9.0 og ret rapporterede fejl.
