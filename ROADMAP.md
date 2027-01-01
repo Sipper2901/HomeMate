@@ -11,6 +11,10 @@
 - [x] Automatiske tests af funktioner, rettigheder og kompatibilitet.
 - [ ] Afprøv på fysiske højttalere efter godkendelse.
 
+## Samlet installation
+- [x] Fælles opdateringsvalg for moduler administreret af HomeMate.
+- [ ] Kortlæg domæner, entitets-ID’er og lagre før migrering af de syv integrationer.
+
 ## Frem mod 1.0.0
 - [ ] Indsaml erfaringer fra 0.9.0 og ret rapporterede fejl.
 - [ ] Efterprøv rigtige enheder, push og den ældste understøttede Home Assistant-version.

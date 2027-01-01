@@ -31,7 +31,10 @@ async def main():
             packages = await hass.async_add_executor_job(choices)
             updates = [name for name, state in packages.items() if state == "update"]
             if updates:
-                result = await options.async_configure(form["flow_id"], {"modules":updates})
+                assert "update_all" in form["data_schema"].schema
+                result = await options.async_configure(form["flow_id"], {"update_all": True})
+                after = await hass.async_add_executor_job(choices)
+                assert all(after[name] == "current" for name in updates), after
                 assert result["type"] == FlowResultType.CREATE_ENTRY, result
             print("Moduler opdateret", updates, flush=True)
             return

@@ -16,7 +16,10 @@ class ModuleForm:
     async def show_modules(self, step, user_input):
         errors = {}
         if user_input is not None:
-            selected = user_input.get("modules", [])
+            selected = list(user_input.get("modules", []))
+            if user_input.get("update_all"):
+                selected.extend(name for name, state in self.states.items()
+                                if state == "update" and name not in selected)
             restore = user_input.get("restore", [])
             try:
                 if selected or restore:
@@ -38,6 +41,8 @@ class ModuleForm:
             for name, state in self.states.items() if state in ("new", "update")
         ]
         schema = {}
+        if "update" in self.states.values():
+            schema[vol.Optional("update_all", default=False)] = selector.BooleanSelector()
         backups = await self.hass.async_add_executor_job(restorable)
         if backups:
             schema[vol.Optional("restore", default=[])] = selector.SelectSelector(
