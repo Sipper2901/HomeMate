@@ -133,14 +133,15 @@ export function dashboard(host,box,data,stamp) {
     const limit = Math.max(4,rows.filter(r=>r.level==="now").length);
     for (const row of rows.slice(0,host.all ? rows.length : limit)) {
       const calendar=row.app==="calendar";
-      const open=()=>{if(calendar){host.selectedDay=row.day;host.show("days");}else host.show(row.app);};
+      const target=row.app==="postmate" && ["☑️","⚡"].includes(row.icon)?"taskmate":row.app;
+      const open=()=>{if(calendar){host.selectedDay=row.day;host.show("days");}else host.show(target);};
       const button = host.action(agenda,"",open,"event"+(row.level==="now"?" urgent":""));
-      add(button,"ha-icon").setAttribute("icon",calendar?"mdi:calendar":"mdi:"+host.icon(row.app));
+      add(button,"ha-icon").setAttribute("icon",calendar?"mdi:calendar":"mdi:"+host.icon(target));
       const body = add(button,"span");
       const day = row.day && row.day!==stamp.day ? new Date(row.day+"T12:00:00Z").toLocaleDateString("da-DK",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}) : "";
       const when = row.time || (row.when && Number.isFinite(Date.parse(row.when)) ? dateParts(host.h,new Date(row.when)).time : "");
       const priority = row.level==="now" ? "Nu" : row.level==="running" ? "I gang" : "";
-      add(body,"small",[priority,day,when,calendar?(row.source || "Kalender"):host.nameFor(row.app)].filter(Boolean).join(" · "));
+      add(body,"small",[priority,day,when,calendar?(row.source || "Kalender"):host.nameFor(target)].filter(Boolean).join(" · "));
       add(body,"b",row.text);
       if (row.note) add(body,"small",row.note);
       add(button,"ha-icon").setAttribute("icon","mdi:chevron-right");

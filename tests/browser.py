@@ -1,5 +1,6 @@
 """Indlæs de rigtige modulkomponenter med en lokal testforbindelse."""
 import shutil
+from rewards import fixture, TODAY, PERSON, GROUPS, TROPHIES
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -130,12 +131,12 @@ with sync_playwright() as runtime:
     assert page.locator(".overview").evaluate("e=>e.inert")
     page.evaluate("async ()=>{api.callWS=live;await host.refresh()}")
     assert not page.locator(".overview").evaluate("e=>e.inert")
-    assert page.locator(".tile").count()==6
+    assert page.locator(".tile").count()==7
     assert "WattMate" in page.locator(".tile").first.inner_text()
     click("Tilpas forsiden")
     click("Gendan standard")
     click("Gem")
-    assert page.locator(".tile").count()==7
+    assert page.locator(".tile").count()==8
     assert page.evaluate("!window.savedLayout")
     click("Tilpas forsiden")
     page.get_by_label("Synkroniser layout",exact=False).check()
@@ -178,7 +179,62 @@ with sync_playwright() as runtime:
     page.get_by_text("Ingen synlige familieprofiler",exact=False).wait_for()
     page.evaluate("()=>{api.callWS=live;}")
     click("Til forsiden")
-    print("Demo, familie, synkronisering og personlige valg OK")
+    book, task_key=fixture()
+    def task_data(message=None):
+        if message:
+            if message["action"]=="trophies":
+                return {"groups":GROUPS,"trophies":[dict(id=k,**v) for k,v in TROPHIES.items()]}
+            assert message["action"]=="move_task" and message["data"]["id"]==task_key
+            book.move_task(task_key,message["data"]["status"],PERSON,TODAY,12)
+            book.check_won(PERSON,TODAY)
+        return dict(today=TODAY.isoformat(),settings=book.settings,game=book.standing(TODAY),
+                    tasks=book.all_tasks(),waiting=[],bought=[],wishes=[],pots=[],shop=[],star_rows=[])
+
+    page.expose_function("taskData",task_data)
+    page.evaluate("""()=>{
+      const link=api.connection;
+      const sub=link.subscribeMessage, send=link.sendMessagePromise;
+      api.states["person.liv"]={entity_id:"person.liv",attributes:{user_id:"1",friendly_name:"Liv"}};
+      link.subscribeMessage=async (fn,m)=>{
+        if(m.type!=="postmate/subscribe" || host.view!=="taskmate") return sub(fn,m);
+        window.taskUpdate=fn;
+        fn(await taskData());
+        return ()=>{window.taskUpdate=null;};
+      };
+      link.sendMessagePromise=async m=>{
+        if(m.type!=="postmate/do") return send(m);
+        if(m.action==="trophies") return taskData(m);
+        taskUpdate(await taskData(m));
+        return {};
+      };
+      window.restorePost=()=>{link.subscribeMessage=sub;link.sendMessagePromise=send;};
+    }""")
+    page.locator('.tile[data-module="postmate"]').click()
+    page.locator("homemate-post-panel").wait_for(state="attached")
+    assert page.evaluate("""()=>{
+      const panel=host.child;
+      return !panel.taskCard() && !panel.gameCard() && !panel.views().includes('data-id="points"') &&
+        !panel.views().includes('data-id="1"');
+    }""")
+    click("Hjem")
+    page.locator('.tile[data-module="taskmate"]').click()
+    search=page.get_by_label("Søg i opgaver",exact=True)
+    search.fill("ingen match")
+    assert not page.locator('[data-act="task-done"]').count()
+    search.fill("STØV")
+    page.locator('[data-act="task-done"]').click()
+    page.locator('[data-act="my-progress"]').filter(has_text="60 XP").wait_for()
+    assert book.balance(PERSON)==25 and "xp50" in book.won[PERSON]
+    assert page.evaluate("host.scrollWidth<=host.clientWidth")
+    page.locator('[data-act="cheered"]').click()
+    page.locator('[data-act="my-progress"]').click()
+    page.locator("dialog .cup.won").first.wait_for()
+    page.keyboard.press("Escape")
+    click("🏆 XP, trofæer og butik")
+    page.locator(".players .player").wait_for()
+    click("Hjem")
+    page.evaluate("restorePost()")
+    print("TaskMate, XP, trofæer, demo, familie og synkronisering OK")
     page.evaluate("""() => {
       api.states={
        "light.room":{attributes:{friendly_name:"Loftslys"},state:"on"},
@@ -217,7 +273,7 @@ with sync_playwright() as runtime:
     print("Kalender, vejr, lys, størrelser og vægskærm OK")
     for width in (320, 390, 768, 1024, 1366):
         page.set_viewport_size({"width":width, "height":1024 if width==768 else 768})
-        assert page.locator(".tile").count() == 7
+        assert page.locator(".tile").count() == 8
         assert page.locator(".urgent").count() == 1
         assert "Aftensmad <test>" in page.locator("aside").inner_text()
         assert page.evaluate("host.scrollWidth <= host.clientWidth")
@@ -229,7 +285,7 @@ with sync_playwright() as runtime:
         page.locator("header nav button").first.click()
         for module in modules:
             page.locator(".tile").filter(has_text=module.parents[1].name).click()
-            page.locator(".workspace > "+module.name+("-card" if module.name=="menumate" else "-panel")).wait_for(state="attached")
+            page.locator(".workspace > "+("homemate-post-panel" if module.name=="postmate" else module.name+("-card" if module.name=="menumate" else "-panel"))).wait_for(state="attached")
             if width == 390:
                 page.locator(".palette").click()
                 dialog = page.get_by_role("dialog",name="Udseende")
@@ -243,7 +299,7 @@ with sync_playwright() as runtime:
         row.get_by_text("Slå fra", exact=True).click()
         row.get_by_text("Slå til", exact=True).click()
         page.locator("nav button").first.click()
-        assert page.locator(".tile").count() == 7
+        assert page.locator(".tile").count() == 8
         assert page.locator(".urgent").count() == 1
         assert "Aftensmad <test>" in page.locator("aside").inner_text()
         print(width, "OK")

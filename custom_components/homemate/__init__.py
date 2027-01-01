@@ -11,7 +11,7 @@ from homeassistant.loader import async_get_custom_components
 from . import appointments, family
 from .install import MODULES, choices
 
-URL = "/homemate-assets/0.3.0"
+URL = "/homemate-assets/0.3.0-taskmate"
 
 
 async def refresh_packages(hass):

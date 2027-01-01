@@ -34,6 +34,16 @@ Under **Hjem → Familie** kan en administrator vælge en aktiv Home Assistant-k
 
 Kun administratorer og familiemedlemmer kan se listen over profilnavne. Brugere uden administratorrettigheder får ingen kontonavne eller konto-id’er fra familieoversigten. Profilerne ændrer ikke adgangen til enheder, kalendere eller personlige poster. Vælg **Opdater profiler** for at hente ændringer fra andre enheder.
 
+## TaskMate i udviklingsgrenen
+
+**TaskMate** har sit eget kort på forsiden, når PostMate er aktivt. Vælg **Tilpas forsiden** for at flytte, skjule eller ændre størrelsen på kortet. Opgavetavlen og belønningerne er flyttet fra den indbyggede PostMate-visning til TaskMate.
+
+1. Åbn **TaskMate → XP, trofæer og butik**. En PostMate-administrator kan vælge spillere og børneroller. For at få vist **Mit niveau** skal du være spiller og have en Home Assistant-person knyttet til din bruger. En familieprofil alene giver ingen spillerrolle.
+2. Opret en opgave, vælg ansvarlig, frist og eventuel gentagelse. Brug personfilteret, vælg **I dag** eller **Forsinkede**, eller søg i opgaver og noter.
+3. Når en spiller udfører en opgave, registreres de valgte point og XP. Kræver opgaven godkendelse, venter belønningen på et ja. Tryk på **Mit niveau** for at se optjente trofæer, kommende mål og historik.
+
+TaskMate bruger PostMates eksisterende opgaver, spillere, rettigheder og belønninger. Ingen data skal flyttes. Hvis du slår PostMate fra under **Moduler**, stopper begge visninger. Den selvstændige PostMate-app, eksisterende telefonlinks og Home Assistant-kort virker fortsat som før.
+
 ## Personlige moduler og forslag
 
 Under **Hjem → Personlige moduler** kan du slå tre indbyggede moduler til. De kræver ingen ekstra installation. Poster gemmes pr. bruger i Home Assistant. Modulvalg, kalendernavne, regler og guiden gemmes i browseren. Du kan skjule et modul uden at slette posterne.
@@ -124,6 +134,7 @@ HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mapp
 | [BarMate](modules/BarMate/README.md) | Drinks og hjemmebar |
 | [FixMate](modules/FixMate/README.md) | Vedligeholdelse, garantier og kvitteringer |
 | [PostMate](modules/PostMate/README.md) | Pakker, affald og aftaler |
+| TaskMate | Opgaver, XP, trofæer og butik via PostMate |
 | [PrintMate](modules/PrintMate/README.md) | 3D-print, filament og pris |
 | [RoomMate](modules/RoomMate/README.md) | Interaktiv plantegning |
 | [WattMate](modules/WattMate/README.md) | Elpriser og Forbrug med målere for vand, fjernvarme eller gas |
@@ -150,6 +161,7 @@ Kør fra projektets rod.
 - `python build.py` bygger `dist/HomeMate-demo.html` til offlinebrug, `dist/homemate.zip` til HACS og `dist/HomeMate-suite.zip` til manuel installation.
 - `python tests/install.py` kontrollerer beskyttelse af lokale filer og opdateringer.
 - `bash tests/check.sh` kræver et Python-miljø med Home Assistant 2026.2.0, ical 12.1.3 og frontend. Det opretter en midlertidig installation, tilføjer moduler i to omgange og afprøver genstart, adgang og deaktivering.
+- `python tests/family.py` og `python tests/rewards.py` tester profiladgang og belønninger.
 - `python tests/browser.py` kræver Playwright og Chromium på Linux.
 - Opdater altid denne README på dansk sammen med funktionerne. Vent med oversættelse til den køreklare version.
 

@@ -1,3 +1,4 @@
+import {suitePanel} from "./tasks.js";
 import {familyPage} from "./family.js";
 import {appointment, calendarSettings, calendarStyle, calendars, daysPage, el, schedule} from "./calendar.js";
 import {bookChoices, guide, hints, suggestionSettings} from "./guide.js";
@@ -78,6 +79,8 @@ footer{margin-top:24px}
 @media(max-width:600px){main{padding:22px 12px}header{gap:4px}nav button{padding:8px 10px}.brand{gap:5px;font-size:17px}.brand ha-icon{display:none}article,.tile{padding:14px}article>ha-icon{display:none}}
 `;
 
+const tiles={...catalog,taskmate:["TaskMate","Opgaver, XP og trofæer","clipboard-check-outline","#91611e"]};
+
 class HomeMatePanel extends HTMLElement {
   constructor() {
     super();
@@ -98,7 +101,7 @@ class HomeMatePanel extends HTMLElement {
       this.selectedDay=null;
       this.prefs = preferences(this);
       this.stopLayout?.();
-      if(this.isConnected) this.stopLayout=watchLayout(this,Object.keys(catalog));
+      if(this.isConnected) this.stopLayout=watchLayout(this,Object.keys(tiles));
       try {this.wall=localStorage.getItem(this.prefKey+".wall")==="1";} catch {this.wall=false;}
       this.period="today";this.all=false;
       this.view = "home";
@@ -120,7 +123,7 @@ class HomeMatePanel extends HTMLElement {
   }
 
   connectedCallback() {
-    if(this.h) this.stopLayout=watchLayout(this,Object.keys(catalog));
+    if(this.h) this.stopLayout=watchLayout(this,Object.keys(tiles));
     this.refresh();
     window.addEventListener("online",this.resume);
     this.resize = new ResizeObserver(([entry]) => {
@@ -155,6 +158,10 @@ class HomeMatePanel extends HTMLElement {
       const editing = this.data && this.view==="personal";
       this.data = data;
       if (editing) return;
+      if(this.view==="taskmate"){
+        if(data.postmate?.loaded) return;
+        this.view="home";
+      }
       if (catalog[this.view] && data[this.view]?.loaded) return;
       this.show(catalog[this.view] ? "home" : this.view);
     } catch {
@@ -184,7 +191,7 @@ class HomeMatePanel extends HTMLElement {
   }
 
   appearance() {
-    const id = catalog[this.view] ? this.view : "homemate";
+    const id = this.view==="taskmate"?"postmate":catalog[this.view] ? this.view : "homemate";
     wear(this,id,this.h,look=>{
       // Modulerne anvender selv deres baggrund og størrelse.
       dress(this,id === "homemate" ? look : {color:look.color},"--accent");
@@ -193,7 +200,7 @@ class HomeMatePanel extends HTMLElement {
       this.style.setProperty("--highlight",css(look.color) || "#11594f");
       for (const tile of this.shadowRoot.querySelectorAll("[data-module]")) {
         const name = tile.dataset.module;
-        tile.style.setProperty("--tone",css(lookOf(name).color) || catalog[name][3]);
+        tile.style.setProperty("--tone",css(lookOf(name).color) || tiles[name][3]);
       }
       this.fit();
     });
@@ -204,8 +211,8 @@ class HomeMatePanel extends HTMLElement {
     if (header) this.style.setProperty("--top",header.offsetHeight+"px");
   }
 
-  icon(id) { return catalog[id][2]; }
-  nameFor(id) { return catalog[id][0]; }
+  icon(id) { return tiles[id][2]; }
+  nameFor(id) { return tiles[id][0]; }
 
   async updateOverview(seq) {
     const box = this.shadowRoot.querySelector(".overview");
@@ -352,13 +359,14 @@ class HomeMatePanel extends HTMLElement {
       this.updateOverview(this.seq);
       return;
     }
-    const target = catalog[view] ? view : "homemate";
+    const target = view==="taskmate"?"postmate":catalog[view] ? view : "homemate";
     root.querySelector(".palette").onclick = () => openLook(this.h,target,{
       accent:catalog[target]?.[3] || "#116658"
     });
     this.appearance();
     const nav = root.querySelector("nav");
     const active = Object.keys(catalog).filter(id => this.data[id]?.loaded || (books[id] && this.prefs.enabled?.[id]));
+    if(this.data.postmate?.loaded && view!=="manage") active.push("taskmate");
     for (const [page,text] of [["home","Hjem"],["tools","Fælles"],["manage","Moduler"]]) {
       if (!active.some(id=>!books[id]) && page === "tools") continue;
       if (!admin && page === "manage") continue;
@@ -387,12 +395,13 @@ class HomeMatePanel extends HTMLElement {
       calendarSettings(this,main,()=>this.show("calendars"));
       return;
     }
-    if (catalog[view]) {
+    if (view==="taskmate" || catalog[view]) {
+      const moduleId=view==="taskmate"?"postmate":view;
       const space = document.createElement("div");
       space.className = "workspace " + view;
       main.replaceWith(space);
       this.fit();
-      this.mount(space,view === "menumate" ? "menumate-card" : view+"-panel",view);
+      this.mount(space,view === "menumate" ? "menumate-card" : moduleId+"-panel",moduleId);
       return;
     }
     if (view === "tools" && active.length) {
@@ -449,7 +458,7 @@ class HomeMatePanel extends HTMLElement {
     }
     for (const id of manage ? Object.keys(catalog).filter(k=>!books[k]) : active) {
       if (!manage && this.prefs[id]===false) continue;
-      const [name,desc,icon,tone] = catalog[id];
+      const [name,desc,icon,tone] = tiles[id];
       const row = document.createElement(manage ? "article" : "button");
       row.dataset.module = id;
       row.style.setProperty("--tone",css(lookOf(id).color) || tone);
@@ -518,13 +527,13 @@ class HomeMatePanel extends HTMLElement {
       this.action(container,"Genindlæs",()=>location.reload());
     }
     if (id) {
-      container.textContent = "Indlæser "+catalog[id][0]+"… ";
-      if (id !== "menumate") this.action(container,"Åbn separat","/"+id);
+      container.textContent = "Indlæser "+this.nameFor(this.view)+"… ";
+      if (id !== "menumate") this.action(container,"Åbn separat",this.view==="taskmate"?"/postmate?tasks":"/"+id);
       else this.action(container,"Genindlæs",()=>location.reload());
     }
     timed(customElements.whenDefined(tag)).then(() => {
       if (!container.isConnected) return;
-      const element = document.createElement(tag);
+      const element = tag==="postmate-panel"?suitePanel(this.view==="taskmate"):document.createElement(tag);
       if (tag.endsWith("-card")) element.setConfig({type:"custom:"+tag});
       else {
         element.panel = this.h.panels?.[id] || {config:{}};
@@ -539,7 +548,7 @@ class HomeMatePanel extends HTMLElement {
       if (!container.isConnected) return;
       container.textContent = "Indholdet kunne ikke vises. ";
       this.action(container,"Genindlæs",()=>location.reload());
-      if (id && id !== "menumate") this.action(container,"Åbn separat","/"+id);
+      if (id && id !== "menumate") this.action(container,"Åbn separat",this.view==="taskmate"?"/postmate?tasks":"/"+id);
     });
   }
 }
