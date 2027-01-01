@@ -2,7 +2,69 @@
 
 # HomeMate
 
-**0.3.0 · Dansk version til Home Assistant 2026.2 eller nyere**
+**Udviklingsgren efter 0.3.0 · Dansk version til Home Assistant 2026.2 eller nyere**
+
+## Film, musik, konsoller og servere
+
+Åbn **Hjem → Film og musik**. Alle faner virker uafhængigt. Spotify og konsoller bruger Home Assistants eksisterende enheder. Du behøver ingen medieserver for at bruge dem.
+
+### Film
+
+Som administrator vælger du **Servere → Forbindelser → Seerr / Jellyseerr**. Skriv baseadressen og API-nøglen. Gå til **Film**, søg på en titel, og vælg **Anmod om film**. Bekræft filmen, før anmodningen sendes. HomeMate henter først filmens aktuelle status og sender kun en anmodning, når filmen ikke allerede er registreret som bestilt eller tilgængelig.
+
+Under **Mine seneste anmodninger** finder du de seneste 20 film, som du selv har anmodet om herfra. Vælg **Opdater status** for at spørge Seerr igen. Listen viser den status, der blev gemt ved afsendelsen, indtil du opdaterer. Hvis en afsendelse afbrydes, bør du kontrollere status, før du prøver igen. Seerr håndterer godkendelse og videre behandling. HomeMate sender kun filmanmodninger.
+
+Som standard har kun Home Assistant-administratorer adgang. Aktiverer du deling under Seerr, kan **alle** profiler under Familie søge og anmode med den fælles nøgles rettigheder. Det gælder også børn. En administrativ nøgle kan omgå Seerrs normale godkendelseskø. Brug kun deling, hvis disse rettigheder passer til hele familien.
+
+### Spotify
+
+1. Tilføj Spotify i Home Assistant, og forbind din konto. Afspilningsstyring kræver normalt Spotify Premium.
+2. Vælg **Spotify**, vælg musikafspilleren og derefter en lydudgang fra Spotify Connect. Hvis listen er tom, åbn Spotify på enheden og start afspilning der først.
+3. Åbn musikbiblioteket, hvis afspilleren tilbyder det, eller indsæt et Spotify-link til et nummer, album eller en playliste. Vælg **Afspil på valgt enhed**.
+4. Afspilleren afgør, om du kan skifte nummer, justere lydstyrken og sætte på pause. En Music Assistant-afspiller med Spotify kan også vælges. HomeMate sender kommandoer til Home Assistant. Der kopieres ingen musik.
+
+### Konsoller
+
+| Integration i Home Assistant | Funktioner i HomeMate |
+| --- | --- |
+| PlayStation Network | PS5-spil og PSN-aktivitet, senest online, trofæniveau, fremskridt og trofæsensorer. Trofæerne gælder PSN-kontoen. Ingen aktiv session er ikke ensbetydende med, at konsollen er slukket. |
+| Separat PS5-integration | Tænd og sluk, hvis afspilleren understøtter det. HomeMate viser også genkendte PS5-knapper til vækning og hvile, fx `button.ps5_wake` og `button.ps5_rest_mode`. Bekræft før aktivering. |
+| Sony PlayStation 4 | Tænd, sluk, kildevalg og navigation, hvis integrationen stiller funktionerne til rådighed. |
+| Xbox | Status, understøttede afspillerfunktioner og genveje til startside, tilbage, guide, afspil og pause via Xbox-fjernbetjeningen. |
+
+Gå til **Konsoller** og vælg den rigtige enhed. Hvis PS5 endnu ikke er oprettet, start et spil, mens PSN-integrationen er tilsluttet, og åbn siden igen. Aktivér eventuelle deaktiverede sensorer i Home Assistant. Spilkonsollernes trofæer er adskilt fra TaskMate-XP.
+
+### Servere og downloadstatus
+
+Kun Home Assistant-administratorer kan se **Servere**. Brug **Forbindelser** til at tilføje én forbindelse pr. type. Angiv baseadressen fra Home Assistants netværk, fx `https://medier.example`, uden API-sti, login eller parametre. Vælg **Opdater serverstatus** for at hente nye tal. Serveroversigten kan ikke slette downloads, ændre indeksere eller genstarte servere.
+
+| Tjeneste | Login og status |
+| --- | --- |
+| Plex | Plex-token og antal biblioteker |
+| Jellyfin | API-nøgle, aktive afspilninger og sessioner |
+| Sonarr, Radarr og Lidarr | API-nøgle og antal i kø |
+| Prowlarr | API-nøgle og antal aktive indeksere |
+| qBittorrent Web UI | Brugernavn og adgangskode, downloadkø og hastigheder |
+| Transmission | Brugernavn og adgangskode. Standardstien `/transmission/rpc` tilføjes automatisk. Aktive torrents og hastigheder |
+| Deluge Web | Webadgangskode. Webklienten skal være forbundet til dæmonen. Antal torrents og hastigheder |
+| SABnzbd | API-nøgle, kø, hastighed og resttid |
+| Unraid | GraphQL-API med API-nøgle, arraystatus og fri plads |
+| TrueNAS | API-nøgle til JSON-RPC på `/api/current` med `auth.login_with_api_key`, eller vælg den ældre REST-variant. Lagerpuljer og fri plads, når serveren rapporterer den |
+
+Brug HTTPS med gyldigt certifikat og begrænsede nøgler, hvor muligt. HTTP sender nøgler og adgangskoder ukrypteret. Home Assistant gemmer login i privat lokal lagring og kan medtage det i sikkerhedskopier. Værdierne returneres ikke til brugerfladen. En ændret adresse kræver en ny nøgle. Vælg **Fjern forbindelse** for at fjerne login og eventuel lokal historik. Det tilbagekalder ikke nøglen hos tjenesten.
+
+## XP fra andre moduler
+
+Opdatér de HomeMate-administrerede kopier af MenuMate, FixMate og PostMate under **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer**, og genstart. En separat installation modtager ikke automatisk disse ændringer.
+
+En PostMate-administrator med pointrettigheder kan vælge **TaskMate → XP fra andre moduler** og angive XP og point for hver aktivitet. Alle fire er slået fra ved start.
+
+- Markér dagens aftensmad som lavet i MenuMate.
+- Registrér en vedligeholdelsesopgave som udført i dag i FixMate.
+- Markér en af dagens fodringer under PostMates kæledyr.
+- Markér en skoletaske som pakket under PostMates skolefunktion.
+
+Brugeren skal være knyttet til en Home Assistant-person, som deltager i spillet. Belønningen følger den, der registrerer handlingen. Samme hændelse tæller kun én gang. Hver spiller kan højst få én belønning pr. kategori på en dag. En fortrydelse på registreringsdagen trækker den tilhørende belønning tilbage. Ugebonusser og voksengodkendelse følger TaskMates regler. En aktivitet opretter ingen ny seddel på tavlen. Opretter du også en almindelig opgave manuelt, tæller den som en separat opgave.
 
 ## Kom i gang i dit eget tempo
 
@@ -162,6 +224,7 @@ Kør fra projektets rod.
 - `python tests/install.py` kontrollerer beskyttelse af lokale filer og opdateringer.
 - `bash tests/check.sh` kræver et Python-miljø med Home Assistant 2026.2.0, ical 12.1.3 og frontend. Det opretter en midlertidig installation, tilføjer moduler i to omgange og afprøver genstart, adgang og deaktivering.
 - `python tests/family.py` og `python tests/rewards.py` tester profiladgang og belønninger.
+- `python tests/media_api.py` afprøver API-forbindelser med en lokal testserver i samme Python-miljø som `tests/check.sh`.
 - `python tests/browser.py` kræver Playwright og Chromium på Linux.
 - Opdater altid denne README på dansk sammen med funktionerne. Vent med oversættelse til den køreklare version.
 

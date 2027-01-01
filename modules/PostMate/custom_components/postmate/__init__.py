@@ -737,13 +737,28 @@ async def ws_do(
         return
     try:
         mine = {"by": mate.person(user.id), "pays": pays, "owner": user.is_owner}
-        work = ACTIONS[msg["action"]](mate, {**msg["data"], **mine})
+        record = hass.data.get("homemate_record")
+        step = None
+        payload = msg["data"]
+        if record and msg["action"] == "feed":
+            pet, meal = payload["id"], payload["meal"]
+            fed = mate.book.pet(pet)["fed"]
+            step = ("pet", meal[:10], f"{pet}|{meal}", meal in fed)
+        elif record and msg["action"] == "pack_bag":
+            pupil, day = payload["who"], payload["day"]
+            step = ("bag", mate.today.isoformat(), f"{pupil}|{day}", mate.book.packed.get(pupil) == day)
+        work = ACTIONS[msg["action"]](mate, {**payload, **mine})
         if msg["action"] in REGRET:
             result = await mate.regrets.run(work, MINUTES * 60, whole=True)
         elif msg["action"].startswith(("remove_", "clear_")):
             result = await mate.regrets.run(work)
         else:
             result = await work
+        if step:
+            kind, when, ref, before = step
+            after = meal in fed if kind == "pet" else mate.book.packed.get(pupil) == day
+            if before != after:
+                await record(kind, user.id, when, ref, after)
     except BookError as err:
         connection.send_error(msg["id"], str(err), str(err))
     except (KeyError, TypeError, ValueError, AttributeError):

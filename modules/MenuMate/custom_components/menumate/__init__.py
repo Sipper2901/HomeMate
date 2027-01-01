@@ -868,7 +868,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             if current is None:
                 raise ServiceValidationError(manager.tr("no_dish_to_rate"))
             day = current.day
+        key = day.isoformat()
+        before = key in manager.cooked
         await manager.async_mark_cooked(day, call.data["cooked"])
+        if (record := hass.data.get("homemate_record")) and before != (key in manager.cooked):
+            await record("meal", call.context.user_id, key, key, not before)
 
     async def skip(call: ServiceCall) -> None:
         manager = _manager(hass)

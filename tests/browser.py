@@ -84,6 +84,86 @@ with sync_playwright() as runtime:
     def click(name):
         page.get_by_role("button", name=name, exact=True).click()
 
+    page.evaluate("""()=>{
+      window.oldApi=api.callWS;
+      window.commands=[];
+      api.callService=async (...cmd)=>commands.push(cmd);
+      api.states={
+        "media_player.spotify_liv":{entity_id:"media_player.spotify_liv",state:"playing",
+          attributes:{media_title:"Testnummer",supported_features:131072+2048+512+1+4+32,source_list:["Køkken","Stue"],source:"Stue",volume_level:.4}},
+        "media_player.xbox":{entity_id:"media_player.xbox",state:"off",attributes:{supported_features:128}},
+        "remote.xbox":{entity_id:"remote.xbox",state:"on",attributes:{}},
+        "media_player.ps4":{entity_id:"media_player.ps4",state:"on",attributes:{}},
+        "media_player.ps5":{entity_id:"media_player.ps5",state:"playing",attributes:{media_title:"Testspil"}},
+        "sensor.liv_guld":{entity_id:"sensor.liv_guld",state:"24",attributes:{friendly_name:"Liv PSN-guld"}},
+        "button.ps5_wake":{entity_id:"button.ps5_wake",state:"unknown",attributes:{friendly_name:"Væk PS5"}},
+        "sensor.ps5_status":{entity_id:"sensor.ps5_status",state:"Online",attributes:{friendly_name:"PS5"}}
+      };
+      api.services={ps4:{send_command:{}},remote:{send_command:{}},button:{press:{}}};
+      api.entities={"sensor.liv_guld":{platform:"playstation_network",translation_key:"earned_trophies_gold"},
+        "media_player.ps5":{platform:"playstation_network"}};
+      api.callWS=async m=>{
+        if(m.type==="media_player/browse_media")return {title:"Mit bibliotek",children:[
+          {title:"Testliste",media_content_type:"playlist",media_content_id:"spotify:playlist:test",can_play:true}]};
+        if(m.type!=="homemate/media")return oldApi(m);
+        const film={id:123,title:"Fiktiv film <test>",year:"2026",status:"Ukendt",canRequest:true};
+        if(m.action==="recent")return [];
+        if(m.action==="search")return [film];
+        if(m.action==="request"){window.requested=m.movie;return {...film,canRequest:false,status:"Godkendt"};}
+        if(m.action==="movie")return {...film,canRequest:false,status:"Tilgængelig"};
+        if(m.action==="settings")return {jellyfin:{url:"http://test.local"}};
+        if(m.action==="connections")return {jellyfin:"2 aktive afspilninger"};
+        throw Error(m.action);
+      };
+    }""")
+    click("Film og musik")
+    page.get_by_label("Filmtitel").fill("Test")
+    click("Søg i Seerr")
+    page.once("dialog",lambda d:d.accept())
+    click("Anmod om film")
+    page.get_by_text("Godkendt",exact=True).wait_for()
+    assert page.evaluate("requested")==123
+    click("Opdater status")
+    page.get_by_text("Tilgængelig",exact=True).wait_for()
+    assert page.evaluate("host.scrollWidth<=host.clientWidth")
+    click("Spotify")
+    page.get_by_label("Lydudgang").select_option("Køkken")
+    click("Pause")
+    page.get_by_label("Spotify-link eller URI").fill("spotify:playlist:"+"a"*22)
+    click("Afspil på valgt enhed")
+    assert page.evaluate("commands.map(c=>c[1])")==["select_source","media_pause","play_media"]
+    assert page.evaluate("commands[0][2].source")== "Køkken"
+    assert page.evaluate("commands[2][2].media_content_type")=="playlist"
+    assert page.evaluate("host.scrollWidth<=host.clientWidth")
+    click("Åbn musikbibliotek")
+    page.get_by_text("Testliste",exact=True).wait_for()
+    click("Konsoller")
+    page.get_by_text("Online",exact=True).wait_for()
+    click("Tænd")
+    assert page.evaluate("commands.at(-1)[2].entity_id")=="media_player.xbox"
+    click("Startside")
+    assert page.evaluate("commands.at(-1)[2].command[0]")=="GoHome"
+    page.get_by_label("Konsol",exact=True).select_option("media_player.ps4")
+    click("PS")
+    assert page.evaluate("commands.at(-1)[0]")=="ps4"
+    page.get_by_label("Konsol",exact=True).select_option("media_player.ps5")
+    page.get_by_text("Spiller nu",exact=True).wait_for()
+    page.get_by_text("Testspil",exact=True).wait_for()
+    page.get_by_text("Guld",exact=True).wait_for()
+    assert page.get_by_role("button",name="Sluk",exact=True).count()==0
+    page.once("dialog",lambda d:d.accept())
+    click("Væk PS5")
+    assert page.evaluate("commands.at(-1)[2].entity_id")=="button.ps5_wake"
+    click("Servere")
+    page.get_by_text("2 aktive afspilninger").wait_for()
+    page.get_by_text("Forbindelser",exact=True).click()
+    page.get_by_label("Tjeneste",exact=True).select_option("qbittorrent")
+    page.get_by_label("Brugernavn").wait_for()
+    assert page.evaluate("host.scrollWidth<=host.clientWidth")
+    click("Hjem")
+    page.evaluate("()=>{api.states={};api.services={};api.entities={};api.callWS=oldApi;}")
+    print("Seerr, Spotify, konsoller og servere OK")
+
     click("Prøv demo")
     page.evaluate("calls.length=0")
     for name,action,result in [
@@ -187,7 +267,7 @@ with sync_playwright() as runtime:
             assert message["action"]=="move_task" and message["data"]["id"]==task_key
             book.move_task(task_key,message["data"]["status"],PERSON,TODAY,12)
             book.check_won(PERSON,TODAY)
-        return dict(today=TODAY.isoformat(),settings=book.settings,game=book.standing(TODAY),
+        return dict(today=TODAY.isoformat(),admin=True,pays=True,settings=book.settings,game=book.standing(TODAY),
                     tasks=book.all_tasks(),waiting=[],bought=[],wishes=[],pots=[],shop=[],star_rows=[])
 
     page.expose_function("taskData",task_data)
@@ -218,6 +298,21 @@ with sync_playwright() as runtime:
     }""")
     click("Hjem")
     page.locator('.tile[data-module="taskmate"]').click()
+    page.evaluate("""()=>{
+      const prev=api.callWS;
+      api.callWS=async m=>{
+        if(m.type!=="homemate/activity")return prev(m);
+        if(m.rules)window.rules=m.rules;
+        return {rules:{},labels:{meal:"Lav aftensmad"}};
+      };
+    }""")
+    click("XP fra andre moduler")
+    page.get_by_label("Lav aftensmad").check()
+    page.get_by_label("XP",exact=True).fill("25")
+    click("Gem belønninger")
+    page.get_by_text("Belønninger gemt.",exact=True).wait_for()
+    assert page.evaluate("rules.meal.xp")==25
+    page.keyboard.press("Escape")
     search=page.get_by_label("Søg i opgaver",exact=True)
     search.fill("ingen match")
     assert not page.locator('[data-act="task-done"]').count()

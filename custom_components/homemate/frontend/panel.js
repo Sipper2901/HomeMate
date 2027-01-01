@@ -1,3 +1,4 @@
+import {mediaPage} from "./media.js";
 import {suitePanel} from "./tasks.js";
 import {familyPage} from "./family.js";
 import {appointment, calendarSettings, calendarStyle, calendars, daysPage, el, schedule} from "./calendar.js";
@@ -111,6 +112,7 @@ class HomeMatePanel extends HTMLElement {
       this.child = null;
       if (this.isConnected) this.refresh();
     }
+    this.refreshMedia?.();
     if (this.child) {
       try { this.child.hass = value; }
       catch { this.child.replaceWith("Modulet svarer ikke. Åbn Hjem og prøv igen."); this.child=null; }
@@ -146,7 +148,7 @@ class HomeMatePanel extends HTMLElement {
 
   async refresh() {
     if (!this.h || this.busy || this.view==="demo" || document.hidden) return;
-    if (this.data && (["family","guide","calendars","days","appointment","personal","extras"].includes(this.view) || books[this.view])) return;
+    if (this.data && (["movies","music","consoles","servers","family","guide","calendars","days","appointment","personal","extras"].includes(this.view) || books[this.view])) return;
     const seq = ++this.seq;
     try {
       const data = await timed(this.h.callWS({type:"homemate/modules"}));
@@ -343,6 +345,7 @@ class HomeMatePanel extends HTMLElement {
     if (this.wall) view="home";
     if (view === "manage" && !admin) view = "home";
     this.lastOK=null;
+    this.refreshMedia=null;
     this.view = view;
     this.child = null;
     this.scrollTop = 0;
@@ -375,8 +378,9 @@ class HomeMatePanel extends HTMLElement {
     }
     root.querySelector("[role=alert]").textContent = this.note;
     const main = root.querySelector("main");
-    if(["family","guide","calendars","days","appointment","extras"].includes(view) || books[view]){
+    if(["movies","music","consoles","servers","family","guide","calendars","days","appointment","extras"].includes(view) || books[view]){
       main.className="wizard";
+      if(["movies","music","consoles","servers"].includes(view))return mediaPage(this,main,view);
       if(view==="family")return familyPage(this,main);
       if(view==="guide")return guide(this,main);
       if(view==="days")return daysPage(this,main);
@@ -435,6 +439,7 @@ class HomeMatePanel extends HTMLElement {
       }
       this.action(quick,"Travle dage",()=>this.show("days"),"secondary");
       this.action(quick,"Personlige moduler",()=>this.show("extras"),"secondary");
+      this.action(quick,"Film og musik",()=>this.show("movies"),"secondary");
       this.action(quick,"Familie",()=>this.show("family"),"secondary");
       this.action(quick,"Prøv demo",()=>this.demo(),active.length?"secondary":"");
       const ready=active.length || Object.values(calendars(this.prefs)).some(c=>c.visible) || this.prefs.busy;

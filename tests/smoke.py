@@ -76,6 +76,38 @@ async def main():
             from inspect import unwrap
             from datetime import datetime, timezone
             from homeassistant.components.calendar.const import DATA_COMPONENT
+            from custom_components.homemate import activity
+            post = hass.data["postmate"]["mate"]
+            who = "person.home_test"
+            hass.states.async_set(who, "home", {"user_id": "test"})
+            post.book.set_settings({"players": [who], "kids": [], "owner_check": "", "dare_points": 0, "team_points": 0})
+            record = hass.data["homemate_record"]
+            day = post.today.isoformat()
+            await record("meal", "test", day, day, True)
+            assert not post.book.balance(who)
+            rules = {key: {"xp": 15, "points": 5} for key in activity.LABELS}
+            validated = activity.settings._ws_schema({"type":"homemate/activity","id":1,"rules":rules})
+            hass.data[activity.KEY].rules = validated["rules"]
+            for key in rules:
+                await record(key, None, day, "automation", True)
+                await asyncio.gather(record(key,"test",day,"a",True),record(key,"test",day,"a",True))
+                await record(key,"test",day,"b",True)
+            assert post.book.balance(who) == 20
+            assert post.book.standing(post.today)[who]["xp"] == 60
+            await record("meal", "test", day, "a", False)
+            assert post.book.balance(who) == 15
+            assert post.book.standing(post.today)[who]["xp"] == 45
+            from custom_components.postmate import ws_do
+            await record("pet", "test", day, "a", False)
+            pet = post.book.save_pet({"name": "Test", "meals": ["12:00"]}, post.local)
+            errors = []
+            connection = SimpleNamespace(user=SimpleNamespace(id="test",is_admin=True,is_owner=True),
+                send_error=lambda *args:errors.append(args),send_result=lambda *_:None)
+            for on, expected in ((True,15),(True,15),(False,10)):
+                await unwrap(ws_do)(hass, connection, {"id": 2, "action":"feed",
+                    "data":{"id":pet,"meal":day+"T12:00","on":on}})
+                assert not errors and post.book.balance(who)==expected, errors
+            print("Fælles XP, dagsgrænse, fodring og fortrydelse OK",flush=True)
             for name in ("Test Familie", "Test Firma"):
                 flow = await hass.config_entries.flow.async_init("local_calendar",context={"source":"user"})
                 result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"calendar_name":name})

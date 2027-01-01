@@ -440,9 +440,20 @@ async def ws_do(
         connection.send_error(msg["id"], "admin", "Only administrators can do this")
         return
     try:
+        record = hass.data.get("homemate_record")
+        activity = None
+        if record and msg["action"] in ("done", "undo"):
+            key = msg["data"]["id"]
+            history = mate.book.tasks.get(key, {}).get("history", [])
+            if msg["action"] == "done":
+                activity = (msg["data"].get("day") or mate.today.isoformat(), key, True)
+            elif history:
+                activity = (history[-1]["day"], key, False)
         work = ACTIONS[msg["action"]](mate, msg["data"])
         gone = msg["action"] == "spend" or msg["action"].startswith("remove_")
         result = await (mate.regrets.run(work) if gone else work)
+        if activity:
+            await record("fix", connection.user.id, *activity)
     except BookError as err:
         connection.send_error(msg["id"], str(err), str(err))
     except (KeyError, TypeError, ValueError, AttributeError):
@@ -628,7 +639,10 @@ def _register_services(hass: HomeAssistant) -> None:
 
     async def mark_done(call: ServiceCall) -> None:
         data = call.data
-        await run(mate().done(find(data["task"]), data.get("cost"), data.get("note")))
+        key = find(data["task"])
+        await run(mate().done(key, data.get("cost"), data.get("note")))
+        if record := hass.data.get("homemate_record"):
+            await record("fix", call.context.user_id, mate().today.isoformat(), key, True)
 
     async def postpone(call: ServiceCall) -> None:
         await run(mate().later(find(call.data["task"]), call.data["days"]))

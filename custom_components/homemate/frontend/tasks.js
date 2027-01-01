@@ -64,7 +64,8 @@ export function suitePanel(tasks){
             ${tab("scope","today","I dag ("+today+")",this.scope==="today")}
             ${tab("scope","late","Forsinkede ("+late+")",this.scope==="late")}</div>`;
           const search='<input type="search" aria-label="Søg i opgaver" placeholder="Søg i opgaver og noter" style="width:100%;margin-bottom:12px">';
-          body=tabs+(this.lane==="points"?this.gameBoard():stats+filters+search+'<div class="task-results">'+this.lanes()+'</div>');
+          const setup=this.admin&&this.pays?'<div class="acts"><button class="btn" data-act="reward-settings">XP fra andre moduler</button></div>':"";
+          body=setup+tabs+(this.lane==="points"?this.gameBoard():stats+filters+search+'<div class="task-results">'+this.lanes()+'</div>');
         }
         const active=this.shadowRoot.activeElement;
         const cursor=active?.type==="search"?active.selectionStart:null;
@@ -85,6 +86,7 @@ export function suitePanel(tasks){
         }
       }
       act(action,data,el){
+        if(action==="reward-settings")return rewardSettings(this);
         if(action==="scope"){
           this.scope=data.id;
           this.draw();
@@ -100,4 +102,52 @@ export function suitePanel(tasks){
     customElements.define(tag,tasks?Tasks:Mail);
   }
   return document.createElement(tag);
+}
+
+async function rewardSettings(panel){
+  panel.open(panel.head("XP fra andre moduler")+'<div class="reward-form">Henter regler…</div>');
+  const box=panel.dialog.querySelector(".reward-form");
+  const call=change=>panel.hass.callWS({type:"homemate/activity",...change});
+  const add=(parent,tag,text="")=>{
+    const child=document.createElement(tag);
+    child.textContent=text;parent.append(child);return child;
+  };
+  try{
+    const {rules,labels}=await call({});
+    if(!box.isConnected)return;
+    box.replaceChildren();
+    add(box,"p","Giv spillere XP og point for registrerede aktiviteter. Hver spiller kan få én belønning pr. kategori om dagen. Samme handling tæller kun én gang i hjemmet.");
+    add(box,"small","Bruger MenuMate, FixMate og PostMates kæledyr og skole. Kræver de opdaterede HomeMate-moduler. Barnets normale krav om godkendelse gælder stadig.");
+    const form=add(box,"form");
+    const fields={};
+    for(const [id,title] of Object.entries(labels)){
+      const group=add(form,"fieldset");
+      const label=add(group,"label",title);label.className="check";
+      const enabled=document.createElement("input");enabled.type="checkbox";
+      enabled.checked=!!rules[id];label.prepend(enabled);
+      const pair=add(group,"div");pair.className="two";
+      const amount=(text,key,max)=>{
+        const field=add(add(pair,"label",text),"input");
+        Object.assign(field,{type:"number",min:0,max,step:1,required:true,value:rules[id]?.[key]??10});
+        return field;
+      };
+      const xp=amount("XP","xp",500),points=amount("Point","points",1000);
+      enabled.onchange=()=>{xp.disabled=points.disabled=!enabled.checked;};
+      enabled.onchange();
+      fields[id]={enabled,xp,points};
+    }
+    const status=add(form,"p");status.setAttribute("role","status");
+    const save=add(form,"button","Gem belønninger");save.className="btn go";save.type="submit";
+    panel.onSave=async()=>{
+      if(save.disabled)return;
+      const next={};
+      for(const [id,row] of Object.entries(fields)){
+        if(row.enabled.checked)next[id]={xp:row.xp.valueAsNumber,points:row.points.valueAsNumber};
+      }
+      save.disabled=true;
+      try{await call({rules:next});status.textContent="Belønninger gemt.";}
+      catch{status.textContent="Reglerne kunne ikke gemmes. Kontrollér adgang og forbindelse.";}
+      finally{save.disabled=false;}
+    };
+  }catch{box.textContent="Kunne ikke hente regler. Kontrollér administratoradgang i PostMate.";}
 }
