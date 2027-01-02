@@ -189,6 +189,8 @@ Alle med adgang til indkøbslisten kan vælge **Skriv prisskøn** på en åben v
 
 ### AutomationMate
 
+Med TaskMate synlig og adgang til opgaver kan du under **Ny regel → Opgaveskabelon** vælge **Faste indkøb**, **Klar til skole**, **Forbered ugen** eller **Vasken er færdig**. Vælg **Brug som kladde**, tilpas felterne, og vælg en opgaveløser. Vaskeskabelonen kræver en sensor og den præcise tilstand for færdig vask. Den starter ingen maskine. En ugemt kladde findes kun, mens du er på siden.
+
 Vælg **Hjem → AutomationMate → Ny regel**. Angiv en enhed, en ny tilstand eller en talgrænse og eventuelt en ekstra betingelse. Vælg en eksisterende scene eller en opgave til en bestemt person. En PS5 kan fx skifte til `playing` og aktivere en spilscene. En vaskemaskine kan skifte til `finished` og oprette en opgave. Brug de faktiske tilstande fra din integration.
 
 Regler reagerer på ændringer, springer ukendte og utilgængelige tilstande over og kører højst én gang i minuttet pr. regel. Der kan gemmes 50 regler. En tilsvarende åben opgave til samme person oprettes ikke igen. Rettigheder kontrolleres ved kørsel. Kun opretteren kan genaktivere en regel på sin konto.

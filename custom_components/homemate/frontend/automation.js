@@ -8,17 +8,70 @@ export function automationPage(host,main,draft){
   const list=el(main,"div");
   const editor=el(main,"details","","group");
   el(editor,"summary","Ny regel");
-  const form=el(editor,"form","","group");
+  const title=id=>host.h.states[id]?.attributes?.friendly_name||id;
+  const periods=[["all","Hver dag"],["week","Mandag til fredag"],["weekend","Lørdag og søndag"],
+    ["mon","Hver mandag"],["tue","Hver tirsdag"],["wed","Hver onsdag"],["thu","Hver torsdag"],
+    ["fri","Hver fredag"],["sat","Hver lørdag"],["sun","Hver søndag"]];
+  const ops=[["is","skifter til"],["below","falder under"],["above","stiger over"]];
+  let built=false;
+  function openEditor(){
+    if(!editor.open||built)return;
+    buildEditor(host,editor,draft,periods,ops,title,update);
+    built=true;
+  }
+  editor.ontoggle=openEditor;
+  if(draft){
+    editor.open=true;
+    openEditor();
+  }
+  async function update(operation,data={}){
+    if(main.inert)return;
+    main.inert=true;
+    let focus;
+    try{
+      const rows=await host.h.callWS({type:"homemate/rules",action:operation,...data});
+      if(!main.isConnected)return;
+      if(operation==="add"){
+        focus=editor.querySelector("summary");
+        editor.open=false;
+        editor.replaceChildren(focus);
+        draft=null;
+        built=false;
+      }
+      status.textContent=rows.length?rows.filter(r=>r.enabled).length+" aktive af "+rows.length+" regler":"Ingen regler endnu.";
+      list.replaceChildren();
+      for(const row of rows){
+        const box=el(list,"section","","group");
+        el(box,"h2",row.name);
+        el(box,"p",(row.at?periods.find(([key])=>key===row.days)[1]+" kl. "+row.at:
+          title(row.source)+" "+ops.find(([key])=>key===row.op)[1]+" "+row.value)+
+          (row.condition?" og "+title(row.condition)+" er "+row.equals:""));
+        if(row.scene)el(box,"strong","Aktivér "+title(row.scene));
+        if(row.task)el(box,"strong",row.task+" · "+title(row.person));
+        if(row.result)el(box,"small",row.result);
+        const bar=el(box,"div","","actions");
+        const toggle=host.action(bar,row.enabled?"Sæt på pause":"Aktivér regel",()=>update(row.enabled?"pause":"enable",{key:row.id}),"secondary");
+        if(row.id===data.key)focus=toggle;
+        host.action(bar,"Slet regel",()=>{if(confirm("Slet "+row.name+"?"))update("remove",{key:row.id});},"secondary");
+      }
+    }catch(error){status.textContent=error.message||"Kunne ikke hente eller gemme regler.";status.scrollIntoView();}
+    finally{
+      main.inert=false;
+      if(focus?.isConnected)focus.focus();
+    }
+  }
+  host.action(main,"Opdater regler",()=>update("list"),"secondary");
+  update("list");
+}
+
+function buildEditor(host,editor,draft,periods,ops,title,update){
   const states=host.h.states;
-  const title=id=>states[id]?.attributes?.friendly_name||id;
+  const form=el(editor,"form","","group");
   const options=prefix=>Object.keys(states).filter(id=>id.startsWith(prefix))
     .sort((a,b)=>title(a).localeCompare(title(b),"da")).map(id=>[id,title(id)+" · "+id]);
   const name=input(form,"Reglens navn","text","",{required:true,maxLength:120});
   const entities=[["","Vælg enhed"],...options("")];
   const trigger=choose(form,"Start regel",[["state","Når en enhed ændres"],["time","På et tidspunkt"]]);
-  const periods=[["all","Hver dag"],["week","Mandag til fredag"],["weekend","Lørdag og søndag"],
-    ["mon","Hver mandag"],["tue","Hver tirsdag"],["wed","Hver onsdag"],["thu","Hver torsdag"],
-    ["fri","Hver fredag"],["sat","Hver lørdag"],["sun","Hver søndag"]];
   const days=choose(form,"Gentag",periods);
   const at=input(form,"Klokkeslæt i Home Assistant","time","08:00");
   at.defaultValue=at.value;
@@ -26,7 +79,6 @@ export function automationPage(host,main,draft){
   source.required=true;
   const current=el(form,"small");
   source.onchange=()=>current.textContent=source.value?"Aktuel tilstand · "+states[source.value].state:"";
-  const ops=[["is","skifter til"],["below","falder under"],["above","stiger over"]];
   const op=choose(form,"Ændring",ops);
   const value=input(form,"Tilstand eller grænse","text","",{required:true,placeholder:"Fx playing, off eller 0.75",maxLength:120});
   trigger.onchange=()=>{
@@ -63,18 +115,53 @@ export function automationPage(host,main,draft){
   };
   action.onchange();
   const advice=el(form,"small");
-  if(draft?.shopping){
-    editor.open=true;
-    name.value="Faste indkøb";
-    trigger.value="time";trigger.onchange();
-    days.value="fri";at.value="15:00";
-    action.value="task";action.onchange();
-    task.value="Tjek madplan og køb de manglende varer";
-    advice.textContent="Vælg tidspunkt, gentagelse og opgaveløser. Indkøbslisten bliver i madplanen.";
-  }
   const placeholder=value.placeholder;
+  function reset(){
+    form.reset();
+    advice.textContent="";
+    value.placeholder=placeholder;
+    trigger.onchange();condition.onchange();source.onchange();action.onchange();
+  }
+  const templates={
+    shopping:["Faste indkøb","fri","15:00","Tjek madplan og køb de manglende varer"],
+    school:["Klar til skole","week","07:00","Tjek skoletaske, madpakke og drikkedunk"],
+    week:["Forbered ugen","sun","17:00","Gennemgå ugens aftaler og fordel afhentning"],
+    laundry:["Vasken er færdig",null,null,"Tøm vaskemaskinen"]
+  };
+  function apply(key){
+    const [label,period,time,text]=templates[key];
+    reset();
+    name.value=label;
+    action.value="task";action.onchange();
+    task.value=text;
+    if(period){
+      trigger.value="time";trigger.onchange();
+      days.value=period;at.value=time;
+      advice.textContent="Vælg tidspunkt, gentagelse og opgaveløser."+(key==="shopping"?" Indkøbslisten bliver i madplanen.":"");
+    }else{
+      value.placeholder="Fx finished";
+      advice.textContent="Vælg vaskemaskinens sensor, dens tilstand ved afsluttet vask og en opgaveløser.";
+    }
+  }
+  if(host.data.postmate?.loaded&&host.can("tasks")&&host.appEnabled("taskmate")){
+    const choices=el(editor,"div","","group");
+    editor.insertBefore(choices,form);
+    const select=choose(choices,"Opgaveskabelon",[["","Vælg en skabelon"],...Object.entries(templates).map(([id,t])=>[id,t[0]])]);
+    const use=host.action(choices,"Brug som kladde",()=>{
+      if(!select.value)return;
+      if((dirty||name.value)&&!confirm("Erstat den nuværende kladde med den valgte skabelon?"))return;
+      apply(select.value);
+      dirty=true;
+      name.focus();
+    },"secondary");
+    use.disabled=true;
+    select.onchange=()=>{use.disabled=!select.value;};
+    el(choices,"small","Du kan rette alle felter. Reglen starter først, når du gemmer og aktiverer den.");
+  }
+  let dirty=false;
+  form.oninput=()=>{dirty=true;};
+  if(draft?.shopping)apply("shopping");
   if(draft?.source&&states[draft.source]){
-    editor.open=true;
     name.value="Vask ved lav elpris";
     source.value=draft.source;source.onchange();
     op.value="below";value.placeholder="Din prisgrænse i "+draft.unit;
@@ -90,36 +177,4 @@ export function automationPage(host,main,draft){
       ...(scene.disabled?{}:{scene:scene.value})};
     update("add",{rule});
   };
-  async function update(operation,data={}){
-    if(main.inert)return;
-    main.inert=true;
-    let focus;
-    try{
-      const rows=await host.h.callWS({type:"homemate/rules",action:operation,...data});
-      if(!main.isConnected)return;
-      if(operation==="add"){form.reset();advice.remove();value.placeholder=placeholder;focus=editor.querySelector("summary");trigger.onchange();condition.onchange();source.onchange();action.onchange();editor.open=false;}
-      status.textContent=rows.length?rows.filter(r=>r.enabled).length+" aktive af "+rows.length+" regler":"Ingen regler endnu.";
-      list.replaceChildren();
-      for(const row of rows){
-        const box=el(list,"section","","group");
-        el(box,"h2",row.name);
-        el(box,"p",(row.at?periods.find(([key])=>key===row.days)[1]+" kl. "+row.at:
-          title(row.source)+" "+ops.find(([key])=>key===row.op)[1]+" "+row.value)+
-          (row.condition?" og "+title(row.condition)+" er "+row.equals:""));
-        if(row.scene)el(box,"strong","Aktivér "+title(row.scene));
-        if(row.task)el(box,"strong",row.task+" · "+title(row.person));
-        if(row.result)el(box,"small",row.result);
-        const bar=el(box,"div","","actions");
-        const toggle=host.action(bar,row.enabled?"Sæt på pause":"Aktivér regel",()=>update(row.enabled?"pause":"enable",{key:row.id}),"secondary");
-        if(row.id===data.key)focus=toggle;
-        host.action(bar,"Slet regel",()=>{if(confirm("Slet "+row.name+"?"))update("remove",{key:row.id});},"secondary");
-      }
-    }catch(error){status.textContent=error.message||"Kunne ikke hente eller gemme regler.";status.scrollIntoView();}
-    finally{
-      main.inert=false;
-      if(focus?.isConnected)focus.focus();
-    }
-  }
-  host.action(main,"Opdater regler",()=>update("list"),"secondary");
-  update("list");
 }

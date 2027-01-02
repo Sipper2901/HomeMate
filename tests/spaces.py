@@ -128,10 +128,60 @@ with sync_playwright() as runtime:
       box.querySelectorAll("nav button")[1].click();
       window.weekText=box.textContent;
       host.period="today";
+      document.body.append(box);
+      dashboard(host,box,{today:[],week:Array.from({length:6},(_,i)=>event("Punkt "+i,640+i*30))},
+        {day:"2030-01-01",time:"10:00"});
+      box.querySelector(".more").click();
+      window.moreFocus=box.querySelectorAll(".event")[4]===document.activeElement;
+      box.querySelector(".more").click();
+      window.lessFocus=box.querySelector(".more")===document.activeElement;
+      box.remove();
+      host.period="today";
       host.prefs={};
     }""")
     assert "Haster" in page.evaluate("brief") and "Næste" in page.evaluate("brief") and "Slut" not in page.evaluate("brief")
     assert page.evaluate("dayText.includes('Min dag') && dayText.includes('I gang') && !dayText.includes('Slut') && weekText.includes('Slut')")
+    assert page.evaluate("moreFocus && lessFocus")
+    assert page.evaluate("""async()=>{
+      const host=document.querySelector("homemate-panel");
+      const {automationPage}=await import("/automation.js");
+      const main=document.createElement("main");
+      let scans=0;
+      const states=new Proxy(host.h.states,{ownKeys(s){scans++;return Reflect.ownKeys(s);}});
+      automationPage({h:{states,callWS:async()=>[]},action:host.action.bind(host)},main);
+      return scans===0 && !main.querySelector("option");
+    }""")
+    view("automation")
+    assert not page.locator("main form").count()
+    page.get_by_text("Ny regel",exact=True).click()
+    templates=page.get_by_label("Opgaveskabelon")
+    templates.select_option("week")
+    click("Brug som kladde")
+    assert page.get_by_label("Gentag",exact=True).input_value()=="sun"
+    assert page.get_by_label("Klokkeslæt i Home Assistant").input_value()=="17:00"
+    page.get_by_label("Reglens navn").fill("Min egen uge")
+    templates.select_option("school")
+    page.once("dialog",lambda d:d.dismiss())
+    click("Brug som kladde")
+    click("Opdater regler")
+    assert page.get_by_label("Reglens navn").input_value()=="Min egen uge"
+    page.once("dialog",lambda d:d.accept())
+    click("Brug som kladde")
+    assert page.get_by_label("Gentag",exact=True).input_value()=="week"
+    assert page.get_by_label("Handling",exact=True).input_value()=="task"
+    assert page.evaluate("document.querySelector('homemate-panel').scrollWidth<=innerWidth")
+    templates.select_option("laundry")
+    page.once("dialog",lambda d:d.accept())
+    click("Brug som kladde")
+    assert page.get_by_label("Når enhed",exact=True).input_value()==""
+    assert not page.locator("main form").evaluate("f=>f.checkValidity()")
+    assert page.evaluate("window.rule===undefined")
+    page.evaluate("document.querySelector('homemate-panel').prefs.apps={taskmate:false}")
+    view("automation")
+    page.get_by_text("Ny regel",exact=True).click()
+    page.get_by_label("Reglens navn").wait_for()
+    assert not templates.count()
+    page.evaluate("document.querySelector('homemate-panel').prefs.apps={}")
     view("energy")
     click("Find billigste tidspunkt")
     page.get_by_text("Spar ca. 1,50 kr.",exact=False).wait_for()
