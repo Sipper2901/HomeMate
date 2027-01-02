@@ -1,3 +1,7 @@
+# 0.9.6.1 · Rutiner i ugeplanen
+
+Lokal beregning på syv kalenderdatoer. Ingen nye serverkald. Agenda-test dækker ugedage hen over sommertid, fravalg og WallMate. Chromium afslørede et ikonopslag på en intern side, som nu bruger eget ikon. Windows-suiten bestod efter rettelsen, inklusive åbning fra Ugen uden privat husketekst i oversigten. Fremtidige datoer åbner samme rutineeditor og kan ikke afkrydses på forhånd. Samlet test med skole, transport, dagskift og kalenderudfald udestår.
+
 # 0.9.6.1 · Music Assistant og installationskontrol
 
 [Home Assistants beskrivelse af Music Assistant](https://www.home-assistant.io/integrations/music_assistant/) skelner mellem højttalere og dashboard-enheder med tv-klassen. Kontrollér både kilde og mål igen ved flytning. Ignorér forældede køfejl. Simuleret skift fra højttaler til tv og tilbage bestod sammen med agenda og Windows-suiten. Faktisk afspilning og bibliotek hos en udbyder er ikke afprøvet.

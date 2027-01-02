@@ -96,6 +96,7 @@ Tjek en brugerrejse af, når den er gennemført og afprøvet. Afslut først hele
 - [ ] HACS, versionssortering, separate moduler, gendannelse og opgradering fra 0.9.6 på begge HA-versioner.
 
 ### Konkrete brugerrejser
+- [x] Tilvælg lokale rutinetal pr. morgen og aften i Min dag og Ugen uden tekst eller WallMate-visning.
 - [x] Afvis Music Assistant-skærme som kømål, også ved ændret enhedstype efter visning.
 - [x] Tjek én ret mod lager, afgræns forslag efter tid og portionspris og åbn ugentlige kladder fra lager, rejser og fødselsdage.
 - [x] Lav lokale morgen- og aftenrutiner, markér og fortryd, redigér en valgfri AI-idé inden tilføjelse.

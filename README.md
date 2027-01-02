@@ -30,6 +30,8 @@ I MenuMate 2.0 kan du angive minutter, samlet pris og portioner på en ret. Græ
 
 MusicMate viser køfunktioner for Music Assistant-højttalere. En visningsenhed markeret som tv kan stadig vælges i afspillerlisten, men kan ikke modtage en flyttet kø.
 
+Under Mine morgen- og aftenrutiner kan du vælge Vis antal i Min dag og Ugen. Åbn listen fra oversigten for at redigere rutiner og krydse af for i dag. Teksten bliver i den personlige liste på denne enhed.
+
 ## Nyt i 0.9.6
 
 - **Milos forslag** viser op til tre forskellige forslag. Udsæt et i en time, skjul det resten af dagen eller vælg **Vis skjulte forslag**. Valget gælder i det åbne panel og nulstilles ved genindlæsning eller kontoskift.

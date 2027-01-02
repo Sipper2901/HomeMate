@@ -1,4 +1,4 @@
-import {choose,el,input,save} from "./calendar.js";
+import {choose,el,input,save,nextDay} from "./calendar.js";
 import {dateParts} from "./dashboard.js";
 
 const periods=[["morning","Morgen"],["evening","Aften"]];
@@ -14,6 +14,20 @@ function applies(r,day){
   const n=new Date(day+"T12:00Z").getUTCDay();
   return r.repeat==="daily"||r.repeat===String(n)||(r.repeat==="week"?n>0&&n<6:r.repeat==="weekend"&&(n===0||n===6));
 }
+export function routineWeek(host,start){
+  if(host.wall||!host.prefs?.routineWeek)return [];
+  const items=list(host),rows=[];
+  for(let i=0;i<7;i++){
+    const day=nextDay(start,i);
+    for(const [period,label] of periods){
+      const planned=items.filter(r=>r.period===period&&applies(r,day));
+      if(!planned.length)continue;
+      const left=planned.filter(r=>r.done!==day).length;
+      rows.push({app:"lounge",day,routine:true,text:label+" · "+(left?left+(left===1?" huskepunkt tilbage":" huskepunkter tilbage"):"rutine klaret")});
+    }
+  }
+  return rows;
+}
 export function routineStatus(host,stamp){
   const period=stamp.time<"12:00"?"morning":stamp.time>="17:00"?"evening":null;
   if(!period||host.wall)return "";
@@ -27,6 +41,8 @@ export function routines(host,main,open){
   const section=el(main,"details","","group");
   const heading=el(section,"summary","Mine morgen- og aftenrutiner");
   el(section,"small","Personlig huskeliste på denne enhed. Milo viser antal før kl. 12 og fra kl. 17. Ingen beskeder eller automatisk styring.");
+  const week=input(section,"Vis antal i Min dag og Ugen","checkbox",!!host.prefs.routineWeek);
+  week.onchange=()=>save(host,{routineWeek:week.checked});
   const status=el(section,"p");
   status.setAttribute("role","status");
   const rows=el(section,"div");

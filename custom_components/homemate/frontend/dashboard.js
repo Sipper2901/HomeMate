@@ -95,7 +95,7 @@ export function agendaTarget(row){
   return row.app==="postmate"&&["☑️","⚡"].includes(row.icon)?"taskmate":row.app;
 }
 
-export function dashboard(host,box,data,stamp) {
+export function dashboard(host,box,data,stamp,routines=[]) {
   box.replaceChildren();
   if (!data) {
     add(box,"p","Dagens overblik kunne ikke hentes. Prøver igen om lidt.");
@@ -114,6 +114,10 @@ export function dashboard(host,box,data,stamp) {
   const active = id => id==="family_week" || (Object.hasOwn(host.data,id) && host.data[id].loaded) || host.prefs?.enabled?.[id]===true;
   const now = (data.today || []).filter(r=>active(r.app));
   const week = (data.week || []).filter(r=>active(r.app) || (r.app==="calendar" && (r.entity===host.prefs?.calendar || host.prefs?.sources?.[r.entity]?.visible)));
+  if(routines.length){
+    week.push(...routines);
+    week.sort((a,b)=>(a.day||"").localeCompare(b.day||""));
+  }
   const showSummary = host.prefs?.summary!==false;
   const dinner = showSummary && now.find(r=>r.id==="menumate:dinner");
   const cheap = showSummary && now.find(r=>r.id==="wattmate:cheap");
@@ -173,20 +177,21 @@ export function dashboard(host,box,data,stamp) {
       const calendar=row.app==="calendar";
       const target=agendaTarget(row);
       const open=()=>{
-        if(row.family==="rides"){host.selectedDay=row.day;host.show("days",{rides:true});}
+        if(row.routine)host.show("lounge",{routines:true});
+        else if(row.family==="rides"){host.selectedDay=row.day;host.show("days",{rides:true});}
         else if(row.family==="meals")host.show("kitchen",{day:row.day});
         else if(row.family)host.show(row.family);
         else if(calendar){host.selectedDay=row.day;host.show("days");}
         else host.show(target);
       };
       const button = host.action(agenda,"",open,"event"+(row.level==="now"?" urgent":""));
-      add(button,"ha-icon").setAttribute("icon",calendar?"mdi:calendar":"mdi:"+(row.family?row.icon:host.icon(target)));
+      add(button,"ha-icon").setAttribute("icon",row.routine?"mdi:clipboard-check-outline":calendar?"mdi:calendar":"mdi:"+(row.family?row.icon:host.icon(target)));
       const body = add(button,"span");
       const day = row.day && row.day!==stamp.day ? new Date(row.day+"T12:00:00Z").toLocaleDateString("da-DK",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}) : "";
       const when = row.time || (row.when && Number.isFinite(Date.parse(row.when)) ? dateParts(host.h,new Date(row.when)).time : "");
       const underway=focus&&calendar&&row.day===stamp.day&&row.interval&&row.interval[0]<=minute&&!ended(row);
       const priority = row.level==="now" ? "Nu" : row.level==="running"||underway ? "I gang" : "";
-      add(body,"small",[priority,day,when,calendar||row.family?(row.source || "Kalender"):host.nameFor(target)].filter(Boolean).join(" · "));
+      add(body,"small",[priority,day,when,row.routine?"Mine rutiner":calendar||row.family?(row.source || "Kalender"):host.nameFor(target)].filter(Boolean).join(" · "));
       add(body,"b",row.text);
       if (row.note) add(body,"small",row.note);
       add(button,"ha-icon").setAttribute("icon","mdi:chevron-right");

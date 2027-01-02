@@ -44,7 +44,7 @@ host.prefs.enabled.petmate=false;
 host.h.callWS=()=>assert.fail("Skjult kilde");
 assert.equal((await personalAgenda(host,stamp)).error,false);
 
-const {routineStatus}=await import("../custom_components/homemate/frontend/routines.js");
+const {routineStatus,routineWeek}=await import("../custom_components/homemate/frontend/routines.js");
 const routine={text:"Privat huskepunkt",repeat:"week",period:"morning",done:"2027-01-01"};
 host.prefs.routines=[routine];
 assert.equal(routineStatus(host,{day:"2027-01-01",time:"08:00"}),"Morgen · dagens rutine klaret");
@@ -53,5 +53,11 @@ assert.equal(routineStatus(host,{day:"2027-01-04",time:"08:00"}),"Morgen · 1 ti
 assert.equal(routineStatus(host,{day:"2027-01-04",time:"18:00"}),"");
 routine.period="evening";
 assert.equal(routineStatus(host,{day:"2027-01-04",time:"18:00"}),"Aften · 1 tilbage i din rutine");
+assert.deepEqual(routineWeek(host,"2027-03-26"),[]);
+host.prefs.routineWeek=true;
+const spring=routineWeek(host,"2027-03-26");
+assert.deepEqual(spring.map(r=>r.day),["2027-03-26","2027-03-29","2027-03-30","2027-03-31","2027-04-01"]);
+assert(!JSON.stringify(spring).includes(routine.text));
 host.wall=true;
+assert.deepEqual(routineWeek(host,"2027-03-26"),[]);
 assert.equal(routineStatus(host,{day:"2027-01-04",time:"18:00"}),"");

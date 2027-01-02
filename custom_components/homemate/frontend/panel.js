@@ -1,6 +1,7 @@
 import {spaces,openSpace,widgets} from "./spaces.js";
 import {moments,nextEvent} from "./moments.js";
 import {tablet} from "./household.js";
+import {routineWeek} from "./routines.js";
 import {automationPage} from "./automation.js";
 
 import {fetchPet,petName,loungeStyle,lounge,board,avatar,briefing} from "./lounge.js";
@@ -437,7 +438,7 @@ class HomeMatePanel extends HTMLElement {
     const key = JSON.stringify([stamp.day,timing,elapsed,data?.familyError,data?.bookError,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
       data?.saved,data?.currency,sensor?.state,sensor?.attributes?.unit_of_measurement,!!data]);
     if (key !== box.last) {
-      dashboard(this,box,data,stamp);
+      dashboard(this,box,data,stamp,routineWeek(this,stamp.day));
       if(data && !data.access) {
         const info=document.createElement("div");
         info.className="advice";
