@@ -134,10 +134,11 @@ BOARD = "homemate_board"
 @websocket_api.websocket_command({
     vol.Required("type"): "homemate/board",
     vol.Optional("post"): {
-        vol.Required("kind"): vol.In(["chat", "note", "poll"]),
+        vol.Required("kind"): vol.In(["chat", "note", "poll", "important"]),
         vol.Required("text"): vol.All(str, vol.Length(min=1, max=400)),
         vol.Optional("options"): vol.All([vol.All(str, vol.Length(max=60))], vol.Length(max=6)),
     },
+    vol.Optional("receipt"): {vol.Required("id"): str, vol.Required("seen"): bool},
     vol.Optional("delete"): str,
     vol.Optional("vote"): {
         vol.Required("id"): str,
@@ -153,8 +154,11 @@ async def board(hass, connection, msg):
     store, rows = hass.data[BOARD]
     uid = connection.user.id
     async with lock:
-        if uid not in members or not connection.user.is_active:
+        if uid not in members or not connection.user.is_active or connection.user.system_generated:
             connection.send_error(msg["id"], "unauthorized", "En aktiv familieprofil er nødvendig.")
+            return
+        if sum(key in msg for key in ("post", "delete", "vote", "receipt")) > 1:
+            connection.send_error(msg["id"], "invalid", "Vælg én handling.")
             return
         updated = list(rows)
         if "post" in msg:
@@ -169,6 +173,18 @@ async def board(hass, connection, msg):
                                    created=datetime.now(timezone.utc).isoformat(),
                                    kind=post["kind"], text=text, options=choices, votes={}))
             updated = updated[:100]
+        elif "receipt" in msg:
+            receipt = msg["receipt"]
+            row = next((r for r in rows if r["id"] == receipt["id"]), None)
+            if not row or row["kind"] != "important" or row["author"] == uid:
+                connection.send_error(msg["id"], "invalid", "Kan ikke kvittere for opslaget.")
+                return
+            seen = set(row.get("seen", []))
+            if receipt["seen"]:
+                seen.add(uid)
+            else:
+                seen.discard(uid)
+            updated[rows.index(row)] = dict(row, seen=sorted(seen))
         elif "delete" in msg or "vote" in msg:
             vote = msg.get("vote", {})
             target = msg.get("delete", vote.get("id"))
@@ -191,11 +207,19 @@ async def board(hass, connection, msg):
             rows[:] = updated
             if "post" in msg and "homemate_inbox" in hass.data:
                 from . import notify
-                hass.async_create_task(notify.family_update(hass, "Familietavlen", uid, board=True))
+                hass.async_create_task(notify.family_update(
+                    hass, "Familietavlen", uid, board=True, post_id=rows[0]["id"],
+                    important=rows[0]["kind"] == "important"))
+        if uid not in members or not connection.user.is_active or connection.user.system_generated:
+            connection.send_error(msg["id"], "unauthorized", "En aktiv familieprofil er nødvendig.")
+            return
         connection.send_result(msg["id"], [
             {**{k: row[k] for k in ("id", "kind", "created", "name", "text", "options")},
              "can_delete": row["author"] == uid or "family" in grants(hass, connection.user),
              "mine": row["votes"].get(uid),
+             **({"own": row["author"] == uid, "confirmed": uid in row.get("seen", []),
+                 "confirmations": len(set(row.get("seen", [])) & members.keys())}
+                if row["kind"] == "important" else {}),
              "counts": [list(row["votes"].values()).count(i) for i in range(len(row["options"]))]}
             for row in rows
         ])

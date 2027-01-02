@@ -227,7 +227,7 @@ class Inbox:
                 _LOGGER.warning("NotifyMate kunne ikke levere en mobilbesked")
 
 
-async def family_update(hass, topic, author, *, board=False):
+async def family_update(hass, topic, author, *, board=False, post_id=None, important=False):
     """Send only generic updates to opted-in active profiles. Coalesce pushes."""
     box = hass.data[KEY]
     outgoing = set()
@@ -241,7 +241,10 @@ async def family_update(hass, topic, author, *, board=False):
                 continue
             profile = deepcopy(data[uid])
             if board:
-                add(profile, "board", "Nyt indlæg på familietavlen.")
+                text = "Vigtigt opslag · kvittér på familietavlen." if important else "Nyt indlæg på familietavlen."
+                add(profile, "board", text, urgent=important)
+                if post_id:
+                    profile["items"][0]["post_id"] = post_id
                 data[uid] = profile
                 continue
             add(profile, "discover", f"{topic} · Nyt fra familien.")

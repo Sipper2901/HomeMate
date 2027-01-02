@@ -42,7 +42,7 @@ export function scenePicker(host,area,kind){
 }
 
 export function inboxPage(host,area,status){
-  let pending=false, onlyNew=false,scope="all",wake;
+  let pending=false, onlyNew=false,scope="all",wake,groupBy="time";
   const draft=new Map();
   let expanded=false;
   host.leaveSpace=()=>{clearTimeout(wake);host.leaveSpace=null;};
@@ -63,7 +63,7 @@ export function inboxPage(host,area,status){
       if(deferred.length)categories.push(["later","Udsatte ("+deferred.length+")"]);
       else if(scope==="later")scope="all";
       const inScope=r=>scope==="later"?later(r):!later(r)&&(scope==="all"||family(r)===(scope==="family"));
-      const shown=()=>data.items.filter(inScope).map(r=>r.id);
+      const shown=()=>data.items.filter(r=>inScope(r)&&(!onlyNew||!r.read)).map(r=>r.id);
       const channel=choose(area,"Vis beskeder",categories,scope);
       const bar=el(area,"div","","actions inbox-actions");
       const showLater=host.action(bar,"Vis udsatte",()=>{scope="later";channel.value=scope;paint();},"secondary");
@@ -111,6 +111,9 @@ export function inboxPage(host,area,status){
         servers:servers.checked,phone:phone.value,start:Number(start.value),end:Number(end.value)}:{})}));
       scenePicker(host,area,"cinema");
       const filter=input(area,"Kun ulæste","checkbox",onlyNew);
+      const grouping=choose(area,"Gruppér beskeder",[["time","Nyeste først"],["app","Efter app"],["urgent","Vigtige først"]],groupBy);
+      grouping.onchange=()=>{groupBy=grouping.value;paint();};
+      const app=r=>({discover:"Nyt fra familien",board:"Familietavlen",servers:"ServerMate",rewardmate:"RewardMate",taskmate:"TaskMate",movies:"MediaMate"})[r.target]||"HomeMate";
       const list=el(area,"div");
       function paint(saved=false){
         const rows=data.items.filter(inScope);
@@ -126,7 +129,15 @@ export function inboxPage(host,area,status){
         list.replaceChildren();
         const items=onlyNew?unread:rows;
         if(!items.length)el(list,"p",deferred.length&&scope==="all"?"Ingen aktuelle beskeder. Udsatte beskeder vender tilbage i indbakken uden mobilbesked.":onlyNew?"Du har ingen ulæste beskeder.":"Ingen beskeder her endnu. Vælg, hvad du vil følge, under Beskedindstillinger.");
+        const heading=r=>groupBy==="app"?app(r):r.urgent?"Vigtige":"Andre beskeder";
+        if(groupBy==="app")items.sort((a,b)=>app(a).localeCompare(app(b),"da"));
+        if(groupBy==="urgent")items.sort((a,b)=>Number(!!b.urgent)-Number(!!a.urgent));
+        let previous;
         for(const row of items){
+          if(groupBy!=="time"&&previous!==heading(row)){
+            previous=heading(row);
+            el(list,"h2",previous);
+          }
           const card=el(list,"article","","group");
           card.style.borderLeft="5px solid "+(row.urgent?"#cc7620":row.read?"var(--line)":"var(--accent)");
           el(card,"small",[family(row)?"Familien":row.target==="servers"?"ServerMate":row.target==="rewardmate"?"RewardMate":row.target==="taskmate"?"TaskMate":"MediaMate",
@@ -144,7 +155,7 @@ export function inboxPage(host,area,status){
             duration.onchange=()=>{snooze.textContent="Udsæt "+duration.selectedOptions[0].text;};
           }
           if(!host.appEnabled(row.target))continue;
-          host.action(actions,row.target==="board"?"Se indlæg":row.target==="discover"?"Udforsk":row.target==="servers"?"Vis servere":row.target==="rewardmate"?"Åbn RewardMate":row.target==="taskmate"?"Åbn opgaver":"Vis anmodninger",()=>host.show(row.target));
+          host.action(actions,row.target==="board"?"Se indlæg":row.target==="discover"?"Udforsk":row.target==="servers"?"Vis servere":row.target==="rewardmate"?"Åbn RewardMate":row.target==="taskmate"?"Åbn opgaver":"Vis anmodninger",()=>host.show(row.target,row.target==="board"&&row.post_id?{post:row.post_id}:undefined));
         }
       }
       filter.onchange=()=>{onlyNew=filter.checked;paint();};

@@ -96,6 +96,8 @@ Tjek en brugerrejse af, når den er gennemført og afprøvet. Afslut først hele
 - [ ] HACS, versionssortering, separate moduler, gendannelse og opgradering fra 0.9.6 på begge HA-versioner.
 
 ### Konkrete brugerrejser
+- [x] Kvittér for vigtige fælles opslag, fortryd, vis antal uden navne og gruppér indbakken.
+- [x] Forhåndsvis regel med udløser, betingelse og handling inden aktivering.
 - [x] Åbn en eksisterende madplan fra en travl dag og vis relevante manglende varer.
 - [x] Spørg lokalt om aftensmad, indkøbsstatus, antal aftaler og travlhed med dato.
 - [x] Del en tur, acceptér, giv fri, afvis privat, fortryd og håndtér samtidig accept.

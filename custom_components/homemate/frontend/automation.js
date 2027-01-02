@@ -197,6 +197,7 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
       if((dirty||name.value)&&!confirm("Erstat den nuværende kladde med den valgte skabelon?"))return;
       apply(select.value);
       dirty=true;
+      preview();
       name.focus();
     },"secondary");
     use.disabled=true;
@@ -216,6 +217,25 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
     action.value="task";action.onchange();task.value="Sæt vasken over";
     advice.textContent="Angiv en grænse i "+draft.unit+" og vælg en person. Opgaven oprettes, når prisen falder under grænsen.";
   }
+  const reviewBox=el(form,"section","","group");
+  el(reviewBox,"strong","Det sker, når reglen er aktiv");
+  const description=el(reviewBox,"p");
+  const effect=el(reviewBox,"p");
+  const label=field=>field.selectedOptions[0]?.text||"";
+  function preview(){
+    const when=trigger.value==="time"?label(days)+" kl. "+(at.value||"…"):
+      "Når "+(source.value?title(source.value):"enheden")+" "+label(op)+" "+(value.value.trim()||"…");
+    const conditionText=condition.value?" Kun hvis "+title(condition.value)+" er "+(equals.value.trim()||"…")+".":"";
+    description.textContent=when+"."+conditionText;
+    const actions=[];
+    if(!scene.disabled)actions.push("Aktivér "+(scene.value?title(scene.value):"den valgte scene")+".");
+    if(!task.disabled)actions.push("Opret “"+(task.value.trim()||"opgave")+"” til "+
+      (person.value?title(person.value):"den valgte person")+". "+label(review)+".");
+    effect.textContent=actions.join(" ");
+  }
+  form.addEventListener("input",preview);
+  form.addEventListener("change",preview);
+  preview();
   el(form,"button","Gem og aktivér regel").type="submit";
   form.onsubmit=e=>{
     e.preventDefault();

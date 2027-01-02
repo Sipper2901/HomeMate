@@ -334,16 +334,20 @@ export function avatar(host){
   return ["","🦊","🐼","🐲","🦉"][settings(host).avatar]||"";
 }
 
-export function board(host,main){
+export function board(host,main,post){
   main.className="wizard";
   el(main,"h1","Familietavlen");
   el(main,"small","Alle aktive familieprofiler kan læse de seneste 100 indlæg. Stemmetal vises uden navne.");
   const form=el(main,"div","","group");
   const kind=el(el(form,"label","Indlægstype"),"select");
-  for(const [id,title] of Object.entries({chat:"Chat",note:"Opslag",poll:"Afstemning"}))kind.add(new Option(title,id));
+  for(const [id,title] of Object.entries({chat:"Chat",note:"Opslag",important:"Vigtigt opslag med kvittering",poll:"Afstemning"}))kind.add(new Option(title,id));
+  const info=el(form,"small","Alle kan se antal kvitteringer. Kun du ser dit eget svar. At læse en besked i NotifyMate tæller ikke som kvittering.");
   const text=input(form,"Besked eller spørgsmål","text","",{maxLength:400});
   const options=input(form,"Svar adskilt med komma","text","",{maxLength:365});
-  kind.onchange=()=>options.parentElement.hidden=kind.value!=="poll";
+  kind.onchange=()=>{
+    options.parentElement.hidden=kind.value!=="poll";
+    info.hidden=kind.value!=="important";
+  };
   kind.onchange();
   const bar=el(form,"div","","actions");
   host.action(bar,"Send",()=>load({post:{kind:kind.value,text:text.value,
@@ -370,16 +374,33 @@ export function board(host,main){
       el(summary,"b",current.length+" indlæg · "+current.filter(r=>r.kind==="poll").length+" afstemninger · "+
         current.reduce((sum,r)=>sum+r.counts.reduce((a,b)=>a+b,0),0)+" stemmer");
       if(!rows.length)el(feed,"p","Skriv familiens første besked.");
+      if(post&&!rows.some(row=>row.id===post))status.textContent="Det valgte opslag er ikke længere på tavlen.";
+      let focus;
       for(const row of rows){
         const card=el(feed,"div","","group");
         card.style.overflowWrap="anywhere";
+        if(row.id===(change.receipt?.id||post)){
+          card.tabIndex=-1;
+          focus=card;
+        }
         const stamp=dateParts(host.h,new Date(row.created));
-        el(card,"small",({note:"📌 Opslag",chat:"Chat",poll:"Afstemning"})[row.kind]+" · "+row.name+" · "+stamp.date+" "+stamp.time);
+        el(card,"small",({note:"📌 Opslag",chat:"Chat",poll:"Afstemning",important:"Vigtigt opslag"})[row.kind]+" · "+row.name+" · "+stamp.date+" "+stamp.time);
         el(card,"strong",row.text);
+        if(row.kind==="important"){
+          el(card,"small",row.confirmations===1?"1 kvittering":row.confirmations+" kvitteringer");
+          if(!row.own)host.action(card,row.confirmed?"Fortryd kvittering":"Jeg har set opslaget",
+            ()=>load({receipt:{id:row.id,seen:!row.confirmed}}),row.confirmed?"secondary":"");
+        }
         row.options.forEach((s,i)=>host.action(card,s+" · "+row.counts[i],()=>load({vote:{id:row.id,choice:i}}),
           row.mine===i?"":"secondary").setAttribute("aria-pressed",String(row.mine===i)));
         if(row.can_delete)host.action(card,"Slet",()=>{if(confirm("Slet indlægget?"))load({delete:row.id});},"secondary");
       }
+      post=null;
+      if(focus)requestAnimationFrame(()=>{
+        if(!focus.isConnected)return;
+        focus.focus({preventScroll:true});
+        focus.scrollIntoView({block:"center"});
+      });
     }catch(error){
       feed.replaceChildren();
       status.textContent=error.message||"Tavlen kunne ikke hentes.";
@@ -390,4 +411,5 @@ export function board(host,main){
     if(!main.isConnected)clearInterval(timer);
     else if(!document.hidden&&!form.matches(":focus-within")&&!feed.matches(":focus-within")&&!feed.querySelector("details[open]"))load();
   },15000);
+  host.leaveSpace=()=>{clearInterval(timer);host.leaveSpace=null;};
 }

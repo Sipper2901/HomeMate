@@ -12,6 +12,10 @@ I **Søg og Milo** kan du fx skrive “Hvad skal vi spise i morgen?”, “Har v
 
 I **Travle dage → Aflevering og afhentning** kan en familieprofil med opgaverettighed dele en tur i de kommende syv kalenderdage inklusive i dag. Alle aktive familieprofiler kan se navnet, tidspunktet og den ansvarlige, så del kun fælles oplysninger. Du kan tage turen, give den fri, melde pas privat eller fortryde et afslag. Kun opretteren og personer med adgang til at administrere familieprofiler kan aflyse turen. Skjult TaskMate skjuler feltet. Gamle ture ryddes ved næste oprettelse. Opdatér efter et minut for at se turene igen.
 
+I **Familietavlen** kan du vælge **Vigtigt opslag med kvittering**. Andre familiemedlemmer kan kvittere og fortryde. Tavlen viser antal kvitteringer og dit eget svar. **NotifyMate** kan åbne opslaget direkte, hvis du følger familietavlen. Markering som læst er uafhængig af kvitteringen. Opslagets tekst kopieres ikke til beskeden. Gruppér indbakken efter app, eller vis de vigtige beskeder først.
+
+I **AutomationMate** opdateres **Det sker, når reglen er aktiv** mens du redigerer. Kontrollér udløser, betingelse, scene og opgaveløser, før du vælger **Gem og aktivér regel**.
+
 ## Nyt i 0.9.6
 
 - **Milos forslag** viser op til tre forskellige forslag. Udsæt et i en time, skjul det resten af dagen eller vælg **Vis skjulte forslag**. Valget gælder i det åbne panel og nulstilles ved genindlæsning eller kontoskift.

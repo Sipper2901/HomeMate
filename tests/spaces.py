@@ -161,6 +161,12 @@ with sync_playwright() as runtime:
     click("Brug som kladde")
     assert page.get_by_label("Gentag",exact=True).input_value()=="sun"
     assert page.get_by_label("Klokkeslæt i Home Assistant").input_value()=="17:00"
+    preview=page.locator("form section").filter(has_text="Det sker, når reglen er aktiv")
+    assert "Hver søndag kl. 17:00" in preview.inner_text()
+    assert "Gennemgå ugens aftaler" in preview.inner_text()
+    page.get_by_label("Klokkeslæt i Home Assistant").fill("18:15")
+    assert "Hver søndag kl. 18:15" in preview.inner_text()
+    page.get_by_label("Klokkeslæt i Home Assistant").fill("17:00")
     page.get_by_label("Reglens navn").fill("Min egen uge")
     templates.select_option("school")
     page.once("dialog",lambda d:d.dismiss())

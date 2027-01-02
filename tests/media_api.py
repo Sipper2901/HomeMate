@@ -185,10 +185,13 @@ async def test():
             deliveries=[]
             hass.async_create_task=lambda coro: deliveries.append(asyncio.create_task(coro))
             author=SimpleNamespace(user=admin,send_result=lambda *_:None)
-            await unwrap(family.board)(hass,author,{"id":2,"post":{"kind":"note","text":"Skjult tekst"}})
+            await unwrap(family.board)(hass,author,{"id":2,"post":{"kind":"important","text":"Skjult tekst"}})
             assert len(deliveries)==1
             await deliveries[0]
             assert "Skjult tekst" in hass.data[family.BOARD][1][0]["text"]
+            alert = box.data["b"]["items"][0]
+            assert alert["urgent"] and alert["post_id"]==hass.data[family.BOARD][1][0]["id"]
+            assert "seen" not in hass.data[family.BOARD][1][0]
             del members["a"]
             assert len(box.data["b"]["items"])==1 and "Skjult tekst" not in repr(box.data["b"]["items"])
             assert hass.services.async_call.await_count==2

@@ -1,3 +1,7 @@
+# 0.9.6.1 · Kvittering og forklaring af regler
+
+Vigtige tavleopslag kan kvitteres én gang pr. konto og fortrydes. Kun eget svar og samlet antal vises. Direkte link i den tilvalgte indbakke uden opslagstekst og uden push. NotifyMate grupperer pr. app eller vigtighed. Massehandlinger med kun ulæste afgrænses nu også til de viste id’er. AutomationMate beskriver kladden løbende. Windows-suiten bestod inkl. samtidige kvitteringer, slettet profil, fortrydelse, gruppering og forhåndsvisning. Næste trin er færre data og personlige skærmvalg i WallMate.
+
 # 0.9.6.1 · Frivillig transport
 
 Ture vises kun ved aktiv åbning fra en valgt dag. Gemmes i eksisterende familielager i en egen liste. Ingen tekst fra kalenderen kopieres. Begrænset til syv dage. Chromium ved 320 px afprøvede oprettelse, accept, fortrydelse og forsinket svar efter dagsskift. Club og tre samtidige klienter bestod på HA 2026.2.0 og 2026.12.4. Kun én kunne tage turen. Afslag var privat. Gammelt svar, manglende profil, dubletter og ugyldige tider blev afvist. Testede genindlæsning fra Store.

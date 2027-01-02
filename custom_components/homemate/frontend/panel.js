@@ -564,7 +564,7 @@ class HomeMatePanel extends HTMLElement {
 
     if(view==="moments")return moments(this,main);
     if(view==="lounge")return lounge(this,main,active,spaces);
-    if(view==="board")return board(this,main);
+    if(view==="board")return board(this,main,draft?.post);
     if(["inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","extras"].includes(view) || books[view]){
       main.className="wizard";
       if(["inbox","movies","music","consoles","servers"].includes(view))return mediaPage(this,main,view);

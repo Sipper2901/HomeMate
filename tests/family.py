@@ -101,7 +101,23 @@ async def test():
     voted, = await board(2, vote=dict(id=target, choice=1))
     assert voted["counts"] == [0, 1] and voted["mine"] == 1
     assert (await board(1))[0]["mine"] is None
+    assert await board(2, receipt={"id":target,"seen":True})=="invalid"
+    important = (await board(1, post={"kind":"important","text":"Husk nøglen"}))[0]
+    receipt = {"id":important["id"], "seen":True}
+    assert await board(1, receipt=receipt)=="invalid"
+    await asyncio.gather(board(2, receipt=receipt), board(2, receipt=receipt))
+    confirmed = (await board(2))[0]
+    assert confirmed["confirmed"] and not confirmed["own"] and confirmed["confirmations"]==1
+    assert "seen" not in confirmed and "author" not in confirmed
+    owner = (await board(1))[0]
+    assert owner["own"] and not owner["confirmed"] and owner["confirmations"]==1
+    assert (await board(2, receipt={**receipt,"seen":False}))[0]["confirmations"]==0
+    await board(2, receipt=receipt)
     await call(0, change={"account": "2", "name": ""})
+    assert await board(2, receipt=receipt)=="unauthorized"
+    assert (await board(1))[0]["confirmations"]==0
+    await board(1, delete=important["id"])
+    assert await board(1, receipt=receipt)=="invalid"
     assert await board(2) == "unauthorized"
     assert await board(1, delete=target) == []
     board_store.async_save.assert_awaited_with([])

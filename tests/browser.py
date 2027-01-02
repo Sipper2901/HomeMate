@@ -263,6 +263,11 @@ with sync_playwright() as runtime:
     page.get_by_text("Beskedindstillinger",exact=True).click()
     assert board_setting.is_checked()
     click("Gem beskedvalg")
+    page.get_by_label("Gruppér beskeder").select_option("app")
+    assert page.get_by_role("heading",name="Familietavlen",exact=True).is_visible()
+    assert page.get_by_role("heading",name="MediaMate",exact=True).is_visible()
+    page.get_by_label("Gruppér beskeder").select_option("urgent")
+    assert page.get_by_role("heading",name="Andre beskeder",exact=True).is_visible()
     page.get_by_label("Vis beskeder").select_option("family")
     page.get_by_text("1 ulæste · 1 i alt",exact=True).wait_for()
     assert page.get_by_text("Nyt indlæg på familietavlen.",exact=True).is_visible()
@@ -427,6 +432,17 @@ with sync_playwright() as runtime:
     click("Send")
     page.get_by_role("button", name="Ja · 0").wait_for()
     assert page.evaluate("host.scrollWidth<=host.clientWidth")
+    page.evaluate("""()=>{
+      api.callWS=async m=>m.type!=="homemate/board"?beforeBoard(m):[
+        {kind:"important",text:"Husk nøglen",name:"Liv",id:"vigtig",counts:[],options:[],
+         confirmed:!!m.receipt?.seen,confirmations:Number(!!m.receipt?.seen),created:new Date().toISOString()}];
+      host.show("board",{post:"vigtig"});
+    }""")
+    page.get_by_text("Husk nøglen",exact=True).wait_for()
+    click("Jeg har set opslaget")
+    page.get_by_text("1 kvittering",exact=True).wait_for()
+    click("Fortryd kvittering")
+    page.get_by_text("0 kvitteringer",exact=True).wait_for()
     page.evaluate("()=>{api.callWS=beforeBoard;}")
     click("Hjem")
     click("Prøv demo")
