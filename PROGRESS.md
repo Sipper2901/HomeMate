@@ -1,3 +1,9 @@
+# Efter udgivelsen af 0.9.6
+
+[Stabil v0.9.6](https://github.com/Sipper2901/HomeMate/releases/tag/v0.9.6) er offentlig. Main og tag er 8d1d834228e621fac1a416cc6e8e55baf88673a9. [Actions 53291886584](https://github.com/Sipper2901/HomeMate/actions/runs/53291886584) bestod. GitHub latest, draft=false, prerelease=false. Begge downloadede ZIP-filer bestod integritetskontrol og matchede den rene Linux-bygning fil for fil. Demoen matchede byte for byte. HACS 2.0.5 validerede v0.9.6 med homemate.zip direkte mod det offentlige repo i HomeMateTest. Godkendelsen er brugt.
+
+Fortsæt lokalt på feature/family-097. Sæt manifest og frontendsti til 0.9.7.dev0 ved første kodeændring. Start med eksisterende madplan på en travl dag, manglende varer og adgang ved kontoskift. Ingen ny udgivelsesgodkendelse.
+
 # 0.9.6 · udgivelseskontrol
 
 Ejeren har godkendt en almindelig GitHub-udgivelse af 0.9.6. Ingen tilladelse til andre udgivelser eller arkivering. Version og frontendsti er 0.9.6.

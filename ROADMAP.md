@@ -78,6 +78,8 @@
 - [ ] Undersøg manglende funktioner med udgangspunkt i det eksisterende moduludvalg.
 
 ## Efter 0.9.6
+- [x] Stabil 0.9.6, offentlig HACS-validering og kontrol af alle downloads.
+- [ ] Åbn en eksisterende madplan fra en travl dag og vis relevante manglende varer.
 - [ ] Fortsæt med transport og ansvar i ugeplanen, tilvalg af lokale Milo-spørgsmål, stilleperioder og kvittering for fælles beskeder.
 - [ ] Afprøv flere skærmlayouts, tilladte opskriftskilder, bedre lagerforslag og rutiner ved manglende varer.
 - [ ] Gennemgå fortsat adgang ved aktive sessioner, genstart og udfald samt tilgængelighed på flere skærme.
