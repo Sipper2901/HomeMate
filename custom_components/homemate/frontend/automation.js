@@ -168,6 +168,9 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
   }
   const templates={
     leftovers:["Tjek rester","sun","16:00","Tjek udløbsdatoer og planlæg ugens mad med rester"],
+    inventory:["Tjek beholdning","thu","17:00","Se varer med lav beholdning og opdatér indkøbslisten"],
+    travel:["Klar til ferie","sun","18:00","Tjek kommende rejser, pakkelister og pasning af hjemmet"],
+    birthday:["Forbered fødselsdage","sun","12:00","Se kommende fødselsdage og aftal forberedelser"],
     shopping:["Faste indkøb","fri","15:00","Tjek madplan og køb de manglende varer"],
     school:["Klar til skole","week","07:00","Tjek skoletaske, madpakke og drikkedunk"],
     week:["Forbered ugen","sun","17:00","Gennemgå ugens aftaler og fordel afhentning"],
@@ -207,6 +210,7 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
   let dirty=false;
   form.oninput=()=>{dirty=true;};
   if(host.data.postmate?.loaded&&host.can("tasks")&&host.appEnabled("taskmate")){
+    if(["inventory","travel","birthday"].includes(draft?.review)&&host.appEnabled(draft.review))apply(draft.review);
     if(draft?.shopping)apply("shopping");
     if(draft?.leftovers)apply("leftovers");
   }

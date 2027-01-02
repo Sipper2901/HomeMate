@@ -85,7 +85,14 @@ async def clients(hass):
         today = club.dt.now().date()
         when = (today + club.timedelta(days=1)).isoformat()
         plan = dict(type="plan", name="Suppe", day=when, items=["Løg", "Vand"], done=[True, False])
-        hass.data[club.KEY] = (None, {"kitchen":[plan, {"type":"dish","name":"Andet"}]})
+        plan["id"]="p"
+        dish = dict(type="dish", id="d", name="Andet", items=["Løg","Ris","Æg"])
+        goods = [dict(type="inventory", name=name, qty=n, minimum=1, place="Privat")
+                 for name,n in (("løg",1),("Æg",0),("Ris",3),("Skjult",4))]
+        hass.data[club.KEY] = (None, {"kitchen":[plan,dish],"lists":goods})
+        check = dict(meal=when,view="pantry",payload={"id":"d"})
+        assert await phone(**check) == {"Løg":"low","Ris":"available"}
+        await other(**check,op="discard",denied=True)
         assert await phone(meal=when) == {"name":"Suppe","missing":1,"day":when}
         assert await other(meal=today.isoformat()) == {"day":today.isoformat()}
         await phone(meal=(today+club.timedelta(days=7)).isoformat(), denied=True)
@@ -93,6 +100,8 @@ async def clients(hass):
         await phone(meal="ugyldig", denied=True)
         del profiles[first.id]
         await tablet(meal=when, denied=True)
+        await tablet(**check,denied=True)
+        assert await other(**check) == {"Løg":"low","Ris":"available"}
         assert await other(meal=when) == {"name":"Suppe","missing":1,"day":when}
         print("Dagens madplan · dataminimering og ændret adgang OK")
 

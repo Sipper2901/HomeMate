@@ -34,7 +34,7 @@ with sync_playwright() as runtime:
       host.h={connection:{subscribeMessage:async()=>()=>{}},config:{time_zone:"Europe/Copenhagen"},user:{id:"a"},states:{
         'light.test':{entity_id:'light.test',state:'off',attributes:{friendly_name:'Lampe'}}
       },callService:async(...args)=>window.called=args,
-      callWS:async m=>({member:true,kitchen:[{type:'dish',name:'Pasta',items:['Pasta'],votes:0},{type:'leftover',name:'Pasta',day:'2090-02-01'}],lists:[
+      callWS:async m=>({member:true,kitchen:[{type:'dish',name:'Pasta',items:['Pasta'],votes:0,id:'p',minutes:20,price:45,portions:3},{type:'leftover',name:'Pasta',day:'2090-02-01'}],lists:[
         {type:'travel',day:'2027-02-14',name:'Rom',items:['Pas'],packed:{}},
         {type:'birthday',day:'2000-02-29',name:'Bo'},
         {type:'memory',day:'2026-07-14',name:'Tur',story:'<img src=x>'}
@@ -386,6 +386,35 @@ with sync_playwright() as runtime:
     assert page.get_by_label("Dato for måltid").input_value()==date
     assert page.get_by_text("Fælles husholdningsbudget · MenuMate",exact=True).is_visible()
     assert "Brug rester i Pasta" in page.locator("main").inner_text()
+    page.get_by_label("Højst antal minutter").fill("19")
+    assert page.get_by_role("button",name="Drej madrouletten").is_disabled()
+    page.get_by_label("Højst antal minutter").fill("20")
+    page.get_by_label("Højst kr. pr. portion").fill("14")
+    assert "Ingen forslag" in page.locator("main").inner_text()
+    page.get_by_label("Højst kr. pr. portion").fill("15")
+    assert "Brug rester i Pasta" in page.locator("main").inner_text()
+    page.evaluate("""()=>{const h=document.querySelector("homemate-panel"),ws=h.h.callWS;
+      h.h.callWS=m=>m.view==="pantry"&&m.payload.id==="p"?Promise.resolve({Pasta:"low"}):ws(m);}""")
+    for width in (320,768,1366):
+        page.set_viewport_size({"width":width,"height":720})
+        for mode in ("dark","light"):
+            page.emulate_media(color_scheme=mode)
+            ratio=page.get_by_label("Højst antal minutter").evaluate("""(field,mode)=>{
+              const style=document.body.style;
+              style.setProperty("--primary-background-color",mode==="dark"?"#162426":"#eff4f5");
+              style.setProperty("--primary-text-color",mode==="dark"?"#eff4f5":"#173c3b");
+              const lum=color=>color.match(/[0-9]+/g).slice(0,3).reduce((sum,c,i)=>{
+                const x=c/255;
+                return sum+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+              },0);
+              const s=getComputedStyle(field),a=lum(s.color),b=lum(s.backgroundColor);
+              return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+            }""",mode)
+            assert ratio>=4.5,(width,mode,ratio)
+            assert page.evaluate("document.documentElement.scrollWidth")<=width
+    page.set_viewport_size({"width":320,"height":720})
+    click("Tjek lager til Pasta")
+    assert "Pasta (lav beholdning)" in page.locator("main").inner_text()
     page.get_by_label("Dato for måltid").fill("2090-02-02")
     page.get_by_label("Dato for måltid").blur()
     assert "Brug rester i Pasta" not in page.locator("main").inner_text()
@@ -400,6 +429,11 @@ with sync_playwright() as runtime:
     page.get_by_label("Opgaveløser").select_option("person.test")
     click("Gem og aktivér regel")
     assert page.evaluate("rule.days==='fri' && rule.at==='15:00' && !rule.source")
+    for source,period in [("inventory","thu"),("travel","sun"),("birthday","sun")]:
+        view(source)
+        click("Planlæg ugentlig gennemgang")
+        assert page.get_by_label("Gentag",exact=True).input_value()==period
+        assert page.evaluate("rule.days==='fri'")
     page.evaluate("""()=>{const host=document.querySelector("homemate-panel");host.data={};host.rights=['tasks','xp','family'];}""")
     page.evaluate("""()=>{
       const host=document.querySelector("homemate-panel");

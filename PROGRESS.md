@@ -1,3 +1,11 @@
+# 0.9.6.1 · Madplan, ugentlige kladder og kontrast
+
+Windows-pakken, agenda og Chromium bestod. Tre klienter kontrollerede begrænset lagersvar, afvist skriveforsøg og tilbagekaldt medlemskab i HomeMateTest. Ingen varer ændres. Reglerne er tidsstyrede gennemgange uden navne og rejsemål. Hændelsesstyrede genbestillinger er fortsat åbne.
+
+Mobilbilleder viste lyse felter med lys tekst i et mørkt tema uden kortfarve. Panelet bruger nu temaets baggrund som reserve. tests/spaces.py kontrollerer tidsfeltets tekstkontrast og dokumentbredde ved 320, 768 og 1366 px i to temaer. Fysisk berøring, skærmlæser og øvrige apps kræver fortsat gennemgang.
+
+Kildegennemgang i modules/MenuMate/custom_components/menumate/cookbook_ha.py. Søgning bruger [WordPress Search](https://developer.wordpress.org/rest-api/reference/search-results/) hos Gourministeriet, Mummum, Madmusen, Madens Verden og Madbanditten. Højst fem unikke HTTPS-links pr. vært, syv sekunders timeout og ingen omdirigering ved søgning. Forslagsfunktionen kan derefter hente én struktureret forhåndsvisning pr. kilde. [Recipe](https://schema.org/Recipe) beskriver bl.a. ingredienser og udbytte. [WordPress-feeds](https://developer.wordpress.org/advanced-administration/wordpress/feeds/) kan formidle opdateringer. Ingen nye feeds eller cache aktiveret. Vilkår for hver enkelt kilde, lagring og genbrug er stadig uafklarede. Ingen liveopslag i tests.
+
 # 0.9.6.1 · Rutiner og AI-idéer
 
 Milo viser antal punkter før middag og fra kl. 17. Åbn listen via Søg og Milo. Valgfrit AI Task-kald via den aktuelle HA-forbindelse med fast generisk tekst. Ingen indtastede data eller automatisk lagring af svar. tests/agenda.mjs kontrollerede ugedage, nyt døgn, aften og vægskærm. Bygning og Chromium browser.py bestod med simuleret AI, ingen ydre kald. Virkelige AI-udbydere og omkostninger er ikke afprøvet. Næste trin er sammenhæng mellem lager, madplan og rutiner.

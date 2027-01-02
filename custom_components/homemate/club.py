@@ -339,6 +339,15 @@ async def club(hass, connection, msg):
         if msg.get("op") == "ride" and view != "rides":
             connection.send_error(msg["id"], "denied", "Vælg en dag først.")
             return
+        if view == "pantry":
+            try:
+                require(uid in members and "op" not in msg)
+                result = kitchen.pantry(data, msg.get("payload", {}))
+            except (ValueError, KeyError, TypeError):
+                connection.send_error(msg["id"], "denied", "Kan ikke tjekke lageret.")
+                return
+            connection.send_result(msg["id"], result)
+            return
         if view == "family_week":
             try:
                 require("op" not in msg)

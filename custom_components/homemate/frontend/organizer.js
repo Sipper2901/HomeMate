@@ -244,6 +244,10 @@ function energyAdvice(host,card,button){
 export function organize({host,data,group,actions,button,view:k,today,load}){
   if(k==="energy"&&host.data.wattmate?.loaded)energyAdvice(host,group(),button);
   const g=group(),fields={};
+  if(["inventory","travel","birthday"].includes(k)&&host.can("automation")&&host.can("tasks")&&
+     host.data.postmate?.loaded&&host.appEnabled("automation")&&host.appEnabled("taskmate")){
+    button(g,"Planlæg ugentlig gennemgang",()=>host.show("automation",{review:k}));
+  }
   const text=(key,title,value="",type="text",attrs={})=>fields[key]=input(g,title,type,value,attrs);
   const number=(key,title,value=1)=>text(key,title,value,"number",{min:1,max:100000});
   const recurring=k==="clean"||k==="garden";

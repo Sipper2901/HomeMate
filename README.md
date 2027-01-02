@@ -26,6 +26,8 @@ I **AutomationMate** opdateres **Det sker, når reglen er aktiv** mens du redige
 
 **Søg og Milo → Mine morgen- og aftenrutiner** gemmer op til 24 huskepunkter i denne browser under din konto. Vælg tidsrum og ugedag. Markeringer gælder kun i dag. Brug en lokal idé eller skriv selv. Har du HA AI Task, kan du frivilligt vælge en udbyder og sende den viste standardtekst. Den valgte tjeneste kan være ekstern og koste penge. Ingen huskepunkter sendes med. AI-forslag er kladder, som først tilføjes efter dit valg.
 
+I MenuMate 2.0 kan du angive minutter, samlet pris og portioner på en ret. Grænserne gælder forslag og roulette. Rester kommer først, derefter retter som ikke er planlagt i de foregående syv dage. Tjek lager sammenligner hele varenavne med InventoryMate. Kontrollér selv mængder og ingredienser. Der trækkes intet fra lageret. InventoryMate, TravelMate og BirthdayMate kan åbne en ugentlig opgavekladde i AutomationMate. Du vælger selv tidspunkt og person.
+
 ## Nyt i 0.9.6
 
 - **Milos forslag** viser op til tre forskellige forslag. Udsæt et i en time, skjul det resten af dagen eller vælg **Vis skjulte forslag**. Valget gælder i det åbne panel og nulstilles ved genindlæsning eller kontoskift.

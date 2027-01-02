@@ -10,7 +10,9 @@ def change(data, uid, members, rights, op, p, today):
     if op == "dish":
         ingredients = list(dict.fromkeys(x.strip() for x in field(p, "items", 600).split(",") if x.strip()))
         require(0 < len(ingredients) <= 40, "Skriv 1–40 ingredienser adskilt af komma.")
-        add(rows, name=field(p), owner=uid, items=ingredients, type=op, votes=[])
+        details = {key: number(p, key, limit) for key, limit in
+                   (("minutes", 1440), ("price", 100000), ("portions", 100)) if key in p}
+        add(rows, name=field(p), owner=uid, items=ingredients, type=op, votes=[], **details)
         return
     if op == "leftover":
         add(rows, name=field(p), owner=uid, day=day(p), type=op)
@@ -42,6 +44,21 @@ def change(data, uid, members, rights, op, p, today):
             for other in rows:
                 if other["type"] == "dish":
                     other["votes"] = []
+
+
+def pantry(data, payload):
+    """Match only the selected dish, without disclosing storage or other items."""
+    from .club import find, require
+
+    dish = find(data.get("kitchen", []), payload)
+    require(dish["type"] == "dish")
+    stock = {}
+    for row in data.get("lists", []):
+        if row["type"] == "inventory" and row["qty"] > 0:
+            key = row["name"].strip().casefold()
+            stock[key] = stock.get(key, False) or row["qty"] > row["minimum"]
+    return {item: "available" if stock[item.casefold()] else "low"
+            for item in dish["items"] if item.casefold() in stock}
 
 
 def meal(data, when):

@@ -38,40 +38,88 @@ export function kitchen({host,group,button,data,load,today,actions},selectedDay)
     button(g,"Planlæg en fast indkøbsopgave",()=>host.show("automation",{shopping:true}));
   }
   const name=input(g,"Ret","text"),items=input(g,"Ingredienser adskilt af komma","text","",{maxLength:600});
-  button(g,"Foreslå ret",()=>load("dish",{name:name.value,items:items.value}),true);
+  const details=el(g,"details");
+  el(details,"summary","Tid, pris og portioner (valgfrit)");
+  const fields=[["minutes","Minutter",1440],["price","Samlet pris i hele kr.",100000],["portions","Portioner",100]]
+    .map(([key,title,max])=>[key,input(details,title,"number","",{min:1,max,step:1})]);
+  button(g,"Foreslå ret",()=>{
+    const payload={name:name.value,items:items.value};
+    for(const [key,field] of fields){
+      if(!field.validity.valid){details.open=true;field.reportValidity();return;}
+      if(field.value)payload[key]=field.valueAsNumber;
+    }
+    load("dish",payload);
+  },true);
   const remove=(card,r)=>{
     if(r.remove)button(card,"Fjern",()=>{if(confirm("Fjern "+r.name+"?"))load("discard",{id:r.id});});
   };
   if(dishes.length){
     const poll=group();
     const day=input(poll,"Dato for måltid","date",selectedDay||today);
+    const limit=input(poll,"Højst antal minutter (valgfrit)","number","",{min:1,max:1440});
+    const budget=input(poll,"Højst kr. pr. portion (valgfrit)","number","",{min:1});
+    const unit=r=>r.price&&r.portions?r.price/r.portions:null;
+    let choices=[];
     const suggestion=el(poll,"b");
     suggestion.setAttribute("aria-live","polite");
     const planButtons=[];
     function suggest(){
       const existing=plans.find(r=>r.day===day.value);
       for(const b of planButtons)b.disabled=!!existing||!day.value;
-      roulette.disabled=!!existing;
+      choices=dishes.filter(r=>(!limit.value||(r.minutes&&r.minutes<=+limit.value))&&
+        (!budget.value||(unit(r)&&unit(r)<=+budget.value)));
+      roulette.disabled=!!existing||!choices.length||!day.value;
       if(existing){
         suggestion.textContent="Allerede planlagt · "+existing.name;
         return;
       }
+      if(!day.value||!choices.length){
+        suggestion.textContent=day.value?"Ingen forslag med kendte tal inden for dine grænser.":"Vælg en dato.";
+        return;
+      }
       const fresh=leftovers.filter(r=>r.day>=today && r.day>=day.value);
       for(const rest of fresh){
-        const dish=dishes.find(d=>d.items.some(i=>i.trim().toLowerCase()===rest.name.trim().toLowerCase()));
+        const dish=choices.find(d=>d.items.some(i=>i.trim().toLowerCase()===rest.name.trim().toLowerCase()));
         if(dish){
           suggestion.textContent="Brug rester i "+dish.name+" · "+rest.name+" har udløbsdato "+rest.day;
           return;
         }
       }
-      suggestion.textContent="Forslag · "+dishes[0].name;
+      const recent=new Set(plans.filter(r=>{
+        const gap=(Date.parse(day.value)-Date.parse(r.day))/86400000;
+        return gap>0&&gap<=7;
+      }).map(r=>r.name.trim().toLowerCase()));
+      const varied=choices.find(r=>!recent.has(r.name.trim().toLowerCase()));
+      suggestion.textContent="Forslag · "+(varied||choices[0]).name;
+
     }
-    day.onchange=suggest;
-    const roulette=button(poll,"Drej madrouletten",()=>{suggestion.textContent="🎯 "+dishes[Math.floor(Math.random()*dishes.length)].name;});
+    day.onchange=limit.oninput=budget.oninput=suggest;
+    el(poll,"small","Grænser gælder forslag og roulette. Retter uden de valgte tal springes over. Forslag prioriterer rester, derefter variation i forhold til de sidste syv dage.");
+    const roulette=button(poll,"Drej madrouletten",()=>{suggestion.textContent="🎯 "+choices[Math.floor(Math.random()*choices.length)].name;});
     el(poll,"small","Én stemme pr. person. Planlægning nulstiller afstemningen og danner indkøbslisten.");
     for(const r of dishes){
       el(poll,"strong",r.name+" · "+r.votes+" stemmer");
       el(poll,"small",r.items.join(", "));
+      const facts=[r.minutes&&r.minutes+" min.",r.price&&r.price+" kr.",r.portions&&r.portions+" portioner",
+        unit(r)&&unit(r).toLocaleString("da-DK",{maximumFractionDigits:2})+" kr. pr. portion"].filter(Boolean);
+      if(facts.length)el(poll,"small",facts.join(" · "));
+      if(host.appEnabled("inventory")){
+        const status=el(poll,"small");
+        status.setAttribute("aria-live","polite");
+        const check=button(poll,"Tjek lager til "+r.name,async()=>{
+          if(host.wall||!host.appEnabled("inventory"))return;
+          const {connection,user}=host.h;
+          check.disabled=true;status.textContent="Tjekker lager…";
+          try{
+            const matches=await host.h.callWS({type:"homemate/club",view:"pantry",payload:{id:r.id}});
+            if(!check.isConnected||connection!==host.h.connection||user.id!==host.h.user?.id||
+               host.wall||!host.appEnabled("inventory")){status.textContent="";return;}
+            const found=r.items.filter(i=>Object.hasOwn(matches,i)).map(i=>i+(matches[i]==="low"?" (lav beholdning)":""));
+            status.textContent=found.length?"På lager · "+found.join(", ")+". Tjek selv mængder.":"Ingen navne matchede varer på lager.";
+          }catch{status.textContent="Kunne ikke tjekke lageret. Prøv igen.";}
+          finally{check.disabled=false;}
+        });
+      }
       const a=actions(poll);
       button(a,r.mine?"Træk stemme":"Stem",()=>load("vote",{id:r.id}));
       planButtons.push(button(a,"Planlæg",()=>load("plan",{id:r.id,day:day.value}),true));remove(a,r);

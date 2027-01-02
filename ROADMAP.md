@@ -96,6 +96,7 @@ Tjek en brugerrejse af, når den er gennemført og afprøvet. Afslut først hele
 - [ ] HACS, versionssortering, separate moduler, gendannelse og opgradering fra 0.9.6 på begge HA-versioner.
 
 ### Konkrete brugerrejser
+- [x] Tjek én ret mod lager, afgræns forslag efter tid og portionspris og åbn ugentlige kladder fra lager, rejser og fødselsdage.
 - [x] Lav lokale morgen- og aftenrutiner, markér og fortryd, redigér en valgfri AI-idé inden tilføjelse.
 - [x] Tilvælg ture, madstatus, fødselsdage, lav beholdning og afrejser pr. konto i Min dag, Ugen og Milo.
 - [x] Bekræft samme lydstyrke i en komplet højttalergruppe og vis opsætningsgenveje efter egne valg.

@@ -54,7 +54,8 @@ const styles = `
 :host([data-look=bold]) header{background:var(--accent);color:var(--on,white)}
 :host([data-look=bold]) header nav button[aria-current=page]{background:var(--surface);color:var(--primary-text-color)}
 
-:host{display:block;height:100%;overflow:auto;color:var(--primary-text-color);background:var(--primary-background-color);--accent:#116658;--line:var(--divider-color,#d7e0dc);--surface:var(--card-background-color,#fff)}
+:host{display:block;height:100%;overflow:auto;color:var(--primary-text-color);background:var(--primary-background-color);--accent:#116658;--line:var(--divider-color,#d7e0dc);--surface:var(--card-background-color,var(--primary-background-color,#fff))}
+:host input[type=date],:host input[type=time]{color-scheme:light dark}
 *{box-sizing:border-box}
 header,nav,article,.tile,.brand{display:flex;align-items:center;gap:12px}
 header{background:var(--surface);padding:10px max(12px,calc((100% - 1040px)/2));border-bottom:1px solid var(--line);flex-wrap:wrap}

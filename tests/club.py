@@ -82,7 +82,11 @@ class Club(unittest.TestCase):
         self.assertEqual(self.read("b")["rows"][0]["likes"], 1)
 
     def test_menu(self):
-        self.act("dish", name="Suppe", items="Løg, vand, Løg")
+        for bad in (dict(minutes=0),dict(price=-1),dict(portions=True)):
+            with self.assertRaises(ValueError):
+                self.act("dish", name="Suppe", items="Løg", **bad)
+        self.act("dish", name="Suppe", items="Løg, vand, Løg", minutes=25, price=40, portions=4)
+        self.assertEqual(self.read()["kitchen"][0]["minutes"],25)
         key = self.read()["kitchen"][0]["id"]
         self.act("vote", "b", id=key)
         self.assertEqual(self.read()["kitchen"][0]["votes"], 1)
