@@ -34,6 +34,7 @@
 - [x] Vis nærmeste kalenderoverlap i syvdagesoversigten og åbn den relevante dag uden at vise titler i forslaget.
 
 ## 0.9.5 · stabil
+- [x] Udgivet som v0.9.5. GitHub Actions, tre downloads, HACS-validering mod GitHub og stabil status kontrolleret.
 - [x] Kontrollér aktiv fanekontrast og navigation i MenuMate og FixMate. Mål MusicMates script-CPU ved mange entiteter.
 - [x] Lad AI foreslå retter fra danske madsider eller egne idéer efter tilvalg.
 - [x] Kontrollér at installationspakkerne er uafhængige af de syv modulrepos.

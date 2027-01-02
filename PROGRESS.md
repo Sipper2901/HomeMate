@@ -1,3 +1,9 @@
+# Efter udgivelsen af 0.9.5
+
+Stabil offentlig [v0.9.5](https://github.com/Sipper2901/HomeMate/releases/tag/v0.9.5) på 8101351800591b35e9af0a479e9b7c2a23d9e8a7. [Actions 53289164849](https://github.com/Sipper2901/HomeMate/actions/runs/53289164849) bestod alle trin. GitHub latest, draft=false, prerelease=false. HACS 2.0.5 registrerede den offentlige v0.9.5 med GitHub-validering i HomeMateTest. Begge hentede ZIP-filer bestod integritetskontrol og alt udpakket indhold matchede den rene Linux-bygning. Demoen matchede byte for byte med LF. SHA-256 fra GitHub kontrolleret for alle tre. Ingen ændringer på rigtigt hjem eller gamle repositories.
+
+Næste lokale gren er feature/family-096. Sæt manifest og frontendsti til 0.9.6.dev0 ved første kodeændring. Begynd med personalAgenda, personlige kilder og Milo. Ingen ny udgivelsesgodkendelse. Separat HACS-styrede moduler skal stadig blive liggende.
+
 # HomeMate 0.9.5
 
 Udgivelse v0.9.5 godkendt af ejeren. Gælder kun denne version. Manifest og frontendsti matcher. Efter publicering kontrolleres Actions, stabil status, alle tre filer og HACS via offentlig GitHub. Start næste udvikling på separat gren fra den udgivne commit. Gamle modulrepositories må ikke arkiveres.
