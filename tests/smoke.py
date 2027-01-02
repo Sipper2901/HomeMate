@@ -21,7 +21,10 @@ async def main():
     hass = HomeAssistant(str(directory))
     loader.async_setup(hass)
     hass.config.skip_pip = True
-    await bootstrap.async_from_config_dict({"homeassistant":{"latitude":55,"longitude":12,"time_zone":"Europe/Copenhagen","elevation":1,"unit_system":"metric"}}, hass)
+    await bootstrap.async_from_config_dict({
+        "homeassistant":{"latitude":55,"longitude":12,"time_zone":"Europe/Copenhagen","elevation":1,"unit_system":"metric"},
+        "http":{"server_host":"127.0.0.1","server_port":8124},
+    }, hass)
     try:
         from custom_components.homemate import MODULES
         if phase in ("upgrade", "restore", "reapply", "restart"):
@@ -190,6 +193,15 @@ async def main():
             socket.subscriptions[41]()
             print("Familielager, signal og fjernet adgang OK")
         from homeassistant.components.frontend import DATA_PANELS
+        if phase=="restart":
+            from custom_components.homemate.bundled.menumate.cookbook_ha import CookbookMixin
+            from types import SimpleNamespace
+            sample=SimpleNamespace(
+                recipes=[SimpleNamespace(name=name,minutes=20) for name in ("Pasta","Brød","Kage")],
+                info_for=lambda name:SimpleNamespace(kind="dinner",kinds=["dinner"],
+                    is_dinner=name!="Kage",makes=name=="Brød"))
+            assert [r["name"] for r in CookbookMixin.recipes_state(sample) if r["on_menu"]]==[
+                r.name for r in CookbookMixin.dinner_recipes(sample)]==["Pasta"]
         panels = hass.data[DATA_PANELS]
         assert panels["homemate"].sidebar_title == "HomeMate"
         assert all(panels[d].sidebar_title is None for d in MODULES if d != "menumate")

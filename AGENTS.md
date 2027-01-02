@@ -9,6 +9,7 @@
 - Ved minimumstest bruges versionen i hacs.json i et separat virtuelt miljø. Installér også kravene fra HA's frontend/manifest.json og local_calendar/manifest.json, da tests/smoke.py slår automatisk pakkeinstallation fra. Kør tests/check.sh med LF-linjeskift.
 - Test direkte fra 0.9.2 med PREVIOUS_ZIP ud over de to veje fra 0.9.0. Kontrollér at genstart bevarer modulernes ID’er, også når der ikke tilbydes manuelle opdateringer.
 - Skeln mellem antal læste sensorværdier i tests/spaces.py og faktisk tidsforbrug ved rapportering af MusicMate-ydelse.
+- Sammenlign script-CPU i samme Chromium-version med samme belastning. Brug kun 127.0.0.1:8124 til den midlertidige HA-server i tests/smoke.py.
 - Genbrug kalenderens lokale intervaller i forsideforslag. Test fravalg, private titler, dato ved årsskifte og at afsluttede overlap forsvinder.
 - Kør HA-versionernes tests/check.sh efter hinanden. Begge starter en midlertidig HTTP-server på samme port. Test også direkte fra seneste stabile HACS-pakke.
 - NotifyMate skal begrænse læsning og oprydning til synlige beskeder i den valgte kategori på egen konto. Kopiér aldrig tekst fra familietavlen ind i notifikationer.

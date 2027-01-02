@@ -1,12 +1,14 @@
 # 0.9.5.dev0 · kun lokal udvikling
 
+MusicMate samler HA-opdateringer pr. animationsramme. Chromium 145.0.7632.6 målte 1,096 ms før og 0,108 ms efter i median for 50 samtidige opdateringer med 1.000 sensorer, 3 opvarmninger og 11 målinger med Performance ScriptDuration/threadTicks. Måler scripts i den simulerede belastning. Fanerne i MenuMate og FixMate bestod tastatur, aktiv kontrast og størrelse ved 320 og 768 px. MenuMate tæller kun retter, der kan indgå i menuen, og forklarer AI-valget. Windows-suiten bestod. Begge HA-versioner bestod nyinstallation og opgradering fra 0.9.0 ad begge veje samt 0.9.2, 0.9.3 og 0.9.4. Direkte 0.9.4 gentaget efter opskriftsrettelsen. Testkopi ~/test095.M0fBIP.
+
 Gren feature/family-095 fra 3198457. 0.9.4 er seneste stabile GitHub-udgivelse. Tre filers SHA-256 og indhold i begge pakker verificeret. Windows og fem installationsforløb på hver HA-version bestod.
 
 NotifyMate kan følge familietavlen uden tekst eller mobilpush. Læsning og oprydning afgrænses til egen konto, valgt kategori og aktuelt synlige beskeder. Testet opslag fra en anden profil, tilbagekaldt adgang og adskilte kategorier.
 
 Min dag og Milo prioriterer kommende aftaler. Kalenderdatoen følger med til familiens madplan, hvor fælles budget og indkøbsrutine respekterer rettigheder. EnergyMate bruger WattMates energy_window og kan åbne en kladde til en prisregel. AutomationMate understøtter enkeltugedage. WallMate kan skjule titler og MusicMate kan gemme aktuelt Spotify-nummer. Windows-suiten bestod. HA 2026.2.0 og 2026.12.4 bestod domæne- og medietests samt opgradering fra old094.zip, inklusive ugedagsregel og genstart. Priser og Spotify er simuleret.
 
-Næste trin er at måle MusicMate ved mange entiteter og teste kontrast, tastatur og smalle skærme i MenuMate og FixMate. Test derefter energiforslag med samtidige forbrug og gentag alle opgraderingsveje før udgivelse. Vent med mere offline-demo til appen er godkendt. Familiens dag var allerede tilføjet, før demoarbejdet blev sat på pause. Ingen godkendelse af udgivelse efter 0.9.4.
+Næste trin er valgfrie AI-forslag fra opskriftskilder og derefter energiforslag med samtidige forbrug. Vent med mere offline-demo til appen er godkendt. Ingen godkendelse af udgivelse efter 0.9.4.
 
 # 0.9.4 · stabil udgivelse
 

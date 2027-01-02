@@ -24,7 +24,8 @@ header h1 { margin: 0; font-size: 1.2rem; flex: 1; min-width: 0; white-space: no
 @media (max-width: 420px) { header { gap: 0; padding-inline: 6px; } header h1 { font-size: 1.05rem; padding-left: 4px; } }
 header button { width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; font-size: 1.3rem; }
 nav { display: flex; gap: 8px; padding: 12px; max-width: 900px; margin: 0 auto; }
-nav button { flex: 1; min-height: 44px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+nav button { flex: 1; min-width: 0; overflow-wrap: anywhere; min-height: 44px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+nav button:focus-visible, header button:focus-visible { outline: 3px solid currentColor; outline-offset: -4px; }
 nav button.on { background: var(--fm); border-color: var(--fm); color: var(--on, #fff); font-weight: 600; }
 main { max-width: 900px; margin: 0 auto; padding: 0 12px; }
 h2 { font-size: 1rem; margin: 22px 2px 8px; }
@@ -523,6 +524,7 @@ class FixMatePanel extends Panel {
     else if (act === "tab") {
       this.tab = id;
       this.draw();
+      this.main.querySelector('nav button[aria-pressed="true"]')?.focus({preventScroll:true});
     } else if (act === "settings") this.settings();
     else if (act === "look") openLook(this._hass, "fixmate", { accent: "#2f7d6d" });
     else if (act === "planner") openPlanner(this);

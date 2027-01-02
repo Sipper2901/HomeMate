@@ -1,5 +1,6 @@
 """Exercise the actual ES modules in an isolated Chromium page."""
 from pathlib import Path
+from statistics import median
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1] / "custom_components/homemate/frontend"
@@ -165,25 +166,59 @@ with sync_playwright() as runtime:
       host.show("music");
     }""")
     page.get_by_label("Søg i musiktjenester").fill("Testmusik")
-    assert page.evaluate("""()=>{
+    metrics=page.context.new_cdp_session(page)
+    metrics.send("Performance.enable",{"timeDomain":"threadTicks"})
+    def script_time():
+        return next(r["value"] for r in metrics.send("Performance.getMetrics")["metrics"]
+                    if r["name"]=="ScriptDuration")
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel"),initial=host.h;
+      const states={...initial.states};
+      for(let i=0;i<1000;i++){
+        const entity_id="sensor.test_"+i;
+        states[entity_id]={entity_id,state:"0",attributes:{}};
+      }
+      window.burst=async()=>{
+        for(let i=0;i<50;i++){
+          states["sensor.test_"+i].state=String(i);
+          host.hass={...initial,states};
+        }
+        await new Promise(requestAnimationFrame);
+      };
+      window.restoreMusic=()=>{host.hass=initial;};
+    }""")
+    samples=[]
+    for i in range(14):
+        start=script_time()
+        page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>burst().then(resolve)))")
+        if i>=3:
+            samples.append(1000*(script_time()-start))
+    print(f"Chromium {browser.version} · MusicMate 50 opdateringer · median {median(samples):.3f} ms script-CPU")
+    metrics.detach()
+    page.evaluate("restoreMusic()")
+    assert page.evaluate("""async()=>{
       const host=document.querySelector("homemate-panel"),original=host.h.states;
       const states={...original};
-      let reads=0;
+      let reads=0,scans=0;
+      await new Promise(requestAnimationFrame);
       for(let i=0;i<1000;i++){
         const entity_id="sensor.test_"+i;
         Object.defineProperty(states,entity_id,{enumerable:true,get(){
           reads++;return {entity_id,state:"0",attributes:{}};
         }});
       }
-      host.h.states=states;
+      host.h.states=new Proxy(states,{ownKeys(obj){scans++;return Reflect.ownKeys(obj);}});
       try{
         for(let i=0;i<50;i++){
           states["sensor.clock"]={entity_id:"sensor.clock",state:String(i),attributes:{}};
+          states["media_player.a"].attributes.media_title="Nummer "+i;
           host.refreshMedia();
         }
-        return reads;
+        await new Promise(requestAnimationFrame);
+        return [reads,scans];
       }finally{host.h.states=original;}
-    }""")==0
+    }""")==[0,1]
+    assert page.get_by_text("Nummer 49",exact=True).is_visible()
     click("Søg")
     click("Føj til kø")
     assert page.evaluate("calls.at(-1)[2].enqueue") == "add"
@@ -201,14 +236,16 @@ with sync_playwright() as runtime:
     page.get_by_text("Sovetimer og vækkeur",exact=True).click()
     click("Start sovetimer")
     assert page.evaluate("lastTimer.schedule.action") == "pause"
-    page.evaluate("""()=>{
+    page.evaluate("""async()=>{
       const host=document.querySelector("homemate-panel");
       window.lastTimer=null;
       host.h.states["media_player.b"].state="unavailable";
       host.refreshMedia();
+      await new Promise(requestAnimationFrame);
       host.h.states["media_player.b"].state="playing";
       host.h.states["media_player.a"].attributes.group_members=["media_player.a","media_player.b"];
       host.refreshMedia();
+      await new Promise(requestAnimationFrame);
     }""")
     assert page.get_by_label("Søg i musiktjenester").input_value()=="Testmusik"
     assert page.get_by_text("I køen",exact=True).is_visible()

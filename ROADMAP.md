@@ -34,7 +34,8 @@
 - [x] Vis nærmeste kalenderoverlap i syvdagesoversigten og åbn den relevante dag uden at vise titler i forslaget.
 
 ## 0.9.5 · samlet udviklingsmål
-- [ ] Gennemgå kontrast og navigation i de enkelte moduler. Mål CPU-tid ved mange entiteter.
+- [x] Kontrollér aktiv fanekontrast og navigation i MenuMate og FixMate. Mål MusicMates script-CPU ved mange entiteter.
+- [ ] Lad AI foreslå retter fra danske madsider eller egne idéer efter tilvalg.
 - [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
 - [x] Tilføj Min dag pr. konto med igangværende aftaler og afsluttede aftaler i ugevisningen.
 - [x] Saml familieindbakke og notifikationscenter i NotifyMate med individuelle læsevalg.
@@ -45,7 +46,7 @@
 - [x] Tilføj diskret visning i WallMate og gem aktuel Spotify-favorit i MusicMate.
 - [ ] Afprøv flere fleksible strømforbrug i samme tidsrum og undgå overlappende anbefalinger.
 - [ ] Undersøg manglende funktioner med udgangspunkt i det eksisterende moduludvalg.
-- [ ] Gentag test af samlet installation, opgradering og rettigheder på begge HA-versioner.
+- [x] Gentag test af samlet installation, opgradering og rettigheder på begge HA-versioner.
 
 ## Frem mod 1.0.0
 - [ ] Afslut gennemgang af sikkerhed, rettigheder, stabilitet, demo, dansk dokumentation og HACS.

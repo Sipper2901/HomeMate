@@ -1539,7 +1539,11 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .tabs { display: flex; gap: 6px; margin-bottom: 12px; padding: 4px; border-radius: 14px; background: var(--mm-soft); }
 .tabs button { flex: 1; padding: 8px 6px; border-radius: 10px; font-weight: 650; font-size: .88rem; color: var(--secondary-text-color); display: inline-flex; gap: 6px; justify-content: center; align-items: center; }
 .tabs button.on { background: var(--card-background-color, #fff); color: var(--primary-text-color); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-.tabs button { min-width: 0; }
+.tabs button { min-width: 0; min-height: 44px; overflow-wrap: anywhere; color: var(--primary-text-color); }
+.tabs button:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+.tabs button.on { text-decoration: underline; text-underline-offset: 3px; }
+.tabs { flex-wrap: wrap; }
+.tabs button { flex-basis: 84px; }
 .tabs.many { gap: 2px; }
 .tabs.many button { flex-direction: column; gap: 2px; font-size: .72rem; padding: 7px 2px; position: relative; }
 .tabs.many button:has(.count) { padding-top: 15px; }
@@ -2766,7 +2770,7 @@ class MenuMateCard extends HTMLElement {
     const openItems = todo ? Number(todo.state) : NaN;
     if (simple && !SIMPLE_TABS.includes(tab)) tab = "today";
     const tabBtn = (key, icon, label, count) =>
-      `<button class="${tab === key ? "on" : ""}" data-act="tab" data-tab="${key}">${this._icon(icon)}${esc(label)}${
+      `<button class="${tab === key ? "on" : ""}" aria-pressed="${tab === key}" data-act="tab" data-tab="${key}">${this._icon(icon)}${esc(label)}${
         count !== null && !Number.isNaN(count) ? `<span class="count">${count}</span>` : ""}</button>`;
     const extras = a.extras || [];
     const counts = { menu: dinners.length, shopping: openItems, pantry: pantryCount, economy: null, recipes: null, today: null };
@@ -3897,10 +3901,17 @@ class MenuMateCard extends HTMLElement {
   _recipesLine(prefs) {
     const t = this.t;
     const count = Number(prefs.own_count ?? 2);
-    const own = (prefs.recipes || []).filter((r) => this._kinds(r).includes("dinner")).length;
+    const own = (prefs.recipes || []).filter((r) => r.on_menu ?? this._kinds(r).includes("dinner")).length;
+    const da = this._lang() === "da";
+    const help = count === 0
+      ? (da ? "Egne opskrifter er slået fra i den automatiske madplan." : "Saved recipes are off for automatic planning.")
+      : own === 0
+        ? (da ? "Gem en aftensret med antal personer for at bruge den i madplanen." : "Save a dinner with a serving count to use it in the plan.")
+        : (da ? "MenuMate vælger først gemte aftensretter, der passer til jeres ønsker." : "MenuMate first picks saved dinners that match your preferences.");
     return `<div class="line"><span>📖 ${esc(t.ownRecipes)}</span>
-        <select data-select="own-count" ${this._busy ? "disabled" : ""}>${[0, 1, 2, 3, 4, 5, 6, 7].map((v) => `<option value="${v}" ${v === count ? "selected" : ""}>${esc(t.ownPerMenu.replace("{n}", v))}</option>`).join("")}</select>
-        ${this._config.show_recipes === false ? "" : `<button class="link" data-act="tab" data-tab="recipes">${esc(t.tabBook)} · ${own}</button>`}</div>`;
+        <select data-select="own-count" aria-label="${esc(t.ownRecipes)}" aria-describedby="recipe-plan-help" ${this._busy ? "disabled" : ""}>${[0, 1, 2, 3, 4, 5, 6, 7].map((v) => `<option value="${v}" ${v === count ? "selected" : ""}>${esc(t.ownPerMenu.replace("{n}", v))}</option>`).join("")}</select>
+        ${this._config.show_recipes === false ? "" : `<button class="link" data-act="tab" data-tab="recipes">${esc(t.tabBook)} · ${own}</button>`}</div>
+        <p id="recipe-plan-help">${help} ${da ? "AI udfylder ledige dage. Madplanen søger ikke automatisk på nettet." : "AI fills open days. The planner does not automatically search recipe sites."}</p>`;
   }
 
   // --- opskrifter ---------------------------------------------------------------------
@@ -7043,6 +7054,7 @@ class MenuMateCard extends HTMLElement {
         this._armClear = false;
         this._armReset = false;
         this._render();
+        this.shadowRoot.querySelector('.tabs button[aria-pressed="true"]')?.focus({preventScroll:true});
         break;
       case "simple":
         if (this._camera) this._scanStop();

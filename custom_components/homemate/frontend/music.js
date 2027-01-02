@@ -388,12 +388,20 @@ export function musicPage(host,area,status){
     try{localStorage.setItem(idKey,device.value);}catch{}
     status.textContent="";refresh();
   };
-  host.refreshMedia=refresh;
+  // HA kan sende mange tilstandsændringer mellem to skærmopdateringer.
+  let frame=null;
+  host.refreshMedia=()=>{
+    if(frame!==null)return;
+    frame=requestAnimationFrame(()=>{frame=null;refresh();});
+  };
   const interval=setInterval(()=>{
     if(document.hidden)return;
     tick();
     for(const b of timer.querySelectorAll("[data-expires]"))if(+b.dataset.expires<=Date.now())b.remove();
   },1000);
-  host.stopMusic=()=>{clearInterval(interval);host.stopMusic=null;host.refreshMedia=null;};
+  host.stopMusic=()=>{
+    if(frame!==null)cancelAnimationFrame(frame);
+    clearInterval(interval);host.stopMusic=null;host.refreshMedia=null;
+  };
   refresh();
 }

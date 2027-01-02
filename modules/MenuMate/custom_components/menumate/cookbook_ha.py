@@ -624,6 +624,7 @@ class CookbookMixin(_Base):
                 "minutes": r.minutes,
                 "kind": self.info_for(r.name).kind,
                 "kinds": list(self.info_for(r.name).kinds),
+                "on_menu": self.info_for(r.name).is_dinner and not self.info_for(r.name).makes,
             }
             for r in self.recipes
         ]

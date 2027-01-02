@@ -84,6 +84,12 @@ with sync_playwright() as runtime:
     assert page.evaluate("""()=>{
       const card=document.createElement("menumate-card");
       card._lang=()=>"da";
+      card.setConfig({});
+      const sample=document.createElement("div");
+      sample.innerHTML=card._recipesLine({recipes:[{kind:"dinner",on_menu:false},{kind:"dinner"}]});
+      if(sample.querySelector("select").value!=="2"||!sample.querySelector("button").textContent.endsWith("· 1"))return false;
+      if(!sample.textContent.includes("søger ikke automatisk"))return false;
+      if(!card._recipesLine({own_count:0}).includes("slået fra"))return false;
       const list={store:"Test",items:[
         {key:"x",text:"Brød",can_pay:true,guess:10},
         {key:"y",text:"Mælk",can_pay:true,price:11}]};
@@ -621,6 +627,32 @@ with sync_playwright() as runtime:
         for module in modules:
             page.locator(".tile").filter(has_text=module.parents[1].name).click()
             page.locator(".workspace > "+("homemate-post-panel" if module.name=="postmate" else module.name+("-card" if module.name=="menumate" else "-panel"))).wait_for(state="attached")
+            if width in (320,768) and module.name in ("menumate","fixmate"):
+                panel=page.locator(".workspace > *").first
+                if module.name=="menumate":
+                    panel.evaluate("""card=>{
+                      card._ids=()=>({menu:'sensor.menu',pantry:'sensor.pantry',economy:'sensor.economy'});
+                      card._hass={...api,states:Object.fromEntries(Object.values(card._ids()).map(entity_id=>
+                        [entity_id,{entity_id,state:'0',attributes:{}}]))};
+                      card._render();
+                    }""")
+                tabs=panel.locator('.tabs button[data-act="tab"]' if module.name=="menumate" else 'nav button[data-act="tab"]')
+                assert tabs.count()>=2,(module.name,width)
+                tabs.nth(1).press("Enter")
+                assert tabs.nth(1).get_attribute("aria-pressed")=="true"
+                assert tabs.nth(1).evaluate("""b=>b.matches(':focus-visible') &&
+                    getComputedStyle(b).outlineStyle!=='none'"""),(module.name,width)
+                assert tabs.evaluate_all("""buttons=>buttons.every(b=>b.offsetHeight>=44 &&
+                  b.scrollWidth<=b.clientWidth+1 && b.getBoundingClientRect().right<=innerWidth+1)"""),(module.name,width)
+                assert tabs.nth(1).evaluate(r"""b=>{
+                  const s=getComputedStyle(b);
+                  const lum=c=>c.match(/[\d.]+/g).slice(0,3).reduce((sum,x,i)=>{
+                    const v=x/255;
+                    return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+                  },0);
+                  const a=lum(s.color),z=lum(s.backgroundColor);
+                  return (Math.max(a,z)+.05)/(Math.min(a,z)+.05)>=4.5;
+                }"""),(module.name,width)
             if width == 390:
                 page.locator(".palette").click()
                 dialog = page.get_by_role("dialog",name="Udseende")
