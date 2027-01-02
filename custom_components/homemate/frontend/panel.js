@@ -15,7 +15,7 @@ import {books,openBook,personalAgenda} from "./books.js";
 import {personalStyles,watchLayout,preferences,personalize,order,scene,greeting} from "./personal.js";
 import {wear, dress, openLook, lookOf, css, on, hex} from "./look.js";
 const logo = new URL("./homemate.svg",import.meta.url).href;
-import {dashboard, dashboardStyles, dateParts, minuteOfDay} from "./dashboard.js";
+import {dashboard, dashboardStyles, dateParts, minuteOfDay, agendaTarget} from "./dashboard.js";
 const catalog = {
   menumate: ["MenuMate", "Madplan og indkøb", "silverware-fork-knife", "#147a59"],
   barmate: ["BarMate", "Drinks og hjemmebar", "glass-cocktail", "#ae3773"],
@@ -369,9 +369,10 @@ class HomeMatePanel extends HTMLElement {
         timed(schedule(this,stamp)).catch(()=>({rows:[],errors:["Kalender"]})),
         timed(personalAgenda(this,stamp)).catch(()=>null)
       ]);
-      const week=[...(data.week || []),...extra.rows,...(personal?.week || [])];
+      const visible=row=>this.appEnabled(agendaTarget(row));
+      const week=[...(data.week || []),...extra.rows,...(personal?.week || [])].filter(visible);
       week.sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time));
-      data={...data,week,today:[...(data.today || []),...(personal?.today || [])],
+      data={...data,week,today:[...(data.today || []),...(personal?.today || [])].filter(visible),
         calendarError:extra.errors.length>0,bookError:!personal};
     } else {this.calendarCache=null;this.bookCache=null;}
     if (!box.isConnected || seq !== this.seq || box.version !== version) return;

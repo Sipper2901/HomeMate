@@ -74,6 +74,10 @@ export function minuteOfDay(stamp){
   return hours*60+minutes;
 }
 
+export function agendaTarget(row){
+  return row.app==="postmate"&&["☑️","⚡"].includes(row.icon)?"taskmate":row.app;
+}
+
 export function dashboard(host,box,data,stamp) {
   box.replaceChildren();
   if (!data) {
@@ -149,7 +153,7 @@ export function dashboard(host,box,data,stamp) {
     const limit = Math.max(4,rows.filter(r=>r.level==="now").length);
     for (const row of rows.slice(0,host.all ? rows.length : limit)) {
       const calendar=row.app==="calendar";
-      const target=row.app==="postmate" && ["☑️","⚡"].includes(row.icon)?"taskmate":row.app;
+      const target=agendaTarget(row);
       const open=()=>{if(calendar){host.selectedDay=row.day;host.show("days");}else host.show(target);};
       const button = host.action(agenda,"",open,"event"+(row.level==="now"?" urgent":""));
       add(button,"ha-icon").setAttribute("icon",calendar?"mdi:calendar":"mdi:"+host.icon(target));

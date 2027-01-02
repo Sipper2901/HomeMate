@@ -432,6 +432,28 @@ with sync_playwright() as runtime:
     page.get_by_label("Behold seneste",exact=False).check()
     click("Gem")
     page.locator(".urgent").wait_for()
+    page.evaluate("""async()=>{
+      const old=api.callWS, prefs=host.prefs;
+      const task={app:"postmate",icon:"⚡",text:"Hent taske",note:"Nu",level:"now"};
+      const parcel={app:"postmate",icon:"📦",text:"Hent pakke",note:"I dag",level:"now"};
+      api.callWS=async m=>m.type==="mates/hub"?{today:[task,parcel],week:[{...task,icon:"☑️",text:"Ugens opgave",day:"2030-01-01"}]}:old(m);
+      window.toggleTasks=async enabled=>{
+        host.prefs={...prefs,apps:{...prefs.apps,taskmate:enabled},tips:{day:true,post:true}};
+        await host.updateOverview(host.seq);
+      };
+      window.finishTasks=async()=>{api.callWS=old;host.prefs=prefs;await host.updateOverview(host.seq);};
+      await toggleTasks(false);
+    }""")
+    for selector in (".milo",".agenda",".advice"):
+        content=page.locator(selector).text_content()
+        assert "Hent pakke" in content and "Hent taske" not in content, (selector,content)
+    page.locator(".agenda").get_by_text("Ugen",exact=True).click()
+    assert "Ugens opgave" not in page.locator(".agenda").inner_text()
+    page.evaluate("toggleTasks(true)")
+    assert "Ugens opgave" in page.locator(".agenda").inner_text()
+    page.locator(".agenda").get_by_text("Min dag",exact=True).click()
+    assert "Hent taske" in page.locator(".agenda").inner_text()
+    page.evaluate("finishTasks()")
     page.evaluate("""async ()=>{api.callWS=async()=>{throw Error()};await host.refresh()}""")
     assert "Ikke opdateret" in page.locator("[role=alert]").inner_text()
     assert page.locator(".overview").evaluate("e=>e.inert")

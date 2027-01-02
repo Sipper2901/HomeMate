@@ -1,6 +1,6 @@
 import {el, input, calendarSettings, busyRules, save, assess, dayStrip, nextDay, dayName} from "./calendar.js";
 import {books} from "./books.js";
-import {minuteOfDay} from "./dashboard.js";
+import {minuteOfDay,agendaTarget} from "./dashboard.js";
 
 const steps=["Velkommen","Vælg moduler","Kalendere","Travle dage","Personlige moduler","Forslag","Forside","Udseende"];
 export const packageLabels={
@@ -201,7 +201,7 @@ export function hints(host,box,data,stamp,timing){
     if(!ready(r.app))continue;
     if(tips.power && r.id==="wattmate:cheap")items.push(["Flyt en vask? "+r.text,r.app]);
     if(tips.power && r.id?.endsWith(":odd") && ready("fixmate"))items.push([r.text+" · Tjek service i FixMate","fixmate"]);
-    if(tips.post && r.app==="postmate" && r.note)items.push([r.text+" · "+r.note,["☑️","⚡"].includes(r.icon)?"taskmate":"postmate"]);
+    if(tips.post && r.app==="postmate" && r.note)items.push([r.text+" · "+r.note,agendaTarget(r)]);
     if(tips.home && ["fixmate","roommate"].includes(r.app) && r.level==="now")items.push([r.text,r.app]);
   }
   if(tips.meal && ready("menumate") && assess(prefs,stamp.day,rows).busy)

@@ -50,6 +50,7 @@
 - [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
 - [x] Vis valgfri korte mellemrum og hold ugestribe, valgt dag og manuel status synkroniseret.
 - [x] Tilføj Min dag pr. konto med igangværende aftaler og afsluttede aftaler i ugevisningen.
+- [x] Filtrér skjulte TaskMate-opgaver i Min dag, Ugen, Milo og forsidens forslag uden at skjule pakker.
 - [x] Saml familieindbakke og notifikationscenter i NotifyMate med individuelle læsevalg.
 - [x] Udsæt en ulæst besked en time, hent den frem igen, og hent kun antal på forsiden. Bevar kladder til beskedvalg under opdatering.
 - [x] Test samtidige indbakkehandlinger med tre HA-klienter, genlæsning fra lager og adgangsskift samt automatisk tilbagekomst i Chromium.
