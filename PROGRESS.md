@@ -1,3 +1,7 @@
+# 0.9.6.1 · Fælles uge med valgte kilder
+
+Ét afgrænset opslag for de tilvalgte synlige kilder, ingen ved tomt valg eller vægskærm. Ingen stednavne, navne eller kalendertekster i family_week. Windows-suiten bestod med skjult TaskMate, genvalg og afbrudt ugeopslag. Club og account_clients bestod på begge HA-versioner inkl. årsskifte og ukendte kilder. Næste trin er personlige rutiner og afgrænset frivillig AI.
+
 # 0.9.6.1 · Musik og opsætning
 
 Chromium afprøvede annullering, bekræftelse og en manglende højttaler før gruppeændringen. Ét simuleret kald for hele gruppen. Ingen fysiske afspillere brugt. Opsætningsguidens genveje dannes først ved åbning. Skjult MusicMate blev respekteret. Næste trin er en tilvalgt uge med transport og indkøb.

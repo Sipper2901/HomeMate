@@ -9,7 +9,8 @@ import {mediaPage} from "./media.js";
 import {suitePanel} from "./tasks.js";
 import {familyPage} from "./family.js";
 import {appointment, calendarSettings, calendarStyle, calendars, daysPage, el, input, schedule, save} from "./calendar.js";
-import {bookChoices, guide, hints, nextCalendarHint, packageLabels, suggestionSettings} from "./guide.js";
+import {bookChoices, familySources, guide, hints, nextCalendarHint, packageLabels, suggestionSettings} from "./guide.js";
+import {familyRow} from "./dashboard.js";
 import {books,openBook,personalAgenda} from "./books.js";
 
 import {personalStyles,watchLayout,preferences,personalize,order,scene,greeting} from "./personal.js";
@@ -373,15 +374,21 @@ class HomeMatePanel extends HTMLElement {
     let data=connected?await timed(this.h.callWS({type:"mates/hub"})).catch(()=>null):{today:[],week:[],saved:[]};
     if (!box.isConnected || seq !== this.seq || box.version !== version) return;
     if(data && !data.access && !this.wall) {
-      const [extra,personal]=await Promise.all([
+      const sources=Object.fromEntries(Object.entries(familySources)
+        .filter(([key,id])=>this.prefs.weekSources?.[key]===true&&this.appEnabled(id)).map(([key])=>[key,true]));
+      const [extra,personal,family]=await Promise.all([
         timed(schedule(this,stamp)).catch(()=>({rows:[],errors:["Kalender"]})),
-        timed(personalAgenda(this,stamp)).catch(()=>null)
+        timed(personalAgenda(this,stamp)).catch(()=>null),
+        Object.keys(sources).length?timed(this.h.callWS({type:"homemate/club",view:"family_week",payload:sources})).catch(()=>null):{week:[]}
       ]);
+      if(!box.isConnected||seq!==this.seq||box.version!==version)return;
+      const shared=Array.isArray(family?.week)?family.week.filter(r=>Object.hasOwn(sources,r.source)&&
+        this.appEnabled(familySources[r.source])&&this.prefs.weekSources?.[r.source]===true).map(familyRow):[];
       const visible=row=>this.appEnabled(agendaTarget(row));
-      const week=[...(data.week || []),...extra.rows,...(personal?.week || [])].filter(visible);
+      const week=[...(data.week || []),...extra.rows,...shared,...(personal?.week || [])].filter(visible);
       week.sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time));
       data={...data,week,today:[...(data.today || []),...(personal?.today || [])].filter(visible),
-        calendarError:extra.errors.length>0,bookError:!personal||personal.error};
+        familyError:!Array.isArray(family?.week),calendarError:extra.errors.length>0,bookError:!personal||personal.error};
     } else {this.calendarCache=null;this.bookCache=null;}
     if (!box.isConnected || seq !== this.seq || box.version !== version) return;
     if (this.wall) {
@@ -391,7 +398,7 @@ class HomeMatePanel extends HTMLElement {
       return;
     }
     if (!data && this.lastOK && this.prefs.offline===true) return this.stale();
-    this.lastOK=data && !data.access ? stamp.date+" kl. "+stamp.time : null;
+    this.lastOK=data && !data.access && !data.week?.some(r=>r.family) ? stamp.date+" kl. "+stamp.time : null;
     box.inert=false;
     box.style.opacity="";
     this.shadowRoot.querySelector("[role=alert]").textContent=this.note;
@@ -426,7 +433,7 @@ class HomeMatePanel extends HTMLElement {
         box.last=null;
       }
     }
-    const key = JSON.stringify([stamp.day,timing,elapsed,data?.bookError,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
+    const key = JSON.stringify([stamp.day,timing,elapsed,data?.familyError,data?.bookError,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
       data?.saved,data?.currency,sensor?.state,sensor?.attributes?.unit_of_measurement,!!data]);
     if (key !== box.last) {
       dashboard(this,box,data,stamp);
@@ -570,7 +577,7 @@ class HomeMatePanel extends HTMLElement {
       if(["inbox","movies","music","consoles","servers"].includes(view))return mediaPage(this,main,view);
       if(view==="family")return familyPage(this,main);
       if(view==="guide")return guide(this,main);
-      if(view==="days")return daysPage(this,main);
+      if(view==="days")return daysPage(this,main,draft?.rides);
       if(view==="appointment")return appointment(this,main);
       if(view==="extras"){
         el(main,"h1","Personlige moduler");bookChoices(this,main);
@@ -647,7 +654,8 @@ class HomeMatePanel extends HTMLElement {
       if(this.appEnabled("board"))this.action(quick,"Familietavle",()=>this.show("board"),"secondary");
       this.action(quick,"Familie",()=>this.show("family"),"secondary");
       this.action(quick,"Prøv demo",()=>this.demo(),active.length?"secondary":"");
-      const ready=active.length || Object.values(calendars(this.prefs)).some(c=>c.visible) || this.prefs.busy;
+      const ready=active.length || Object.values(calendars(this.prefs)).some(c=>c.visible) || this.prefs.busy ||
+        Object.entries(familySources).some(([key,id])=>this.prefs.weekSources?.[key]===true&&this.appEnabled(id));
       if(ready) this.action(quick,"Tilpas forsiden",()=>this.show("personal"),"secondary");
       if(this.can("statistics")&&this.data.postmate?.loaded)this.action(quick,"Familiens uge",()=>this.show("tablet"),"secondary");
       if(ready) this.action(quick,"Vægskærm",()=>this.wallMode(true),"secondary");

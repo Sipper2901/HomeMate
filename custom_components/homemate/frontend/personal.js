@@ -207,7 +207,7 @@ export function personalize(host,main,active) {
   paint();
   host.action(actions,"Gem",async ()=>{
     if(!Object.keys(draft).length){
-      for(const key of ["enabled","sources","guide","busy","tips","workPage"])if(host.prefs[key])draft[key]=host.prefs[key];
+      for(const key of ["enabled","sources","guide","busy","tips","weekSources","workPage"])if(host.prefs[key])draft[key]=host.prefs[key];
     }
     draft.syncLayout=check.checked;
     if(check.checked){

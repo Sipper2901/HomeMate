@@ -96,6 +96,7 @@ Tjek en brugerrejse af, når den er gennemført og afprøvet. Afslut først hele
 - [ ] HACS, versionssortering, separate moduler, gendannelse og opgradering fra 0.9.6 på begge HA-versioner.
 
 ### Konkrete brugerrejser
+- [x] Tilvælg ture, madstatus, fødselsdage, lav beholdning og afrejser pr. konto i Min dag, Ugen og Milo.
 - [x] Bekræft samme lydstyrke i en komplet højttalergruppe og vis opsætningsgenveje efter egne valg.
 - [x] Sammenlign fleksibel opladning med de første ledige kvarterer, inkl. effektgrænse, pauser, reservationer og sol.
 - [x] Flyt og tilpas tre WallMate-felter, adskil skærmlayouts og skjul detaljer om natten og ved offlinehændelser.
@@ -104,7 +105,7 @@ Tjek en brugerrejse af, når den er gennemført og afprøvet. Afslut først hele
 - [x] Åbn en eksisterende madplan fra en travl dag og vis relevante manglende varer.
 - [x] Spørg lokalt om aftensmad, indkøbsstatus, antal aftaler og travlhed med dato.
 - [x] Del en tur, acceptér, giv fri, afvis privat, fortryd og håndtér samtidig accept.
-- [ ] Knyt turene til resten af ugeoverblikket uden at dele private aftaler.
+- [x] Knyt turene til resten af ugeoverblikket uden at dele private aftaler.
 - [ ] Afprøv flere skærmlayouts, tilladte opskriftskilder, bedre lagerforslag og rutiner ved manglende varer.
 - [ ] Gennemgå fortsat adgang ved aktive sessioner, genstart og udfald samt tilgængelighed på flere skærme.
 

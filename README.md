@@ -22,6 +22,8 @@ I **AutomationMate** opdateres **Det sker, når reglen er aktiv** mens du redige
 
 **MusicMate → Flere rum og flytning** kan sætte samme lydstyrke i hele en aktiv, kompatibel gruppe. Du skal bekræfte både rum og niveau. Funktionen kræver, at alle medlemmer er synlige og kan justeres. Opsætningsguidens **Kom i gang som familie** viser genveje til profiler, kalendere, musik og beskeder efter dine valg.
 
+**Kom i gang → Forslag → Familiens uge** lader dig vælge ture, madplan, fødselsdage, lav lagerbeholdning og afrejser hver for sig. Ugeoverblikket viser tidspunkter og antal. Dine accepterede ture og åbne ture vises indtil tidspunktet. Ture du har afslået vises fortsat under den valgte dag, hvor du kan fortryde. Overblikket med familiepunkter beholdes ikke offline.
+
 ## Nyt i 0.9.6
 
 - **Milos forslag** viser op til tre forskellige forslag. Udsæt et i en time, skjul det resten af dagen eller vælg **Vis skjulte forslag**. Valget gælder i det åbne panel og nulstilles ved genindlæsning eller kontoskift.

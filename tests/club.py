@@ -20,6 +20,34 @@ class Club(unittest.TestCase):
     def read(self, uid="a"):
         return snapshot(self.data, uid, self.members, ["tasks", "xp", "family"] if uid == "a" else [], {})
 
+    def test_family_week(self):
+        from datetime import datetime
+        from custom_components.homemate.club import family_week
+        now = datetime.fromisoformat("2027-12-30T14:00:00+01:00")
+        trip = dict(day="2028-01-01",at="14:30",name="Privat sted",driver=None,kind="Afhentning",declined=[])
+        data = {"rides":[trip,dict(trip,driver="b"),dict(trip,declined=["a"]),
+                         dict(trip,day="2027-12-30",at="13:30")],
+                "kitchen":[dict(type="plan",day="2028-01-01",name="Privat",done=[False,True])],
+                "lists":[dict(type="birthday",day="1990-01-05",name="Privat"),
+                         dict(type="birthday",day="1991-01-06",name="Privat"),
+                         dict(type="travel",day="2028-01-04",name="Privat"),
+                         dict(type="inventory",qty=1,minimum=1,name="Privat")]}
+        def read(uid="a",**options):
+            return family_week(data,uid,self.members,options,now)["week"]
+        self.assertEqual(len(read(rides=True)),1)
+        self.assertEqual(sum(r["mine"] for r in read("b",rides=True)),1)
+        rows=read(rides=True,meals=True,birthday=True,travel=True,inventory=True)
+        self.assertEqual(len(rows),5)
+        self.assertNotIn("Privat",str(rows))
+        self.assertEqual(read(meals=True),[dict(day="2028-01-01",source="meals",count=1)])
+        self.assertEqual(read(birthday=True),[dict(day="2028-01-05",source="birthday",count=1)])
+        with self.assertRaises(ValueError):
+            read("c",meals=True)
+        with self.assertRaises(ValueError):
+            read(wishes=True)
+        with self.assertRaises(ValueError):
+            read(rides=1)
+
     def test_wall_privacy(self):
         data = {"users":{"a":{"rows":[{"name":"Privat"}],"room":{"place":1}}},
                 "rows":[{"type":"care","day":"2099-01-01","name":"Foder","notes":["Skjult"]},

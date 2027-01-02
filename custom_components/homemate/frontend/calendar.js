@@ -195,7 +195,7 @@ export function busyRules(host,parent,done=()=>host.show("days")){
   };
 }
 
-function transport(host,parent,day){
+function transport(host,parent,day,open){
   const panel=el(parent,"details");
   el(panel,"summary","Aflevering og afhentning");
   const status=el(panel,"p");
@@ -302,9 +302,10 @@ function transport(host,parent,day){
       else unsubscribe=fn;
     }).catch(()=>{});
   };
+  if(open)panel.open=true;
 }
 
-export async function daysPage(host,main){
+export async function daysPage(host,main,openRides=false){
   const stamp=dateParts(host.h);
   el(main,"h1","Travle dage");
   const box=el(main,"div");
@@ -338,7 +339,8 @@ export async function daysPage(host,main){
       },(manual || "")===key?"":"secondary");
       b.setAttribute("aria-pressed",(manual || "")===key);
     }
-    if(!outside&&host.appEnabled("taskmate"))transport(host,result,value);
+    if(!outside&&host.appEnabled("taskmate"))transport(host,result,value,openRides);
+    openRides=false;
     const events=rows.filter(r=>r.day===value);
     if(!events.length&&!outside&&!errors)el(result,"small","Ingen aftaler i de valgte kalendere.");
     for(const event of events){

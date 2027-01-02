@@ -195,6 +195,45 @@ def record(data, op, payload, today):
     return topic
 
 
+def family_week(data, uid, members, sources, now):
+    """Et kort ugeoverblik uden personnavne, adresser eller private titler."""
+    require(uid in members)
+    require(sources and set(sources) <= {"rides", "meals", "birthday", "inventory", "travel"})
+    require(all(v is True for v in sources.values()))
+    days = [(now.date()+timedelta(days=i)).isoformat() for i in range(7)]
+    rows = []
+    if "rides" in sources:
+        for r in data.get("rides", []):
+            if r["day"] not in days or (r["day"] == days[0] and r["at"] < now.strftime("%H:%M")):
+                continue
+            mine = r["driver"] == uid
+            if mine or (r["driver"] not in members and uid not in r["declined"]):
+                rows.append(dict(source="rides", day=r["day"], time=r["at"], mine=mine, kind=r["kind"]))
+    if "meals" in sources:
+        for r in data.get("kitchen", []):
+            if r["type"] == "plan" and r["day"] in days:
+                rows.append(dict(source="meals", day=r["day"], count=r["done"].count(False)))
+    if {"birthday", "inventory", "travel"} & sources.keys():
+        counts = {}
+        dates = {d[5:]:d for d in days}
+        for r in data.get("lists", []):
+            kind = r["type"]
+            if kind not in sources:
+                continue
+            if kind == "birthday":
+                when = dates.get(r["day"][5:])
+            elif kind == "inventory" and r["qty"] <= r["minimum"]:
+                when = days[0]
+            elif kind == "travel" and r["day"] in days:
+                when = r["day"]
+            else:
+                continue
+            if when:
+                counts[kind, when] = counts.get((kind, when), 0) + 1
+        rows.extend(dict(source=kind, day=when, count=n) for (kind, when), n in counts.items())
+    return {"week": rows}
+
+
 def ride_change(data, uid, members, rights, payload, when, today):
     """En tur er fælles. Et afslag er kun synligt for den, der gav det."""
     require(uid in members)
@@ -299,6 +338,15 @@ async def club(hass, connection, msg):
         view = msg.get("view")
         if msg.get("op") == "ride" and view != "rides":
             connection.send_error(msg["id"], "denied", "Vælg en dag først.")
+            return
+        if view == "family_week":
+            try:
+                require("op" not in msg)
+                result = family_week(data, uid, members, msg.get("payload", {}), dt.now())
+            except ValueError:
+                connection.send_error(msg["id"], "denied", "Ugen er ikke tilgængelig.")
+                return
+            connection.send_result(msg["id"], result)
             return
         if view in ("meal", "rides"):
             # Afgræns opslaget til én dag og send aldrig resten af familiens data.

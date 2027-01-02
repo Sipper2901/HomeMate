@@ -523,6 +523,34 @@ with sync_playwright() as runtime:
     assert "Ugens opgave" in page.locator(".agenda").inner_text()
     page.locator(".agenda").get_by_text("Min dag",exact=True).click()
     assert "Hent taske" in page.locator(".agenda").inner_text()
+    page.evaluate("""async()=>{
+      const original=api.callWS;
+      const {dateParts}=await import("/homemate/dashboard.js");
+      const day=dateParts(api).day;
+      window.weekCalls=[];
+      api.callWS=async m=>{
+        if(m.view!=="family_week")return original(m);
+        weekCalls.push(m.payload);
+        if(window.failWeek)throw Error();
+        return {week:[{source:"rides",day,time:"23:59",kind:"Afhentning",mine:true},
+          {source:"meals",day,count:3}]};
+      };
+      host.prefs.weekSources={rides:true,meals:true};
+      host.prefs.apps.taskmate=false;
+      await host.updateOverview(host.seq);
+    }""")
+    assert page.evaluate("weekCalls")==[{"meals":True}]
+    assert "3 varer mangler" in page.locator(".agenda").inner_text()
+    assert "Afhentning" not in page.locator(".agenda").inner_text()
+    page.evaluate("async()=>{host.prefs.apps.taskmate=true;await host.updateOverview(host.seq)}")
+    assert page.evaluate("weekCalls.at(-1)")=={"rides":True,"meals":True}
+    page.locator(".agenda").get_by_text("Ugen",exact=True).click()
+    assert "Afhentning · din tur" in page.locator(".agenda").inner_text()
+    page.evaluate("async()=>{window.failWeek=true;await host.updateOverview(host.seq)}")
+    assert "Afhentning" not in page.locator(".agenda").inner_text()
+    assert "Familiens uge er ikke tilgængelig" in page.locator(".overview").inner_text()
+    page.locator(".agenda").get_by_text("Min dag",exact=True).click()
+    assert "Hent pakke" in page.locator(".agenda").inner_text()
     page.evaluate("finishTasks()")
     page.evaluate("""async ()=>{api.callWS=async()=>{throw Error()};await host.refresh()}""")
     assert "Ikke opdateret" in page.locator("[role=alert]").inner_text()

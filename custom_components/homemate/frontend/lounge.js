@@ -90,7 +90,7 @@ export function mascot(node,p,sleep){
 export function briefing(host,node,data,stamp){
   const p=settings(host);
   const evening=parseInt(stamp.time)>=18;
-  const active=r=>host.data[r.app]?.loaded||host.prefs.enabled?.[r.app]||
+  const active=r=>r.app==="family_week"||host.data[r.app]?.loaded||host.prefs.enabled?.[r.app]||
     (r.app==="calendar"&&(host.prefs.sources?.[r.entity]?.visible||host.prefs.calendar===r.entity));
   const next=new Date(stamp.day+"T12:00Z");
   next.setUTCDate(next.getUTCDate()+1);
@@ -100,12 +100,13 @@ export function briefing(host,node,data,stamp){
   for(const r of data.today||[])if(r.app==="petmate"&&r.linked&&active(r)&&!rows.includes(r))rows.push(r);
   if(host.prefs.tips?.day){
     const now=minuteOfDay(stamp);
-    const rank=r=>r.level==="now"?0:r.app==="calendar"&&r.interval?1:r.linked?2:r.app==="postmate"?3:4;
+    const rank=r=>r.level==="now"?0:(r.app==="calendar"&&r.interval||r.family==="rides")?1:r.linked?2:r.app==="postmate"?3:4;
     for(let i=rows.length-1;i>=0;i--){
       const r=rows[i];
       if(r.app==="calendar"&&r.day===stamp.day&&r.interval?.[1]<=now)rows.splice(i,1);
     }
-    rows.sort((a,b)=>rank(a)-rank(b)||(a.interval?.[0]??1440)-(b.interval?.[0]??1440));
+    const start=r=>r.interval?.[0]??(r.time?minuteOfDay(r):1440);
+    rows.sort((a,b)=>rank(a)-rank(b)||start(a)-start(b));
   }else rows.sort((a,b)=>Number(!!b.linked)-Number(!!a.linked));
   const lines=[...new Set(rows.map(r=>(r.level==="now"?"Nu · ":r.time?r.time+" ":"")+r.text))];
   const weather=host.h.states?.[host.prefs.weather];

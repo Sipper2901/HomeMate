@@ -173,12 +173,21 @@ export function bookChoices(host,main){
     box.onchange=()=>save(host,{enabled:{...host.prefs.enabled,[id]:box.checked}});
   }
 }
+export const familySources={rides:"taskmate",meals:"kitchen",birthday:"birthday",inventory:"inventory",travel:"travel"};
+const familyLabels={rides:"Mine ture og ture uden ansvarlig",meals:"Madplan og antal manglende varer",birthday:"Fødselsdage",inventory:"Lav lagerbeholdning",travel:"Afrejser"};
 const tips={day:"Min dag · lad Milo prioritere opgaver og næste aftale",meal:"Hjælp med mad på travle dage",power:"Strøm og usædvanligt forbrug",post:"Pakker og huskeliste",home:"Vedligeholdelse og rum",clash:"Aftaler på samme tid",gap:"Højst 30 minutter mellem aftaler"};
 export function suggestionSettings(host,main){
   el(main,"p","Vælg forslag på din forside. De bruger lokale regler og starter ingen apparater. Slå dem til enkeltvis.");
   for(const [key,name] of Object.entries(tips)){
     const box=input(el(main,"div","","option"),name,"checkbox",host.prefs.tips?.[key]);
     box.onchange=()=>save(host,{tips:{...host.prefs.tips,[key]:box.checked}});
+  }
+  el(main,"h2","Familiens uge i Min dag og hos Milo");
+  el(main,"small","Kræver en familieprofil. Der vises tidspunkter og antal uden navne og adresser. Valgene gælder kun dig i denne browser.");
+  for(const [key,id] of Object.entries(familySources)){
+    if(!host.appEnabled(id))continue;
+    const field=input(el(main,"div","","option"),familyLabels[key],"checkbox",host.prefs.weekSources?.[key]===true);
+    field.onchange=()=>save(host,{weekSources:{...host.prefs.weekSources,[key]:field.checked}});
   }
 }
 // Kalenderen leverer lokale minutintervaller for de næste syv dage.
