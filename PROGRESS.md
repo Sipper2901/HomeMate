@@ -1,3 +1,9 @@
+# 0.9.6.1 · Madplan og lokale spørgsmål
+
+Lokal udvikling på feature/family-0961 fra c29d4b1. Ingen udgivelsesgodkendelse. Manifest og frontendsti 0.9.6.1.dev0. Workflowets lokale tagregel accepterer tre eller fire tal og afviser udviklingstags som stabile. AwesomeVersion i testmiljøet sorterer 0.9.6 < 0.9.6.1 < 0.9.7.
+
+Milo genkender lokale danske spørgsmål. Ingen opslag mens der skrives i de understøttede spørgsmål. Ét afgrænset kald ved madspørgsmål og ingen ekstra forespørgsel på forsiden. Valgt ret og indkøb først. Windows-suiten inkl. Chromium og node tests/agenda.mjs bestod. HomeMateTest account_clients på HA 2026.2.0 og 2026.12.4 bestod med to konti, tre klienter og afvist læsning efter fjernet profil. Næste brugerrejse er afhentning med frivilligt ansvar og samtidige svar.
+
 # Efter udgivelsen af 0.9.6
 
 [Stabil v0.9.6](https://github.com/Sipper2901/HomeMate/releases/tag/v0.9.6) er offentlig. Main og tag er 8d1d834228e621fac1a416cc6e8e55baf88673a9. [Actions 53291886584](https://github.com/Sipper2901/HomeMate/actions/runs/53291886584) bestod. GitHub latest, draft=false, prerelease=false. Begge downloadede ZIP-filer bestod integritetskontrol og matchede den rene Linux-bygning fil for fil. Demoen matchede byte for byte. HACS 2.0.5 validerede v0.9.6 med homemate.zip direkte mod det offentlige repo i HomeMateTest. Godkendelsen er brugt.

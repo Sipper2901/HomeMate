@@ -1,13 +1,37 @@
 import {el,input} from "./calendar.js";
 import {sharedBudget} from "./household.js";
 
+export function shoppingStatus(count){
+  if(!count)return "Alle varer er krydset af";
+  return count===1?"1 vare mangler":count+" varer mangler";
+}
+
+export async function mealForDay(host,day){
+  if(host.wall||!host.appEnabled("kitchen"))return null;
+  const {connection}=host.h,account=host.h.user?.id;
+  let timer;
+  try{
+    const meal=await Promise.race([
+      host.h.callWS({type:"homemate/club",view:"meal",payload:{day}}),
+      new Promise(resolve=>{timer=setTimeout(()=>resolve(null),5000);})
+    ]);
+    if(meal?.day!==day||connection!==host.h.connection||account!==host.h.user?.id||
+        host.wall||!host.appEnabled("kitchen"))return null;
+    if(meal.name!==undefined&&(!Number.isInteger(meal.missing)||meal.missing<0||typeof meal.name!=="string"))return null;
+    return meal;
+  }catch{return null;}
+  finally{clearTimeout(timer);}
+}
+
 export function kitchen({host,group,button,data,load,today,actions},selectedDay){
   const dishes=data.kitchen.filter(r=>r.type==="dish").sort((a,b)=>b.votes-a.votes);
   const dated=type=>data.kitchen.filter(r=>r.type===type).sort((a,b)=>a.day.localeCompare(b.day));
   const leftovers=dated("leftover");
+  const plans=dated("plan");
+  const selected=plans.find(r=>r.day===selectedDay);
   const g=group();
   el(g,"h2","Hvad skal vi spise?");
-  if(selectedDay)el(g,"small","Fra kalenderen · "+selectedDay);
+  if(selectedDay)el(g,"small","Valgt dato · "+selectedDay);
   if(host.data.menumate?.loaded&&host.can("budget"))sharedBudget(host,g);
   if(host.data.postmate?.loaded&&host.can("automation")&&host.can("tasks")&&host.appEnabled("automation")&&host.appEnabled("taskmate")){
     button(g,"Planlæg fast tjek af rester",()=>host.show("automation",{leftovers:true}));
@@ -23,7 +47,15 @@ export function kitchen({host,group,button,data,load,today,actions},selectedDay)
     const day=input(poll,"Dato for måltid","date",selectedDay||today);
     const suggestion=el(poll,"b");
     suggestion.setAttribute("aria-live","polite");
+    const planButtons=[];
     function suggest(){
+      const existing=plans.find(r=>r.day===day.value);
+      for(const b of planButtons)b.disabled=!!existing||!day.value;
+      roulette.disabled=!!existing;
+      if(existing){
+        suggestion.textContent="Allerede planlagt · "+existing.name;
+        return;
+      }
       const fresh=leftovers.filter(r=>r.day>=today && r.day>=day.value);
       for(const rest of fresh){
         const dish=dishes.find(d=>d.items.some(i=>i.trim().toLowerCase()===rest.name.trim().toLowerCase()));
@@ -35,21 +67,22 @@ export function kitchen({host,group,button,data,load,today,actions},selectedDay)
       suggestion.textContent="Forslag · "+dishes[0].name;
     }
     day.onchange=suggest;
-    suggest();
-    button(poll,"Drej madrouletten",()=>{suggestion.textContent="🎯 "+dishes[Math.floor(Math.random()*dishes.length)].name;});
+    const roulette=button(poll,"Drej madrouletten",()=>{suggestion.textContent="🎯 "+dishes[Math.floor(Math.random()*dishes.length)].name;});
     el(poll,"small","Én stemme pr. person. Planlægning nulstiller afstemningen og danner indkøbslisten.");
     for(const r of dishes){
       el(poll,"strong",r.name+" · "+r.votes+" stemmer");
       el(poll,"small",r.items.join(", "));
       const a=actions(poll);
       button(a,r.mine?"Træk stemme":"Stem",()=>load("vote",{id:r.id}));
-      button(a,"Planlæg",()=>load("plan",{id:r.id,day:day.value}),true);remove(a,r);
+      planButtons.push(button(a,"Planlæg",()=>load("plan",{id:r.id,day:day.value}),true));remove(a,r);
     }
+    suggest();
   }
-  for(const r of dated("plan")){
+  for(const r of plans){
     const card=group();
     el(card,"h2",r.day+" · "+r.name);
-    el(card,"strong","Indkøb");
+    if(r===selected)g.before(card);
+    el(card,"strong","Indkøb · "+shoppingStatus(r.done.filter(done=>!done).length));
     r.items.forEach((item,i)=>{
       const box=input(card,item,"checkbox",r.done[i]);
       box.onchange=()=>load("check",{id:r.id,index:i+1,done:box.checked});

@@ -339,7 +339,45 @@ with sync_playwright() as runtime:
     click("Hjem")
     page.get_by_role("button",name="Sommerfest · I dag",exact=False).wait_for()
     click("Søg og Milo")
-    page.get_by_label("Søg i HomeMate").fill("film")
+    search=page.get_by_label("Søg i HomeMate")
+    page.evaluate("""()=>{
+      const original=api.callWS;
+      window.meals=[];
+      window.resetMeals=()=>{api.callWS=original;};
+      api.callWS=async m=>{
+        if(m.type!=="homemate/club")return original(m);
+        if(m.view==="meal"){
+          meals.push(m);
+          if(meals.length===1)return new Promise(resolve=>window.finishMeal=()=>resolve({day:m.payload.day,name:"Gammelt svar",missing:2}));
+          return {day:m.payload.day,name:"Suppe <test>",missing:1};
+        }
+        return {member:true,rows:[],kitchen:[
+          {type:"dish",name:"Nudler",items:["Vand"],votes:0},
+          {type:"plan",name:"Tidligere",day:"2000-01-01",items:[],done:[]},
+          {type:"plan",name:"Suppe <test>",day:meals.at(-1).payload.day,items:["Løg","Vand"],done:[true,false]}
+        ]};
+      };
+    }""")
+    search.fill("Hvad skal vi spise i dag?")
+    assert page.evaluate("meals.length")==0
+    search.press("Enter")
+    search.fill("Hvad mangler vi at købe i morgen?")
+    search.press("Enter")
+    page.get_by_text("Suppe <test> · 1 vare mangler",exact=True).wait_for()
+    page.evaluate("finishMeal()")
+    assert not page.get_by_text("Gammelt svar",exact=False).count()
+    assert page.evaluate("meals.length===2 && Date.parse(meals[1].payload.day)-Date.parse(meals[0].payload.day)===86400000")
+    click("Se indkøbslisten")
+    assert "Suppe <test>" in page.locator("main section h2").first.inner_text()
+    assert page.get_by_role("button",name="Planlæg",exact=True).is_disabled()
+    assert page.get_by_label("Løg",exact=True).is_checked()
+    assert not page.get_by_label("Vand",exact=True).is_checked()
+    click("Søg og Milo")
+    search.fill("Har vi travlt på fredag?")
+    search.press("Enter")
+    page.get_by_text("Ingen kalendere er valgt.",exact=True).wait_for()
+    page.evaluate("resetMeals()")
+    search.fill("film")
     page.get_by_role("button", name="Film og serier").wait_for()
     click("Kæl for Milo")
     page.get_by_text("Mrrrr", exact=False).wait_for()

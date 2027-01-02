@@ -219,6 +219,18 @@ async def club(hass, connection, msg):
         if not user.is_active or user.system_generated:
             connection.send_error(msg["id"], "denied", "Inaktiv konto")
             return
+        if msg.get("view") == "meal":
+            # Afgræns opslaget til én dag og send aldrig resten af familiens data.
+            try:
+                require(uid in members and "op" not in msg)
+                when = day(msg.get("payload", {}))
+                today = dt.now().date()
+                require(today <= date.fromisoformat(when) <= today + timedelta(days=6))
+            except (ValueError, TypeError):
+                connection.send_error(msg["id"], "denied", "Madplanen er ikke tilgængelig.")
+                return
+            connection.send_result(msg["id"], kitchen.meal(data, when))
+            return
         if op := msg.get("op"):
             updated = deepcopy(data)
             try:

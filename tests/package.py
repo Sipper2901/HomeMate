@@ -19,7 +19,7 @@ with ZipFile("dist/homemate.zip") as hacs, ZipFile("dist/HomeMate-suite.zip") as
     assert "pakke/postmate/THIRD_PARTY.md" in files
     assert not any("/tests/" in name or "/node_modules/" in name for name in files)
     hub = json.loads(hacs.read("manifest.json"))
-    assert hub["version"] in hacs.read("__init__.py").decode()
+    assert f'URL = "/homemate-assets/{hub["version"]}"' in hacs.read("__init__.py").decode()
     for domain in domains:
         adapter = f"pakke/{domain}/"
         code = f"bundled/{domain}/"

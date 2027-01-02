@@ -96,7 +96,8 @@ Tjek en brugerrejse af, når den er gennemført og afprøvet. Afslut først hele
 - [ ] HACS, versionssortering, separate moduler, gendannelse og opgradering fra 0.9.6 på begge HA-versioner.
 
 ### Konkrete brugerrejser
-- [ ] Åbn en eksisterende madplan fra en travl dag og vis relevante manglende varer.
+- [x] Åbn en eksisterende madplan fra en travl dag og vis relevante manglende varer.
+- [x] Spørg lokalt om aftensmad, indkøbsstatus, antal aftaler og travlhed med dato.
 - [ ] Fortsæt med transport og ansvar i ugeplanen, tilvalg af lokale Milo-spørgsmål, stilleperioder og kvittering for fælles beskeder.
 - [ ] Afprøv flere skærmlayouts, tilladte opskriftskilder, bedre lagerforslag og rutiner ved manglende varer.
 - [ ] Gennemgå fortsat adgang ved aktive sessioner, genstart og udfald samt tilgængelighed på flere skærme.

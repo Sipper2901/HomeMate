@@ -4,6 +4,12 @@
 
 **HomeMate 0.9.6 · Dansk version til Home Assistant 2026.2 eller nyere**
 
+## Under udvikling i 0.9.6.1
+
+I **Søg og Milo** kan du fx skrive “Hvad skal vi spise i morgen?”, “Har vi travlt på fredag?” eller “Hvad står der i kalenderen i dag?”. Tryk Enter eller vælg knappen med datoen. Spørgsmålene genkendes lokalt. Madopslaget bruger din familieprofil og henter kun én dags ret og antallet af manglende varer fra MenuMate 2.0. Åbn listen for at se varerne. Kalenderen bruger dine valgte kilder og regler. Et ufuldstændigt svar vises som sådan.
+
+Åbn en travl dags madplan fra forsiden eller kalenderen. En eksisterende ret står først med sin indkøbsliste. Vælg en anden dato for at planlægge endnu en ret.
+
 ## Nyt i 0.9.6
 
 - **Milos forslag** viser op til tre forskellige forslag. Udsæt et i en time, skjul det resten af dagen eller vælg **Vis skjulte forslag**. Valget gælder i det åbne panel og nulstilles ved genindlæsning eller kontoskift.

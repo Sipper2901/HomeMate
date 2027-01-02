@@ -44,6 +44,13 @@ def change(data, uid, members, rights, op, p, today):
                     other["votes"] = []
 
 
+def meal(data, when):
+    for row in data.get("kitchen", []):
+        if row["type"] == "plan" and row["day"] == when:
+            return {"day": when, "name": row["name"], "missing": row["done"].count(False)}
+    return {"day": when}
+
+
 def snapshot(data, uid, members, rights):
     rows = []
     for row in data.get("kitchen", []):

@@ -209,7 +209,7 @@ export function hints(host,box,data,stamp,timing){
       const day=nextDay(stamp.day,i);
       if(!assess(prefs,day,rows).busy)continue;
       const label=i===0?"Travl dag":i===1?"Travl dag i morgen":"Travl dag "+dayName(day);
-      items.unshift([label+" · Se efter rester eller vælg en hurtig ret",host.appEnabled?.("kitchen")?"kitchen":"menumate",day]);
+      items.unshift([label+" · Se madplan og indkøb",host.appEnabled?.("kitchen")?"kitchen":"menumate",day]);
       break;
     }
   }

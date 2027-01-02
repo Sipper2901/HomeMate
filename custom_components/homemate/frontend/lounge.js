@@ -2,7 +2,8 @@ import {mood,playroom} from "./play.js";
 import {zoo,animalPicker} from "./zoo.js";
 import {records} from "./books.js";
 import {save as savePrefs} from "./calendar.js";
-import {el,input} from "./calendar.js";
+import {el,input,nextDay,dayName,schedule,calendars,assess} from "./calendar.js";
+import {mealForDay,shoppingStatus} from "./kitchen.js";
 import {weatherNames} from "./personal.js";
 import {dateParts,minuteOfDay} from "./dashboard.js";
 
@@ -122,11 +123,74 @@ export function briefing(host,node,data,stamp){
   el(copy,"small",lines.slice(0,2).join("  •  ")+(lines.length>2?"  +"+(lines.length-2):"")||"Ingen punkter at vise");
 }
 
+// Genkend kun lokale spørgsmål. Et opslag kræver Enter eller et tryk.
+function question(text,stamp){
+  const q=text.toLocaleLowerCase("da").replace(/[?.!]+$/,"").replace(/\s+/g," ").trim();
+  const match=q.match(/^(hvad skal vi spise|hvad er der til (?:aftensmad|middag)|hvad mangler vi (?:at købe|til aftensmad)|har vi travlt|hvad skal (?:jeg|vi)|hvad står der i kalenderen)(?: (i dag|i aften|i morgen|i overmorgen|på (?:mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag)))?$/);
+  if(!match)return null;
+  const when=match[2]||"i dag";
+  const weekday=["søndag","mandag","tirsdag","onsdag","torsdag","fredag","lørdag"].indexOf(when.slice(3));
+  const offset=weekday>=0?(weekday-new Date(stamp.day+"T12:00Z").getUTCDay()+7)%7:
+    when==="i morgen"?1:when==="i overmorgen"?2:0;
+  const meal=/spise|aftensmad|middag|købe/.test(match[1]);
+  if(!meal&&when==="i aften")return null;
+  return {day:nextDay(stamp.day,offset),meal,busy:match[1]==="har vi travlt"};
+}
+
+function ask(host,results,question,stamp){
+  const {day,meal,busy}=question;
+  if(meal&&!host.appEnabled("kitchen"))return;
+  const button=host.action(results,(meal?"Se aftensmad":busy?"Tjek travlhed":"Se aftaler")+" · "+dayName(day),async()=>{
+    button.disabled=true;
+    results.querySelector("[role=status]")?.remove();
+    const answer=el(results,"span","Henter …");
+    answer.setAttribute("role","status");
+    const {connection}=host.h,account=host.h.user?.id;
+    const current=()=>answer.isConnected&&host.h.connection===connection&&host.h.user?.id===account&&!host.wall;
+    if(meal){
+      const plan=await mealForDay(host,day);
+      if(!current())return;
+      if(!plan){
+        answer.textContent="Madplanen er ikke tilgængelig.";
+        button.disabled=false;
+        return;
+      }
+      answer.textContent=plan.name?plan.name+" · "+shoppingStatus(plan.missing):"Der er ingen ret i MenuMate 2.0 den dag.";
+      host.action(results,plan.name?"Se indkøbslisten":"Planlæg aftensmad",()=>host.show("kitchen",{day}),"secondary");
+    }else{
+      const sources=Object.values(calendars(host.prefs)).some(s=>s.visible);
+      host.calendarCache=null;
+      const {rows,errors}=await schedule(host,stamp).catch(()=>({rows:[],errors:["Kalender"]}));
+      if(!current())return;
+      const events=rows.filter(r=>r.day===day);
+      const state=assess(host.prefs,day,events);
+      const manual=host.prefs.busy?.days?.[day];
+      const count=events.length===1?"1 aftale":events.length+" aftaler";
+      answer.textContent=!sources&&!(busy&&manual)?"Ingen kalendere er valgt.":
+        errors.length&&!(busy&&manual)?"Kalenderen er ufuldstændig. Se kendte aftaler på dagen.":
+        busy?(state.busy?"Travl dag":"Rolig dag")+" · "+state.reason:count+" i de valgte kalendere";
+      if(!sources&&!manual)host.action(results,"Vælg kalendere",()=>host.show("calendars"),"secondary");
+      else host.action(results,"Se dagen",()=>{host.selectedDay=day;host.show("days");},"secondary");
+    }
+    button.remove();
+    answer.tabIndex=-1;
+    answer.focus();
+  });
+  button.dataset.question="";
+}
+
 export function lounge(host,main,active,spaces={}){
   main.className="wizard";
   el(main,"h1","Husets hjørne");
   const search=input(main,"Søg i HomeMate","search","",{placeholder:"Fx tænd køkken, madplan eller chat"});
+  el(main,"small",host.appEnabled("kitchen")?"Spørg fx “Hvad skal vi spise i morgen?” eller “Har vi travlt på fredag?”":"Spørg fx “Har vi travlt på fredag?”");
   const results=el(main,"div","","actions");
+  search.onkeydown=e=>{
+    if(e.key==="Enter"&&!e.isComposing&&question(search.value,dateParts(host.h))){
+      e.preventDefault();
+      results.querySelector("[data-question]")?.click();
+    }
+  };
   if(host.appEnabled("room"))host.action(main,"Milos værelse",()=>host.show("room"),"secondary");
   const pages={moments:"Nedtællinger, roulette og Wrapped",home:"Hjem",family:"Familie",board:"Familietavle · chat, opslag, afstemninger og Wrapped",
     calendars:"Kalendere",days:"Travle dage",appointment:"Ny aftale",movies:"Film og serier",music:"MusicMate · Spotify, musik, radio og højttalere",
@@ -141,6 +205,13 @@ export function lounge(host,main,active,spaces={}){
     results.replaceChildren();
     const q=search.value.trim().toLowerCase();
     if(!q)return;
+    const stamp=dateParts(host.h);
+    const intent=question(q,stamp);
+    if(intent){
+      ask(host,results,intent,stamp);
+      if(!results.childElementCount)results.textContent="Ingen resultater";
+      return;
+    }
     for(const [id,title] of Object.entries(pages)){
       if(!host.appEnabled(id))continue;
       if((id+" "+title+" "+(active.includes(id)?host.descriptionFor(id):"")).toLowerCase().includes(q))host.action(results,title,()=>host.show(id),"secondary");
