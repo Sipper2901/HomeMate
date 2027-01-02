@@ -4,6 +4,10 @@
 
 **HomeMate 0.9.5 · Dansk version til Home Assistant 2026.2 eller nyere**
 
+## Nyt i 0.9.6
+
+Min dag viser fortsat opgaver fra PetMate, hvis CarMate ikke svarer, og omvendt. Et skift i den ene app henter ikke den anden igen inden for 30 sekunder.
+
 ## Nyt i 0.9.5
 
 Under **Moduler** styrer administratoren de syv integrationer for hele hjemmet. HomeMate bruger de lokale modulfiler, når du slår en integration til. HACS henter selve HomeMate ved installation og opdatering. Funktioner som opskriftssøgning og Spotify bruger fortsat deres egne tjenester.

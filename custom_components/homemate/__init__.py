@@ -13,7 +13,7 @@ from homeassistant.util import dt as dt_util
 from .energy import schedule
 from .install import MODULES, choices, live_conflicts, prepare, registration_conflicts
 
-URL = "/homemate-assets/0.9.5"
+URL = "/homemate-assets/0.9.6.dev0"
 
 
 async def refresh_packages(hass):

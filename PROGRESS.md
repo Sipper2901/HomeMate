@@ -1,8 +1,14 @@
+# 0.9.6 · personlige kilder
+
+node tests/agenda.mjs på Node 24.22.3 med 20 skift og 500 fiktive poster pr. kilde. Før og efter gav 30 → 11 simulerede kald, 15.000 → 5.500 poster og 1.043.730 → 382.701 UTF-8-byte i JSON-svar. Lokal tid 619 → 235 ms i én kørsel inkl. behandling, uden netværk. Fejl, genvalg, skift af konto og forsinket svar efter rettighedsskift er dækket. Windows-suiten fra install til spaces inkl. energy, bygning, pakker og Chromium bestod.
+
+Forsiden henter mates/hub samlet for aktive integrationer. PostMate leverer både pakker og opgaver, så TaskMate filtreres stadig efter svaret. schedule bruger valgte kalendere i op til 60 sekunder. personalAgenda bruger egne HA-brugerdata i 30 sekunder pr. aktiv kilde. Ingen nye abonnementer. Dashboard, Milo og forslag deler resultatet. Næste trin er forslag og ugeplan.
+
 # Efter udgivelsen af 0.9.5
 
 Stabil offentlig [v0.9.5](https://github.com/Sipper2901/HomeMate/releases/tag/v0.9.5) på 8101351800591b35e9af0a479e9b7c2a23d9e8a7. [Actions 53289164849](https://github.com/Sipper2901/HomeMate/actions/runs/53289164849) bestod alle trin. GitHub latest, draft=false, prerelease=false. HACS 2.0.5 registrerede den offentlige v0.9.5 med GitHub-validering i HomeMateTest. Begge hentede ZIP-filer bestod integritetskontrol og alt udpakket indhold matchede den rene Linux-bygning. Demoen matchede byte for byte med LF. SHA-256 fra GitHub kontrolleret for alle tre. Ingen ændringer på rigtigt hjem eller gamle repositories.
 
-Næste lokale gren er feature/family-096. Sæt manifest og frontendsti til 0.9.6.dev0 ved første kodeændring. Begynd med personalAgenda, personlige kilder og Milo. Ingen ny udgivelsesgodkendelse. Separat HACS-styrede moduler skal stadig blive liggende.
+Fortsat på feature/family-096 fra e481548. Ejeren har godkendt en almindelig 0.9.6-udgivelse efter kontrol. Separat HACS-styrede moduler skal stadig blive liggende.
 
 # HomeMate 0.9.5
 

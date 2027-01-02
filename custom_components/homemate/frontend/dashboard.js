@@ -88,7 +88,7 @@ export function dashboard(host,box,data,stamp) {
     add(box,"p",data.access==="count" ? "Vigtige punkter i dag: "+data.count : "Overblikket er skjult for denne konto.");
     return;
   }
-  if(data.bookError) add(box,"p","Personlige opgaver kunne ikke hentes. Prøv igen senere.");
+  if(data.bookError) add(box,"p","Nogle personlige opgaver kunne ikke hentes. Prøv igen senere.");
   if(data.calendarError) add(box,"p","Kalenderen kan ikke hentes. Kontrollér valget under Tilpas forsiden.");
   const board = add(box,"div",null,"board");
   const agenda = add(board,"div",null,"agenda");

@@ -281,6 +281,11 @@ class HomeMatePanel extends HTMLElement {
       const rights=data._rights||[];
       delete data._rights;
       const sameRights=JSON.stringify(this.rights)===JSON.stringify(rights);
+      if(!sameRights){
+        this.bookCache=null;
+        this.calendarCache=null;
+        this.lastOK=null;
+      }
       this.rights=rights;
       if (sameRights && this.data && JSON.stringify(data) === JSON.stringify(this.data)) {
         if(this.view==="home" && !this.wall)badge(this);
@@ -373,7 +378,7 @@ class HomeMatePanel extends HTMLElement {
       const week=[...(data.week || []),...extra.rows,...(personal?.week || [])].filter(visible);
       week.sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time));
       data={...data,week,today:[...(data.today || []),...(personal?.today || [])].filter(visible),
-        calendarError:extra.errors.length>0,bookError:!personal};
+        calendarError:extra.errors.length>0,bookError:!personal||personal.error};
     } else {this.calendarCache=null;this.bookCache=null;}
     if (!box.isConnected || seq !== this.seq || box.version !== version) return;
     if (this.wall) {
@@ -459,6 +464,7 @@ class HomeMatePanel extends HTMLElement {
 
   wallMode(enabled) {
     this.wall=enabled;
+    this.bookCache=null;
     this.calendarCache=null;
     try {
       if(enabled) localStorage.setItem(this.prefKey+".wall","1");

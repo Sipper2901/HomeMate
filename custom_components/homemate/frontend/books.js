@@ -148,13 +148,32 @@ export async function openBook(host,main,id){
 }
 
 export async function personalAgenda(host,stamp){
-  const ids=["petmate","carmate"].filter(id=>host.prefs.enabled?.[id]);
-  const key=JSON.stringify([ids,stamp.day]);
-  if(host.bookCache?.key===key && Date.now()-host.bookCache.time<30000)return host.bookCache.result;
-  const result=Promise.all(ids.map(async id=>[id,await records(host,id)])).then(pairs=>({
-    today:pairs.flatMap(([id,rows])=>upcoming(id,rows,stamp.day)),
-    week:pairs.flatMap(([id,rows])=>rows.filter(r=>!r.done && r.date>=stamp.day && Date.parse(r.date)<Date.parse(stamp.day)+7*86400000).map(r=>({app:id,day:r.date,time:"",text:taskName(r)})))
+  const ids=["petmate","carmate"].filter(id=>host.prefs.enabled?.[id]===true && host.prefs.apps?.[id]!==false);
+  const scope=JSON.stringify([host.h.user?.id,host.h.user?.is_admin,host.rights,stamp.day]);
+  const connection=host.h.connection;
+  let cache=host.bookCache;
+  if(cache?.scope!==scope || cache.connection!==connection){
+    cache=host.bookCache={scope,connection,entries:new Map()};
+  }
+  for(const id of cache.entries.keys())if(!ids.includes(id))cache.entries.delete(id);
+  const results=await Promise.all(ids.map(async id=>{
+    let entry=cache.entries.get(id);
+    if(!entry || Date.now()-entry.time>=30000){
+      const end=Date.parse(stamp.day)+7*86400000;
+      entry={time:Date.now(),result:records(host,id).then(rows=>({
+        today:upcoming(id,rows,stamp.day),
+        week:rows.filter(r=>!r.done && r.date>=stamp.day && Date.parse(r.date)<end)
+          .map(r=>({app:id,day:r.date,time:"",text:taskName(r)}))
+      }))};
+      cache.entries.set(id,entry);
+    }
+    try{
+      const data=await entry.result;
+      if(host.bookCache===cache && cache.entries.get(id)===entry)return data;
+    }catch{
+      if(cache.entries.get(id)===entry)cache.entries.delete(id);
+    }
+    return null;
   }));
-  host.bookCache={key,time:Date.now(),result};
-  return result;
+  return {today:results.flatMap(r=>r?.today||[]),week:results.flatMap(r=>r?.week||[]),error:results.includes(null)};
 }

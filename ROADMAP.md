@@ -69,6 +69,7 @@
 - [x] Gentag test af samlet installation, opgradering og rettigheder på begge HA-versioner.
 
 ## 0.9.6 · den intelligente familieapp
+- [x] Adskil PetMate og CarMate ved genvalg, fejl og rettighedsskift.
 - [ ] Udbyg den personlige forside, Milo, ugeplanen, NotifyMate, AutomationMate, MenuMate og WallMate.
 - [ ] Afklar sikker overgang fra selvstændige HACS-registreringer før eventuel arkivering. Bevar beskyttelsen af aktive og ukendte registreringer.
 - [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
