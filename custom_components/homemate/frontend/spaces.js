@@ -70,7 +70,7 @@ export function openSpace(host,main,view,draft){
     search.oninput=()=>{
       for(const child of grid.children)child.hidden=!child.textContent.toLowerCase().includes(search.value.trim().toLowerCase());
     };
-    for(const key of Object.keys(spaces).slice(1))if(key!=="energyMeters")link(grid,key);
+    for(const key of Object.keys(spaces).slice(1))if(key!=="energyMeters"&&host.appEnabled(key))link(grid,key);
     button(grid,"CarMate · service og kilometer",()=>host.show("carmate"));
     return;
   }
@@ -126,7 +126,7 @@ export function openSpace(host,main,view,draft){
 
 const widgetKeys=["events","care","challenge","kitchen"];
 export async function widgets(host,main){
-  const keys=widgetKeys.filter(k=>host.prefs.widgets?.includes(k));
+  const keys=widgetKeys.filter(k=>host.appEnabled(k)&&host.prefs.widgets?.includes(k));
   if(!keys.length)return;
   const container=el(main,"div","","quick");
   try{

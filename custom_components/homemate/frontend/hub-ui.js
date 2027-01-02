@@ -14,7 +14,7 @@ export async function badge(host){
 }
 
 export function scenePicker(host,area,kind){
-  const scenes=Object.values(host.h.states).filter(s=>s.entity_id.startsWith("scene.")&&s.state!=="unavailable");
+  const scenes=Object.values(host.h.states).filter(s=>s?.entity_id?.startsWith("scene.")&&s.state!=="unavailable");
   if(!scenes.length)return;
   const panel=el(area,"details","","group");
   const title=kind==="cinema"?"Biograftilstand":"Spiltilstand";
@@ -88,7 +88,7 @@ export function inboxPage(host,area,status){
         const rows=data.items.filter(r=>scope==="all"||family(r)===(scope==="family"));
         const unread=rows.filter(r=>!r.read);
         status.textContent=(saved?"Indstillinger gemt. ":"")+unread.length+" ulæste · "+rows.length+" i alt";
-        boardLink.hidden=scope!=="family";
+        boardLink.hidden=scope!=="family"||!host.appEnabled("board");
         markAll.disabled=!unread.length;
         clear.disabled=rows.length===unread.length;
         list.replaceChildren();
@@ -102,6 +102,7 @@ export function inboxPage(host,area,status){
           el(card,"strong",row.text);
           const actions=el(card,"div","","actions");
           if(!row.read)host.action(actions,"Markér læst",()=>load("read",{item:row.id}),"secondary");
+          if(!host.appEnabled(row.target))continue;
           host.action(actions,row.target==="board"?"Se indlæg":row.target==="discover"?"Udforsk":row.target==="servers"?"Vis servere":row.target==="rewardmate"?"Åbn RewardMate":row.target==="taskmate"?"Åbn opgaver":"Vis anmodninger",()=>host.show(row.target));
         }
       }

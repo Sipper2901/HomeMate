@@ -685,6 +685,28 @@ with sync_playwright() as runtime:
             page.locator("nav button").first.click()
         page.locator("header nav button").last.click()
         assert page.evaluate("host.scrollWidth <= host.clientWidth")
+        if width==320:
+            assert page.locator(".list article[data-module]").count()==7
+            assert page.locator(".app-list article").count()>=20
+            page.get_by_label("Find en indbygget app").fill("MusicMate")
+            assert page.locator(".app-list article:visible").count()==1
+            click("Slå fra · MusicMate")
+            assert page.evaluate("JSON.parse(localStorage.getItem(host.prefKey)).apps.music===false")
+            click("Hjem")
+            assert not page.get_by_role("button",name="MusicMate",exact=True).count()
+            click("Film og musik")
+            assert not page.get_by_role("button",name="Spotify",exact=True).count()
+            click("Hjem")
+            click("Personlige moduler")
+            click("Slå til · MusicMate")
+            click("Slå fra · WallMate")
+            click("Hjem")
+            assert page.get_by_role("button",name="MusicMate",exact=True).is_visible()
+            click("Udforsk")
+            assert not page.get_by_role("button",name="WallMate").count()
+            click("Hjem")
+            click("Moduler")
+            click("Slå til · WallMate")
         page.once("dialog", lambda dialog: dialog.accept())
         row = page.locator("article").filter(has_text="WattMate")
         row.get_by_text("Slå fra", exact=True).click()

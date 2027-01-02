@@ -2,7 +2,7 @@
 
 🇬🇧 [Read this in English](README.en.md)
 
-[![Release](https://img.shields.io/github/v/release/Sipper2901/WattMate)](https://github.com/Sipper2901/WattMate/releases)
+[![Release](https://img.shields.io/github/v/release/Sipper2901/HomeMate)](https://github.com/Sipper2901/HomeMate/releases)
 
 **Kør de store maskiner, når strømmen er billigst.** WattMate finder det bedste tidspunkt til hver maskine, siger til, når den skal startes, og viser, hvad du har sparet.
 
@@ -122,21 +122,20 @@ I **Sundhedstjek** kan du kopiere en rapport med faste kategorier og antal. Den 
 
 ## Sammen med de andre Mate-apps
 
-- ⚠️ **[FixMate](https://github.com/Sipper2901/FixMate):** Bruger en maskine mindst 30 % mere strøm end normalt, kommer der en opgave.
-- 🔁 **[FixMate](https://github.com/Sipper2901/FixMate)** kan også tælle kørsler, så du får besked om service efter fx 50 vaske.
-- 🖨️ **[PrintMate](https://github.com/Sipper2901/PrintMate)** og **[MenuMate](https://github.com/Sipper2901/MenuMate)** spørger WattMate om det billigste tidspunkt til lange prints og langtidsretter.
-- 🏠 **[RoomMate](https://github.com/Sipper2901/RoomMate)** får en bjælke nederst med forbrug og pris lige nu. Tryk på opvaskemaskinen i huset for at starte eller planlægge den.
-- 🧊 **[RoomMate](https://github.com/Sipper2901/RoomMate)** og **[PostMate](https://github.com/Sipper2901/PostMate)** viser, hvilke maskiner der kører.
+- ⚠️ **[FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate):** Bruger en maskine mindst 30 % mere strøm end normalt, kommer der en opgave.
+- 🔁 **[FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate)** kan også tælle kørsler, så du får besked om service efter fx 50 vaske.
+- 🖨️ **[PrintMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PrintMate)** og **[MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate)** spørger WattMate om det billigste tidspunkt til lange prints og langtidsretter.
+- 🏠 **[RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate)** får en bjælke nederst med forbrug og pris lige nu. Tryk på opvaskemaskinen i huset for at starte eller planlægge den.
+- 🧊 **[RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate)** og **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate)** viser, hvilke maskiner der kører.
 
 Du behøver ikke de andre apps. Er en af dem ikke installeret, vises det, der hører til den, slet ikke.
 
 ## Installation
 
-1. Åbn Marketplace (tidligere HACS) i Home Assistant, tryk på de tre prikker, og vælg **Brugerdefinerede repositories**.
-2. Tilføj `https://github.com/Sipper2901/WattMate` som **Integration**, hent WattMate, og genstart. Kræver Home Assistant 2026.2 eller nyere.
-3. Gå til **Indstillinger → Enheder og tjenester → Tilføj integration**, og vælg **WattMate**.
-4. Åbn **WattMate** i menuen, og vælg din elpris og dine telefoner under tandhjulet.
-5. Tilføj dine maskiner, og vælg måleren på dem, der har en.
+Installér og opdatér [HomeMate](../../README.md) via HACS. Vælg **HomeMate → Moduler → Slå til** ved WattMate.
+
+1. Åbn **WattMate** i menuen, og vælg din elpris og dine telefoner under tandhjulet.
+2. Tilføj dine maskiner, og vælg måleren på dem, der har en.
 
 ## Elprisen
 

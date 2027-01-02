@@ -37,7 +37,9 @@
 - [x] Kontrollér aktiv fanekontrast og navigation i MenuMate og FixMate. Mål MusicMates script-CPU ved mange entiteter.
 - [x] Lad AI foreslå retter fra danske madsider eller egne idéer efter tilvalg.
 - [x] Kontrollér at installationspakkerne er uafhængige af de syv modulrepos.
-- [ ] Saml valg af indbyggede apps i Moduler.
+- [x] Saml hjemmets integrationer og personlige appvalg i Moduler.
+- [x] Saml kildekode, RoomMate-bygning og modultests i HomeMate. Kontrollér aktivering uden HTTP.
+- [ ] Afprøv overgangen fra selvstændige installationer og kontrollér eksterne brugere før eventuel arkivering.
 - [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
 - [x] Tilføj Min dag pr. konto med igangværende aftaler og afsluttede aftaler i ugevisningen.
 - [x] Saml familieindbakke og notifikationscenter i NotifyMate med individuelle læsevalg.
@@ -46,7 +48,8 @@
 - [x] Beregn prisforskel med WattMate og foreslå opgave ved prisfald.
 - [x] Lad Milo prioritere personlige dagsforslag.
 - [x] Tilføj diskret visning i WallMate og gem aktuel Spotify-favorit i MusicMate.
-- [ ] Afprøv flere fleksible strømforbrug i samme tidsrum og undgå overlappende anbefalinger.
+- [x] Beregn én sammenhængende periode med op til fire ens kørsler uden overlap.
+- [ ] Sammenlign forskellige apparater med individuelle frister og strømprofiler.
 - [ ] Undersøg manglende funktioner med udgangspunkt i det eksisterende moduludvalg.
 - [x] Gentag test af samlet installation, opgradering og rettigheder på begge HA-versioner.
 

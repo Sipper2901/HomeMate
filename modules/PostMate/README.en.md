@@ -2,7 +2,7 @@
 
 🇩🇰 [Læs på dansk](README.md)
 
-[![Release](https://img.shields.io/github/v/release/Sipper2901/PostMate)](https://github.com/Sipper2901/PostMate/releases)
+[![Release](https://img.shields.io/github/v/release/Sipper2901/HomeMate)](https://github.com/Sipper2901/HomeMate/releases)
 
 **What goes out, what comes in, and what happens today?** PostMate gathers parcels, waste days and events on one screen, ready for your hallway.
 
@@ -31,7 +31,7 @@
 - 🎁 **Who gives what was bought?** When someone buys something in the shop, you choose who should give it and when: now, a day or a time. They get a message, are reminded and tap *Given*. An item can also have regular people who are always suggested.
 - 🔐 **Its own administrators.** Choose who may change points, prices and settings, even if others are administrators in Home Assistant.
 - ⚖️ **Different points.** The same task can give more points to the youngest than to the oldest.
-- 🧺 **Appliances speak up.** When the dishwasher, washing machine or dryer is done, the task of emptying it appears on the board by itself. It takes turns between those at home, and anyone who was out comes first next time. Works with appliances that have a sensor for what they're doing, e.g. from Home Connect, Miele, LG and Samsung, and with ordinary appliances that [WattMate](https://github.com/Sipper2901/WattMate) follows with a meter.
+- 🧺 **Appliances speak up.** When the dishwasher, washing machine or dryer is done, the task of emptying it appears on the board by itself. It takes turns between those at home, and anyone who was out comes first next time. Works with appliances that have a sensor for what they're doing, e.g. from Home Connect, Miele, LG and Samsung, and with ordinary appliances that [WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate) follows with a meter.
 - 📱 **A phone for each person.** New tasks, and tasks waiting for an answer, go to the right person's phone. If the answer is still missing the next day, there's a reminder. PostMate finds the phone itself, or you choose it under the gear.
 - ↩️ **Return deadlines.** Enter the last day to send something back, and you are told in time.
 - 🎂 **Birthdays.** Get told well ahead. MenuMate can suggest a cake, and BarMate drinks.
@@ -147,21 +147,20 @@ In **Health check**, copy a report containing fixed categories and counts. It ex
 
 ## Together with the other Mate apps
 
-- 🏠 **Home today.** Tasks from [FixMate](https://github.com/Sipper2901/FixMate), dinner from [MenuMate](https://github.com/Sipper2901/MenuMate), cheap power and machines from [WattMate](https://github.com/Sipper2901/WattMate), prints from [PrintMate](https://github.com/Sipper2901/PrintMate) and orders from [BarMate](https://github.com/Sipper2901/BarMate) on one card and in the morning message.
-- 👩‍🍳 **Who is cooking?** With [MenuMate](https://github.com/Sipper2901/MenuMate) you can choose who has dinner. Whoever has it can pick another dish or write a wish, and MenuMate follows. It is off until you choose it under the cog.
+- 🏠 **Home today.** Tasks from [FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate), dinner from [MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate), cheap power and machines from [WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate), prints from [PrintMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PrintMate) and orders from [BarMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/BarMate) on one card and in the morning message.
+- 👩‍🍳 **Who is cooking?** With [MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate) you can choose who has dinner. Whoever has it can pick another dish or write a wish, and MenuMate follows. It is off until you choose it under the cog.
 - 📦 **What was in the parcel?** Once it is delivered, pass it on as filament, a bottle or a new thing.
-- 🎉 **Guests tonight.** One tap and [MenuMate](https://github.com/Sipper2901/MenuMate) plans the food.
-- 🧊 **[RoomMate](https://github.com/Sipper2901/RoomMate)** shows the bin that needs to go out.
+- 🎉 **Guests tonight.** One tap and [MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate) plans the food.
+- 🧊 **[RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate)** shows the bin that needs to go out.
 
 You don't need the other apps. If one isn't installed, anything that belongs to it isn't shown at all.
 
 ## Installation
 
-1. Open Marketplace (formerly HACS) in Home Assistant, tap the three dots and choose **Custom repositories**.
-2. Add `https://github.com/Sipper2901/PostMate` as an **Integration**, download PostMate and restart. Requires Home Assistant 2026.2 or later.
-3. Go to **Settings → Devices & services → Add integration** and choose **PostMate**.
-4. Open **PostMate** in the menu, tap the cog, and choose waste, calendars, e-mails, weather and phones.
-5. Open PostMate on the screen in your hallway and tap 🖥️ for the hallway screen. The cross closes it again.
+Install and update [HomeMate](../../README.md) via HACS. In **HomeMate → Moduler**, select **Slå til** for PostMate.
+
+1. Open **PostMate** in the menu, tap the cog, and choose waste, calendars, e-mails, weather and phones.
+2. Open PostMate on the screen in your hallway and tap 🖥️ for the hallway screen. The cross closes it again.
 
 There is also a card for your dashboards. It is called **PostMate**.
 

@@ -65,8 +65,8 @@ export function tablet(host,main){
   const status=el(main,"p");
   const grid=el(main,"div","","pair");
   const actions=el(main,"div","","actions");
-  host.action(actions,"Åbn TaskMate",()=>host.show("taskmate"));
-  host.action(actions,"Åbn RewardMate",()=>host.show("rewardmate"),"secondary");
+  if(host.appEnabled("taskmate"))host.action(actions,"Åbn TaskMate",()=>host.show("taskmate"));
+  if(host.appEnabled("rewardmate"))host.action(actions,"Åbn RewardMate",()=>host.show("rewardmate"),"secondary");
   if(main.requestFullscreen)host.action(actions,"Fuld skærm",async()=>{
     try{if(document.fullscreenElement)await document.exitFullscreen();else await main.requestFullscreen();}
     catch{status.textContent="Browseren tillader ikke fuld skærm.";}

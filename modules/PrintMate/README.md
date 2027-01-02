@@ -2,7 +2,7 @@
 
 🇬🇧 [Read this in English](README.en.md)
 
-[![Release](https://img.shields.io/github/v/release/Sipper2901/PrintMate)](https://github.com/Sipper2901/PrintMate/releases)
+[![Release](https://img.shields.io/github/v/release/Sipper2901/HomeMate)](https://github.com/Sipper2901/HomeMate/releases)
 
 **Hvad koster dit 3D-print, og er der filament nok?** PrintMate følger dine printere, trækker filamentet fra rullen og regner prisen ud på hvert print.
 
@@ -15,7 +15,7 @@
 - 💨 **Tørring af filament.** PrintMate ved, hvor længe hver slags kan ligge åben, og siger til, når en rulle bør tørres, med temperatur og timer. Tryk *Tørret*, når det er gjort.
 - 🏷️ **Mærker til rullerne.** Print et QR-mærke til hver rulle under **Filament**. Scan det med telefonen, så ser du, hvad der er tilbage, og kan sætte rullen i en printer med ét tryk. Et NFC-mærke kan bruges på samme måde.
 - ⚠️ **Besked før det går galt.** Få at vide, når en rulle snart er tom, eller når der mangler filament til det print, der kører.
-- 📋 **Printkø.** Læg prints i kø, så finder PrintMate en rulle, der rækker, en ledig printer og det billigste tidspunkt med [WattMate](https://github.com/Sipper2901/WattMate). Du får besked, når det er tid. Du starter selv printet.
+- 📋 **Printkø.** Læg prints i kø, så finder PrintMate en rulle, der rækker, en ledig printer og det billigste tidspunkt med [WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate). Du får besked, når det er tid. Du starter selv printet.
 - 📦 **Bestillinger.** Skriv op, hvem der skal have hvad, prisen, fristen, og om det er betalt. Du får besked dagen før fristen, hvis det ikke er printet. Under **Pris** kan du lave en bestilling direkte fra salgsprisen.
 - 📄 **Prisoverslag.** Lav et pænt overslag til den, der har bestilt: print det, gem det som PDF, eller kopiér det som en besked. Det kan laves fra en bestilling eller direkte fra **Pris**, også med et billede af modellen. Hvad det koster dig selv, kommer ikke med.
 - 💵 **Hvad tjener du på det?** Vælg bestillingen på printet, så trækkes filament, strøm og slid fra prisen, også for de prints, der gik galt. Printer du bestillingen fra køen, sker det af sig selv. Beløbet er før moms og skat.
@@ -119,20 +119,19 @@ I **Sundhedstjek** kan du kopiere en rapport med faste kategorier og antal. Den 
 
 ## Sammen med de andre Mate-apps
 
-- 🛒 **[MenuMate](https://github.com/Sipper2901/MenuMate):** Næsten tomme ruller kommer selv på indkøbslisten.
-- ⚡ **[WattMate](https://github.com/Sipper2901/WattMate):** Se det billigste tidspunkt til et langt print, og få besked, når det er nu.
-- 🔧 **[FixMate](https://github.com/Sipper2901/FixMate):** Få en opgave efter et antal printtimer, fx smør akserne.
-- 📦 **[PostMate](https://github.com/Sipper2901/PostMate):** Er der filament i pakken, åbner PrintMate med navnet udfyldt.
+- 🛒 **[MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate):** Næsten tomme ruller kommer selv på indkøbslisten.
+- ⚡ **[WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate):** Se det billigste tidspunkt til et langt print, og få besked, når det er nu.
+- 🔧 **[FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate):** Få en opgave efter et antal printtimer, fx smør akserne.
+- 📦 **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate):** Er der filament i pakken, åbner PrintMate med navnet udfyldt.
 
 Du behøver ikke de andre apps. Er en af dem ikke installeret, vises det, der hører til den, slet ikke.
 
 ## Installation
 
-1. Åbn Marketplace (tidligere HACS) i Home Assistant, tryk på de tre prikker, og vælg **Brugerdefinerede repositories**.
-2. Tilføj `https://github.com/Sipper2901/PrintMate` som **Integration**, hent PrintMate, og genstart. Kræver Home Assistant 2026.2 eller nyere.
-3. Gå til **Indstillinger → Enheder og tjenester → Tilføj integration**, og vælg **PrintMate**.
-4. Åbn **PrintMate** i menuen, og vælg elpris og telefoner under tandhjulet. Har du [WattMate](https://github.com/Sipper2901/WattMate), så vælg *Elpris nu* derfra.
-5. Tilføj dine ruller og din printer, og tryk på pladserne for at vælge, hvilken rulle der sidder hvor.
+Installér og opdatér [HomeMate](../../README.md) via HACS. Vælg **HomeMate → Moduler → Slå til** ved PrintMate.
+
+1. Åbn **PrintMate** i menuen, og vælg elpris og telefoner under tandhjulet. Har du [WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate), så vælg *Elpris nu* derfra.
+2. Tilføj dine ruller og din printer, og tryk på pladserne for at vælge, hvilken rulle der sidder hvor.
 
 ## Handlinger
 

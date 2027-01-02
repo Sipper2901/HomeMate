@@ -128,7 +128,11 @@ async def main():
                     assert failures.pop() == "setup"
                     assert not hass.config_entries.flow.async_progress_by_handler(domain)
                     message.update(adults="Alex", children="Alma 6")
-                await action(hass, conn, message)
+                from unittest.mock import patch
+                from aiohttp import ClientSession
+                with patch.object(ClientSession, "_request", side_effect=AssertionError("HTTP ved aktivering")) as http:
+                    await action(hass, conn, message)
+                    http.assert_not_called()
                 assert answers == [{"loaded": True}], (domain, answers, failures)
                 await action(hass, conn, message)
                 assert failures == ["exists"]

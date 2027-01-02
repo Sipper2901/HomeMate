@@ -13,7 +13,7 @@ Billederne viser kortet med eksempeldata.
 
 ## Det skal du bruge
 
-- **Home Assistant 2026.11** eller nyere (fra 2026.2 kan du bruge HACS i stedet for Marketplace).
+- **Home Assistant 2026.2** eller nyere.
 - **En AI-opgave i Home Assistant** (trin 1). Den finder på retterne. Alt regnearbejdet laver MenuMate selv.
 - En dansk adresse: tilbuddene kommer fra danske butikker.
 
@@ -47,15 +47,7 @@ svare på er dækket af tests, men de er ikke prøvet med rigtige konti.
 
 ## 2. Installér MenuMate
 
-<p><a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Sipper2901&repository=MenuMate&category=integration"><img src="add-to-home-assistant.svg" alt="Tilføj MenuMate til Home Assistant" width="300"></a></p>
-
-1. Tryk på knappen, og bekræft i Marketplace. Første gang skal du forbinde en gratis GitHub-konto.
-2. Tryk **Download**, og **genstart Home Assistant**.
-3. *Indstillinger → Enheder & tjenester → Tilføj integration → MenuMate*.
-4. Skriv, hvem der spiser med, og tryk *Send*. Resten er allerede valgt og kan ændres senere. Sæt hak
-   ved *Vis flere valg*, hvis du vil vælge butikker, budget, kost, dage og lister med det samme.
-
-Virker knappen ikke, så se [Installation](../README.md#installation).
+Installér og opdatér [HomeMate](../../../README.md) via HACS. Vælg **HomeMate → Moduler → Slå til** ved MenuMate. Vælg **Indstil MenuMate** for at oprette husstanden.
 
 ## 3. Ret noget senere
 
@@ -137,7 +129,7 @@ Priser mærket *skøn* er gæt, indtil der er en kvittering.
 
 Se, hvad der bliver sendt til AI'en, med kortet `custom:menumate-log-card` og *Hvad bliver sendt hvorhen* i
 [README](../README.md#hvad-bliver-sendt-hvorhen). Fandt du en fejl, så skriv den under
-[Issues](https://github.com/Sipper2901/MenuMate/issues).
+[Issues](https://github.com/Sipper2901/HomeMate/issues).
 
 **Husk sikkerhedskopi:** menu, lager, opskrifter og kvitteringer ligger kun i din egen Home Assistant. Slå automatiske
 sikkerhedskopier til under *Indstillinger → System → Sikkerhedskopier*.

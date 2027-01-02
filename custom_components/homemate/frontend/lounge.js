@@ -127,7 +127,7 @@ export function lounge(host,main,active,spaces={}){
   el(main,"h1","Husets hjørne");
   const search=input(main,"Søg i HomeMate","search","",{placeholder:"Fx tænd køkken, madplan eller chat"});
   const results=el(main,"div","","actions");
-  host.action(main,"Milos værelse",()=>host.show("room"),"secondary");
+  if(host.appEnabled("room"))host.action(main,"Milos værelse",()=>host.show("room"),"secondary");
   const pages={moments:"Nedtællinger, roulette og Wrapped",home:"Hjem",family:"Familie",board:"Familietavle · chat, opslag, afstemninger og Wrapped",
     calendars:"Kalendere",days:"Travle dage",appointment:"Ny aftale",movies:"Film og serier",music:"MusicMate · Spotify, musik, radio og højttalere",
     consoles:"Konsoller",inbox:"NotifyMate",extras:"Personlige moduler",guide:"Kom i gang"};
@@ -142,6 +142,7 @@ export function lounge(host,main,active,spaces={}){
     const q=search.value.trim().toLowerCase();
     if(!q)return;
     for(const [id,title] of Object.entries(pages)){
+      if(!host.appEnabled(id))continue;
       if((id+" "+title+" "+(active.includes(id)?host.descriptionFor(id):"")).toLowerCase().includes(q))host.action(results,title,()=>host.show(id),"secondary");
     }
     for(const [id,s] of Object.entries(host.h.states||{})){
@@ -163,7 +164,7 @@ export function lounge(host,main,active,spaces={}){
     }
     if(!results.childElementCount)results.textContent="Ingen resultater";
   };
-  host.action(main,"Åbn familietavlen",()=>host.show("board"));
+  if(host.appEnabled("board"))host.action(main,"Åbn familietavlen",()=>host.show("board"));
   const p=settings(host);
   el(main,"h2","Mit kæledyr");
   const pet=el(main,"div","","milo");

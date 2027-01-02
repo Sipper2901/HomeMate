@@ -4,7 +4,7 @@
 
 ### 👉 [Getting started: a guide from start to finish with pictures](docs/guide.en.md)
 
-[![Version](https://img.shields.io/github/v/release/Sipper2901/MenuMate?label=version)](https://github.com/Sipper2901/MenuMate/releases/latest)
+[![Version](https://img.shields.io/github/v/release/Sipper2901/HomeMate?label=version)](https://github.com/Sipper2901/HomeMate/releases/latest)
 
 MenuMate plans the week's dinners for your household in Home Assistant, works out a portion
 for each person, and puts the groceries on a shopping list – preferably the ones on offer in
@@ -58,9 +58,9 @@ nearby stores. The offers come from Danish supermarkets, so the app is for Denma
   like. Tap the card when they are coming. The chef then avoids it and makes something other than what they
   had the last three times. MenuMate notes on the card what was served. The names are not sent to the AI.
 - **Evening with guests:** enter the date, how many are coming and what they can't have. The chef makes a main
-  course, and a starter and dessert if you like. With [BarMate](https://github.com/Sipper2901/BarMate) (0.7.0 or
+  course, and a starter and dessert if you like. With [BarMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/BarMate) (0.7.0 or
   later) it picks drinks, and everything goes on the same shopping list. With
-  [RoomMate](https://github.com/Sipper2901/RoomMate) (0.8.0 or later) the cosy lights turn on when the guests
+  [RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate) (0.8.0 or later) the cosy lights turn on when the guests
   arrive. A new menu leaves the evening alone.
 - **Cook mode:** press *Cooking mode* on a dish and see one large step at a time on the whole screen.
   If it says "boil for 12 min", one tap starts the timer. The screen stays on when Home Assistant is
@@ -69,7 +69,7 @@ nearby stores. The offers come from Danish supermarkets, so the app is for Denma
 - **Kitchen lights:** pick some lamps, and they flash when the timer rings.
 - **The family votes:** everyone can give 👍 or 👎 to the dish of the day and the other suggestions.
   You can send them a message with a link. The menu only changes when someone uses the winner.
-- **Wine with dinner:** if you also have [BarMate](https://github.com/Sipper2901/BarMate) (0.3.0 or
+- **Wine with dinner:** if you also have [BarMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/BarMate) (0.3.0 or
   newer), every dish gets a *What goes with it?* button. It shows bottles from your own bar. Choose a
   glass, two or the whole bottle, and it is taken out of stock in BarMate. You can undo it. Without
   BarMate the button is not shown.
@@ -543,14 +543,14 @@ In **Health check**, copy a report containing fixed categories and counts. It ex
 
 ## Together with the other Mate apps
 
-- 🎂 **[PostMate](https://github.com/Sipper2901/PostMate):** When there is a birthday within three days, MenuMate suggests a cake or their favourite dinner.
+- 🎂 **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate):** When there is a birthday within three days, MenuMate suggests a cake or their favourite dinner.
 - 📋 **Paste a whole message** into the shopping list. MenuMate splits it into one item per line and removes greetings, bullets and smileys. Write *Netto:* above some items and they go to Netto. This works without the other apps.
-- 🛒 **One shared list.** Filters from [FixMate](https://github.com/Sipper2901/FixMate), filament from [PrintMate](https://github.com/Sipper2901/PrintMate) and bottles from [BarMate](https://github.com/Sipper2901/BarMate) go on MenuMate's list.
-- 🎉 **Guests tonight.** One tap plans a dish for you and your guests. With [BarMate](https://github.com/Sipper2901/BarMate) and [RoomMate](https://github.com/Sipper2901/RoomMate) you also get drinks and party lights.
-- 👩‍🍳 **[PostMate](https://github.com/Sipper2901/PostMate):** See on the notice board who is cooking, and let whoever has dinner choose another dish. It is optional and turned on in PostMate.
-- 🧾 **[FixMate](https://github.com/Sipper2901/FixMate):** Save an item from the receipt with price, date, shop and picture, so the warranty is in place.
+- 🛒 **One shared list.** Filters from [FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate), filament from [PrintMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PrintMate) and bottles from [BarMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/BarMate) go on MenuMate's list.
+- 🎉 **Guests tonight.** One tap plans a dish for you and your guests. With [BarMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/BarMate) and [RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate) you also get drinks and party lights.
+- 👩‍🍳 **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate):** See on the notice board who is cooking, and let whoever has dinner choose another dish. It is optional and turned on in PostMate.
+- 🧾 **[FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate):** Save an item from the receipt with price, date, shop and picture, so the warranty is in place.
 - 🎨 **Your own look.** Tap the palette at the top of the card and choose colour, style and light or dark.
-- ⚡ **[WattMate](https://github.com/Sipper2901/WattMate):** See when it is cheapest to use the oven for a slow dish.
+- ⚡ **[WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate):** See when it is cheapest to use the oven for a slow dish.
 
 You don't need the other apps. If one isn't installed, anything that belongs to it isn't shown at all.
 
@@ -569,33 +569,16 @@ You don't need the other apps. If one isn't installed, anything that belongs to 
 
 ## Installation
 
-<p align="center"><a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Sipper2901&repository=MenuMate&category=integration"><img src="docs/add-to-home-assistant.en.svg" alt="Add MenuMate to Home Assistant" width="340"></a></p>
+Install and update [HomeMate](../../README.md) via HACS. In **HomeMate → Moduler**, select **Slå til** for MenuMate. Choose **Indstil MenuMate** to set up your household.
 
-Press the button above and everything is set up in your own Home Assistant. It needs Home
-Assistant 2026.11 or newer, which has the **Marketplace** built in. You do not have to type any
-address.
-
-1. Press the button. The first time, *My Home Assistant* asks for the address of your Home
-   Assistant (for example `http://homeassistant.local:8123`) and remembers it.
-2. The Marketplace opens and offers to add **MenuMate**. Confirm. The first time, Home
-   Assistant wants to connect a GitHub account: you get a code to enter on github.com. Your
-   password never goes to Home Assistant.
-3. Press **Download**, then **Restart Home Assistant**.
-4. *Settings → Devices & services → Add integration → MenuMate*. It only asks for the first
-   person, your town or postcode and how far away to look for offers.
-5. You need an **AI Task** in Home Assistant, for example with Ollama, Gemini, OpenAI or
+1. You need an **AI Task** in Home Assistant, for example with Ollama, Gemini, OpenAI or
    Claude ([how to](docs/guide.en.md#1-choose-an-ai-free-or-paid)). If there is only one,
    MenuMate uses it by itself. Otherwise choose it under *Configure → AI and staples*.
    **A recommendation, not a requirement:** if your AI runs on your own computer, also choose a
    *Backup AI* there. It takes over when the usual one does not answer. Without it you get a
    message, and the automatic menu tries again later.
-6. Add the card to a dashboard: *Add card → MenuMate*, and press *Make menu*. The card comes
+2. Add the card to a dashboard: *Add card → MenuMate*, and press *Make menu*. The card comes
    with the integration, so there is no resource to add.
-
-**Button does not work?** Open *Settings → Marketplace → Add from link*, enter
-`https://github.com/Sipper2901/MenuMate`, choose the type *Integration* and press *Add*. The
-rest is as above. On a Home Assistant older than 2026.11 the button opens
-[HACS](https://hacs.xyz/) instead (if you have it), which can do the same.
 
 **Phone, tablet and computer:** the card follows its own width: one column on a phone, two on a
 tablet and three on a wide screen. If it is narrow on your tablet, give the section more width, or
@@ -604,11 +587,6 @@ use the *Panel (single card)* view.
 **Error report:** if something misbehaves, open *Settings → Devices & services → MenuMate → ⋮ →
 Download diagnostics*. The file has versions, choices and the latest error, but no names, passwords
 or keys. Attach it when you write on GitHub.
-
-**Updating:** the Marketplace checks for new versions of MenuMate by itself (for a repository
-added from a link about every 48 hours, and only with the GitHub connection). An update then
-shows up under *Settings → Updates*. Press *Install* and restart Home Assistant. Your people,
-pantry, ratings and settings stay where they are.
 
 During setup you enter the first person (adult, child or *by age*, the default: under 18 counts as a child), a town or postcode and the
 radius. **Everything else is on one page** under *Configure* on the integration, and it is
@@ -899,9 +877,7 @@ python3 scripts/live_check.py --near "5000 Odense C" --radius 5 --plan   # a ful
 The code is split in two: `custom_components/menumate/engine/` is plain Python without Home
 Assistant dependencies, and the rest is a thin Home Assistant layer on top.
 
-**New version:** bump `version` in `manifest.json` (and `CARD_VERSION` in the card and `pyproject.toml` – a test checks they match) and merge
-to `main`. GitHub then makes the release (e.g. v0.7.4) by itself, and the Home Assistant
-Marketplace shows the version number instead of a commit id.
+Release MenuMate with HomeMate. See the [project guide](../../README.md).
 
 License: [MIT](LICENSE).
 

@@ -37,6 +37,8 @@ function energyAdvice(host,card,button){
   const form=el(card,"form","","group");
   const duration=input(form,"Varighed i minutter","number",90,{min:1,max:5760,required:true});
   const usage=input(form,"Forventet forbrug i kWh","number",1,{min:0.01,max:1000,step:0.01,required:true});
+  const runs=input(form,"Antal ens kørsler","number",1,{min:1,max:4,required:true});
+  el(form,"small","Angiv tid og forbrug pr. kørsel. Vi regner med jævnt forbrug og lægger kørslerne lige efter hinanden.");
   const hours=input(form,"Skal være færdig inden for antal timer","number",24,{min:1,max:96,required:true});
   const submit=el(form,"button","Find billigste tidspunkt");
   const result=el(card,"p");result.setAttribute("role","status");
@@ -46,14 +48,17 @@ function energyAdvice(host,card,button){
   form.oninput=()=>{token++;submit.disabled=false;result.textContent="";};
   form.onsubmit=async e=>{
     e.preventDefault();
-    const data={minutes:+duration.value,kwh:+usage.value,within:+hours.value*60};
+    const count=+runs.value, minutes=+duration.value;
+    const data={minutes:minutes*count,kwh:Math.round(+usage.value*100)*count/100,within:+hours.value*60};
+    if(data.kwh>1000){result.textContent="Det samlede forbrug må højst være 1.000 kWh.";return;}
     if(data.minutes>data.within){result.textContent="Fristen er kortere end varigheden.";return;}
     const id=++token;
     submit.disabled=true;result.textContent="Henter priser…";
     try{
       const estimate=await host.h.callWS({type:"mates/do",action:"energy_window",data});
       if(id!==token||!card.isConnected)return;
-      if(!estimate?.start||!estimate.end||!Number.isFinite(estimate.cost)){
+      const start=Date.parse(estimate?.start),end=Date.parse(estimate?.end);
+      if(!(end-start>=data.minutes*60000)||!Number.isFinite(estimate.cost)){
         result.textContent="Ingen sammenhængende periode med kendte priser. Prøv en anden frist.";return;
       }
       const at=v=>new Date(v).toLocaleString("da-DK",{timeZone:host.h.config.time_zone,weekday:"short",hour:"2-digit",minute:"2-digit"});
@@ -62,10 +67,17 @@ function energyAdvice(host,card,button){
       const saving=estimate.now-estimate.cost;
       result.textContent=at(estimate.start)+" – "+at(estimate.end)+" · "+money(estimate.cost)+
         (!Number.isFinite(estimate.now)?" · Startpris ukendt":saving>=0.005?" · Spar ca. "+money(saving)+" i forhold til nu":" · Ingen besparelse ved at vente");
+      if(count>1){
+        for(let i=0;i<count;i++){
+          const from=start+i*minutes*60000;
+          el(result,"br");
+          el(result,"span","Kørsel "+(i+1)+" · "+at(from)+" – "+at(from+minutes*60000));
+        }
+      }
     }catch{if(id===token)result.textContent="Tjek WattMate og din adgang til elpriser.";}
     finally{if(id===token)submit.disabled=false;}
   };
-  if(host.can("automation")&&host.can("tasks")&&price&&unit&&host.data.postmate?.loaded){
+  if(host.can("automation")&&host.can("tasks")&&price&&unit&&host.data.postmate?.loaded&&host.appEnabled("automation")&&host.appEnabled("taskmate")){
     button(card,"Lav en opgave ved lav elpris",()=>host.show("automation",{source:price,unit}));
   }
 }

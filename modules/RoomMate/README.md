@@ -3,8 +3,7 @@
 <p align="center"><b>Dit hjem som et levende dukkehus i Home Assistant.</b><br>Tryk på en lampe for at tænde den, se hvilken dør der står åben, og byg huset om på mobilen.</p>
 
 <p align="center">
-<a href="https://github.com/Sipper2901/RoomMate/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/Sipper2901/RoomMate?label=version&color=2a55c8"></a>
-<a href="https://github.com/Sipper2901/RoomMate/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/Sipper2901/RoomMate/tests.yml?branch=main&label=tests"></a>
+<a href="https://github.com/Sipper2901/HomeMate/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/Sipper2901/HomeMate?label=version&color=2a55c8"></a>
 <img alt="Home Assistant 2026.2+" src="https://img.shields.io/badge/Home%20Assistant-2026.2%2B-18bcf2">
 <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/MIT-ff7a1a"></a>
 </p>
@@ -21,7 +20,7 @@
 
 <table align="center"><tr><td align="center"><img src="docs/rum.webp" width="200" alt="Styr et rum"><br><sub><b>Styr et rum</b></sub></td><td align="center"><img src="docs/tegn.webp" width="200" alt="Tegn på mobilen"><br><sub><b>Tegn på mobilen</b></sub></td><td align="center"><img src="docs/katalog.webp" width="200" alt="119 møbler og ting"><br><sub><b>119 møbler og ting</b></sub></td><td align="center"><img src="docs/kamera.webp" width="200" alt="Hvad ser kameraerne?"><br><sub><b>Hvad ser kameraerne?</b></sub></td></tr><tr><td align="center"><img src="docs/varme.webp" width="200" alt="Se varmen"><br><sub><b>Se varmen</b></sub></td><td align="center"><img src="docs/strom.webp" width="200" alt="Se strømmen"><br><sub><b>Se strømmen</b></sub></td><td align="center"><img src="docs/afspil.webp" width="200" alt="Afspil dagen"><br><sub><b>Afspil dagen</b></sub></td><td align="center"><img src="docs/jul.webp" width="200" alt="Pynt til jul"><br><sub><b>Pynt til jul</b></sub></td></tr></table>
 
-> **Status: første version.** Afprøvet i få hjem indtil nu. Fejl og ønsker er velkomne under [Issues](https://github.com/Sipper2901/RoomMate/issues).
+> **Status: første version.** Afprøvet i få hjem indtil nu. Fejl og ønsker er velkomne under [Issues](https://github.com/Sipper2901/HomeMate/issues).
 
 ## Det kan den
 
@@ -47,7 +46,7 @@
 
 🚪 **Når den sidste går.** Er noget åbent, ulåst eller tændt fem minutter efter, får du besked og kan lukke ned med ét tryk.
 
-📄 **Forsikringsliste.** Alt af værdi rum for rum med pris, serienummer og billeder fra [FixMate](https://github.com/Sipper2901/FixMate). Print listen, eller hent den til et regneark.
+📄 **Forsikringsliste.** Alt af værdi rum for rum med pris, serienummer og billeder fra [FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate). Print listen, eller hent den til et regneark.
 
 🪟 **Døre og vinduer, der åbner.** Har en dør eller et vindue en sensor, svinger det op i huset, når det er åbent. Mangler sensoren, så tryk på *Rediger* og derefter på døren, og vælg den.
 
@@ -105,9 +104,9 @@
 
 🎄 **Årstid og vejr.** Dag og nat følger solen, og sne og regn følger din vejrtjeneste. Huset pyntes til jul, nytår, påske og halloween. Pynten kan slås fra.
 
-🛡️ **FixMate.** Har du [FixMate](https://github.com/Sipper2901/FixMate) 0.3.0 eller nyere, kan du trykke på en enhed og se, hvornår den er købt, og hvornår reklamation og garanti udløber. Et tryk mere åbner kvitteringen.
+🛡️ **FixMate.** Har du [FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate) 0.3.0 eller nyere, kan du trykke på en enhed og se, hvornår den er købt, og hvornår reklamation og garanti udløber. Et tryk mere åbner kvitteringen.
 
-🍽️ **MenuMate.** Har du [MenuMate](https://github.com/Sipper2901/MenuMate), vises aftenens ret øverst. Det er to selvstændige projekter, og RoomMate virker fint uden.
+🍽️ **MenuMate.** Har du [MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate), vises aftenens ret øverst. Det er to selvstændige projekter, og RoomMate virker fint uden.
 
 🎨 **Dit eget udseende.** Vælg farve, stil og lys eller mørk under **⋯**.
 
@@ -183,26 +182,15 @@ I **Sundhedstjek** kan du kopiere en rapport med faste kategorier og antal. Den 
 
 ## Sammen med de andre Mate-apps
 
-- ⚡ **[WattMate](https://github.com/Sipper2901/WattMate) nederst.** Se forbrug og pris lige nu på en bjælke. Tryk på den for priser og maskiner, eller på opvaskemaskinen i huset for at starte den.
-- 📍 **Se det på tingen.** Vaskemaskinen, der kører, fra [WattMate](https://github.com/Sipper2901/WattMate), printeren fra [PrintMate](https://github.com/Sipper2901/PrintMate), opgaver fra [FixMate](https://github.com/Sipper2901/FixMate) og skraldespanden, der skal ud, fra [PostMate](https://github.com/Sipper2901/PostMate) får et mærke i huset. Enheden på tingen skal være den samme i begge apps.
-- 📋 **I dag.** Knappen øverst samler det hele, også aftensmaden fra [MenuMate](https://github.com/Sipper2901/MenuMate) og bestillinger fra [BarMate](https://github.com/Sipper2901/BarMate). Et tryk åbner den rigtige app.
+- ⚡ **[WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate) nederst.** Se forbrug og pris lige nu på en bjælke. Tryk på den for priser og maskiner, eller på opvaskemaskinen i huset for at starte den.
+- 📍 **Se det på tingen.** Vaskemaskinen, der kører, fra [WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate), printeren fra [PrintMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PrintMate), opgaver fra [FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate) og skraldespanden, der skal ud, fra [PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate) får et mærke i huset. Enheden på tingen skal være den samme i begge apps.
+- 📋 **I dag.** Knappen øverst samler det hele, også aftensmaden fra [MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate) og bestillinger fra [BarMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/BarMate). Et tryk åbner den rigtige app.
 
 Du behøver ikke de andre apps. Er en af dem ikke installeret, vises det, der hører til den, slet ikke.
 
 ## Installation
 
-<p align="center"><a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Sipper2901&repository=RoomMate&category=integration"><img src="docs/add-to-home-assistant.svg" alt="Tilføj RoomMate til Home Assistant" width="340"></a></p>
-
-Knappen kræver Home Assistant 2026.11 eller nyere, som har **Marketplace** indbygget.
-
-1. Tryk på knappen, hent RoomMate, og genstart Home Assistant.
-2. Gå til **Indstillinger → Enheder og tjenester → Tilføj integration**, og vælg **RoomMate**.
-
-<details><summary>Ældre Home Assistant (2026.2 til 2026.10)</summary>
-
-Åbn HACS → ⋮ → *Custom repositories*, indsæt `https://github.com/Sipper2901/RoomMate`, og vælg typen *Integration*. Fortsæt derefter som ovenfor.
-
-</details>
+Installér og opdatér [HomeMate](../../README.md) via HACS. Vælg **HomeMate → Moduler → Slå til** ved RoomMate.
 
 ## Kom i gang
 

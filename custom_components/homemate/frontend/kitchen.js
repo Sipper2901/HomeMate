@@ -9,7 +9,7 @@ export function kitchen({host,group,button,data,load,today,actions},selectedDay)
   el(g,"h2","Hvad skal vi spise?");
   if(selectedDay)el(g,"small","Fra kalenderen · "+selectedDay);
   if(host.data.menumate?.loaded&&host.can("budget"))sharedBudget(host,g);
-  if(host.data.postmate?.loaded&&host.can("automation")&&host.can("tasks")){
+  if(host.data.postmate?.loaded&&host.can("automation")&&host.can("tasks")&&host.appEnabled("automation")&&host.appEnabled("taskmate")){
     button(g,"Planlæg en fast indkøbsopgave",()=>host.show("automation",{shopping:true}));
   }
   const name=input(g,"Ret","text"),items=input(g,"Ingredienser adskilt af komma","text","",{maxLength:600});

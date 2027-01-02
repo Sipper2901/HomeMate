@@ -28,6 +28,7 @@ export function mediaPage(host,main,view){
   `);
   const nav=el(main,"div","","actions");
   for(const [id,title] of Object.entries(tabs)){
+    if(!host.appEnabled(id))continue;
     if(id==="servers"&&!host.can("servers")) continue;
     const b=host.action(nav,title,()=>host.show(id),view===id?"":"secondary");
     b.setAttribute("aria-pressed",view===id);

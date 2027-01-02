@@ -3,8 +3,7 @@
 <p align="center"><b>Lav rigtige drinks af de flasker, du allerede har stående.</b><br>En hjemmebar i Home Assistant med en meget ærlig bartender.</p>
 
 <p align="center">
-<a href="https://github.com/Sipper2901/BarMate/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/Sipper2901/BarMate?label=version&color=c23a86"></a>
-<a href="https://github.com/Sipper2901/BarMate/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/Sipper2901/BarMate/tests.yml?branch=main&label=tests"></a>
+<a href="https://github.com/Sipper2901/HomeMate/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/Sipper2901/HomeMate?label=version&color=c23a86"></a>
 <img alt="Home Assistant 2026.2+" src="https://img.shields.io/badge/Home%20Assistant-2026.2%2B-18bcf2">
 <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/MIT-ff7a1a"></a>
 </p>
@@ -13,7 +12,7 @@
 
 <img src="docs/img/bar.webp" width="100%" alt="Baren med hylder og bartenderen">
 
-> **Status: første version.** Fejl og ønsker er velkomne under [Issues](https://github.com/Sipper2901/BarMate/issues).
+> **Status: første version.** Fejl og ønsker er velkomne under [Issues](https://github.com/Sipper2901/HomeMate/issues).
 
 ## Det kan den
 
@@ -83,7 +82,7 @@
 
 BarMate virker alene. Har du de andre, finder de selv hinanden.
 
-**[MenuMate](https://github.com/Sipper2901/MenuMate)**
+**[MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate)**
 
 - Sodavand, juice, vin, øl, lime og fløde fra MenuMates lager står på den rigtige hylde med et grønt *MM* og trækkes fra, når du laver en drink.
 - Det, du mangler, kan skrives på MenuMates indkøbsliste.
@@ -92,7 +91,7 @@ BarMate virker alene. Har du de andre, finder de selv hinanden.
 - Fra MenuMate 0.46.0 og BarMate 0.7.0 kan MenuMate planlægge en hel *aften med gæster*. BarMate vælger drinks, og flaskerne kommer på den samme indkøbsliste som maden.
 - **Valgfrit:** foreslå noget at drikke til dagens ret. Det er slået fra fra starten, og den foreslår kun noget, du selv har stående.
 
-**[RoomMate](https://github.com/Sipper2901/RoomMate)**
+**[RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate)**
 
 - Giv kontakten *BarMate Bar* et område, og sæt den ind i 3D-huset. Når du tænder den, åbner baren og starter den scene, du har valgt.
 
@@ -166,18 +165,17 @@ I **Sundhedstjek** kan du kopiere en rapport med faste kategorier og antal. Den 
 
 ## Sammen med de andre Mate-apps
 
-- 🎂 **[PostMate](https://github.com/Sipper2901/PostMate):** Er der fødselsdag inden for tre dage, foreslår BarMate drinks og siger, hvad der mangler. Børn får kun forslag uden alkohol.
-- 📦 **[PostMate](https://github.com/Sipper2901/PostMate):** Er der en flaske i pakken, åbner BarMate med navnet udfyldt. Gæsternes bestillinger, der venter, står i dagens overblik.
-- 🛒 **[MenuMate](https://github.com/Sipper2901/MenuMate):** Næsten tomme flasker kan selv komme på indkøbslisten. Slå det til under indstillinger.
+- 🎂 **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate):** Er der fødselsdag inden for tre dage, foreslår BarMate drinks og siger, hvad der mangler. Børn får kun forslag uden alkohol.
+- 📦 **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate):** Er der en flaske i pakken, åbner BarMate med navnet udfyldt. Gæsternes bestillinger, der venter, står i dagens overblik.
+- 🛒 **[MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate):** Næsten tomme flasker kan selv komme på indkøbslisten. Slå det til under indstillinger.
 
 Du behøver ikke de andre apps. Er en af dem ikke installeret, vises det, der hører til den, slet ikke.
 
 ## Installation
 
-1. Åbn Marketplace (tidligere HACS) i Home Assistant, tryk på de tre prikker, og vælg **Brugerdefinerede repositories**.
-2. Tilføj `https://github.com/Sipper2901/BarMate` som **Integration**, hent BarMate, og genstart.
-3. Gå til **Indstillinger → Enheder og tjenester → Tilføj integration**, og vælg BarMate.
-4. Åbn **BarMate** i sidemenuen, og tryk **Tilføj** eller **Indsæt liste**.
+Installér og opdatér [HomeMate](../../README.md) via HACS. Vælg **HomeMate → Moduler → Slå til** ved BarMate.
+
+1. Åbn **BarMate** i sidemenuen, og tryk **Tilføj** eller **Indsæt liste**.
 
 **Scanning og prisskøn** kræver en AI under *AI Task* i Home Assistant, som kan se billeder. Vælg den i BarMates indstillinger. Fotoet sendes til den AI, du vælger, og slettes bagefter fra mediemappen.
 

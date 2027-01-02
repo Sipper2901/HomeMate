@@ -2,7 +2,7 @@
 
 🇩🇰 [Læs på dansk](README.md)
 
-[![Release](https://img.shields.io/github/v/release/Sipper2901/WattMate)](https://github.com/Sipper2901/WattMate/releases)
+[![Release](https://img.shields.io/github/v/release/Sipper2901/HomeMate)](https://github.com/Sipper2901/HomeMate/releases)
 
 **Run the big machines when power is cheapest.** WattMate finds the best time for each machine, tells you when to start it and shows what you have saved.
 
@@ -120,21 +120,20 @@ In **Health check**, copy a report containing fixed categories and counts. It ex
 
 ## Together with the other Mate apps
 
-- ⚠️ **[FixMate](https://github.com/Sipper2901/FixMate):** If a machine uses at least 30 % more power than usual, you get a task.
-- 🔁 **[FixMate](https://github.com/Sipper2901/FixMate)** can also count runs, so you are told about service after e.g. 50 washes.
-- 🖨️ **[PrintMate](https://github.com/Sipper2901/PrintMate)** and **[MenuMate](https://github.com/Sipper2901/MenuMate)** ask WattMate for the cheapest time for long prints and slow dishes.
-- 🏠 **[RoomMate](https://github.com/Sipper2901/RoomMate)** gets a bar at the bottom with use and price right now. Tap the dishwasher in the home to start or plan it.
-- 🧊 **[RoomMate](https://github.com/Sipper2901/RoomMate)** and **[PostMate](https://github.com/Sipper2901/PostMate)** show which machines are running.
+- ⚠️ **[FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate):** If a machine uses at least 30 % more power than usual, you get a task.
+- 🔁 **[FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate)** can also count runs, so you are told about service after e.g. 50 washes.
+- 🖨️ **[PrintMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PrintMate)** and **[MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate)** ask WattMate for the cheapest time for long prints and slow dishes.
+- 🏠 **[RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate)** gets a bar at the bottom with use and price right now. Tap the dishwasher in the home to start or plan it.
+- 🧊 **[RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate)** and **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate)** show which machines are running.
 
 You don't need the other apps. If one isn't installed, anything that belongs to it isn't shown at all.
 
 ## Installation
 
-1. Open Marketplace (formerly HACS) in Home Assistant, tap the three dots and choose **Custom repositories**.
-2. Add `https://github.com/Sipper2901/WattMate` as an **Integration**, download WattMate and restart. Requires Home Assistant 2026.2 or later.
-3. Go to **Settings → Devices & services → Add integration** and choose **WattMate**.
-4. Open **WattMate** in the menu, and choose your electricity price and phones under the cog.
-5. Add your machines, and choose the meter on those that have one.
+Install and update [HomeMate](../../README.md) via HACS. In **HomeMate → Moduler**, select **Slå til** for WattMate.
+
+1. Open **WattMate** in the menu, and choose your electricity price and phones under the cog.
+2. Add your machines, and choose the meter on those that have one.
 
 ## The electricity price
 

@@ -2,7 +2,7 @@
 
 🇬🇧 [Read this in English](README.en.md)
 
-[![Release](https://img.shields.io/github/v/release/Sipper2901/PostMate)](https://github.com/Sipper2901/PostMate/releases)
+[![Release](https://img.shields.io/github/v/release/Sipper2901/HomeMate)](https://github.com/Sipper2901/HomeMate/releases)
 
 **Hvad skal ud, hvad kommer ind, og hvad sker der i dag?** PostMate samler pakker, affaldsdage og aftaler på én skærm, lige til at hænge i entréen.
 
@@ -31,7 +31,7 @@
 - 🎁 **Hvem giver det købte?** Når nogen køber en ting i butikken, vælger man, hvem der skal give den, og hvornår: nu, en dag eller et klokkeslæt. De får besked, bliver mindet om det og trykker *Givet*. En ting kan også have faste personer, som altid bliver foreslået.
 - 🔐 **Egne administratorer.** Vælg selv, hvem der må rette point, priser og indstillinger, også selv om andre er administratorer i Home Assistant.
 - ⚖️ **Forskellige point.** Den samme opgave kan give flere point til den yngste end til den store.
-- 🧺 **Maskinerne siger selv til.** Når opvaskemaskinen, vaskemaskinen eller tørretumbleren er færdig, kommer opgaven med at tømme den selv på tavlen. Den går på skift mellem dem, der er hjemme, og den, der var ude, står først næste gang. Virker med maskiner, der har en sensor for, hvad de laver, fx fra Home Connect, Miele, LG og Samsung, og med almindelige maskiner, som [WattMate](https://github.com/Sipper2901/WattMate) følger på en måler.
+- 🧺 **Maskinerne siger selv til.** Når opvaskemaskinen, vaskemaskinen eller tørretumbleren er færdig, kommer opgaven med at tømme den selv på tavlen. Den går på skift mellem dem, der er hjemme, og den, der var ude, står først næste gang. Virker med maskiner, der har en sensor for, hvad de laver, fx fra Home Connect, Miele, LG og Samsung, og med almindelige maskiner, som [WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate) følger på en måler.
 - 📱 **Hver sin telefon.** Nye opgaver, og opgaver der venter på et svar, går til den rigtige persons telefon. Mangler svaret næste dag, kommer der en påmindelse. PostMate finder selv telefonen, eller du vælger den under tandhjulet.
 - ↩️ **Returfrist.** Skriv den sidste dag for at sende noget retur, så får du besked i tide.
 - 🎂 **Fødselsdage.** Få besked i god tid. MenuMate kan foreslå kage, og BarMate drinks.
@@ -149,21 +149,20 @@ I **Sundhedstjek** kan du kopiere en rapport med faste kategorier og antal. Den 
 
 ## Sammen med de andre Mate-apps
 
-- 🏠 **Hjemmet i dag.** Opgaver fra [FixMate](https://github.com/Sipper2901/FixMate), aftensmad fra [MenuMate](https://github.com/Sipper2901/MenuMate), billig strøm og maskiner fra [WattMate](https://github.com/Sipper2901/WattMate), prints fra [PrintMate](https://github.com/Sipper2901/PrintMate) og bestillinger fra [BarMate](https://github.com/Sipper2901/BarMate) samlet på ét kort og i morgenbeskeden.
-- 👩‍🍳 **Hvem laver mad?** Med [MenuMate](https://github.com/Sipper2901/MenuMate) kan I vælge, hvem der har aftensmaden. Den, der har den, kan vælge en anden ret eller skrive et ønske, og det kommer med i MenuMate. Det er slået fra, til du vælger det under tandhjulet.
+- 🏠 **Hjemmet i dag.** Opgaver fra [FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate), aftensmad fra [MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate), billig strøm og maskiner fra [WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate), prints fra [PrintMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PrintMate) og bestillinger fra [BarMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/BarMate) samlet på ét kort og i morgenbeskeden.
+- 👩‍🍳 **Hvem laver mad?** Med [MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate) kan I vælge, hvem der har aftensmaden. Den, der har den, kan vælge en anden ret eller skrive et ønske, og det kommer med i MenuMate. Det er slået fra, til du vælger det under tandhjulet.
 - 📦 **Hvad var der i pakken?** Når den er leveret, kan du sende den videre som filament, en flaske eller en ny ting.
-- 🎉 **Gæster i aften.** Ét tryk, så planlægger [MenuMate](https://github.com/Sipper2901/MenuMate) maden.
-- 🧊 **[RoomMate](https://github.com/Sipper2901/RoomMate)** viser skraldespanden, der skal ud.
+- 🎉 **Gæster i aften.** Ét tryk, så planlægger [MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate) maden.
+- 🧊 **[RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate)** viser skraldespanden, der skal ud.
 
 Du behøver ikke de andre apps. Er en af dem ikke installeret, vises det, der hører til den, slet ikke.
 
 ## Installation
 
-1. Åbn Marketplace (tidligere HACS) i Home Assistant, tryk på de tre prikker, og vælg **Brugerdefinerede repositories**.
-2. Tilføj `https://github.com/Sipper2901/PostMate` som **Integration**, hent PostMate, og genstart. Kræver Home Assistant 2026.2 eller nyere.
-3. Gå til **Indstillinger → Enheder og tjenester → Tilføj integration**, og vælg **PostMate**.
-4. Åbn **PostMate** i menuen, tryk på tandhjulet, og vælg affald, kalendere, mails, vejr og telefoner.
-5. Åbn PostMate på skærmen i entréen, og tryk på 🖥️ for gangskærmen. Krydset lukker den igen.
+Installér og opdatér [HomeMate](../../README.md) via HACS. Vælg **HomeMate → Moduler → Slå til** ved PostMate.
+
+1. Åbn **PostMate** i menuen, tryk på tandhjulet, og vælg affald, kalendere, mails, vejr og telefoner.
+2. Åbn PostMate på skærmen i entréen, og tryk på 🖥️ for gangskærmen. Krydset lukker den igen.
 
 Der er også et kort til dine dashboards. Det hedder **PostMate**.
 

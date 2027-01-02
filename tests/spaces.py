@@ -97,7 +97,8 @@ with sync_playwright() as runtime:
       host.h.callWS=async m=>{
         if(m.type==="mates/do"&&m.action==="energy_window"){
           window.estimate=m.data;
-          return {start:"2030-01-01T11:00Z",end:"2030-01-01T12:30Z",cost:1.5,now:3};
+          const start="2030-01-01T11:00Z";
+          return {start,end:new Date(Date.parse(start)+m.data.minutes*60000).toISOString(),cost:1.5,now:3};
         }
         if(m.type==="homemate/rules"){if(m.rule)window.rule=m.rule;return [];}
         return ws(m);
@@ -125,6 +126,15 @@ with sync_playwright() as runtime:
     click("Find billigste tidspunkt")
     page.get_by_text("Spar ca. 1,50 kr.",exact=False).wait_for()
     assert page.evaluate("estimate")=={"kwh":1,"minutes":90,"within":1440}
+    page.get_by_label("Antal ens kørsler").fill("2")
+    click("Find billigste tidspunkt")
+    assert page.evaluate("estimate")=={"kwh":2,"minutes":180,"within":1440}
+    first, second = page.locator("p[role=status] span").filter(has_text="Kørsel").all_text_contents()
+    assert first.split(" – ")[1] == second.split(" · ")[1].split(" – ")[0]
+    page.get_by_label("Skal være færdig inden for antal timer").fill("2")
+    click("Find billigste tidspunkt")
+    assert page.get_by_text("Fristen er kortere end varigheden.").is_visible()
+    assert not page.get_by_text("Kørsel 1 ·").count()
     click("Lav en opgave ved lav elpris")
     page.get_by_label("Tilstand eller grænse").fill("1,25")
     page.get_by_label("Opgaveløser").select_option("person.test")
@@ -318,7 +328,7 @@ with sync_playwright() as runtime:
     page.get_by_label("Børn med alder").fill("Alma 6")
     assert page.evaluate("document.querySelector('homemate-panel').scrollWidth<=innerWidth")
     click("Slå til · MenuMate")
-    page.get_by_role("button", name="Slå fra · MenuMate").wait_for()
+    page.get_by_role("button", name="Slå fra · MenuMate", exact=True).wait_for()
     assert page.evaluate("activated.map(m=>m.domain)") == ["fixmate", "menumate"]
     assert page.evaluate("activated[1].children") == "Alma 6"
     page.evaluate("""()=>{

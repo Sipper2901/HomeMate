@@ -2,7 +2,7 @@
 
 🇬🇧 [Read this in English](README.en.md)
 
-[![Release](https://img.shields.io/github/v/release/Sipper2901/FixMate)](https://github.com/Sipper2901/FixMate/releases)
+[![Release](https://img.shields.io/github/v/release/Sipper2901/HomeMate)](https://github.com/Sipper2901/HomeMate/releases)
 
 **Husets servicebog i Home Assistant.** FixMate husker filterskift, service, garantier og kvitteringer og siger til, når noget skal laves.
 
@@ -35,7 +35,7 @@
 - ✨ **Lad en AI læse kvitteringen**, hvis du vil. Den udfylder dato, butik, pris, model og serienummer, når det står der. Du ser det efter, før det bliver gemt. Den kan også læse kvitteringer, der allerede ligger på en ting.
 - 💾 **Eksport og import.** Hent alt som én fil, også kvitteringer og manualer. Når du henter den ind, kan du tilføje det, du mangler, eller erstatte alt.
 - 🎨 **Dit eget udseende.** Tryk på paletten øverst, og vælg farve, stil og lys eller mørk. Det følger dig på alle skærme.
-- 🏠 **RoomMate.** Vælg en enhed på tingen, så viser [RoomMate](https://github.com/Sipper2901/RoomMate) 0.9.0 købsdato og garanti, når du trykker på den.
+- 🏠 **RoomMate.** Vælg en enhed på tingen, så viser [RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate) 0.9.0 købsdato og garanti, når du trykker på den.
 - 📘 **Servicehæfte.** Sælger du bilen eller en maskine, så print alt, der er lavet, med datoer, kilometer, billeder og det næste, der skal laves, eller gem det som PDF til køberen. Du vælger selv, om priserne skal med.
 - 📋 **Til forsikringen.** Få en liste over jeres ting rum for rum med pris, købsdato, serienummer og kvitteringer. Print den, gem den som PDF, eller hent den til et regneark. Den viser også, hvad der mangler en pris eller en kvittering.
 - 📖 **Historik og pris**, så du kan se, hvad service har kostet i år.
@@ -131,19 +131,18 @@ I **Sundhedstjek** kan du kopiere en rapport med faste kategorier og antal. Den 
 
 ## Sammen med de andre Mate-apps
 
-- 🛒 **[MenuMate](https://github.com/Sipper2901/MenuMate):** *Skal bruge* kan selv komme på indkøbslisten, når en opgave skal laves. En kvittering i MenuMate kan gemmes på en ting med ét tryk.
-- 🔁 **[WattMate](https://github.com/Sipper2901/WattMate)** og **[PrintMate](https://github.com/Sipper2901/PrintMate):** Service efter forbrug, fx afkalkning efter 50 vaske eller smøring efter 200 printtimer.
-- ⚠️ **[WattMate](https://github.com/Sipper2901/WattMate)** ser, når en maskine bruger meget mere strøm end normalt. Så kommer der en opgave, og reklamation eller garanti står i den.
-- 📦 **[PostMate](https://github.com/Sipper2901/PostMate):** Er der en ny ting i pakken, åbner FixMate med navnet udfyldt.
+- 🛒 **[MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate):** *Skal bruge* kan selv komme på indkøbslisten, når en opgave skal laves. En kvittering i MenuMate kan gemmes på en ting med ét tryk.
+- 🔁 **[WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate)** og **[PrintMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PrintMate):** Service efter forbrug, fx afkalkning efter 50 vaske eller smøring efter 200 printtimer.
+- ⚠️ **[WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate)** ser, når en maskine bruger meget mere strøm end normalt. Så kommer der en opgave, og reklamation eller garanti står i den.
+- 📦 **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate):** Er der en ny ting i pakken, åbner FixMate med navnet udfyldt.
 
 Du behøver ikke de andre apps. Er en af dem ikke installeret, vises det, der hører til den, slet ikke.
 
 ## Installation
 
-1. Åbn Marketplace (tidligere HACS) i Home Assistant, tryk på de tre prikker, og vælg **Brugerdefinerede repositories**.
-2. Tilføj `https://github.com/Sipper2901/FixMate` som **Integration**, hent FixMate, og genstart. Kræver Home Assistant 2026.2 eller nyere.
-3. Gå til **Indstillinger → Enheder og tjenester → Tilføj integration**, og vælg **FixMate**.
-4. Åbn **FixMate** i menuen, og vælg telefoner under tandhjulet. Tryk *Send en test*. Vil du have kvitteringer læst, så vælg også en AI.
+Installér og opdatér [HomeMate](../../README.md) via HACS. Vælg **HomeMate → Moduler → Slå til** ved FixMate.
+
+1. Åbn **FixMate** i menuen, og vælg telefoner under tandhjulet. Tryk *Send en test*. Vil du have kvitteringer læst, så vælg også en AI.
 
 ## Handlinger
 

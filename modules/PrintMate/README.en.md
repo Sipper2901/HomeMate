@@ -2,7 +2,7 @@
 
 🇩🇰 [Læs på dansk](README.md)
 
-[![Release](https://img.shields.io/github/v/release/Sipper2901/PrintMate)](https://github.com/Sipper2901/PrintMate/releases)
+[![Release](https://img.shields.io/github/v/release/Sipper2901/HomeMate)](https://github.com/Sipper2901/HomeMate/releases)
 
 **What does your 3D print cost, and is there enough filament?** PrintMate follows your printers, deducts the filament from the spool and works out the price of every print.
 
@@ -15,7 +15,7 @@
 - 💨 **Drying filament.** PrintMate knows how long each type can lie open and tells you when a spool should be dried, with temperature and hours. Tap *Dried* when it is done.
 - 🏷️ **Labels for the spools.** Print a QR label for each spool under **Filament**. Scan it with your phone to see what is left and load the spool in a printer with one tap. An NFC tag works the same way.
 - ⚠️ **A warning before it goes wrong.** Know when a spool is almost empty, or when the running print needs more filament than you have.
-- 📋 **Print queue.** Queue your prints, and PrintMate finds a spool with enough on it, a free printer and the cheapest time with [WattMate](https://github.com/Sipper2901/WattMate). You are told when it is time. You start the print yourself.
+- 📋 **Print queue.** Queue your prints, and PrintMate finds a spool with enough on it, a free printer and the cheapest time with [WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate). You are told when it is time. You start the print yourself.
 - 📦 **Orders.** Write down who wants what, the price, the deadline and whether it is paid. You are told the day before the deadline if it isn't printed. Under **Price** you can make an order straight from the sale price.
 - 📄 **Price quote.** Make a tidy quote for the person ordering: print it, save it as a PDF, or copy it as a message. Make it from an order or straight from **Price**, also with a picture of the model. What it costs you is not included.
 - 💵 **What do you earn on it?** Choose the order on the print, and filament, power and wear are taken off the price, also for the prints that failed. If you print the order from the queue, it happens by itself. The amount is before VAT and tax.
@@ -117,20 +117,19 @@ In **Health check**, copy a report containing fixed categories and counts. It ex
 
 ## Together with the other Mate apps
 
-- 🛒 **[MenuMate](https://github.com/Sipper2901/MenuMate):** Almost empty spools go on the shopping list by themselves.
-- ⚡ **[WattMate](https://github.com/Sipper2901/WattMate):** See the cheapest time for a long print, and get a message when it is now.
-- 🔧 **[FixMate](https://github.com/Sipper2901/FixMate):** Get a task after a number of print hours, e.g. oil the rods.
-- 📦 **[PostMate](https://github.com/Sipper2901/PostMate):** Was there filament in the parcel? PrintMate opens with the name filled in.
+- 🛒 **[MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate):** Almost empty spools go on the shopping list by themselves.
+- ⚡ **[WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate):** See the cheapest time for a long print, and get a message when it is now.
+- 🔧 **[FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate):** Get a task after a number of print hours, e.g. oil the rods.
+- 📦 **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate):** Was there filament in the parcel? PrintMate opens with the name filled in.
 
 You don't need the other apps. If one isn't installed, anything that belongs to it isn't shown at all.
 
 ## Installation
 
-1. Open Marketplace (formerly HACS) in Home Assistant, tap the three dots and choose **Custom repositories**.
-2. Add `https://github.com/Sipper2901/PrintMate` as an **Integration**, download PrintMate and restart. Requires Home Assistant 2026.2 or later.
-3. Go to **Settings → Devices & services → Add integration** and choose **PrintMate**.
-4. Open **PrintMate** in the menu, and choose electricity price and phones under the cog. If you have [WattMate](https://github.com/Sipper2901/WattMate), choose its *Price now*.
-5. Add your spools and your printer, and tap the slots to choose which spool is loaded where.
+Install and update [HomeMate](../../README.md) via HACS. In **HomeMate → Moduler**, select **Slå til** for PrintMate.
+
+1. Open **PrintMate** in the menu, and choose electricity price and phones under the cog. If you have [WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate), choose its *Price now*.
+2. Add your spools and your printer, and tap the slots to choose which spool is loaded where.
 
 ## Actions
 

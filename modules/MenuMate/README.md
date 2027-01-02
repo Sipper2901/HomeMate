@@ -4,7 +4,7 @@
 
 ### 👉 [Kom i gang: guide fra start til slut med billeder](docs/guide.md)
 
-[![Version](https://img.shields.io/github/v/release/Sipper2901/MenuMate?label=version)](https://github.com/Sipper2901/MenuMate/releases/latest)
+[![Version](https://img.shields.io/github/v/release/Sipper2901/HomeMate?label=version)](https://github.com/Sipper2901/HomeMate/releases/latest)
 
 MenuMate laver ugens aftensmad til jeres husstand i Home Assistant, regner portionerne ud
 for hver enkelt i familien og sætter varerne på en indkøbsliste – gerne dem, der er på
@@ -59,9 +59,9 @@ tilbud i butikkerne i nærheden.
   lide. Tryk på kortet, når de kommer. Så holder kokken sig fra det og laver noget andet, end de fik de
   tre seneste gange. MenuMate skriver selv på kortet, hvad der kom på bordet. Navnene bliver ikke sendt til AI'en.
 - **Aften med gæster:** skriv dato, hvor mange der kommer, og hvad de ikke tåler. Kokken laver hovedret og
-  gerne forret og dessert. Har I [BarMate](https://github.com/Sipper2901/BarMate) (0.7.0 eller nyere),
+  gerne forret og dessert. Har I [BarMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/BarMate) (0.7.0 eller nyere),
   vælger den drinks, og alt kommer på den samme indkøbsliste. Har I
-  [RoomMate](https://github.com/Sipper2901/RoomMate) (0.8.0 eller nyere), tændes hyggelyset, når
+  [RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate) (0.8.0 eller nyere), tændes hyggelyset, når
   gæsterne kommer. En ny menu rører ikke aftenen.
 - **Kogetilstand:** tryk *Kogetilstand* på en ret, og se ét stort trin ad gangen på hele skærmen.
   Står der "kog i 12 min", starter ét tryk uret. Skærmen holdes tændt, når Home Assistant åbnes med
@@ -69,7 +69,7 @@ tilbud i butikkerne i nærheden.
 - **Lys i køkkenet:** vælg nogle lamper, så blinker de, når uret ringer.
 - **Familien stemmer:** alle kan give 👍 eller 👎 til dagens ret og de andre forslag. *Bed dem
   stemme* sender en besked med link. Menuen skifter først, når nogen trykker *Brug vinderen*.
-- **Vin til maden:** har I også [BarMate](https://github.com/Sipper2901/BarMate) (0.3.0 eller nyere),
+- **Vin til maden:** har I også [BarMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/BarMate) (0.3.0 eller nyere),
   får hver ret knappen *Hvad passer til?*. Den viser flasker fra jeres egen bar. Vælg et glas, to
   eller hele flasken, så trækkes det fra i BarMate, og det kan fortrydes. Uden BarMate vises
   knappen ikke.
@@ -554,14 +554,14 @@ I **Sundhedstjek** kan du kopiere en rapport med faste kategorier og antal. Den 
 
 ## Sammen med de andre Mate-apps
 
-- 🎂 **[PostMate](https://github.com/Sipper2901/PostMate):** Er der fødselsdag inden for tre dage, foreslår MenuMate kage eller livretten.
+- 🎂 **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate):** Er der fødselsdag inden for tre dage, foreslår MenuMate kage eller livretten.
 - 📋 **Indsæt en hel besked** på indkøbslisten. MenuMate deler den i én vare pr. linje og fjerner hilsner, punkttegn og smileys. Skriver du *Netto:* over nogle varer, kommer de i Netto. Det virker uden de andre apps.
-- 🛒 **Én fælles liste.** Filtre fra [FixMate](https://github.com/Sipper2901/FixMate), filament fra [PrintMate](https://github.com/Sipper2901/PrintMate) og flasker fra [BarMate](https://github.com/Sipper2901/BarMate) kommer på MenuMates liste.
-- 🎉 **Gæster i aften.** Ét tryk laver en ret til jer og gæsterne. Med [BarMate](https://github.com/Sipper2901/BarMate) og [RoomMate](https://github.com/Sipper2901/RoomMate) kommer drinks og festlys med.
-- 👩‍🍳 **[PostMate](https://github.com/Sipper2901/PostMate):** Se på opslagstavlen, hvem der laver mad, og lad den, der har aftensmaden, vælge en anden ret. Det er frivilligt og slås til i PostMate.
-- 🧾 **[FixMate](https://github.com/Sipper2901/FixMate):** Gem en vare fra kvitteringen med pris, dato, butik og billede, så garantien er på plads.
+- 🛒 **Én fælles liste.** Filtre fra [FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate), filament fra [PrintMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PrintMate) og flasker fra [BarMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/BarMate) kommer på MenuMates liste.
+- 🎉 **Gæster i aften.** Ét tryk laver en ret til jer og gæsterne. Med [BarMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/BarMate) og [RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate) kommer drinks og festlys med.
+- 👩‍🍳 **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate):** Se på opslagstavlen, hvem der laver mad, og lad den, der har aftensmaden, vælge en anden ret. Det er frivilligt og slås til i PostMate.
+- 🧾 **[FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate):** Gem en vare fra kvitteringen med pris, dato, butik og billede, så garantien er på plads.
 - 🎨 **Dit eget udseende.** Tryk på paletten øverst i kortet, og vælg farve, stil og lys eller mørk.
-- ⚡ **[WattMate](https://github.com/Sipper2901/WattMate):** Se, hvornår det er billigst at bruge ovnen til en langtidsret.
+- ⚡ **[WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate):** Se, hvornår det er billigst at bruge ovnen til en langtidsret.
 
 Du behøver ikke de andre apps. Er en af dem ikke installeret, vises det, der hører til den, slet ikke.
 
@@ -580,39 +580,16 @@ Du behøver ikke de andre apps. Er en af dem ikke installeret, vises det, der h�
 
 ## Installation
 
-<p align="center"><a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Sipper2901&repository=MenuMate&category=integration"><img src="docs/add-to-home-assistant.svg" alt="Tilføj MenuMate til Home Assistant" width="340"></a></p>
+Installér og opdatér [HomeMate](../../README.md) via HACS. Vælg **HomeMate → Moduler → Slå til** ved MenuMate. Vælg **Indstil MenuMate** for at oprette husstanden.
 
-Tryk på knappen ovenfor, så sættes det hele i gang i din egen Home Assistant. Det kræver
-Home Assistant 2026.11 eller nyere, som har **Marketplace** indbygget. Du skal ikke selv taste
-nogen adresse ind.
-
-1. Tryk på knappen. Første gang spørger *My Home Assistant*, hvad adressen på din Home
-   Assistant er (fx `http://homeassistant.local:8123`), og husker den bagefter.
-2. Marketplace åbner og foreslår at tilføje **MenuMate**. Bekræft. Første gang vil
-   Home Assistant have forbindelse til en GitHub-konto: du får en kode, som du taster ind på
-   github.com. Din adgangskode kommer aldrig til Home Assistant.
-3. Tryk **Download** og derefter **Genstart Home Assistant**.
-4. *Indstillinger → Enheder & tjenester → Tilføj integration → MenuMate*. Der spørges kun om
-   den første person, din by eller dit postnummer og hvor langt væk, der skal kigges efter
-   tilbud.
-5. Du skal have en **AI-opgave** (*AI Task*) i Home Assistant, fx med Ollama, Gemini,
+1. Du skal have en **AI-opgave** (*AI Task*) i Home Assistant, fx med Ollama, Gemini,
    OpenAI eller Claude ([sådan gør du](docs/guide.md#1-vælg-en-ai--gratis-eller-betalt)). Findes der kun én,
    bruger MenuMate den selv. Ellers vælger du den under *Konfigurér → AI og basisvarer*.
    **Anbefaling, ikke et krav:** kører din AI på din egen computer, så vælg samme sted også en
    *Reserve-AI*. Den tager over, når den almindelige ikke svarer. Uden den får du en besked, og den
    automatiske menu prøver igen senere.
-6. Tilføj kortet på et dashboard: *Tilføj kort → MenuMate*, og tryk *Lav menu*. Kortet følger
+2. Tilføj kortet på et dashboard: *Tilføj kort → MenuMate*, og tryk *Lav menu*. Kortet følger
    med integrationen, så der er ingen ressource at tilføje.
-
-**Virker knappen ikke?** Åbn *Indstillinger → Marketplace → Tilføj fra link*, skriv
-`https://github.com/Sipper2901/MenuMate`, vælg typen *Integration* og tryk *Tilføj*. Resten er
-som ovenfor. Med en Home Assistant før 2026.11 åbner knappen i stedet [HACS](https://hacs.xyz/)
-(har du det), som kan det samme.
-
-**Opdatering:** Marketplace tjekker selv for nye versioner af MenuMate (for et repository, der er
-tilføjet fra et link, ca. hver 48. time og kun med GitHub-forbindelsen). Så dukker en opdatering
-op under *Indstillinger → Opdateringer*. Tryk *Installér*, og genstart Home Assistant.
-Dine personer, lager, bedømmelser og indstillinger bliver, hvor de er.
 
 Under opsætningen angiver du den første person (voksen, barn eller *efter alder*, som er standard: under 18 år regnes som barn) samt
 by/postnummer og radius. **Alt det øvrige står på én side** under *Konfigurér* på
@@ -920,9 +897,7 @@ Koden er delt i to: `custom_components/menumate/engine/` er ren Python uden Home
 Assistant-afhængigheder (portioner, historik, planlægning, tilbud, indkøbsliste), og resten er
 et tyndt Home Assistant-lag ovenpå.
 
-**Ny version:** ret `version` i `manifest.json` (og `CARD_VERSION` i kortet og `pyproject.toml` – en test tjekker, at de er ens) og flet ind på
-`main`. Så laver GitHub selv udgivelsen (fx v0.7.4), og Marketplace i Home Assistant viser
-versionsnummeret i stedet for et commit-id.
+MenuMate udgives sammen med HomeMate. Se [projektvejledningen](../../README.md).
 
 Licens: [MIT](LICENSE).
 

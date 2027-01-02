@@ -2,7 +2,7 @@
 
 🇩🇰 [Læs på dansk](README.md)
 
-[![Release](https://img.shields.io/github/v/release/Sipper2901/FixMate)](https://github.com/Sipper2901/FixMate/releases)
+[![Release](https://img.shields.io/github/v/release/Sipper2901/HomeMate)](https://github.com/Sipper2901/HomeMate/releases)
 
 **Your home's service log in Home Assistant.** FixMate remembers filter changes, service, warranties and receipts, and tells you when something is due.
 
@@ -35,7 +35,7 @@
 - ✨ **Let an AI read the receipt** if you like. It fills in date, shop, price, model and serial number when they are printed there. You check it before it is saved. It can also read receipts that are already on a thing.
 - 💾 **Export and import.** Download everything as one file, including receipts and manuals. When you import it, you can add what you're missing or replace everything.
 - 🎨 **Your own look.** Tap the palette at the top and choose colour, style and light or dark. It follows you on every screen.
-- 🏠 **RoomMate.** Choose a device on the thing, and [RoomMate](https://github.com/Sipper2901/RoomMate) 0.9.0 shows purchase date and warranty when you tap it.
+- 🏠 **RoomMate.** Choose a device on the thing, and [RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate) 0.9.0 shows purchase date and warranty when you tap it.
 - 📘 **Service record.** Selling the car or a machine? Print everything done to it, with dates, kilometres, pictures and what is due next, or save it as a PDF for the buyer. You choose whether the prices are included.
 - 📋 **For insurance.** Get a list of your things room by room with price, purchase date, serial number and receipts. Print it, save it as a PDF or download it for a spreadsheet. It also shows what's missing a price or a receipt.
 - 📖 **History and cost**, so you can see what service has cost this year.
@@ -129,19 +129,18 @@ In **Health check**, copy a report containing fixed categories and counts. It ex
 
 ## Together with the other Mate apps
 
-- 🛒 **[MenuMate](https://github.com/Sipper2901/MenuMate):** What a task needs can go on the shopping list by itself when it is due. A receipt in MenuMate can be saved to a thing with one tap.
-- 🔁 **[WattMate](https://github.com/Sipper2901/WattMate)** and **[PrintMate](https://github.com/Sipper2901/PrintMate):** Service by use, e.g. descaling after 50 washes or oiling after 200 print hours.
-- ⚠️ **[WattMate](https://github.com/Sipper2901/WattMate)** notices when a machine uses far more power than usual. You get a task that also says if you can still claim.
-- 📦 **[PostMate](https://github.com/Sipper2901/PostMate):** Was there a new thing in the parcel? FixMate opens with the name filled in.
+- 🛒 **[MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate):** What a task needs can go on the shopping list by itself when it is due. A receipt in MenuMate can be saved to a thing with one tap.
+- 🔁 **[WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate)** and **[PrintMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PrintMate):** Service by use, e.g. descaling after 50 washes or oiling after 200 print hours.
+- ⚠️ **[WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate)** notices when a machine uses far more power than usual. You get a task that also says if you can still claim.
+- 📦 **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate):** Was there a new thing in the parcel? FixMate opens with the name filled in.
 
 You don't need the other apps. If one isn't installed, anything that belongs to it isn't shown at all.
 
 ## Installation
 
-1. Open Marketplace (formerly HACS) in Home Assistant, tap the three dots and choose **Custom repositories**.
-2. Add `https://github.com/Sipper2901/FixMate` as an **Integration**, download FixMate and restart. Requires Home Assistant 2026.2 or later.
-3. Go to **Settings → Devices & services → Add integration** and choose **FixMate**.
-4. Open **FixMate** in the menu and choose phones under the cog. Tap *Send a test*. If you want receipts read, choose an AI too.
+Install and update [HomeMate](../../README.md) via HACS. In **HomeMate → Moduler**, select **Slå til** for FixMate.
+
+1. Open **FixMate** in the menu and choose phones under the cog. Tap *Send a test*. If you want receipts read, choose an AI too.
 
 ## Actions
 

@@ -3,8 +3,7 @@
 <p align="center"><b>Make real drinks from the bottles you already have.</b><br>A home bar in Home Assistant with a very honest bartender.</p>
 
 <p align="center">
-<a href="https://github.com/Sipper2901/BarMate/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/Sipper2901/BarMate?label=version&color=c23a86"></a>
-<a href="https://github.com/Sipper2901/BarMate/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/Sipper2901/BarMate/tests.yml?branch=main&label=tests"></a>
+<a href="https://github.com/Sipper2901/HomeMate/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/Sipper2901/HomeMate?label=version&color=c23a86"></a>
 <img alt="Home Assistant 2026.2+" src="https://img.shields.io/badge/Home%20Assistant-2026.2%2B-18bcf2">
 <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/MIT-ff7a1a"></a>
 </p>
@@ -13,7 +12,7 @@
 
 <img src="docs/img/bar-en.webp" width="100%" alt="The bar with its shelves and the bartender">
 
-> **Status: first version.** Bugs and ideas are welcome under [Issues](https://github.com/Sipper2901/BarMate/issues).
+> **Status: first version.** Bugs and ideas are welcome under [Issues](https://github.com/Sipper2901/HomeMate/issues).
 
 ## What it does
 
@@ -83,7 +82,7 @@
 
 BarMate works on its own. If you have the others, they find each other.
 
-**[MenuMate](https://github.com/Sipper2901/MenuMate)**
+**[MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate)**
 
 - Soft drinks, juice, wine, beer, lime and cream from MenuMate's stock appear on the shelf with a green *MM* and are deducted when you make a drink.
 - What you are missing can go on MenuMate's shopping list.
@@ -92,7 +91,7 @@ BarMate works on its own. If you have the others, they find each other.
 - From MenuMate 0.46.0 and BarMate 0.7.0, MenuMate can plan a whole *evening with guests*. BarMate picks the drinks, and the bottles go on the same shopping list as the food.
 - **Optional:** suggest something to drink with today's dish. It is off by default, and it only suggests something you have in stock.
 
-**[RoomMate](https://github.com/Sipper2901/RoomMate)**
+**[RoomMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/RoomMate)**
 
 - Give the switch *BarMate Bar* an area and place it in the 3D home. Turning it on opens the bar and starts the scene you have chosen.
 
@@ -164,18 +163,17 @@ In **Health check**, copy a report containing fixed categories and counts. It ex
 
 ## Together with the other Mate apps
 
-- 🎂 **[PostMate](https://github.com/Sipper2901/PostMate):** When there is a birthday within three days, BarMate suggests drinks and says what is missing. Children only get suggestions without alcohol.
-- 📦 **[PostMate](https://github.com/Sipper2901/PostMate):** Was there a bottle in the parcel? BarMate opens with the name filled in. Guests' waiting orders are part of today's overview.
-- 🛒 **[MenuMate](https://github.com/Sipper2901/MenuMate):** Almost empty bottles can go on the shopping list by themselves. Turn it on in the settings.
+- 🎂 **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate):** When there is a birthday within three days, BarMate suggests drinks and says what is missing. Children only get suggestions without alcohol.
+- 📦 **[PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate):** Was there a bottle in the parcel? BarMate opens with the name filled in. Guests' waiting orders are part of today's overview.
+- 🛒 **[MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate):** Almost empty bottles can go on the shopping list by themselves. Turn it on in the settings.
 
 You don't need the other apps. If one isn't installed, anything that belongs to it isn't shown at all.
 
 ## Installation
 
-1. Open Marketplace (formerly HACS) in Home Assistant, tap the three dots and choose **Custom repositories**.
-2. Add `https://github.com/Sipper2901/BarMate` as an **Integration**, download BarMate and restart.
-3. Go to **Settings → Devices & services → Add integration** and choose BarMate.
-4. Open **BarMate** in the sidebar and tap **Add** or **Paste a list**.
+Install and update [HomeMate](../../README.md) via HACS. In **HomeMate → Moduler**, select **Slå til** for BarMate.
+
+1. Open **BarMate** in the sidebar and tap **Add** or **Paste a list**.
 
 **Scanning and price estimates** need an AI under *AI Task* in Home Assistant that can read images. Choose it in BarMate's settings. The photo is sent to the AI you choose and is then removed from the media folder.
 

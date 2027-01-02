@@ -3,8 +3,7 @@
 <p align="center"><b>Your home as a living dollhouse in Home Assistant.</b><br>Tap a lamp to switch it on, see which door is open, and rearrange the house on your phone.</p>
 
 <p align="center">
-<a href="https://github.com/Sipper2901/RoomMate/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/Sipper2901/RoomMate?label=version&color=2a55c8"></a>
-<a href="https://github.com/Sipper2901/RoomMate/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/Sipper2901/RoomMate/tests.yml?branch=main&label=tests"></a>
+<a href="https://github.com/Sipper2901/HomeMate/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/Sipper2901/HomeMate?label=version&color=2a55c8"></a>
 <img alt="Home Assistant 2026.2+" src="https://img.shields.io/badge/Home%20Assistant-2026.2%2B-18bcf2">
 <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/MIT-ff7a1a"></a>
 </p>
@@ -21,7 +20,7 @@
 
 <table align="center"><tr><td align="center"><img src="docs/rum-en.webp" width="200" alt="Control a room"><br><sub><b>Control a room</b></sub></td><td align="center"><img src="docs/tegn-en.webp" width="200" alt="Draw on your phone"><br><sub><b>Draw on your phone</b></sub></td><td align="center"><img src="docs/katalog-en.webp" width="200" alt="119 pieces of furniture"><br><sub><b>119 pieces of furniture</b></sub></td><td align="center"><img src="docs/kamera-en.webp" width="200" alt="What do the cameras see?"><br><sub><b>What do the cameras see?</b></sub></td></tr><tr><td align="center"><img src="docs/varme-en.webp" width="200" alt="See the heat"><br><sub><b>See the heat</b></sub></td><td align="center"><img src="docs/strom-en.webp" width="200" alt="See the power"><br><sub><b>See the power</b></sub></td><td align="center"><img src="docs/afspil-en.webp" width="200" alt="Replay the day"><br><sub><b>Replay the day</b></sub></td><td align="center"><img src="docs/jul-en.webp" width="200" alt="Dressed for Christmas"><br><sub><b>Dressed for Christmas</b></sub></td></tr></table>
 
-> **Status: first version.** Tried in only a few homes so far. Bugs and ideas are welcome in [Issues](https://github.com/Sipper2901/RoomMate/issues).
+> **Status: first version.** Tried in only a few homes so far. Bugs and ideas are welcome in [Issues](https://github.com/Sipper2901/HomeMate/issues).
 
 ## What it does
 
@@ -47,7 +46,7 @@
 
 🚪 **When the last one leaves.** If something is open, unlocked or on five minutes later, you get a message and can shut down with one tap.
 
-📄 **Insurance list.** Everything of value, room by room, with price, serial number and pictures from [FixMate](https://github.com/Sipper2901/FixMate). Print the list or download it for a spreadsheet.
+📄 **Insurance list.** Everything of value, room by room, with price, serial number and pictures from [FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate). Print the list or download it for a spreadsheet.
 
 🪟 **Doors and windows that open.** If a door or window has a sensor, it swings open in the home when it is open. If the sensor is missing, tap *Edit* and then the door, and choose it.
 
@@ -105,9 +104,9 @@
 
 🎄 **Seasons and weather.** Day and night follow the sun, and snow and rain follow your weather service. The home is decorated for Christmas, New Year, Easter and Halloween. Decorations can be turned off.
 
-🛡️ **FixMate.** If you use [FixMate](https://github.com/Sipper2901/FixMate) 0.3.0 or later, tap a device to see when it was bought and when the right to claim and the warranty end. One more tap opens the receipt.
+🛡️ **FixMate.** If you use [FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate) 0.3.0 or later, tap a device to see when it was bought and when the right to claim and the warranty end. One more tap opens the receipt.
 
-🍽️ **MenuMate.** If you use [MenuMate](https://github.com/Sipper2901/MenuMate), tonight's dinner is shown at the top. They are two separate projects, and RoomMate works fine without it.
+🍽️ **MenuMate.** If you use [MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate), tonight's dinner is shown at the top. They are two separate projects, and RoomMate works fine without it.
 
 🇬🇧 🇩🇰 **English and Danish.** RoomMate follows the language of your Home Assistant. Other languages get English.
 
@@ -181,26 +180,15 @@ In **Health check**, copy a report containing fixed categories and counts. It ex
 
 ## Together with the other Mate apps
 
-- ⚡ **[WattMate](https://github.com/Sipper2901/WattMate) at the bottom.** See use and price right now on a bar. Tap it for prices and machines, or tap the dishwasher in the home to start it.
-- 📍 **See it on the thing.** The running washer from [WattMate](https://github.com/Sipper2901/WattMate), the printer from [PrintMate](https://github.com/Sipper2901/PrintMate), tasks from [FixMate](https://github.com/Sipper2901/FixMate) and the bin to put out from [PostMate](https://github.com/Sipper2901/PostMate) get a badge in the home. The device on the thing must be the same in both apps.
-- 📋 **Today.** The button at the top gathers it all, also dinner from [MenuMate](https://github.com/Sipper2901/MenuMate) and orders from [BarMate](https://github.com/Sipper2901/BarMate). A tap opens the right app.
+- ⚡ **[WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate) at the bottom.** See use and price right now on a bar. Tap it for prices and machines, or tap the dishwasher in the home to start it.
+- 📍 **See it on the thing.** The running washer from [WattMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/WattMate), the printer from [PrintMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PrintMate), tasks from [FixMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/FixMate) and the bin to put out from [PostMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/PostMate) get a badge in the home. The device on the thing must be the same in both apps.
+- 📋 **Today.** The button at the top gathers it all, also dinner from [MenuMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/MenuMate) and orders from [BarMate](https://github.com/Sipper2901/HomeMate/tree/main/modules/BarMate). A tap opens the right app.
 
 You don't need the other apps. If one isn't installed, anything that belongs to it isn't shown at all.
 
 ## Install
 
-<p align="center"><a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Sipper2901&repository=RoomMate&category=integration"><img src="docs/add-to-home-assistant.en.svg" alt="Add RoomMate to Home Assistant" width="340"></a></p>
-
-The button needs Home Assistant 2026.11 or newer, which has the **Marketplace** built in.
-
-1. Press the button, download RoomMate and restart Home Assistant.
-2. Go to **Settings → Devices & services → Add integration** and choose **RoomMate**.
-
-<details><summary>Older Home Assistant (2026.2 to 2026.10)</summary>
-
-Open HACS → ⋮ → *Custom repositories*, paste `https://github.com/Sipper2901/RoomMate` and choose the type *Integration*. Then continue as above.
-
-</details>
+Install and update [HomeMate](../../README.md) via HACS. In **HomeMate → Moduler**, select **Slå til** for RoomMate.
 
 ## Get started
 

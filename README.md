@@ -6,6 +6,12 @@
 
 ## På udviklingsgrenen · 0.9.5
 
+Under **Moduler** styrer administratoren de syv integrationer for hele hjemmet. HomeMate bruger de lokale modulfiler, når du slår en integration til. HACS henter selve HomeMate ved installation og opdatering. Funktioner som opskriftssøgning og Spotify bruger fortsat deres egne tjenester.
+
+Under **Hjem → Personlige moduler** kan alle søge efter apps og vælge, hvilke genveje de vil se. Valget gemmes for din konto i denne browser. Det ændrer ingen rettigheder, regler eller beskedabonnementer. Administratoren finder også disse valg under **Moduler**.
+
+I **EnergyMate** kan du sammenligne op til fire ens kørsler lige efter hinanden. Angiv minutter og kWh for én kørsel og en fælles frist. Prisen er et samlet skøn ved jævnt forbrug. Planen reserverer ingen tid og starter ingen apparater.
+
 I **MenuMate → Opskrifter → Søg på danske madsider** kan du vælge **Søg og lad AI vælge**. Søgeordet sendes til de fem madsider. MenuMate prøver at læse ét resultat pr. side og sender søgeord, titler, tid og ingrediensnavne fra læsbare opskrifter til din valgte AI. Den kan vælge op til tre kilder og foreslå to egne idéer. Kontrollér altid ingredienser og allergener. Brug **Hent udkast** for at gennemgå en opskrift, eller bekræft et ønske til næste madplan. Almindelig søgning kræver ingen AI. Der hentes ingen opskriftsarkiver automatisk.
 
 - Vælg **Hjem → Personlige moduler → Min dag**. Milo prioriterer det, der haster, og næste aftale. Dagslisten markerer igangværende aftaler og flytter afsluttede aftaler ud af visningen. Du kan stadig finde dem under **Ugen**.
@@ -28,6 +34,12 @@ Tilføj `https://github.com/Sipper2901/HomeMate` som integration under HACS → 
 2. Vælg **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. HomeMate skal kunne skrive i `custom_components`.
 3. Genstart én gang, så Home Assistant opdager de syv små kompatibilitetsmapper. Ingen af modulerne aktiveres automatisk.
 4. Åbn **HomeMate → Moduler** som administrator og vælg **Slå til** ved de ønskede moduler. Vælg **Indstil MenuMate** for at oprette husstanden eller gendanne en eksisterende opsætning. **Slå fra** sætter et modul på pause for hele hjemmet.
+
+### Hvis du tidligere installerede modulerne enkeltvis
+
+Tag en fuld sikkerhedskopi, og afprøv overgangen i en testkopi. Tjek hvert modul under **Moduler**. I udviklingsversionen betyder **Følger HomeMate**, at modulet bruger den samlede installation. Et selvstændigt eller lokalt ændret modul skal gennemgås særskilt. Brug kun **Saml moduler** for de kopier, HomeMate genkender. Undlad at slette integrationsposter eller fjerne modulfiler via HACS som led i skiftet.
+
+Genstart, og kontrollér modulvalg, enheder, opgaver og rettigheder. Kontrollér også, at ingen gammel HACS-installation kan overskrive de samme filer. Gendan sikkerhedskopien, hvis et modul mangler efter skiftet.
 
 ### Overgang fra 0.9.0
 

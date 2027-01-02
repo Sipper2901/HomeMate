@@ -16,6 +16,8 @@ with ZipFile("dist/homemate.zip") as hacs, ZipFile("dist/HomeMate-suite.zip") as
             assert not re.search(rb"github\.com/Sipper2901/(?:Bar|Fix|Menu|Post|Print|Room|Watt)Mate\b",
                                  hacs.read(name),re.I), name
     assert {name.split("/")[1] for name in files if name.startswith("pakke/")} == domains
+    assert "pakke/postmate/THIRD_PARTY.md" in files
+    assert not any("/tests/" in name or "/node_modules/" in name for name in files)
     hub = json.loads(hacs.read("manifest.json"))
     assert hub["version"] in hacs.read("__init__.py").decode()
     for domain in domains:

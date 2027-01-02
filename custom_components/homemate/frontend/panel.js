@@ -8,7 +8,7 @@ import {badge} from "./hub-ui.js";
 import {mediaPage} from "./media.js";
 import {suitePanel} from "./tasks.js";
 import {familyPage} from "./family.js";
-import {appointment, calendarSettings, calendarStyle, calendars, daysPage, el, input, schedule} from "./calendar.js";
+import {appointment, calendarSettings, calendarStyle, calendars, daysPage, el, input, schedule, save} from "./calendar.js";
 import {bookChoices, guide, hints, nextClash, suggestionSettings} from "./guide.js";
 import {books,openBook,personalAgenda} from "./books.js";
 
@@ -79,6 +79,11 @@ small{display:block;font-size:14px;font-weight:400}
 .detail{flex:1;min-width:120px}
 article{flex-wrap:wrap}
 .list{display:grid;gap:10px}
+.app-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:12px 0}
+.app-list article{gap:12px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.app-list article[hidden]{display:none}
+.app-list .detail{min-width:min(100%,145px)}
+.app-list button[aria-pressed=false]{background:var(--accent);color:var(--on,white)}
 article button,article a,.secondary{color:inherit;background:transparent;border:1px solid var(--line)}
 footer{margin-top:24px}
 :host{font-variant-numeric:tabular-nums}
@@ -107,6 +112,50 @@ class HomeMatePanel extends HTMLElement {
   }
 
   can(area){return this.rights?.includes(area)??false;}
+
+  appEnabled(id){
+    return this.prefs?.apps?.[id]!==false;
+  }
+
+  appChoices(main){
+    const box=el(main,"div","","wizard");
+    el(box,"h2","Indbyggede apps · min visning");
+    el(box,"p","Slå apps til eller fra på din konto i denne browser. Dine data bevares. Fælles regler, beskeder og andres visninger fortsætter som før.");
+    const search=input(box,"Find en indbygget app","search","",{placeholder:"Fx musik, energi eller opgaver"});
+    const list=el(box,"div","","app-list");
+    const choices={...spaces,music:["MusicMate","Musik, Spotify, kø og rum"],movies:["MediaMate","Film og serier"],
+      consoles:["GameMate","Spil og konsoller"],inbox:["NotifyMate","Familie og personlige beskeder"],
+      board:["Familietavle","Chat, opslag og afstemninger"],moments:["Nedtællinger og roulette","Personlige begivenheder"]};
+    if(this.can("automation"))choices.automation=["AutomationMate","Regler, scener og opgaver"];
+    if(this.can("servers"))choices.servers=["ServerMate","Servere og tjenester"];
+    if(this.data.postmate?.loaded){
+      choices.taskmate=["TaskMate","Opgaver i PostMate"];
+      choices.rewardmate=["RewardMate","Belønninger i PostMate"];
+    }
+    const rows=[];
+    for(const [id,[name,desc]] of Object.entries(choices).sort((a,b)=>a[1][0].localeCompare(b[1][0],"da"))){
+      if(["discover","options","energyMeters"].includes(id))continue;
+      const row=el(list,"article"),detail=el(row,"span","","detail");
+      el(detail,"strong",name);el(detail,"small",desc);
+      const toggle=this.action(row,"",()=>{
+        save(this,{apps:{...this.prefs.apps,[id]:!this.appEnabled(id)}});
+        paint();
+      });
+      const paint=()=>{
+        const enabled=this.appEnabled(id);
+        toggle.textContent=enabled?"Slå fra":"Slå til";
+        toggle.setAttribute("aria-label",toggle.textContent+" · "+name);
+        toggle.setAttribute("aria-pressed",String(enabled));
+      };
+      paint();rows.push([row,(name+" "+desc).toLocaleLowerCase("da")]);
+    }
+    const none=el(box,"p","Ingen apps matcher din søgning.");none.hidden=true;
+    search.oninput=()=>{
+      const q=search.value.trim().toLocaleLowerCase("da");
+      for(const [row,text] of rows)row.hidden=!text.includes(q);
+      none.hidden=rows.some(([row])=>!row.hidden);
+    };
+  }
 
   set hass(value) {
     const changed = this.h?.connection !== value.connection ||
@@ -392,6 +441,7 @@ class HomeMatePanel extends HTMLElement {
   show(view,draft) {
     this.stopMusic?.();
     this.leaveSpace?.();
+    if(!this.appEnabled(view))view="extras";
     this.rewardStart=view==="rewardmate";
     if(this.rewardStart)view="taskmate";
     const root = this.shadowRoot;
@@ -425,7 +475,7 @@ class HomeMatePanel extends HTMLElement {
     const nav = root.querySelector("nav");
     nav.setAttribute("aria-label","Hovedmenu");
     const active = Object.keys(catalog).filter(id => this.data[id]?.loaded || (books[id] && this.prefs.enabled?.[id]));
-    if(this.data.postmate?.loaded && view!=="manage") active.push("taskmate");
+    if(this.data.postmate?.loaded && view!=="manage"&&this.appEnabled("taskmate")) active.push("taskmate");
     for (const [page,text] of [["home","Hjem"],["tools","Fælles"],["lounge","Søg og "+petName(this)],["manage","Moduler"]]) {
       if (!active.some(id=>!books[id]) && page === "tools") continue;
       if (!admin && page === "manage") continue;
@@ -458,6 +508,7 @@ class HomeMatePanel extends HTMLElement {
       if(view==="extras"){
         el(main,"h1","Personlige moduler");bookChoices(this,main);
         el(main,"h2","Forslag");suggestionSettings(this,main);
+        this.appChoices(main);
         this.action(main,"Til forsiden",()=>this.show("home"));
         return;
       }
@@ -473,7 +524,7 @@ class HomeMatePanel extends HTMLElement {
       const moduleId=view==="taskmate"?"postmate":view;
       const space = document.createElement("div");
       space.className = "workspace " + view;
-      if(view==="menumate")this.action(main,"MenuMate 2.0 · familiens madvalg",()=>this.show("kitchen"));
+      if(view==="menumate"&&this.appEnabled("kitchen"))this.action(main,"MenuMate 2.0 · familiens madvalg",()=>this.show("kitchen"));
       if(view==="menumate")main.append(space);else main.replaceWith(space);
       this.fit();
       this.mount(space,view === "menumate" ? "menumate-card" : moduleId+"-panel",moduleId);
@@ -487,7 +538,8 @@ class HomeMatePanel extends HTMLElement {
     const manage = view === "manage";
     if (manage) {
       const problems=Object.values(this.data).filter(d=>d.entries.some(e=>!e.disabled && e.state!=="loaded")).length;
-      main.innerHTML = `<h1>Moduler</h1><strong role="status">${active.length} i brug · ${problems ? problems+" kræver eftersyn" : "Ingen registrerede opstartsfejl"}</strong><p>Ændringer gælder hele hjemmet. Du kan slå et modul fra uden at slette dets data.</p>
+      const used=Object.values(this.data).filter(d=>d.loaded).length;
+      main.innerHTML = `<h1>Moduler</h1><h2>Integrationer · hele hjemmet</h2><strong role="status">${used} i brug · ${problems ? problems+" kræver eftersyn" : "Ingen registrerede opstartsfejl"}</strong><p>Alle syv integrationer følger med HomeMate. Slå til bruger de lokale filer. Opdatér HomeMate i HACS for at opdatere de indbyggede moduler. Separate installationer er markeret nedenfor.</p>
         <details class="guide"><summary>Sådan tilføjer du et modul</summary><ol>
           <li>Alle syv moduler følger med HomeMate. Genstart Home Assistant efter første opsætning.</li>
           <li>Vælg Slå til på det ønskede modul. MenuMate skal kende husstanden.</li>
@@ -495,6 +547,9 @@ class HomeMatePanel extends HTMLElement {
           <li>Brug Slå fra til at holde pause. Slå til genbruger dine data.</li>
         </ol></details><div class="group wizard"></div><div class="list"></div>`;
       this.moduleCheck(main.querySelector(".group"));
+      const personal=el(main,"div","","wizard");
+      el(personal,"h2","Personlige moduler");bookChoices(this,personal);
+      this.appChoices(main);
     } else {
       const stamp = dateParts(this.h);
       main.innerHTML = `<div class="today"><div><h1>${greeting(stamp.time)}</h1><time>${stamp.date}</time></div>
@@ -512,16 +567,17 @@ class HomeMatePanel extends HTMLElement {
       }
       this.action(quick,"Travle dage",()=>this.show("days"),"secondary");
       this.action(quick,"Personlige moduler",()=>this.show("extras"),"secondary");
-      this.action(quick,"NotifyMate",()=>this.show("inbox"),"secondary").dataset.inbox="1";
+      if(this.appEnabled("inbox"))this.action(quick,"NotifyMate",()=>this.show("inbox"),"secondary").dataset.inbox="1";
       badge(this);
-      this.action(quick,"MusicMate",()=>this.show("music"),"secondary");
-      this.action(quick,"Film og musik",()=>this.show("movies"),"secondary");
-      if(this.can("automation"))this.action(quick,"AutomationMate",()=>this.show("automation"),"secondary");
-      if(this.data.postmate?.loaded)this.action(quick,"RewardMate",()=>this.show("rewardmate"),"secondary");
+      if(this.appEnabled("music"))this.action(quick,"MusicMate",()=>this.show("music"),"secondary");
+      const media=["movies","consoles","servers"].filter(id=>this.appEnabled(id)&&(id!=="servers"||this.can("servers")));
+      if(media.length)this.action(quick,media[0]==="movies"?"Film og musik":media[0]==="consoles"?"GameMate":"ServerMate",()=>this.show(media[0]),"secondary");
+      if(this.can("automation")&&this.appEnabled("automation"))this.action(quick,"AutomationMate",()=>this.show("automation"),"secondary");
+      if(this.data.postmate?.loaded&&this.appEnabled("rewardmate"))this.action(quick,"RewardMate",()=>this.show("rewardmate"),"secondary");
 
       this.action(quick,"Udforsk",()=>this.show("discover"));
-      this.action(quick,nextEvent(this,stamp.day)||"Nedtællinger og roulette",()=>this.show("moments"),"secondary").dataset.event="1";
-      this.action(quick,"Familietavle",()=>this.show("board"),"secondary");
+      if(this.appEnabled("moments"))this.action(quick,nextEvent(this,stamp.day)||"Nedtællinger og roulette",()=>this.show("moments"),"secondary").dataset.event="1";
+      if(this.appEnabled("board"))this.action(quick,"Familietavle",()=>this.show("board"),"secondary");
       this.action(quick,"Familie",()=>this.show("family"),"secondary");
       this.action(quick,"Prøv demo",()=>this.demo(),active.length?"secondary":"");
       const ready=active.length || Object.values(calendars(this.prefs)).some(c=>c.visible) || this.prefs.busy;
@@ -681,7 +737,7 @@ class HomeMatePanel extends HTMLElement {
       status.textContent = "Genstart Home Assistant";
       return;
     }
-    status.textContent=data.loaded?"I brug":data.entries.length?"Sat på pause":"Klar til opsætning";
+    status.textContent=(state==="current"?"Følger HomeMate · ":"")+(data.loaded?"I brug":data.entries.length?"Sat på pause":"Klar til opsætning");
     if(state==="current"&&!data.entries.length){
       status.textContent="Indbygget · ikke aktiv";
       this.activationControls(row,id,status);

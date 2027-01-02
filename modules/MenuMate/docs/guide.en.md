@@ -13,7 +13,7 @@ sample data.
 
 ## What you need
 
-- **Home Assistant 2026.11** or newer (from 2026.2 you can use HACS instead of Marketplace).
+- **Home Assistant 2026.2** or later.
 - **An AI Task in Home Assistant** (step 1). It thinks up the dishes. MenuMate does all the calculations itself.
 - A Danish address: the offers come from stores in Denmark.
 
@@ -46,15 +46,7 @@ of answering are covered by tests, but they have not been tried with real accoun
 
 ## 2. Install MenuMate
 
-<p><a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Sipper2901&repository=MenuMate&category=integration"><img src="add-to-home-assistant.en.svg" alt="Add MenuMate to Home Assistant" width="300"></a></p>
-
-1. Press the button and confirm in Marketplace. The first time, you connect a free GitHub account.
-2. Press **Download**, and **restart Home Assistant**.
-3. *Settings → Devices & services → Add integration → MenuMate*.
-4. Enter who is eating and press *Submit*. The rest is already chosen and can be changed later. Tick
-   *Show more choices* to pick stores, budget, diet, days and lists right away.
-
-If the button does not work, see [Installation](../README.en.md#installation).
+Install and update [HomeMate](../../../README.md) via HACS. In **HomeMate → Moduler**, select **Slå til** for MenuMate. Choose **Indstil MenuMate** to set up your household.
 
 ## 3. Change something later
 
@@ -135,7 +127,7 @@ Prices marked as estimates are guesses until there is a receipt.
 | The card looks like the old version | Tap the yellow reload badge, or close the app completely |
 
 See what is sent to the AI with the card `custom:menumate-log-card`. Found a bug? Report it under
-[Issues](https://github.com/Sipper2901/MenuMate/issues).
+[Issues](https://github.com/Sipper2901/HomeMate/issues).
 
 **Remember backups:** the menu, pantry, recipes and receipts are only in your own Home Assistant. Turn on automatic
 backups under *Settings → System → Backups*.
