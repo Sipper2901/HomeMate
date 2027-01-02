@@ -12,6 +12,7 @@
       }
     },
     "error": {
+      "hacs_conflict": "HACS-status er ændret eller ukendt. Kontrollér de valgte moduler igen. Fjern ikke modulfiler.",
       "install_failed": "Vælg kun én handling pr. modul. Tjek også skriveadgang, ledig plads og loggen."
     },
     "abort": {
@@ -33,6 +34,7 @@
       }
     },
     "error": {
+      "hacs_conflict": "HACS-status er ændret eller ukendt. Kontrollér de valgte moduler igen. Fjern ikke modulfiler.",
       "install_failed": "Vælg kun én handling pr. modul. Tjek også skriveadgang, ledig plads og loggen.",
       "transfer_only": "Vælg kun flytning og bekræft sikkerhedskopi og separat opdatering. Vent med andre handlinger."
     }

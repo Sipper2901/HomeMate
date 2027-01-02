@@ -11,7 +11,7 @@ from homeassistant.loader import async_get_custom_components
 from . import activation, club, activity, automation, appointments, family, household, media, music, notify
 from homeassistant.util import dt as dt_util
 from .energy import schedule
-from .install import MODULES, choices, prepare
+from .install import MODULES, choices, live_conflicts, prepare, registration_conflicts
 
 URL = "/homemate-assets/0.9.5.dev0"
 
@@ -131,19 +131,23 @@ async def module_check(hass, connection, msg):
         connection.send_error(msg["id"], "unauthorized", "Kun administratorer kan kontrollere moduler.")
         return
     states = await hass.async_add_executor_job(choices)
+    conflicts = await registration_conflicts(hass)
     inventory = module_inventory(hass)
     result = {}
     for domain, entries in inventory.items():
         state = states[domain]
         if state in ("current", "update", "external") and hass.data["homemate_packages"].get(domain) == "restart":
             state = "restart"
-        result[domain] = {"package": state, "entries": entries}
+        result[domain] = {"package": state, "entries": entries,
+                          "hacs": None if conflicts is None else domain in conflicts}
     connection.send_result(msg["id"], result)
 
 
 async def async_setup_entry(hass, entry):
     states = hass.data["homemate_packages"]
-    candidates = [domain for domain in MODULES if states.get(domain) in ("new", "update")]
+    active = live_conflicts(hass)
+    candidates = [domain for domain in MODULES if states.get(domain) in ("new", "update")
+                  and active is not None and domain not in active]
     if candidates:
         # A missing folder with an existing entry may belong to another installation.
         protected = {name for name in candidates if hass.config_entries.async_entries(name)

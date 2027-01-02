@@ -7,7 +7,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from . import refresh_packages
-from .install import choices, hacs_conflicts, install, restorable, transferable
+from .install import choices, install, live_conflicts, registration_conflicts, restorable, transferable
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -25,6 +25,10 @@ class ModuleForm:
             if transfer and (step != "init" or not user_input.get("independent")
                              or selected or restore or user_input.get("update_all")):
                 errors["base"] = "transfer_only"
+            active = live_conflicts(self.hass)
+            requested = set(selected) | set(restore) | set(transfer)
+            if requested and (active is None or active & requested):
+                errors["base"] = "hacs_conflict"
             try:
                 if not errors and (selected or restore or transfer):
                     await self.hass.async_add_executor_job(partial(
@@ -40,7 +44,7 @@ class ModuleForm:
                     title="HomeMate" if step == "user" else "", data={}
                 )
         self.states = await self.hass.async_add_executor_job(choices)
-        conflicts = await self.hass.async_add_executor_job(hacs_conflicts)
+        conflicts = await registration_conflicts(self.hass)
         blocked = set(self.states) if conflicts is None else conflicts
         missing = {name for name, state in self.states.items() if state == "new"
                    and (self.hass.config_entries.async_entries(name) or name in self.hass.config.components)}

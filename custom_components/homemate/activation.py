@@ -5,7 +5,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api as ws
 from homeassistant.data_entry_flow import FlowResultType
 
-from .install import MODULES, ROOT, inspect_module, install, is_adapter
+from .install import MODULES, ROOT, inspect_module, install, is_adapter, live_conflicts
 
 LOCK = "homemate_activation_lock"
 
@@ -45,6 +45,10 @@ async def combine(hass, connection, msg):
         if (not hass.config_entries.async_loaded_entries("homemate")
                 or any(states.get(d) != "update" for d in domains)):
             connection.send_error(msg["id"], "changed", "Modulstatus er ændret. Kontrollér igen.")
+            return
+        active = live_conflicts(hass)
+        if active is None or active.intersection(domains):
+            connection.send_error(msg["id"], "hacs", "Kontrollér de separate installationer i HACS.")
             return
         try:
             await hass.async_add_executor_job(_combine, domains)

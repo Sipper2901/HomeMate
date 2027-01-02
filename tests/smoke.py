@@ -58,6 +58,15 @@ async def main():
                 assert "transfer" in form["data_schema"].schema
                 # Single transfer, mixed inventory and a second transfer before restart.
                 first = {"transfer": ["fixmate"], "independent": True}
+                from types import SimpleNamespace
+                repo = SimpleNamespace(data=SimpleNamespace(domain="fixmate", full_name="example/FixMate"))
+                hass.data["hacs"] = SimpleNamespace(repositories=SimpleNamespace(list_downloaded=[repo]))
+                denied = await options.async_configure(form["flow_id"], first)
+                assert denied["errors"]["base"] == "hacs_conflict"
+                assert (await hass.async_add_executor_job(choices))["fixmate"] == "external"
+                del hass.data["hacs"]
+                options.async_abort(form["flow_id"])
+                form = await options.async_init(hass.config_entries.async_entries("homemate")[0].entry_id)
                 result = await options.async_configure(form["flow_id"], first)
                 assert result["type"] == FlowResultType.CREATE_ENTRY, result
                 local = directory / "custom_components/roommate/local.txt"

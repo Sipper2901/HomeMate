@@ -43,7 +43,9 @@
 - [x] Gennemfør de syv modulers importerede Python-tests i adskilte miljøer.
 - [x] Afprøv frivillig flytning og tilbageførsel af alle syv genkendte separate moduler på begge HA-versioner.
 - [x] Test blandet flytning, genstart og beskyttelse af separat HACS-registrering med simulerede registre.
-- [ ] Afklar HACS-registrering og eksisterende brugere, før eksterne repos eventuelt arkiveres.
+- [x] Kontrollér HACS 2.0.5 med lokalt register, ZIP-opdatering, beskadiget download og afinstallation i testmappe.
+- [x] Verificér appvalg via tre lokale WebSocket-klienter på to HA-konti.
+- [ ] Afprøv HACS med rigtig GitHub-validering og afklar sikker overgang for eksisterende HACS-brugere før eventuel arkivering.
 - [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
 - [x] Tilføj Min dag pr. konto med igangværende aftaler og afsluttede aftaler i ugevisningen.
 - [x] Saml familieindbakke og notifikationscenter i NotifyMate med individuelle læsevalg.

@@ -321,7 +321,7 @@ with sync_playwright() as runtime:
       host.h.user.is_admin=true;
       host.h.callWS=async m=>m.type==="homemate/module_check"?
         {fixmate:{package:"update",entries:{entry:["sensor.service"]}},
-         barmate:{package:"external",entries:{}}}:{};
+         barmate:{package:"external",entries:{},hacs:true}}:{};
       for(const key of ["fixmate","barmate","roommate","menumate","postmate","wattmate","printmate"])
         host.data[key]={package:"current",entries:[],loaded:false};
       host.show("manage");
@@ -329,6 +329,8 @@ with sync_playwright() as runtime:
     click("Kontrollér moduler")
     page.get_by_text("FixMate · Opdatering klar · 1 entitet", exact=True).click()
     assert page.get_by_text("sensor.service", exact=True).is_visible()
+    page.get_by_text("BarMate · Separat i HACS · bevares · 0 entiteter", exact=True).click()
+    assert page.get_by_text("Afinstallation kan fjerne hele modulmappen.",exact=False).is_visible()
     assert page.get_by_text("Åbn fælles opdatering (1)", exact=True).is_visible()
     page.evaluate("""()=>{
       const host=document.querySelector("homemate-panel");

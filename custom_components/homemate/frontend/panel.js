@@ -709,13 +709,18 @@ class HomeMatePanel extends HTMLElement {
           const entries=Object.entries(row.entries);
           const details=el(report,"details");
           const count=entries.reduce((n,[,ids])=>n+ids.length,0);
-          el(details,"summary",catalog[id][0]+" · "+labels[row.package]+" · "+count+(count===1?" entitet":" entiteter"));
+          const status=row.hacs?"Separat i HACS · bevares":labels[row.package];
+          el(details,"summary",catalog[id][0]+" · "+status+" · "+count+(count===1?" entitet":" entiteter"));
+          if(row.hacs)el(details,"p","Lad modulet blive i HACS. Afinstallation kan fjerne hele modulmappen.");
           if(!entries.length)el(details,"small","Ingen konfigurationsposter.");
           for(const [entry,ids] of entries){
             el(details,"small","Konfigurationspost · "+entry);
             for(const entity of ids)el(details,"div",entity);
           }
-          if(row.package==="update")countUpdates++;
+          if(row.package==="update"&&row.hacs!==true&&row.hacs!==null)countUpdates++;
+        }
+        if(Object.values(data).some(row=>row.hacs===null)){
+          el(report,"p","HACS-status er ukendt. Filændringer er sat på pause. Kontrollér HACS og prøv igen.");
         }
         if(countUpdates){
           el(report,"p","Vælg Konfigurer og derefter Opdatér alle. Genstart efter opdateringen.");

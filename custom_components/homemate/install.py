@@ -78,6 +78,32 @@ def original(folder, name):
             and not marker.is_symlink() and fingerprint(folder, portable=True) == ORIGINALS[name])
 
 
+def _hacs_domains(domain, full_name):
+    return {str(domain).lower(), str(full_name).rsplit("/", 1)[-1].lower()}.intersection(MODULES)
+
+
+def live_conflicts(hass):
+    """Read HACS only on the HA event loop. Never change its repository objects."""
+    hacs = hass.data.get("hacs")
+    if hacs is None:
+        return set()
+    try:
+        blocked = set()
+        for repo in hacs.repositories.list_downloaded:
+            blocked.update(_hacs_domains(repo.data.domain, repo.data.full_name))
+        return blocked
+    except (AttributeError, TypeError, KeyError, RuntimeError):
+        return None
+
+
+async def registration_conflicts(hass):
+    stored = await hass.async_add_executor_job(hacs_conflicts)
+    active = live_conflicts(hass)
+    if stored is None or active is None:
+        return None
+    return stored | active
+
+
 def hacs_conflicts(root=ROOT):
     """Read HACS 2.0.5 snapshots only. Absence is never proof of independence."""
     storage = root.parent.parent / ".storage"
@@ -100,8 +126,7 @@ def hacs_conflicts(root=ROOT):
                 rows = data.values()
             for row in rows:
                 if row.get("installed"):
-                    blocked.update({str(row.get("domain")).lower(),
-                                    str(row.get("full_name")).split("/")[-1].lower()} & set(MODULES))
+                    blocked.update(_hacs_domains(row.get("domain"), row.get("full_name")))
         except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
             return None
     return blocked
