@@ -14,9 +14,12 @@ Under **Hjem → Personlige moduler** kan alle søge efter apps og vælge, hvilk
 
 I **EnergyMate** kan du sammenligne op til fire ens kørsler lige efter hinanden. Angiv minutter og kWh for én kørsel og en fælles frist. Prisen er et samlet skøn ved jævnt forbrug. Planen reserverer ingen tid og starter ingen apparater.
 
-Med den medfølgende WattMate og læseadgang til prissensoren kan du også vælge **Planlæg flere apparater**. Vælg to til fire apparater, varighed i kvarterer, kWh og frist for hvert. Forbruget kan være jævnt, størst først eller størst til sidst. Navnene bliver i browseren.
+Med den medfølgende WattMate og læseadgang til prissensoren kan du også vælge **Planlæg flere apparater**. Vælg to til fire apparater. Angiv tidligste start og frist for hvert apparat som timer fra nu. Med 1,5 og 4 må apparatet tidligst starte om halvanden time og skal være færdigt om fire timer. Starten rundes op til et helt kvarter.
 
-Vi vælger den billigste rækkefølge og starttider blandt kendte priser. Apparaterne kører ét ad gangen og springer reserverede kvarterer over. WattMates effektgrænse og kendte soloverskud indgår. Besparelsen sammenligner med den billigste plan blandt dem, der bliver først færdige. Beregningen kender ikke apparaternes egne programmer, batteristyring eller særlige tidsregler. Tjek forslaget før brug.
+- **Eget skøn** bruger din varighed og kWh. Forbruget kan være jævnt, størst først eller størst til sidst. Det indtastede navn bliver i browseren.
+- **Apparat fra WattMate** bruger normalprogrammet med målt eller anslået forbrug, stilleperioder og apparatets egne frister. Et apparat med en aktiv kørsel eller reservation kan ikke vælges. Du skal kunne læse de tilknyttede entiteter. Apparater uden entiteter og Home Connect-enheder kræver her en administrator.
+
+Vi vælger den billigste rækkefølge og starttider blandt kendte priser. Apparaterne kører ét ad gangen og springer reserverede kvarterer over. WattMates effektgrænse og kendte soloverskud indgår. Besparelsen sammenligner med den billigste plan blandt dem, der bliver først færdige. Åbn sammenligningen for at se begge tidsplaner, når de er forskellige. Hjemmebatteriets drift optimeres ikke. Tjek forslaget før brug.
 
 I **MenuMate → Opskrifter → Søg på danske madsider** kan du vælge **Søg og lad AI vælge**. Søgeordet sendes til de fem madsider. MenuMate prøver at læse ét resultat pr. side og sender søgeord, titler, tid og ingrediensnavne fra læsbare opskrifter til din valgte AI. Den kan vælge op til tre kilder og foreslå to egne idéer. Kontrollér altid ingredienser og allergener. Brug **Hent udkast** for at gennemgå en opskrift, eller bekræft et ønske til næste madplan. Almindelig søgning kræver ingen AI. Der hentes ingen opskriftsarkiver automatisk.
 

@@ -95,10 +95,15 @@ with sync_playwright() as runtime:
       host.h.states["sensor.el"]={entity_id:"sensor.el",state:"3",attributes:{unit_of_measurement:"kr./kWh"}};
       host.h.states["person.test"]={entity_id:"person.test",state:"home",attributes:{}};
       host.h.callWS=async m=>{
+        if(m.type==="homemate/energy_appliances"){
+          window.applianceReads=(window.applianceReads||0)+1;
+          return [{id:"washer",name:"Vask <test>"}];
+        }
         if(m.type==="homemate/energy_plan"){
           window.jobs=m.jobs;
-          return {cost:2,earliest:4,runs:[1,0].map((index,i)=>({index,cost:1,
-            start:new Date(1900000000000+i*5400000),end:new Date(1900005400000+i*5400000)}))};
+          const runs=(t,cost)=>[1,0].map((index,i)=>({index,cost,minutes:90,kwh:index?1.25:1,
+            start:new Date(t+i*5400000),end:new Date(t+(i+1)*5400000)}));
+          return {cost:2,earliest:4,runs:runs(1900000000000,1),comparison:runs(1899996400000,2)};
         }
         if(m.type==="mates/do"&&m.action==="energy_window"){
           window.estimate=m.data;
@@ -140,7 +145,10 @@ with sync_playwright() as runtime:
     click("Find billigste tidspunkt")
     assert page.get_by_text("Fristen er kortere end varigheden.").is_visible()
     assert not page.get_by_text("Kørsel 1 ·").count()
+    assert page.evaluate("!window.applianceReads")
     page.get_by_text("Planlæg flere apparater",exact=True).click()
+    page.get_by_label("Apparat fra WattMate").first.wait_for()
+    assert page.evaluate("applianceReads")==1
     page.get_by_label("Antal apparater").select_option("4")
     assert page.locator("fieldset").count() >= 4
     page.get_by_label("Antal apparater").select_option("2")
@@ -159,6 +167,23 @@ with sync_playwright() as runtime:
     page.get_by_label("Færdig inden for timer").last.fill("1")
     click("Beregn fælles plan")
     assert page.get_by_text("Et apparat tager længere tid end fristen tillader.").is_visible()
+    page.get_by_label("Færdig inden for timer").last.fill("3")
+    page.get_by_label("Tidligst om timer").last.fill("2")
+    click("Beregn fælles plan")
+    assert page.get_by_text("Der er for kort tid mellem tidligste start og fristen.").is_visible()
+    saved=page.get_by_label("Apparat fra WattMate")
+    saved.last.select_option("washer")
+    saved.first.select_option("washer")
+    click("Beregn fælles plan")
+    assert page.get_by_text("Vælg hvert WattMate-apparat højst én gang.").is_visible()
+    saved.first.select_option("")
+    click("Beregn fælles plan")
+    page.get_by_text("Vask <test> · 1,00 kr.").wait_for()
+    assert page.evaluate("jobs[1]")=={"machine":"washer","within":180,"after":120}
+    assert page.get_by_text("90 min. · 1,25 kWh",exact=True).first.is_visible()
+    page.get_by_text("Se planen, der bliver først færdig",exact=True).click()
+    assert page.get_by_text("Vask <test> · 2,00 kr.").is_visible()
+    assert page.get_by_label("Navn",exact=True).first.input_value()=="<img> Test"
     click("Lav en opgave ved lav elpris")
     page.get_by_label("Tilstand eller grænse").fill("1,25")
     page.get_by_label("Opgaveløser").select_option("person.test")

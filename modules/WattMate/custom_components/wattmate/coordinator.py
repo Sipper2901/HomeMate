@@ -1010,6 +1010,28 @@ class WattMate:
             for unit in ("runs", "hours")
         ]
 
+    def planning_machines(self, user: Any) -> dict[str, str]:
+        """Only idle appliances whose linked entities this account can read."""
+        result = {}
+        for key, machine in self.book.machines.items():
+            cycle = machine["cycle"]
+            if (machine["plan"] or machine["run"] or machine["charging"]
+                    or (cycle and not cycle.get("done")) or key in self.book.charges):
+                continue
+            entities = set(self._chosen(machine)) | set(self.entities(machine))
+            if not entities and not user.is_admin:
+                continue
+            if machine["starter"].startswith(APPLIANCE) and not user.is_admin:
+                continue
+            if all(user.permissions.check_entity(entity, "read") for entity in entities):
+                result[key] = machine["name"]
+        return result
+
+    def planning_rules(self, key: str, now: datetime) -> tuple[Any, ...]:
+        """Snapshot of the default programme. No machine is scheduled or started."""
+        shape, zone, ready, quiet, until = self.book._rules(key, now, self.zone, "", -1)
+        return tuple(shape), zone, ready, quiet, until
+
     def planning_prices(self, now: datetime) -> Prices:
         """Snapshot including reservations even without a configured power limit."""
         return self.book.beside("", self.prices, now, reserve=True)

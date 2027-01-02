@@ -295,7 +295,7 @@ async def main():
             modules(hass, connection, {"id": 1})
             assert ("price_entity" in status["wattmate"]) == admin
             if phase == "restart":
-                from custom_components.homemate import energy_plan
+                from custom_components.homemate import JOB, energy_appliances, energy_plan
                 from custom_components.homemate.bundled.wattmate.prices import Prices, QUARTER, ceil
                 from homeassistant.util import dt as dt_util
                 from inspect import unwrap
@@ -314,6 +314,45 @@ async def main():
                     await unwrap(energy_plan)(hass, connection, {"id":5,"jobs":[job,job]})
                 if admin:
                     assert estimates[0]["cost"] == 3 and estimates[0]["earliest"] == 7, estimates
+                    from copy import deepcopy
+                    from voluptuous import Schema, Invalid
+                    with patch.object(mate, "book", deepcopy(mate.book)), patch.object(mate,"prices",prices):
+                        key = mate.book.save_machine({"name":"Testvask","meter":"sensor.kwh","hours":0.25,"kwh":2})
+                        saved = {"machine":key, "within":90, "after":15}
+                        assert Schema(JOB)(saved) == saved
+                        for invalid in ({**saved, "minutes":15},{**job,"after":-1},{**saved,"rules":[]}):
+                            try:
+                                Schema(JOB)(invalid)
+                            except Invalid:
+                                continue
+                            raise AssertionError("Ugyldige apparatdata accepteret")
+                        energy_appliances(hass, connection, {"id":6})
+                        assert {"id":key,"name":"Testvask"} in estimates.pop()
+                        request = {"id":7,"jobs":[job,saved]}
+                        await unwrap(energy_plan)(hass, connection, request)
+                        assert estimates.pop()["cost"] == 4
+                        assert mate.book.machines[key]["plan"] is None
+                        await unwrap(energy_plan)(hass, connection, {"id":8,"jobs":[saved,saved]})
+                        assert errors.pop()=="denied"
+                        connection.user.permissions.check_entity=lambda entity, _: entity!="sensor.kwh"
+                        energy_appliances(hass, connection, {"id":9})
+                        assert key not in {row["id"] for row in estimates.pop()}
+                        await unwrap(energy_plan)(hass, connection, request)
+                        assert errors.pop()=="denied"
+                        connection.user.permissions.check_entity=lambda *_: True
+                        from custom_components.homemate import schedule
+                        def revoke(*args):
+                            answer = schedule(*args)
+                            connection.user.permissions.check_entity=lambda entity, _: entity!="sensor.kwh"
+                            return answer
+                        with patch("custom_components.homemate.schedule", revoke):
+                            await unwrap(energy_plan)(hass, connection, request)
+                        assert errors.pop()=="denied" and len(estimates)==1
+                        connection.user.permissions.check_entity=lambda *_: True
+                        mate.book.machines[key]["plan"]={"start":now.isoformat()}
+                        await unwrap(energy_plan)(hass, connection, request)
+                        assert errors.pop()=="denied"
+                    print("WattMate · gemt apparat, rettigheder og reservation OK")
                 else:
                     assert errors == ["denied"] and not estimates
             assert ("shop" in status.pop("_rights")) == admin

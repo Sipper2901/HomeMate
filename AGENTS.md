@@ -24,3 +24,4 @@
 - Kør python tests/account_clients.py alene på port 8124 i begge HA-miljøer. Kør python tests/hacs_local.py /sti/til/hacs ~/hm093-H2nusnRihd/old094.zip efter build.py med ~/ha i en midlertidig kopi. Brug den udpakkede HACS 2.0.5 fra arbejdsmappen ved siden af work, aldrig en rigtig konfigurationsmappe. Testen erstatter GitHub og bruger sin egen midlertidige backupsti.
 - Vis kun forslag ud fra entiteter i brugerens aktuelle HA-visning. Kontrollér både administrator og almindelig konto i tests/spaces.py.
 - MusicMate må ikke skifte til en anden højttaler ved udfald. Test fravær, utilgængelighed og genkomst uden tjenestekald. Afprøv gruppelydstyrke kun med simulerede afspillere.
+- Tjek apparatadgang både før og efter energiberegningen. Test blandede skøn og WattMate-programmer, stilleperioder over midnat, reservationer og tilbagekaldt adgang.

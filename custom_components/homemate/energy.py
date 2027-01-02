@@ -23,19 +23,35 @@ def schedule(prices, now, jobs):
         first += STEP
     horizon = max(job["within"] for job in jobs) // 15
     candidates = [[] for _ in range(horizon)]
+    usage = []
     for index, job in enumerate(jobs):
-        shape = profile(job)
+        deadline = now + timedelta(minutes=job["within"])
+        earliest = now + timedelta(minutes=job.get("after", 0))
+        if "rules" in job:
+            shape, zone, ready, quiet, until = job["rules"]
+            if until is not None:
+                deadline = min(deadline, until)
+        else:
+            shape = profile(job)
+        if not shape or len(shape) > horizon or earliest + STEP * len(shape) > deadline:
+            return {}
+        usage.append(sum(shape))
         if prices.cap and max(shape) * 4 > prices.cap + 1e-9:
             return {}
-        deadline = now + timedelta(minutes=job["within"])
+        # Anchor WattMate's ready time to now, even when the user delays the start.
+        costs = None
+        if "rules" in job:
+            costs = dict(prices.starts(now, shape, zone, ready, quiet, deadline))
         for slot in range(horizon):
             start = first + slot * STEP
             end = start + len(shape) * STEP
+            if start < earliest:
+                continue
             if end > deadline:
                 break
             if any(prices.busy.get(start + i * STEP, 0) > 0 for i in range(len(shape))):
                 continue
-            cost = prices.cost(start, shape)
+            cost = prices.cost(start, shape) if costs is None else costs.get(start)
             if cost is not None and isfinite(cost):
                 candidates[slot].append((index, slot + len(shape), cost))
 
@@ -50,7 +66,7 @@ def schedule(prices, now, jobs):
                 if mask not in states or plan[0] <= states[mask][0]:
                     states[mask] = plan
         if full in states and baseline is None:
-            baseline = states[full][0]
+            baseline = states[full]
         if slot == horizon:
             break
         for index, finish, cost in candidates[slot]:
@@ -64,9 +80,15 @@ def schedule(prices, now, jobs):
                     target[new] = (total + cost, path + ((index, slot, finish, cost),))
     if baseline is None:
         return {}
+
+    def describe(path):
+        return [
+            {"index": i, "start": (first + start * STEP).isoformat(),
+             "end": (first + end * STEP).isoformat(), "cost": cost,
+             "kwh": usage[i], "minutes": (end - start) * 15}
+            for i, start, end, cost in path
+        ]
+
     total, path = table[-1][full]
-    return {"cost": total, "earliest": baseline, "runs": [
-        {"index": i, "start": (first + start * STEP).isoformat(),
-         "end": (first + end * STEP).isoformat(), "cost": cost}
-        for i, start, end, cost in path
-    ]}
+    return {"cost": total, "earliest": baseline[0], "runs": describe(path),
+            "comparison": describe(baseline[1]) if baseline[1] != path else []}

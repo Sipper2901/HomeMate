@@ -36,6 +36,7 @@ async def async_setup(hass, config):
     websocket_api.async_register_command(hass, modules)
     websocket_api.async_register_command(hass, module_check)
     websocket_api.async_register_command(hass, energy_plan)
+    websocket_api.async_register_command(hass, energy_appliances)
     activation.setup(hass)
     await appointments.setup(hass)
     await family.setup(hass)
@@ -75,12 +76,42 @@ def modules(hass, connection, msg):
     connection.send_result(msg["id"], result)
 
 
-JOB = {
-    vol.Required("minutes"): vol.All(int, vol.In(range(15, 1441, 15))),
+WINDOW = {
     vol.Required("within"): vol.All(int, vol.Range(min=15, max=5760)),
+    vol.Optional("after"): vol.All(int, vol.Range(min=0, max=5745)),
+}
+JOB = vol.Any({
+    **WINDOW,
+    vol.Required("minutes"): vol.All(int, vol.In(range(15, 1441, 15))),
     vol.Required("kwh"): vol.All(vol.Any(float, int), vol.Range(min=0.01, max=1000)),
     vol.Required("profile"): vol.In(("flat", "early", "late")),
-}
+}, {
+    **WINDOW,
+    vol.Required("machine"): vol.All(str, vol.Length(min=1, max=64)),
+})
+
+
+def _planner(hass, user):
+    mate = hass.data.get("wattmate", {}).get("mate")
+    price = er.async_get(hass).async_get_entity_id("sensor", "wattmate", "price")
+    if (user.is_active and not user.system_generated and price
+            and user.permissions.check_entity(price, "read")
+            and hass.config_entries.async_loaded_entries("homemate")
+            and hass.config_entries.async_loaded_entries("wattmate")
+            and hasattr(mate, "planning_prices")):
+        return mate
+    return None
+
+
+@websocket_api.websocket_command({vol.Required("type"): "homemate/energy_appliances"})
+@callback
+def energy_appliances(hass, connection, msg):
+    mate = _planner(hass, connection.user)
+    if not mate:
+        connection.send_error(msg["id"], "denied", "Kontrollér WattMate og adgang til elpriser.")
+        return
+    names = mate.planning_machines(connection.user) if hasattr(mate, "planning_machines") else {}
+    connection.send_result(msg["id"], [{"id": key, "name": name} for key, name in names.items()])
 
 
 @websocket_api.websocket_command({
@@ -89,25 +120,23 @@ JOB = {
 })
 @websocket_api.async_response
 async def energy_plan(hass, connection, msg):
-    mate = hass.data.get("wattmate", {}).get("mate")
+    mate = _planner(hass, connection.user)
+    jobs = msg["jobs"]
+    keys = [job["machine"] for job in jobs if "machine" in job]
 
-    def allowed():
-        user = connection.user
-        price = er.async_get(hass).async_get_entity_id("sensor", "wattmate", "price")
-        return (user.is_active and not user.system_generated and price
-                and user.permissions.check_entity(price, "read")
-                and hass.config_entries.async_loaded_entries("homemate")
-                and hass.config_entries.async_loaded_entries("wattmate")
-                and mate is hass.data.get("wattmate", {}).get("mate")
-                and hasattr(mate, "planning_prices"))
+    def accessible():
+        return not keys or (hasattr(mate, "planning_machines") and
+                            set(keys).issubset(mate.planning_machines(connection.user)))
 
-    if allowed():
+    if mate and len(keys) == len(set(keys)) and accessible():
         now = dt_util.utcnow()
-        result = await hass.async_add_executor_job(schedule, mate.planning_prices(now), now, msg["jobs"])
-        if allowed():
+        prepared = [{**job, "rules": mate.planning_rules(job["machine"], now)}
+                    if "machine" in job else job for job in jobs]
+        result = await hass.async_add_executor_job(schedule, mate.planning_prices(now), now, prepared)
+        if _planner(hass, connection.user) is mate and accessible():
             connection.send_result(msg["id"], result)
             return
-    connection.send_error(msg["id"], "denied", "Kontrollér WattMate og adgang til elpriser.")
+    connection.send_error(msg["id"], "denied", "Kontrollér adgang og vælg forskellige ledige apparater.")
 
 
 def module_inventory(hass):

@@ -39,8 +39,27 @@ function appliancePlan(host,card,at,money){
   const form=el(details,"form","","group");
   const count=choose(form,"Antal apparater",[[2,"2"],[3,"3"],[4,"4"]],2);
   const fields=[];
+  const sources=[["","Eget skøn"]];
+  const hint=el(form,"small");
+  hint.setAttribute("role","status");
+  details.ontoggle=async()=>{
+    if(!details.open)return;
+    details.ontoggle=null;
+    hint.textContent="Henter ledige apparater fra WattMate…";
+    try{
+      const data=await host.h.callWS({type:"homemate/energy_appliances"});
+      if(!details.isConnected)return;
+      if(!Array.isArray(data))throw Error();
+      for(const row of data)sources.push([row.id,row.name]);
+      for(const {machine} of fields){
+        for(const row of data)machine.add(new Option(row.name,row.id));
+        machine.parentElement.hidden=!data.length;
+      }
+      hint.textContent=data.length?"Vælg et ledigt apparat for at bruge WattMates normale program, forbrug, stilleperioder og frister.":"Ingen ledige apparater i WattMate. Brug egne skøn.";
+    }catch{hint.textContent="Kunne ikke hente apparater. Du kan stadig bruge egne skøn.";}
+  };
   const rows=el(form,"div");
-  rows.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px";
+  rows.style.cssText="display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px";
   function resize(){
     while(fields.length>+count.value)fields.pop().box.remove();
     while(fields.length<+count.value){
@@ -48,17 +67,26 @@ function appliancePlan(host,card,at,money){
       const box=el(rows,"fieldset");
       box.style.margin="0";
       el(box,"legend","Apparat "+(i+1));
+      const machine=choose(box,"Apparat fra WattMate",sources);
+      machine.parentElement.hidden=sources.length===1;
       const name=input(box,"Navn","text",["Vaskemaskine","Opvaskemaskine","Tørretumbler","Elbil"][i],{required:true,maxLength:40});
       const minutes=input(box,"Minutter i trin på 15","number",90,{min:15,max:1440,step:15,required:true});
       const kwh=input(box,"Forbrug i kWh","number",1,{min:0.01,max:1000,step:0.01,required:true});
+      const after=input(box,"Tidligst om timer","number",0,{min:0,max:95.75,step:0.25,required:true});
       const hours=input(box,"Færdig inden for timer","number",24,{min:0.25,max:96,step:0.25,required:true});
       const profile=choose(box,"Forbrug undervejs",[["flat","Jævnt"],["early","Højest i starten"],["late","Højest til sidst"]]);
-      fields.push({box,name,minutes,kwh,hours,profile});
+      machine.onchange=()=>{
+        for(const field of [name,minutes,kwh,profile]){
+          field.disabled=!!machine.value;
+          field.parentElement.hidden=field.disabled;
+        }
+      };
+      fields.push({box,machine,name,minutes,kwh,after,hours,profile});
     }
   }
   resize();
   count.onchange=resize;
-  el(form,"small","Forbruget stiger eller falder jævnt ved en skæv profil. Frister regnes fra nu. Første mulige start er næste hele kvarter.");
+  el(form,"small","Begge tider regnes fra nu. Skriv fx 1,5 for halvanden time. Vi runder starten op til et helt kvarter. Ved egne skøn stiger eller falder en skæv profil jævnt.");
   const submit=el(form,"button","Beregn fælles plan");
   const result=el(details,"div");
   result.setAttribute("role","status");
@@ -67,23 +95,47 @@ function appliancePlan(host,card,at,money){
   form.oninput=()=>{token++;submit.disabled=false;result.replaceChildren();};
   form.onsubmit=async event=>{
     event.preventDefault();
-    const jobs=fields.map(f=>({minutes:+f.minutes.value,kwh:+f.kwh.value,within:+f.hours.value*60,profile:f.profile.value}));
+    const jobs=fields.map(f=>{
+      const times={after:+f.after.value*60,within:+f.hours.value*60};
+      return f.machine.value?{...times,machine:f.machine.value}:
+        {...times,minutes:+f.minutes.value,kwh:+f.kwh.value,profile:f.profile.value};
+    });
+    const keys=jobs.map(j=>j.machine).filter(Boolean);
+    if(new Set(keys).size!==keys.length){result.textContent="Vælg hvert WattMate-apparat højst én gang.";return;}
+    if(jobs.some(j=>j.after>0&&j.after+(j.minutes||15)>j.within)){
+      result.textContent="Der er for kort tid mellem tidligste start og fristen.";return;
+    }
     if(jobs.some(j=>j.minutes>j.within)){result.textContent="Et apparat tager længere tid end fristen tillader.";return;}
     const id=++token;
     submit.disabled=true;result.textContent="Sammenligner mulige tider…";
     try{
       const plan=await host.h.callWS({type:"homemate/energy_plan",jobs});
       if(id!==token||!card.isConnected)return;
-      if(!plan?.runs?.length){result.textContent="Ingen samlet plan med kendte priser. Tjek frister, reservationer og effektgrænse.";return;}
+      if(!plan?.runs?.length){result.textContent="Ingen samlet plan med kendte priser. Tjek starttider, frister, stilleperioder, reservationer og effektgrænse.";return;}
       result.replaceChildren();
       el(result,"h3","Samlet pris · "+money(plan.cost));
-      for(const row of plan.runs){
-        el(result,"strong",fields[row.index].name.value+" · "+money(row.cost));
-        el(result,"p",at(row.start)+" – "+at(row.end));
+      const showRuns=(parent,runs)=>{
+        for(const row of runs){
+          const field=fields[row.index];
+          const title=field.machine.value?field.machine.selectedOptions[0].text:field.name.value;
+          const item=el(parent,"div","","group");
+          item.style.cssText="margin:0;gap:4px";
+          el(item,"strong",title+" · "+money(row.cost));
+          el(item,"span",at(row.start)+" – "+at(row.end));
+          if(Number.isFinite(row.kwh))el(item,"small",row.minutes+" min. · "+row.kwh.toLocaleString("da-DK",{maximumFractionDigits:3})+" kWh");
+        }
+      };
+      showRuns(result,plan.runs);
+      const saving=plan.earliest-plan.cost;
+      el(result,"p",saving>=0.005?"Den plan, der bliver først færdig, koster "+money(plan.earliest)+". Besparelse ca. "+money(saving):
+        "Den hurtigste plan er også blandt de billigste. Du sparer ikke noget ved at vente.");
+      if(plan.comparison?.length){
+        const compare=el(result,"details");
+        el(compare,"summary","Se planen, der bliver først færdig");
+        showRuns(compare,plan.comparison);
       }
-      el(result,"p","Den plan, der bliver først færdig, koster "+money(plan.earliest)+". Besparelse ca. "+money(plan.earliest-plan.cost));
       el(result,"small","Vi ganger forbruget i hvert kvarter med WattMates pris og tager højde for kendt soloverskud.");
-    }catch{if(id===token)result.textContent="Kontrollér WattMate og din adgang til elpriser.";}
+    }catch{if(id===token)result.textContent="Tjek adgang til elpriser og ledige apparater i WattMate. Åbn EnergyMate igen for at hente listen.";}
     finally{if(id===token)submit.disabled=false;}
   };
 }

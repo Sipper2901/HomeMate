@@ -31,3 +31,24 @@ assert profile(early) == [2,1] and profile(late) == [1,2]
 assert schedule(prices, now, [early,job])["cost"] == 10
 assert schedule(prices, now, [late,job])["cost"] == 9
 print("EnergyMate · frister, profiler, fire apparater, reservationer og sol OK")
+
+# Delayed starts apply to both the optimum and the earliest feasible reference.
+delayed = dict(job, after=75)
+plan = schedule(prices, now, [delayed, job])
+assert plan["cost"] == 0 and plan["earliest"] == 1
+assert sum(r["cost"] for r in plan["comparison"]) == plan["earliest"]
+assert plan["comparison"][-1]["start"] == slots[5].isoformat()
+assert plan["runs"][-1]["start"] == slots[6].isoformat()
+assert not schedule(prices, now, [dict(job, after=60, within=60), job])
+assert not schedule(prices, now, [dict(job, after=105)]*2)
+# 23:30 to 01:30, quiet from 23:45 to 00:31. A 30-minute run must start at 00:45.
+midnight = now - timedelta(minutes=30)
+night = Prices({midnight + i*timedelta(minutes=15): i for i in range(8)})
+saved = dict(within=120, rules=((1, 2), UTC, None, (1425, 31), None))
+plan = schedule(night, midnight, [saved, job])
+assert plan["runs"][-1]["kwh"] == 3 and plan["runs"][-1]["minutes"] == 30
+assert plan["runs"][-1]["start"] == slots[3].isoformat() and plan["cost"] == 17
+assert not schedule(night, midnight, [dict(saved, after=91), job])
+assert not schedule(night, midnight, [dict(saved, rules=((1,2), UTC, 60, (1425,31), None)),job])
+assert not schedule(night, midnight, [dict(saved, rules=((1,2), UTC, None, (1425,31),slots[4])),job])
+print("EnergyMate · tidligste start, stilleperiode over midnat og apparatfrister OK")

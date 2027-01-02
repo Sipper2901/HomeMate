@@ -58,7 +58,8 @@
 - [x] Bevar MusicMates valgte rum ved udfald og justér lydstyrken for de øvrige kompatible gruppemedlemmer.
 - [x] Beregn én sammenhængende periode med op til fire ens kørsler uden overlap.
 - [x] Sammenlign forskellige apparater med individuelle frister og strømprofiler.
-- [ ] Undersøg maskinernes egne programregler, batteridata og brugerdefinerede tidsrum i energiplanen.
+- [x] Genbrug WattMates apparatregler og profiler, tidligste start og frister. Vis den hurtigste plan til sammenligning.
+- [ ] Undersøg hjemmebatteri og fleksibel opladning i energiplanen.
 - [ ] Undersøg manglende funktioner med udgangspunkt i det eksisterende moduludvalg.
 - [x] Gentag test af samlet installation, opgradering og rettigheder på begge HA-versioner.
 
