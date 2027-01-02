@@ -17,3 +17,5 @@
 - Vedligehold alle syv moduler i dette repo. Bevar licenser, SOURCES og oprindelige domæner. Brug kun simulerede madsider og AI i tests. Ændr ikke eksterne repos uden særskilt aftale.
 - Ret RoomMate i modules/RoomMate/src og genbyg med npm ci og npm run build i modules/RoomMate. Sammenlign alle tre filer med de forventede ændringer. Kør node --test "tests/*.test.mjs" fra hver modulmappe. Bevar HTTP-kontrollen under aktivering i tests/smoke.py.
 - Test flytning med tests/standalone.py efter build.py i HomeMateTest. Angiv en mappe med de syv originale kildearkiver fra SOURCES som NavnMate.zip. Brug et separat Python-miljø pr. modul med requirements_test.txt og Node på PATH. Kør pytest fra modulmappen. Testkopien skal indeholde .github/workflows/release.yml til MenuMates pakketest.
+
+- HACS-kontrol må kun læse registreringer. Test begge lagerformater med fiktive data. Kontrollér genstart efter flere flytninger i samme HA-session. Windows bruger den eksisterende .venv ved siden af main og PLAYWRIGHT_BROWSERS_PATH=C:/Users/PC/AppData/Local/ms-playwright.

@@ -39,7 +39,7 @@ Tilføj `https://github.com/Sipper2901/HomeMate` som integration under HACS → 
 
 Fra udviklingsversion 0.9.5 kan en administrator flytte genkendte separate installationer. I **Moduler** betyder **Følger HomeMate**, at modulet allerede bruger den samlede pakke.
 
-1. Tag en fuld sikkerhedskopi, og afprøv overgangen i en testkopi. Kontrollér selv, at HACS eller andre værktøjer ikke opdaterer det enkelte modul. HomeMate kan ikke afgøre det automatisk. Vent med flytningen, hvis du er i tvivl. Bevar integrationsposter og filer.
+1. Tag en fuld sikkerhedskopi, og afprøv overgangen i en testkopi. Kontrollér selv, at HACS eller andre værktøjer ikke opdaterer det enkelte modul. Udviklingsversionen læser kun de gemte registreringer fra HACS 2.0.5. Et modul registreret som installeret separat springes over. En manglende registrering er ingen garanti. Slet ikke modulet i HACS for at omgå kontrollen, da du kan miste modulfiler. Vent med flytningen, hvis du er i tvivl. Bevar integrationsposter og filer.
 2. Vælg **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer**. Under **Flyt genkendte separate moduler** vises kun uændrede kopier, som HomeMate kender. Hvis listen mangler, er ingen kopier genkendt. Fjern aldrig lokale ændringer for at få en mappe på listen.
 3. Vælg modulerne, bekræft sikkerhedskopi og opdateringsforhold, og gem. Flytningen udføres separat fra andre opdateringer. Genstart, og kontrollér modulvalg, enheder, opgaver og rettigheder.
 4. For at fortryde skal du vælge **Gendan tidligere modulfiler** samme sted og genstarte. HomeMate gemmer den seneste modulkopi. Brug den fulde sikkerhedskopi, hvis data også skal føres tilbage.

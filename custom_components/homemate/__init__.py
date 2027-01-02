@@ -17,8 +17,11 @@ URL = "/homemate-assets/0.9.5.dev0"
 async def refresh_packages(hass):
     known = await async_get_custom_components(hass)
     states = await hass.async_add_executor_job(choices)
+    previous = hass.data.get("homemate_packages", {})
     hass.data["homemate_packages"] = {
-        domain: state if domain in known or state in ("new", "unavailable") else "restart"
+        domain: "restart" if previous.get(domain) == "restart" or (
+            domain not in known and state not in ("new", "unavailable")
+        ) else state
         for domain, state in states.items()
     }
 
@@ -92,7 +95,7 @@ async def module_check(hass, connection, msg):
     result = {}
     for domain, entries in inventory.items():
         state = states[domain]
-        if state in ("current", "update") and hass.data["homemate_packages"].get(domain) == "restart":
+        if state in ("current", "update", "external") and hass.data["homemate_packages"].get(domain) == "restart":
             state = "restart"
         result[domain] = {"package": state, "entries": entries}
     connection.send_result(msg["id"], result)

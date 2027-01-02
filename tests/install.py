@@ -25,6 +25,32 @@ class Installation(unittest.TestCase):
         self.assertEqual(package["prepare"](["fixmate"], self.root, {"fixmate"}), [])
         self.assertFalse(self.dest.exists())
 
+    def test_hacs_conflicts(self):
+        import json
+        self.make_adapter()
+        # Mirror config/custom_components/homemate inside this temporary directory.
+        root = self.root.parent / "custom_components/homemate"
+        root.parent.mkdir()
+        self.root.rename(root)
+        storage = root.parent.parent / ".storage"
+        storage.mkdir()
+        for key in ("hacs.repositories", "hacs.data"):
+            path = storage / key
+            rows = [{"domain":"homemate","installed":True},{"domain":"fixmate","installed":True},
+                    {"domain":"roommate"},{"full_name":"example/BarMate","installed":True}]
+            data = dict(enumerate(rows)) if key == "hacs.repositories" else {"repositories":{"integration":rows}}
+            content = json.dumps({"version":"6","data":data})
+            path.write_text(content)
+            self.assertEqual(package["hacs_conflicts"](root), {"fixmate","barmate"})
+            self.assertEqual(package["prepare"](["fixmate"], root), [])
+            with self.assertRaises(ValueError):
+                install(["fixmate"], {"fixmate":"new"}, root)
+            self.assertEqual(path.read_text(), content)
+            path.write_text("{")
+            self.assertIsNone(package["hacs_conflicts"](root))
+            self.assertFalse((root.parent / "fixmate").exists())
+            path.unlink()
+
     def test_existing(self):
         self.dest.mkdir()
         (self.dest / "local").write_text("behold")

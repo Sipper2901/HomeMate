@@ -41,6 +41,7 @@
 - [x] Saml kildekode, RoomMate-bygning og modultests i HomeMate. Kontrollér aktivering uden HTTP.
 - [x] Gennemfør de syv modulers importerede Python-tests i adskilte miljøer.
 - [x] Afprøv frivillig flytning og tilbageførsel af alle syv genkendte separate moduler på begge HA-versioner.
+- [x] Test blandet flytning, genstart og beskyttelse af separat HACS-registrering med simulerede registre.
 - [ ] Afklar HACS-registrering og eksisterende brugere, før eksterne repos eventuelt arkiveres.
 - [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
 - [x] Tilføj Min dag pr. konto med igangværende aftaler og afsluttede aftaler i ugevisningen.

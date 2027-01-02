@@ -35,7 +35,10 @@ def is_adapter(folder, domain):
 def prepare(domains, root=ROOT, protected=()):
     """Prepare discovery files only. Legacy modules need an explicit migration."""
     changed = []
+    blocked = hacs_conflicts(root)
     for name in domains:
+        if blocked is None or name in blocked:
+            continue
         try:
             with _lock:
                 state = inspect_module(name, root)
@@ -73,6 +76,35 @@ def original(folder, name):
     marker = folder / MARKER
     return (folder.is_dir() and not folder.is_symlink() and not marker.exists()
             and not marker.is_symlink() and fingerprint(folder, portable=True) == ORIGINALS[name])
+
+
+def hacs_conflicts(root=ROOT):
+    """Read HACS 2.0.5 snapshots only. Absence is never proof of independence."""
+    storage = root.parent.parent / ".storage"
+    blocked = set()
+    for key in ("hacs.repositories", "hacs.data"):
+        path = storage / key
+        try:
+            if storage.is_symlink() or path.is_symlink():
+                return None
+            if not path.exists():
+                continue
+            snapshot = json.loads(path.read_bytes())
+            if str(snapshot["version"]) != "6":
+                return None
+            data = snapshot["data"]
+            if key == "hacs.data":
+                groups = data["repositories"].values()
+                rows = (row for group in groups for row in group)
+            else:
+                rows = data.values()
+            for row in rows:
+                if row.get("installed"):
+                    blocked.update({str(row.get("domain")).lower(),
+                                    str(row.get("full_name")).split("/")[-1].lower()} & set(MODULES))
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
+            return None
+    return blocked
 
 
 def transferable(root=ROOT):
@@ -162,6 +194,9 @@ def install(selected, expected, root=ROOT, restore=(), *, transfer=()):
 
 def _apply(selected, expected, root, restore, *, metadata_only=False, transfer=False):
     """Forbered og kontrollér alle mapper før første omdøbning."""
+    blocked = set() if metadata_only else hacs_conflicts(root)
+    if blocked is None or blocked.intersection([*selected, *restore]):
+        raise ValueError("Kontrollér separat installation i HACS")
     with TemporaryDirectory(dir=root.parent, prefix=".homemate-") as work:
         staged = []
         for name in dict.fromkeys([*selected, *restore]):

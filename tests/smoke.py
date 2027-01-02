@@ -56,7 +56,31 @@ async def main():
             form = await options.async_init(hass.config_entries.async_entries("homemate")[0].entry_id)
             if phase == "transfer":
                 assert "transfer" in form["data_schema"].schema
-                cmd = {"transfer":list(MODULES)}
+                # Single transfer, mixed inventory and a second transfer before restart.
+                first = {"transfer": ["fixmate"], "independent": True}
+                result = await options.async_configure(form["flow_id"], first)
+                assert result["type"] == FlowResultType.CREATE_ENTRY, result
+                local = directory / "custom_components/roommate/local.txt"
+                local.write_text("behold")
+                registry = directory / ".storage/hacs.repositories"
+                assert not registry.exists()
+                registry.write_text(json.dumps({"version":"6","data":{
+                    "1":{"installed":True,"domain":"postmate"},
+                    "2":{"installed":True,"domain":"homemate"}}}))
+                entry = hass.config_entries.async_entries("homemate")[0]
+                form = await options.async_init(entry.entry_id)
+                status = form["description_placeholders"]["status"]
+                assert all(name in status for name in ("PostMate","RoomMate","FixMate")), status
+                offered = form["data_schema"].schema["transfer"].config["options"]
+                assert {item["value"] for item in offered} == set(MODULES) - {"postmate","roommate","fixmate"}
+                result = await options.async_configure(form["flow_id"], {"transfer":["barmate"],"independent":True})
+                assert result["type"] == FlowResultType.CREATE_ENTRY, result
+                assert all(hass.data["homemate_packages"][n] == "restart" for n in ("fixmate","barmate"))
+                assert local.read_text() == "behold"
+                local.unlink()
+                registry.unlink()
+                form = await options.async_init(entry.entry_id)
+                cmd = {"transfer":[n for n in MODULES if n not in ("fixmate","barmate")]}
                 denied = await options.async_configure(form["flow_id"], cmd)
                 assert denied["errors"]["base"] == "transfer_only"
                 cmd["independent"] = True
