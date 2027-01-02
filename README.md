@@ -2,7 +2,7 @@
 
 # HomeMate
 
-**HomeMate 0.9.5 · Dansk version til Home Assistant 2026.2 eller nyere**
+**HomeMate 0.9.6 · Dansk version til Home Assistant 2026.2 eller nyere**
 
 ## Nyt i 0.9.6
 
@@ -46,7 +46,7 @@ HomeMate indeholder MenuMate, BarMate, FixMate, PostMate, PrintMate, RoomMate og
 
 ### Installation med HACS
 
-Tilføj `https://github.com/Sipper2901/HomeMate` som integration under HACS → Brugerdefinerede repositories. Hent HomeMate 0.9.5 og genstart. Fortsæt fra trin 2 nedenfor ved nyinstallation. Fra 0.9.2, 0.9.3 eller 0.9.4 skal du blot tage en sikkerhedskopi, opdatere HomeMate i HACS og genstarte. Fra 0.9.0 følger du vejledningen nedenfor.
+Tilføj `https://github.com/Sipper2901/HomeMate` som integration under HACS → Brugerdefinerede repositories. Hent HomeMate 0.9.6 og genstart. Fortsæt fra trin 2 nedenfor ved nyinstallation. Fra 0.9.2, 0.9.3, 0.9.4 eller 0.9.5 skal du blot tage en sikkerhedskopi, opdatere HomeMate i HACS og genstarte. Fra 0.9.0 følger du vejledningen nedenfor.
 
 ### Manuel installation og første opsætning
 

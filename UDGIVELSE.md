@@ -1,23 +1,21 @@
-# HomeMate 0.9.5
+# HomeMate 0.9.6
 
-**Min dag, bedre energiplanlægning og en enklere opsætning** til Home Assistant 2026.2 eller nyere.
+**Fra en travl uge til en konkret madplan** til Home Assistant 2026.2 eller nyere.
 
-### Nyt for familien
+- **Min dag** viser stadig PetMate, hvis CarMate fejler, og omvendt. Færre gentagne opslag ved skift af personlige moduler.
+- **Milo** viser højst tre forslag ad gangen under Milos forslag. Udsæt en time, skjul i dag eller vis dem igen i det åbne panel.
+- **Ugen** kan åbne næste travle dag i MenuMate 2.0 med datoen valgt. Slå hjælp med mad på travle dage til under Forslag.
+- **MenuMate 2.0** tager højde for resternes udløbsdato på den valgte dag. Åbn en kladde til et fast tjek af rester i **AutomationMate**. Du vælger selv, om den skal aktiveres.
+- **NotifyMate** kan udsætte en besked i 15 minutter, 1 time eller 3 timer uden ny pushbesked.
+- **WallMate** kan vise kalender, madplan eller opgaver øverst. Ved manglende svar ryddes dagens oversigt efter otte sekunders ventetid.
 
-- **Min dag og Milo** viser igangværende aftaler og prioriterer dagens opgaver. Vælg en påmindelse om korte pauser mellem aftaler uden at vise aftaletitler.
-- **NotifyMate** adskiller familiens beskeder fra dine personlige. Udsæt en besked i en time, eller hent den frem igen uden ny pushbesked.
-- **EnergyMate og WattMate** sammenligner planer for op til fire apparater med forskellige forbrug, frister og strømprofiler. Planen starter ingen apparater.
-- **AutomationMate** har fire opgaveskabeloner, søgning i store enhedslister og beskyttelse mod ens aktive regler. Du vælger selv, hvornår en kladde skal aktiveres.
-- **MusicMate** husker det valgte rum ved udfald og kan justere lydstyrken på understøttede gruppemedlemmer.
-- **Opsætningsguiden** foreslår moduler ud fra hjemmets enheder. Under **Personlige moduler** kan du kopiere dine appvalg til en anden enhed via din egen Home Assistant-konto.
-
-### Opdater fra 0.9.2, 0.9.3 eller 0.9.4
+### Opdater fra 0.9.2 til og med 0.9.5
 
 Tag en fuld sikkerhedskopi, opdater HomeMate i HACS, genstart Home Assistant og genindlæs panelet på dine enheder. Kontrollér status under **Moduler**.
 
 ### Har du selvstændige installationer?
 
-Lad moduler, der stadig opdateres separat af HACS, blive hvor de er. Slet dem ikke i HACS for at flytte dem. HomeMate springer registrerede separate installationer og lokale ændringer over. Flytning af genkendte, uændrede moduler uden separat opdatering er frivillig. Afprøv først i en testkopi. Se [vejledningen](https://github.com/Sipper2901/HomeMate/blob/v0.9.5/README.md#hvis-du-tidligere-installerede-modulerne-enkeltvis).
+Lad moduler, der stadig opdateres separat af HACS, blive hvor de er. Slet dem ikke i HACS for at flytte dem. HomeMate springer registrerede separate installationer og lokale ændringer over. Flytning af genkendte, uændrede moduler uden separat opdatering er frivillig. Afprøv først i en testkopi. Se [vejledningen](https://github.com/Sipper2901/HomeMate/blob/v0.9.6/README.md#hvis-du-tidligere-installerede-modulerne-enkeltvis).
 
 Hvis du skal tilbage til den tidligere installation, kan du gendanne den fulde sikkerhedskopi.
 
