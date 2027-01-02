@@ -142,6 +142,11 @@ with sync_playwright() as runtime:
           window.applianceReads=(window.applianceReads||0)+1;
           return [{id:"washer",name:"Vask <test>"}];
         }
+        if(m.type==="homemate/energy_charge"){
+          window.charge=m;
+          const runs=[{start:"2030-01-01T11:00Z",end:"2030-01-01T11:30Z",cost:2}];
+          return {cost:2,earliest:5,kw:3.6,runs,comparison:[{...runs[0],cost:5}],missing:2};
+        }
         if(m.type==="homemate/energy_plan"){
           window.jobs=m.jobs;
           const runs=(t,cost)=>[1,0].map((index,i)=>({index,cost,minutes:90,kwh:index?1.25:1,
@@ -271,6 +276,14 @@ with sync_playwright() as runtime:
     click("Find billigste tidspunkt")
     assert page.get_by_text("Fristen er kortere end varigheden.").is_visible()
     assert not page.get_by_text("Kørsel 1 ·").count()
+    page.get_by_text("Fleksibel opladning · elbil eller batteri",exact=True).click()
+    page.get_by_label("Hold pause fra").select_option("22")
+    page.get_by_label("Genoptag fra").select_option("6")
+    click("Sammenlign opladning")
+    page.get_by_text("Spar ca. 3,00 kr. i forhold",exact=False).wait_for()
+    assert page.evaluate("charge.quiet===22 && charge.resume===6 && charge.within===720 && charge.kw===3.6")
+    page.get_by_label("Behov ved stikket i kWh").fill("5")
+    assert not page.get_by_text("Fleksibel pris",exact=False).count()
     assert page.evaluate("!window.applianceReads")
     page.get_by_text("Planlæg flere apparater",exact=True).click()
     page.get_by_label("Apparat fra WattMate").first.wait_for()

@@ -52,3 +52,24 @@ assert not schedule(night, midnight, [dict(saved, after=91), job])
 assert not schedule(night, midnight, [dict(saved, rules=((1,2), UTC, 60, (1425,31), None)),job])
 assert not schedule(night, midnight, [dict(saved, rules=((1,2), UTC, None, (1425,31),slots[4])),job])
 print("EnergyMate · tidligste start, stilleperiode over midnat og apparatfrister OK")
+
+
+charging = planner["charging"]
+request = dict(kwh=2, kw=4, within=120, quiet=0, resume=0)
+plan = charging(prices, now, request, UTC)
+assert plan["cost"] == -1 and plan["earliest"] == 7
+assert len(plan["runs"]) == 2 and len(plan["comparison"]) == 1
+assert sum(r["kwh"] for r in plan["runs"]) == 2
+assert not charging(prices, now, dict(request, within=15), UTC)
+assert not charging(prices, now, dict(request, kwh=float("nan")), UTC)
+assert charging(prices, now, dict(request, after=75), UTC)["cost"] == 3
+assert charging(prices, now, dict(request, quiet=22, resume=1), UTC)["cost"] == 0
+assert not charging(prices, now, dict(request, quiet=22, resume=6), UTC)
+assert charging(prices.beside({slots[4]:0.1}, 0), now, request, UTC)["cost"] == 1
+limited = charging(prices.beside({}, 2),now,request,UTC)
+assert limited["kw"] == 2 and limited["cost"] == 1
+sun = Prices({slots[1]:4,slots[2]:3,slots[4]:2},{slots[1]:1},0.5)
+solar = charging(sun,now,request,UTC)
+assert solar["cost"] == 2.5 and solar["missing"]==5
+assert not charging(prices,now+timedelta(seconds=1),dict(request,within=30),UTC)
+print("Opladning · priser, sol, pauser, begrænset effekt, manglende data og reservationer OK")

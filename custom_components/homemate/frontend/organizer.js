@@ -140,6 +140,52 @@ function appliancePlan(host,card,at,money){
   };
 }
 
+function chargePlan(host,card,money){
+  const details=el(card,"details");
+  el(details,"summary","Fleksibel opladning · elbil eller batteri");
+  el(details,"p","Brug kun skønnet, hvis du kan holde pauser og vælge ladeeffekt. Brug energibehovet ved stikket inklusive ladetab. Planen starter eller reserverer intet.");
+  const form=el(details,"form","","group");
+  const kwh=input(form,"Behov ved stikket i kWh","number",10,{min:0.01,max:1000,step:0.01,required:true});
+  const kw=input(form,"Højeste ladeeffekt i kW","number",3.6,{min:0.01,max:350,step:0.01,required:true});
+  const after=input(form,"Ventetid før opladning i timer","number",0,{min:0,max:95.75,step:0.25,required:true});
+  const within=input(form,"Ladefrist i timer fra nu","number",12,{min:0.25,max:96,step:0.25,required:true});
+  const hours=Array.from({length:24},(_,i)=>[String(i),String(i).padStart(2,"0")+":00"]);
+  const quiet=choose(form,"Hold pause fra",hours,"0");
+  const resume=choose(form,"Genoptag fra",hours,"0");
+  el(form,"small","Ens klokkeslæt betyder ingen pause. WattMates priser, eventuelt soloverskud, reservationer og effektgrænse bruges. Kun tariffer i priskilden tæller. Apparatregler indgår ikke i dette frie skøn.");
+  const submit=el(form,"button","Sammenlign opladning");
+  const result=el(details,"div");
+  result.setAttribute("role","status");
+  const time=v=>new Date(v).toLocaleString("da-DK",{timeZone:host.h.config.time_zone,weekday:"short",hour:"2-digit",minute:"2-digit",timeZoneName:"shortOffset"});
+  let version=0;
+  form.oninput=()=>{version++;submit.disabled=false;result.replaceChildren();};
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const request={type:"homemate/energy_charge",kwh:+kwh.value,kw:+kw.value,
+      after:+after.value*60,within:+within.value*60,quiet:+quiet.value,resume:+resume.value};
+    if(request.after>=request.within){result.textContent="Starten skal være før fristen.";return;}
+    const token=++version;
+    submit.disabled=true;
+    result.textContent="Beregner opladning …";
+    try{
+      const data=await host.h.callWS(request);
+      if(!details.isConnected||token!==version)return;
+      if(!data?.runs?.length){result.textContent="For få ledige kvarterer med kendte priser. Kontrollér effekt, pause og frist.";return;}
+      result.replaceChildren();
+      el(result,"h3","Fleksibel pris · "+money(data.cost));
+      el(result,"p","Spar ca. "+money(Math.max(0,data.earliest-data.cost))+" i forhold til de første ledige kvarterer med kendt pris ("+money(data.earliest)+").");
+      el(result,"small","Samme effekt i alle valgte kvarterer · ca. "+data.kw.toLocaleString("da-DK",{maximumFractionDigits:3})+" kW.");
+      if(data.missing)el(result,"p","Kvarterer uden kendt pris er udeladt · "+data.missing);
+      const show=(parent,rows)=>rows.forEach(row=>el(parent,"p",time(row.start)+" – "+time(row.end)+" · "+money(row.cost)));
+      show(result,data.runs);
+      const comparison=el(result,"details");
+      el(comparison,"summary","Se de første ledige kvarterer");
+      show(comparison,data.comparison);
+    }catch{if(token===version)result.textContent="Kunne ikke hente planen. Kontrollér adgang til WattMate.";}
+    finally{if(token===version)submit.disabled=false;}
+  };
+}
+
 function energyAdvice(host,card,button){
   el(card,"h2","Hvornår er strømmen billigst?");
   el(card,"small","Sammenlign start nu med WattMates billigste tidspunkt. Ingen apparater startes.");
@@ -156,7 +202,10 @@ function energyAdvice(host,card,button){
   const at=v=>new Date(v).toLocaleString("da-DK",{timeZone:host.h.config.time_zone,weekday:"short",hour:"2-digit",minute:"2-digit"});
   const currency=host.h.config.currency||"DKK";
   const money=n=>n.toLocaleString("da-DK",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+(currency==="DKK"?"kr.":currency);
-  if(host.data.wattmate.planning) appliancePlan(host,card,at,money);
+  if(host.data.wattmate.planning){
+    appliancePlan(host,card,at,money);
+    chargePlan(host,card,money);
+  }
   let token=0;
   form.oninput=()=>{token++;submit.disabled=false;result.textContent="";};
   form.onsubmit=async e=>{

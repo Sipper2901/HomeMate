@@ -295,7 +295,7 @@ async def main():
             modules(hass, connection, {"id": 1})
             assert ("price_entity" in status["wattmate"]) == admin
             if phase == "restart":
-                from custom_components.homemate import JOB, energy_appliances, energy_plan
+                from custom_components.homemate import JOB, energy_appliances, energy_plan, energy_charge
                 from custom_components.homemate.bundled.wattmate.prices import Prices, QUARTER, ceil
                 from homeassistant.util import dt as dt_util
                 from inspect import unwrap
@@ -311,6 +311,20 @@ async def main():
                 connection.send_result = lambda _, plan: estimates.append(plan)
                 job = {"minutes":15,"kwh":1,"within":90,"profile":"flat"}
                 with patch.object(mate, "prices", prices):
+                    charge = dict(id=14, kwh=2, kw=4, within=90, quiet=0, resume=0)
+                    await unwrap(energy_charge)(hass, connection, charge)
+                    if admin:
+                        result = estimates.pop()
+                        assert result["cost"] == 3 and result["earliest"] == 7
+                        from custom_components.homemate import charging
+                        def revoke_charge(*args):
+                            answer = charging(*args)
+                            connection.user.permissions.check_entity=lambda *_: False
+                            return answer
+                        with patch("custom_components.homemate.charging", revoke_charge):
+                            await unwrap(energy_charge)(hass, connection, charge)
+                        connection.user.permissions.check_entity=lambda *_: True
+                    assert errors.pop()=="denied" and not estimates
                     await unwrap(energy_plan)(hass, connection, {"id":5,"jobs":[job,job]})
                 if admin:
                     assert estimates[0]["cost"] == 3 and estimates[0]["earliest"] == 7, estimates

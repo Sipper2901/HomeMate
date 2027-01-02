@@ -10,7 +10,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_custom_components
 from . import activation, club, activity, automation, appointments, family, household, media, music, notify
 from homeassistant.util import dt as dt_util
-from .energy import schedule
+from .energy import charging, schedule
 from .install import MODULES, choices, live_conflicts, prepare, registration_conflicts
 
 URL = "/homemate-assets/0.9.6.1.dev0"
@@ -36,6 +36,7 @@ async def async_setup(hass, config):
     websocket_api.async_register_command(hass, modules)
     websocket_api.async_register_command(hass, module_check)
     websocket_api.async_register_command(hass, energy_plan)
+    websocket_api.async_register_command(hass, energy_charge)
     websocket_api.async_register_command(hass, energy_appliances)
     activation.setup(hass)
     await appointments.setup(hass)
@@ -137,6 +138,28 @@ async def energy_plan(hass, connection, msg):
             connection.send_result(msg["id"], result)
             return
     connection.send_error(msg["id"], "denied", "Kontrollér adgang og vælg forskellige ledige apparater.")
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "homemate/energy_charge",
+    **WINDOW,
+    vol.Required("kwh"): vol.All(vol.Any(float, int), vol.Range(min=0.01, max=1000)),
+    vol.Required("kw"): vol.All(vol.Any(float, int), vol.Range(min=0.01, max=350)),
+    vol.Required("quiet"): vol.In(range(24)),
+    vol.Required("resume"): vol.In(range(24)),
+})
+@websocket_api.async_response
+async def energy_charge(hass, connection, msg):
+    mate = _planner(hass, connection.user)
+    if mate:
+        now = dt_util.utcnow()
+        zone = dt_util.now().tzinfo
+        if zone is not None:
+            result = await hass.async_add_executor_job(charging, mate.planning_prices(now), now, msg, zone)
+            if _planner(hass, connection.user) is mate:
+                connection.send_result(msg["id"], result)
+                return
+    connection.send_error(msg["id"], "denied", "Kontrollér WattMate og adgang til elpriser.")
 
 
 def module_inventory(hass):

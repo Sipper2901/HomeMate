@@ -18,6 +18,8 @@ I **AutomationMate** opdateres **Det sker, når reglen er aktiv** mens du redige
 
 **WallMate** har tre layoutpladser pr. browser og konto. Flyt kalender, madplan og opgaver, vælg to, fire eller seks linjer og gem layoutet. Vælg hver gang, hvilke data der må vises. PIN og billeder gemmes ikke i layoutet. Du kan skjule detaljer og fotos kl. 22–06 uafhængigt af farvetemaet.
 
+**EnergyMate → Fleksibel opladning** beregner en plan for elbil eller batteri med justerbar ladeeffekt og mulighed for pauser. Angiv behovet ved stikket inklusive tab. WattMate leverer kendte priser og eventuelt soloverskud. Starten rundes op til et helt kvarter. Ens effekt fordeles over det mindste antal kvarterer, der kan dække behovet. Sammenligningen bruger de første ledige kvarterer med kendt pris. Tariffer skal være med i priskilden. Planen tager ingen reservation og sender ingen kommando. Brug den kun, hvis laderen kan levere den beregnede effekt.
+
 ## Nyt i 0.9.6
 
 - **Milos forslag** viser op til tre forskellige forslag. Udsæt et i en time, skjul det resten af dagen eller vælg **Vis skjulte forslag**. Valget gælder i det åbne panel og nulstilles ved genindlæsning eller kontoskift.

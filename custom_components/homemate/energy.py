@@ -1,8 +1,56 @@
 """Find the cheapest non-overlapping schedule on WattMate's quarter-hour grid."""
 from datetime import timedelta
-from math import isfinite
+from math import ceil, isfinite
 
 STEP = timedelta(minutes=15)
+
+
+def charging(prices, now, request, zone):
+    """Sammenlign samme antal hele kvarterer med ens ladeeffekt."""
+    need, limit = request["kwh"], request["kw"]
+    if not (0 < need <= 1000 and 0 < limit <= 350):
+        return {}
+    if prices.cap:
+        limit = min(limit, prices.cap)
+    if not isfinite(limit) or limit <= 0 or need > limit * request["within"] / 60 + 1e-10:
+        return {}
+    count = max(1, ceil(need * 4 / limit - 1e-10))
+    amount = need / count
+    earliest = now + timedelta(minutes=request.get("after", 0))
+    deadline = now + timedelta(minutes=request["within"])
+    start = earliest.replace(minute=earliest.minute // 15 * 15, second=0, microsecond=0)
+    if start < earliest:
+        start += STEP
+    quiet, resume = request["quiet"], request["resume"]
+    slots = []
+    missing = 0
+    while start + STEP <= deadline:
+        at = start
+        start += STEP
+        hour = at.astimezone(zone).hour
+        if (hour - quiet) % 24 < (resume - quiet) % 24 or prices.busy.get(at, 0) > 0:
+            continue
+        cost = prices.cost(at, [amount])
+        if cost is None or not isfinite(cost):
+            missing += 1
+            continue
+        slots.append((at, cost))
+    if len(slots) < count:
+        return {}
+    best = sorted(sorted(slots, key=lambda pair: pair[1])[:count])
+
+    def intervals(selected):
+        runs = []
+        for at, cost in selected:
+            if not runs or runs[-1]["end"] != at.isoformat():
+                runs.append(dict(start=at.isoformat(), cost=0, kwh=0))
+            runs[-1]["end"] = (at + STEP).isoformat()
+            runs[-1]["cost"] += cost
+            runs[-1]["kwh"] += amount
+        return runs
+
+    return dict(cost=sum(c for _, c in best), earliest=sum(c for _, c in slots[:count]),
+                runs=intervals(best), comparison=intervals(slots[:count]), kw=amount*4, missing=missing)
 
 
 def profile(job):

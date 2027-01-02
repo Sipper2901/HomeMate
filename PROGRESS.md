@@ -1,3 +1,7 @@
+# 0.9.6.1 · Fleksibel opladning
+
+Nyt selvstændigt skøn i EnergyMate. Kontrollerer adgang til prissensor før og efter beregning i executor. Node- og Windows-prøver af energi og skærme samt begge HA-versioner bestod frisk installation, opgradering fra 0.9.6 direkte og via indstillinger, club, media_api og account_clients. Lokal HACS 2.0.5 bestod. Batteriets ladestand aflæses ikke. Eksterne tariffer lægges ikke til. Næste trin er gruppevolumen og opsætning.
+
 # 0.9.6.1 · WallMate og dataminimering
 
 Opsætningen henter kun værelset og en tom liste. Diskret familiekald giver kun antal og medlemsstatus. Den eksisterende fælles hub og kalender filtreres stadig på klienten. Der gemmes kun rækkefølge og antal linjer lokalt. Chromium 320 px, offline, genforbindelse, oprydning og 120 fremskyndede opdateringer gav uændret antal DOM-elementer på 22,1 ms i en kørsel. Ingen konklusion om langtidsforbrug. Begge HA-versioner bestod club og account_clients. Etapen før denne bestod også begge installationsveje, nyinstallation, media_api og lokal HACS. Næste trin er fleksibel opladning.
