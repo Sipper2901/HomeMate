@@ -41,7 +41,9 @@ nav button,.summary,.tile,.event,article button,article a{touch-action:manipulat
 }
 @container(max-width:540px){
  header nav{width:100%;justify-content:space-evenly}
- header nav button{flex:1}
+ header nav button{flex:1 0 auto;padding-inline:5px;min-width:44px}
+ header nav button:not([data-search]){white-space:nowrap}
+ header nav button[data-search]{flex:1 1 74px}
  .brand{justify-content:center;margin-right:0}
  .event{padding:13px 10px;gap:8px}
  .agenda nav{padding:6px}

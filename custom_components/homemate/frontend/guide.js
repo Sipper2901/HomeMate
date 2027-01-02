@@ -3,6 +3,66 @@ import {books} from "./books.js";
 import {minuteOfDay} from "./dashboard.js";
 
 const steps=["Velkommen","Vælg moduler","Kalendere","Travle dage","Personlige moduler","Forslag","Forside","Udseende"];
+export const packageLabels={
+  new:"Ikke installeret",current:"Følger HomeMate",update:"Opdatering klar",
+  external:"Separat installation · bevares",changed:"Lokale ændringer · bevares",
+  unavailable:"Modulpakke mangler",restart:"Afventer genstart"
+};
+
+function moduleSuggestions(host){
+  const suggestions=new Map();
+  const available=id=>host.data[id]?.package==="current"&&!host.data[id].loaded&&!host.data[id].entries.length;
+  const energy=available("wattmate"), printer=available("printmate"), rooms=available("roommate");
+  if(!energy&&!printer&&!rooms)return suggestions;
+  // Only inspect keys visible to this account and registry metadata. No state values or names.
+  for(const id of Object.keys(host.h.states)){
+    if(rooms&&/^(light|climate|cover)\./.test(id))suggestions.set("roommate","Saml hjemmets enheder efter rum.");
+    const platform=host.h.entities?.[id]?.platform;
+    if(energy&&["nordpool","energi_data_service","stromligning"].includes(platform))
+      suggestions.set("wattmate","Du har en elpriskilde. Vælg den i WattMate for at planlægge forbruget.");
+    if(printer&&["bambu_lab","prusalink","octoprint","moonraker","elegoo_printer","ha_creality_ws"].includes(platform))
+      suggestions.set("printmate","Du har en 3D-printerintegration. Vælg printeren i PrintMate.");
+  }
+  return suggestions;
+}
+
+function guideModules(host,content,link){
+  const admin=host.h.user.is_admin;
+  const modules=Object.entries(host.data);
+  if(!admin){
+    el(content,"p","En administrator vælger integrationer for hele hjemmet. Du kan vælge din egen visning på trin 5.");
+    const active=modules.filter(([,d])=>d.loaded);
+    if(!active.length)el(content,"p","Ingen fælles integrationer er aktive endnu. Du kan fortsætte med kalenderen.");
+    for(const [id] of active)link("Åbn "+host.nameFor(id),id);
+    return;
+  }
+  el(content,"p","Disse valg gælder hele hjemmet. Du kan fortsætte uden at slå noget til og ændre valgene senere under Moduler.");
+  const restart=modules.filter(([,d])=>d.package==="restart").map(([id])=>host.nameFor(id));
+  if(restart.length){
+    const note=el(content,"p","Genstart Home Assistant for at bruge de nye filer til "+restart.join(", ")+". Gem og luk guiden først.","flag");
+    note.setAttribute("role","status");
+  }
+  const suggested=moduleSuggestions(host);
+  for(const match of [true,false]){
+    const group=modules.filter(([id])=>suggested.has(id)===match);
+    if(!group.length)continue;
+    if(suggested.size)el(content,"h2",match?"Forslag ud fra dine enheder":"Andre integrationer");
+    const list=el(content,"div","","list");
+    for(const [id,d] of group){
+      const row=el(list,"article");
+      const detail=el(row,"div","","detail");
+      el(detail,"strong",host.nameFor(id));
+      el(detail,"small",suggested.get(id)||host.descriptionFor(id));
+      if(d.loaded){
+        el(detail,"small","I brug · "+packageLabels[d.package]);
+      }else{
+        host.controls(row,id);
+      }
+    }
+  }
+  link("Se modulstatus og vedligeholdelse","manage");
+}
+
 export function guide(host,main){
   const intro=el(main,"details","","group");
   el(intro,"summary","Kom i gang som familie");
@@ -51,19 +111,11 @@ export function guide(host,main){
   switch(i){
     case 0:
       el(content,"p","Brug kun det, du har brug for. Valgene gemmes i denne browser på din konto. Spring over for at vende tilbage senere.");
+      if(host.can("family"))link("Opret familieprofiler","family");
       host.action(content,"Prøv demo",()=>host.demo(),"secondary");
       break;
     case 1:
-      el(content,"p","Efter første genstart kan du slå et modul til her. Vælg kun de funktioner, I har brug for. Data bevares, når du slår et modul fra.");
-      for(const [id,d] of Object.entries(host.data)){
-        const row=el(content,"div","","option");
-        el(row,"b",host.nameFor(id));
-        if(d.loaded) el(row,"span","Klar");
-        else if(host.h.user.is_admin){
-          el(row,"span","","detail");
-          host.controls(row,id);
-        }
-      }
+      guideModules(host,content,link);
       break;
     case 2:
       calendarSettings(host,content,()=>host.show("guide"));break;
@@ -71,8 +123,17 @@ export function guide(host,main){
       busyRules(host,content,()=>jump(i+1,"done"));
       content.querySelector("form button").textContent="Gem og fortsæt";
       break;
-    case 4:
-      bookChoices(host,content);break;
+    case 4: {
+      bookChoices(host,content);
+      const apps=el(content,"details","","group");
+      el(apps,"summary","Vælg synlige apps i denne browser");
+      apps.ontoggle=()=>{
+        if(!apps.open)return;
+        apps.ontoggle=null;
+        host.appChoices(apps);
+      };
+      break;
+    }
     case 5:
       suggestionSettings(host,content);break;
     case 6:

@@ -46,6 +46,7 @@
 - [x] Kontrollér HACS 2.0.5 med lokalt register, ZIP-opdatering, beskadiget download og afinstallation i testmappe.
 - [x] Verificér appvalg via tre lokale WebSocket-klienter på to HA-konti.
 - [ ] Afprøv HACS med rigtig GitHub-validering og afklar sikker overgang for eksisterende HACS-brugere før eventuel arkivering.
+- [x] Vis genstart og relevante forslag i guiden, og genbrug søgbare appvalg på trin 5.
 - [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
 - [x] Tilføj Min dag pr. konto med igangværende aftaler og afsluttede aftaler i ugevisningen.
 - [x] Saml familieindbakke og notifikationscenter i NotifyMate med individuelle læsevalg.

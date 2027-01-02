@@ -9,7 +9,7 @@ import {mediaPage} from "./media.js";
 import {suitePanel} from "./tasks.js";
 import {familyPage} from "./family.js";
 import {appointment, calendarSettings, calendarStyle, calendars, daysPage, el, input, schedule, save} from "./calendar.js";
-import {bookChoices, guide, hints, nextClash, suggestionSettings} from "./guide.js";
+import {bookChoices, guide, hints, nextClash, packageLabels, suggestionSettings} from "./guide.js";
 import {books,openBook,personalAgenda} from "./books.js";
 
 import {personalStyles,watchLayout,preferences,personalize,order,scene,greeting} from "./personal.js";
@@ -534,6 +534,7 @@ class HomeMatePanel extends HTMLElement {
           heading.focus({preventScroll:true});
         }
       });
+      if(page==="lounge")button.dataset.search="";
       if (view === page) button.setAttribute("aria-current","page");
     }
     root.querySelector("[role=alert]").textContent = this.note;
@@ -694,9 +695,6 @@ class HomeMatePanel extends HTMLElement {
         }
       });
     }
-    const labels={new:"Ikke installeret",current:"Følger HomeMate",update:"Opdatering klar",
-      external:"Separat installation · bevares",changed:"Lokale ændringer · bevares",
-      unavailable:"Modulpakke mangler",restart:"Afventer genstart"};
     const run=this.action(box,"Kontrollér moduler",async()=>{
       run.disabled=true;
       report.textContent="Kontrollerer filer og entiteter…";
@@ -709,7 +707,7 @@ class HomeMatePanel extends HTMLElement {
           const entries=Object.entries(row.entries);
           const details=el(report,"details");
           const count=entries.reduce((n,[,ids])=>n+ids.length,0);
-          const status=row.hacs?"Separat i HACS · bevares":labels[row.package];
+          const status=row.hacs?"Separat i HACS · bevares":packageLabels[row.package];
           el(details,"summary",catalog[id][0]+" · "+status+" · "+count+(count===1?" entitet":" entiteter"));
           if(row.hacs)el(details,"p","Lad modulet blive i HACS. Afinstallation kan fjerne hele modulmappen.");
           if(!entries.length)el(details,"small","Ingen konfigurationsposter.");
@@ -806,7 +804,7 @@ class HomeMatePanel extends HTMLElement {
       if (this.h.panels?._my_redirect) {
         this.action(row,"Sæt op","/_my_redirect/config_flow_start?domain="+id);
       } else {
-        status.textContent = "Vælg Tilføj integration → "+catalog[id][0];
+        el(row.querySelector(".detail"),"small","Vælg Tilføj integration → "+catalog[id][0]);
         this.action(row,"Sæt op","/config/integrations");
       }
     }

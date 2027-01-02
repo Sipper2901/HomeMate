@@ -380,7 +380,48 @@ with sync_playwright() as runtime:
     click("Saml moduler (1)")
     page.get_by_text("Genstart Home Assistant", exact=True).first.wait_for()
     assert page.evaluate("combined") == ["fixmate"]
-    print("Indbyggede moduler, MenuMate-husstand og samlet opdatering OK")
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel");
+      host.prefs.guide={step:1};
+      host.h.entities={"sensor.pris":{platform:"nordpool"},"sensor.skjult":{platform:"octoprint"}};
+      host.h.states["sensor.pris"]={attributes:{friendly_name:"Privat prisnavn"}};
+      host.data.roommate.package="changed";
+      host.show("guide");
+    }""")
+    assert page.get_by_text("Forslag ud fra dine enheder",exact=True).is_visible()
+    assert page.locator("main article").first.locator("strong").inner_text()=="WattMate"
+    assert page.get_by_text("I brug · Afventer genstart",exact=True).is_visible()
+    assert page.get_by_text("Lokale ændringer bevares",exact=True).is_visible()
+    assert "Privat prisnavn" not in page.locator("main").inner_text()
+    assert not page.get_by_text("Du har en 3D-printerintegration.",exact=False).count()
+    assert not page.get_by_role("button",name="Slå fra · FixMate").count()
+    for width in (320,768,1366):
+        page.set_viewport_size({"width":width,"height":740})
+        assert page.evaluate("document.querySelector('homemate-panel').scrollWidth<=innerWidth")
+        assert menu.get_by_role("button", name="Moduler").evaluate("""button=>{
+          const range=document.createRange();
+          range.selectNodeContents(button);
+          return range.getClientRects().length===1 && button.offsetHeight>=44 && button.offsetWidth>=44;
+        }""")
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel");
+      host.h.user.is_admin=false;
+      host.show("guide");
+    }""")
+    assert not page.get_by_text("Forslag ud fra dine enheder",exact=True).count()
+    assert not page.get_by_role("button",name="Slå til · WattMate").count()
+    assert page.get_by_role("button", name="Åbn FixMate").is_visible()
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel");
+      host.prefs.guide={step:4};
+      host.show("guide");
+    }""")
+    assert not page.locator(".app-list").count()
+    page.get_by_text("Vælg synlige apps i denne browser",exact=True).click()
+    page.get_by_label("Find en indbygget app").fill("MusicMate")
+    click("Skjul · MusicMate")
+    assert page.evaluate("!document.querySelector('homemate-panel').appEnabled('music')")
+    print("Indbyggede moduler, guide, MenuMate-husstand og samlet opdatering OK")
     assert not errors, errors
     print("Milo, SmartHomeMate og WallMate OK")
     browser.close()
