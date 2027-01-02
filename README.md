@@ -20,6 +20,8 @@ I **AutomationMate** opdateres **Det sker, når reglen er aktiv** mens du redige
 
 **EnergyMate → Fleksibel opladning** beregner en plan for elbil eller batteri med justerbar ladeeffekt og mulighed for pauser. Angiv behovet ved stikket inklusive tab. WattMate leverer kendte priser og eventuelt soloverskud. Starten rundes op til et helt kvarter. Ens effekt fordeles over det mindste antal kvarterer, der kan dække behovet. Sammenligningen bruger de første ledige kvarterer med kendt pris. Tariffer skal være med i priskilden. Planen tager ingen reservation og sender ingen kommando. Brug den kun, hvis laderen kan levere den beregnede effekt.
 
+**MusicMate → Flere rum og flytning** kan sætte samme lydstyrke i hele en aktiv, kompatibel gruppe. Du skal bekræfte både rum og niveau. Funktionen kræver, at alle medlemmer er synlige og kan justeres. Opsætningsguidens **Kom i gang som familie** viser genveje til profiler, kalendere, musik og beskeder efter dine valg.
+
 ## Nyt i 0.9.6
 
 - **Milos forslag** viser op til tre forskellige forslag. Udsæt et i en time, skjul det resten af dagen eller vælg **Vis skjulte forslag**. Valget gælder i det åbne panel og nulstilles ved genindlæsning eller kontoskift.

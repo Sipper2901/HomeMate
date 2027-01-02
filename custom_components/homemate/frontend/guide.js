@@ -1,4 +1,4 @@
-import {el, input, calendarSettings, busyRules, save, assess, dayStrip, nextDay, dayName} from "./calendar.js";
+import {el, input, calendars, calendarSettings, busyRules, save, assess, dayStrip, nextDay, dayName} from "./calendar.js";
 import {books} from "./books.js";
 import {minuteOfDay,agendaTarget} from "./dashboard.js";
 
@@ -67,7 +67,21 @@ export function guide(host,main){
   const intro=el(main,"details","","group");
   el(intro,"summary","Kom i gang som familie");
   el(intro,"p","Opret en profil pr. konto i Familie. Vælg rettigheder til opgaver, XP og statistik. Hvert medlem kan åbne Udforsk og selv vælge widgets.");
-  host.action(intro,"Åbn Udforsk",()=>host.show("discover"),"secondary");
+  host.action(intro,host.can("family")?"Opret familieprofiler":"Se familieprofiler",()=>host.show("family"),"secondary");
+  if(host.appEnabled("discover"))host.action(intro,"Åbn Udforsk",()=>host.show("discover"),"secondary");
+  const next=el(intro,"div","","actions");
+  intro.ontoggle=()=>{
+    next.replaceChildren();
+    if(!intro.open)return;
+    const ids=Object.keys(host.h.states||{});
+    if(ids.some(id=>id.startsWith("calendar."))&&!Object.values(calendars(host.prefs)).some(s=>s.visible)){
+      host.action(next,"Vælg en kalender til Min dag",()=>host.show("calendars"),"secondary");
+    }
+    if(host.appEnabled("music")&&ids.some(id=>id.startsWith("media_player."))){
+      host.action(next,"Vælg rum i MusicMate",()=>host.show("music"),"secondary");
+    }
+    if(host.appEnabled("inbox"))host.action(next,"Vælg beskeder i NotifyMate",()=>host.show("inbox"),"secondary");
+  };
   const progress=host.prefs.guide || {};
   const i=steps[progress.step]?progress.step:0;
   const skipped=new Set(progress.skipped || []);

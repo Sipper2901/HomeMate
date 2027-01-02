@@ -96,6 +96,7 @@ Tjek en brugerrejse af, når den er gennemført og afprøvet. Afslut først hele
 - [ ] HACS, versionssortering, separate moduler, gendannelse og opgradering fra 0.9.6 på begge HA-versioner.
 
 ### Konkrete brugerrejser
+- [x] Bekræft samme lydstyrke i en komplet højttalergruppe og vis opsætningsgenveje efter egne valg.
 - [x] Sammenlign fleksibel opladning med de første ledige kvarterer, inkl. effektgrænse, pauser, reservationer og sol.
 - [x] Flyt og tilpas tre WallMate-felter, adskil skærmlayouts og skjul detaljer om natten og ved offlinehændelser.
 - [x] Kvittér for vigtige fælles opslag, fortryd, vis antal uden navne og gruppér indbakken.

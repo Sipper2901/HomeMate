@@ -1,3 +1,7 @@
+# 0.9.6.1 · Musik og opsætning
+
+Chromium afprøvede annullering, bekræftelse og en manglende højttaler før gruppeændringen. Ét simuleret kald for hele gruppen. Ingen fysiske afspillere brugt. Opsætningsguidens genveje dannes først ved åbning. Skjult MusicMate blev respekteret. Næste trin er en tilvalgt uge med transport og indkøb.
+
 # 0.9.6.1 · Fleksibel opladning
 
 Nyt selvstændigt skøn i EnergyMate. Kontrollerer adgang til prissensor før og efter beregning i executor. Node- og Windows-prøver af energi og skærme samt begge HA-versioner bestod frisk installation, opgradering fra 0.9.6 direkte og via indstillinger, club, media_api og account_clients. Lokal HACS 2.0.5 bestod. Batteriets ladestand aflæses ikke. Eksterne tariffer lægges ikke til. Næste trin er gruppevolumen og opsætning.

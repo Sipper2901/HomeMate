@@ -519,13 +519,27 @@ with sync_playwright() as runtime:
     assert page.evaluate("calls.at(-1)") == ["media_player","volume_set",{"entity_id":"media_player.b","volume_level":0.46}]
     assert volume.get_attribute("aria-valuetext")=="46 %"
     assert not page.get_by_role("checkbox",name="Køkken").count()
+    groupLevel=page.get_by_label("Samme lydstyrke i alle rum (%)",exact=True)
+    assert page.evaluate("document.querySelector('homemate-panel').scrollWidth<=innerWidth")
+    groupLevel.fill("25")
+    before=page.evaluate("calls.length")
+    page.once("dialog",lambda d:d.dismiss())
+    click("Anvend på hele gruppen")
+    assert page.evaluate("calls.length")==before
+    page.once("dialog",lambda d:d.accept())
+    click("Anvend på hele gruppen")
+    assert page.evaluate("calls.at(-1)")==["media_player","volume_set",{"entity_id":["media_player.a","media_player.b"],"volume_level":0.25}]
+    page.evaluate("document.querySelector('homemate-panel').h.states['media_player.b'].state='unavailable'")
+    click("Anvend på hele gruppen")
+    assert page.evaluate("calls.length")==before+1
+    page.evaluate("document.querySelector('homemate-panel').h.states['media_player.b'].state='playing'")
     page.evaluate("""async()=>{
       const host=document.querySelector("homemate-panel");
       host.h.states["media_player.a"].attributes.group_members=[];
       host.refreshMedia();
       await new Promise(requestAnimationFrame);
     }""")
-    assert not volume.count()
+    assert not volume.count() and not groupLevel.count()
     assert page.get_by_label("Søg i musiktjenester").input_value()=="Testmusik"
     page.get_by_role("checkbox",name="Køkken").check()
     click("Tilføj til gruppe")
@@ -661,6 +675,9 @@ with sync_playwright() as runtime:
       host.data.roommate.package="changed";
       host.show("guide");
     }""")
+    page.get_by_text("Kom i gang som familie",exact=True).click()
+    page.get_by_role("button",name="Vælg rum i MusicMate",exact=True).wait_for()
+    assert page.get_by_role("button",name="Vælg beskeder i NotifyMate").is_visible()
     assert page.get_by_text("Forslag ud fra dine enheder",exact=True).is_visible()
     assert page.locator("main article").first.locator("strong").inner_text()=="WattMate"
     assert page.get_by_text("I brug · Afventer genstart",exact=True).is_visible()
@@ -694,6 +711,9 @@ with sync_playwright() as runtime:
     page.get_by_label("Find en indbygget app").fill("MusicMate")
     click("Skjul · MusicMate")
     assert page.evaluate("!document.querySelector('homemate-panel').appEnabled('music')")
+    page.get_by_text("Kom i gang som familie",exact=True).click()
+    page.get_by_role("button",name="Vælg beskeder i NotifyMate").wait_for()
+    assert not page.get_by_role("button",name="Vælg rum i MusicMate").count()
     print("Indbyggede moduler, guide, MenuMate-husstand og samlet opdatering OK")
     assert not errors, errors
     print("Milo, SmartHomeMate og WallMate OK")

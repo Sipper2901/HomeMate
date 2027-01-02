@@ -34,6 +34,7 @@ const style=`
 .music input[type=range]{accent-color:var(--accent);padding:0;min-height:44px}
 .music .playing input[type=range]{accent-color:#e4ffb9}
 .music .speaker{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;flex-basis:100%}
+.music .group-volume{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;flex-basis:100%;overflow-wrap:anywhere}
 .music .speaker span{font-variant-numeric:tabular-nums}
 .music .room-actions>button{flex-shrink:0}
 .music .room-actions>label{flex:1 1 165px}
@@ -249,6 +250,38 @@ export function musicPage(host,area,status){
       };
       volumes.set(id,{slider,display});
     }
+    const ids=[...members];
+    const compatible=()=>device.value===s.entity_id&&ids.includes(device.value)&&ids.length>1&&
+      current()?.attributes.group_members?.length===ids.length&&ids.every(id=>{
+        const player=h().states[id];
+        return current().attributes.group_members.includes(id)&&available(player)&&player.state!=="off"&&
+          supports(player,"volume")&&Number.isFinite(player.attributes.volume_level)&&
+          platform(player)===platform(current())&&h().entities?.[id]?.config_entry_id===h().entities?.[device.value]?.config_entry_id;
+      });
+    if(compatible()){
+      const line=el(body,"div","","group-volume");
+      const lowest=Math.min(...ids.map(id=>h().states[id].attributes.volume_level));
+      const level=input(line,"Samme lydstyrke i alle rum (%)","number",Math.round(100*lowest),
+        {min:0,max:100,step:1,required:true});
+      const names=ids.map(id=>name(h().states[id])).join(", ");
+      el(line,"small",names+" · alle får det valgte niveau.");
+      button(line,"Anvend på hele gruppen",async()=>{
+        if(busy||!level.reportValidity())return;
+        if(!compatible()||!line.isConnected){
+          status.textContent="Gruppen er ændret. Kontrollér højttalerne.";
+          return;
+        }
+        if(!confirm("Sæt lydstyrken til "+level.value+" % i "+names+"?"))return;
+        if(!compatible()||!line.isConnected)return;
+        busy=true;
+        const token=++operation;
+        try{
+          await h().callService("media_player","volume_set",{entity_id:ids,volume_level:+level.value/100});
+          if(token===operation&&area.isConnected)status.textContent="Lydstyrke sendt til "+names;
+        }catch(e){if(token===operation)failure(e);}
+        finally{busy=false;}
+      });
+    }
     if(supports(s,"group")){
       const boxes=peers.filter(p=>!members.has(p.entity_id)&&supports(p,"group")).map(p=>[p.entity_id,input(body,name(p),"checkbox",false)]);
       if(boxes.length)button(body,"Tilføj til gruppe",()=>{
@@ -404,7 +437,7 @@ export function musicPage(host,area,status){
   function refresh(){
     if(!area.isConnected)return;
     const all=players(),signature=JSON.stringify(all.map(s=>[s.entity_id,name(s),available(s),platform(s),
-      supports(s,"group"),supports(s,"volume")&&Number.isFinite(s.attributes.volume_level),h().entities?.[s.entity_id]?.config_entry_id]));
+      s.state==="off",supports(s,"group"),supports(s,"volume")&&Number.isFinite(s.attributes.volume_level),h().entities?.[s.entity_id]?.config_entry_id]));
     const listChanged=lastList!==signature;
     if(listChanged){
       lastList=signature;
