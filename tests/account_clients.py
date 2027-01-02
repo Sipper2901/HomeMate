@@ -3,11 +3,18 @@ import asyncio
 from contextlib import AsyncExitStack
 from pathlib import Path
 import tempfile
+import sys
 
 from aiohttp import ClientSession
 from homeassistant import bootstrap, loader
 from homeassistant.core import HomeAssistant
 from homeassistant.components.frontend.storage import async_user_store
+
+from homeassistant.components import websocket_api
+from homeassistant.helpers.storage import Store
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from custom_components.homemate import notify
 
 KEY = "homemate_app_choices_v1"
 assert KEY in (Path(__file__).resolve().parents[1] / "custom_components/homemate/frontend/panel.js").read_text()
@@ -30,15 +37,19 @@ async def clients(hass):
             assert (await ws.receive_json())["type"] == "auth_ok"
             seq = 0
 
-            async def call(value=None):
+            async def call(value=None, *, action=None, **args):
                 nonlocal seq
                 seq += 1
                 request = {"type":"frontend/get_user_data","key":KEY,"id":seq}
                 if value is not None:
                     request.update(type="frontend/set_user_data", value=value)
+                if action:
+                    request = {"type":"homemate/inbox", "action":action, "id":seq, **args}
                 await ws.send_json(request)
                 response = await ws.receive_json()
                 assert response["success"] and response["id"] == seq, response.get("error")
+                if action:
+                    return response["result"]
                 if value is None:
                     return response["result"]["value"]
             return call
@@ -57,6 +68,31 @@ async def clients(hass):
         assert await phone() == {"music":False} and await other() == b
         assert (await async_user_store(hass, first.id)).data[KEY] == {"music":False}
         print("Appvalg · to klienter på samme konto og adskilt anden konto OK")
+
+        websocket_api.async_register_command(hass, notify.inbox)
+        members = {first.id:{}, second.id:{}}
+        hass.data[notify.FAMILY] = (None, members)
+        hass.data[notify.media.KEY] = (None, {})
+        profiles = {uid:{} for uid in members}
+        for profile in profiles.values():
+            notify.add(profile, "board", "Fælles opslag")
+        store = Store(hass, 1, notify.KEY)
+        box = hass.data[notify.KEY] = notify.Inbox(hass, store, profiles)
+        old = (await phone(action="list"))["items"][0]["id"]
+        notify.add(box.data[first.id], "board", "Senere opslag")
+        new = (await tablet(action="list"))["items"][0]["id"]
+        await asyncio.gather(phone(action="read", shown=[old]), tablet(action="snooze", item=new))
+        assert await phone(action="count") == {"count":0}
+        assert await other(action="count") == {"count":1}
+        assert (await other(action="resume", item=new))["items"][0]["id"] not in (old,new)
+        saved = (await Store(hass, 1, notify.KEY).async_load())[first.id]["items"]
+        assert saved[1]["read"] and not saved[0]["read"] and saved[0]["until"] > 0
+        await phone(action="resume", item=new)
+        assert await tablet(action="count") == {"count":1}
+        del members[first.id]
+        assert await phone(action="count") == {"count":0}
+        assert (await tablet(action="list"))["items"] == []
+        print("Indbakke · samtidige handlinger, lagring, adskilt konto og adgangsskift OK")
 
 
 async def main(config):

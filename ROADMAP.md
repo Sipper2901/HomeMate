@@ -52,6 +52,7 @@
 - [x] Tilføj Min dag pr. konto med igangværende aftaler og afsluttede aftaler i ugevisningen.
 - [x] Saml familieindbakke og notifikationscenter i NotifyMate med individuelle læsevalg.
 - [x] Udsæt en ulæst besked en time, hent den frem igen, og hent kun antal på forsiden. Bevar kladder til beskedvalg under opdatering.
+- [x] Test samtidige indbakkehandlinger med tre HA-klienter, genlæsning fra lager og adgangsskift samt automatisk tilbagekomst i Chromium.
 - [x] Tilføj ugentlige regler i AutomationMate og kladder fra madplan og elpris.
 - [x] Forbind kalenderdato, madplan, indkøb, fælles budget og opgaver uden at vise private poster.
 - [x] Beregn prisforskel med WattMate og foreslå opgave ved prisfald.

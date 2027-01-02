@@ -171,8 +171,8 @@ with sync_playwright() as runtime:
         if(m.type==="frontend/get_user_data")return {value:storage[m.key]||null};
         if(m.type==="frontend/set_user_data"){storage[m.key]=m.value;return {};}
         if(m.type==="homemate/inbox"){
-          if(m.action==="count")return {count:alerts.filter(r=>!r.read&&!r.until).length};
-          if(m.action==="snooze")alerts.find(r=>r.id===m.item).until=Date.now()/1000+3600;
+          if(m.action==="count")return {count:alerts.filter(r=>!r.read&&!(r.until>Date.now()/1000)).length};
+          if(m.action==="snooze")alerts.find(r=>r.id===m.item).until=Date.now()/1000+(window.deferSeconds??3600);
           if(m.action==="resume")delete alerts.find(r=>r.id===m.item).until;
           if(m.action==="settings"&&m.board)alerts.push({id:"two",target:"board",text:"Nyt indlæg på familietavlen.",time:new Date().toISOString(),read:false});
           if(m.action==="read")alerts[0].read=true;
@@ -252,6 +252,11 @@ with sync_playwright() as runtime:
     assert not page.get_by_role("button",name="Læs alle").is_visible()
     click("Vis nu")
     assert page.get_by_label("Vis beskeder").input_value()=="all"
+    page.evaluate("window.deferSeconds=0.5")
+    click("Udsæt en time")
+    page.get_by_text("0 ulæste · 0 i alt · 1 udsat",exact=True).wait_for()
+    page.get_by_text("1 ulæste · 1 i alt",exact=True).wait_for()
+    assert page.get_by_text("Ny film klar",exact=True).is_visible()
     click("Markér læst")
     page.get_by_text("0 ulæste · 1 i alt",exact=True).wait_for()
     page.get_by_text("Beskedindstillinger",exact=True).click()
