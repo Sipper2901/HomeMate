@@ -1,3 +1,7 @@
+# 0.9.6.1 · WallMate og dataminimering
+
+Opsætningen henter kun værelset og en tom liste. Diskret familiekald giver kun antal og medlemsstatus. Den eksisterende fælles hub og kalender filtreres stadig på klienten. Der gemmes kun rækkefølge og antal linjer lokalt. Chromium 320 px, offline, genforbindelse, oprydning og 120 fremskyndede opdateringer gav uændret antal DOM-elementer på 22,1 ms i en kørsel. Ingen konklusion om langtidsforbrug. Begge HA-versioner bestod club og account_clients. Etapen før denne bestod også begge installationsveje, nyinstallation, media_api og lokal HACS. Næste trin er fleksibel opladning.
+
 # 0.9.6.1 · Kvittering og forklaring af regler
 
 Vigtige tavleopslag kan kvitteres én gang pr. konto og fortrydes. Kun eget svar og samlet antal vises. Direkte link i den tilvalgte indbakke uden opslagstekst og uden push. NotifyMate grupperer pr. app eller vigtighed. Massehandlinger med kun ulæste afgrænses nu også til de viste id’er. AutomationMate beskriver kladden løbende. Windows-suiten bestod inkl. samtidige kvitteringer, slettet profil, fortrydelse, gruppering og forhåndsvisning. Næste trin er færre data og personlige skærmvalg i WallMate.

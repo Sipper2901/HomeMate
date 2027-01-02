@@ -80,7 +80,7 @@ export function openSpace(host,main,view,draft){
     busy=!!op;
     if(op)area.inert=true;
     try{
-      const data=await host.h.callWS({type:"homemate/club",view,...(op?{op,payload}:{})});
+      const data=await host.h.callWS({type:"homemate/club",view:view==="wallmate"?"wall_setup":view,...(op?{op,payload}:{})});
       if(closed||token!==seq)return;
       if(!data?.rows)throw Error("Familiedata er ikke tilgængelige.");
       dirty=false;area.replaceChildren();status.textContent=op?"Gemt":"";

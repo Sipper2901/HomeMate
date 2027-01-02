@@ -16,6 +16,8 @@ I **Familietavlen** kan du vælge **Vigtigt opslag med kvittering**. Andre famil
 
 I **AutomationMate** opdateres **Det sker, når reglen er aktiv** mens du redigerer. Kontrollér udløser, betingelse, scene og opgaveløser, før du vælger **Gem og aktivér regel**.
 
+**WallMate** har tre layoutpladser pr. browser og konto. Flyt kalender, madplan og opgaver, vælg to, fire eller seks linjer og gem layoutet. Vælg hver gang, hvilke data der må vises. PIN og billeder gemmes ikke i layoutet. Du kan skjule detaljer og fotos kl. 22–06 uafhængigt af farvetemaet.
+
 ## Nyt i 0.9.6
 
 - **Milos forslag** viser op til tre forskellige forslag. Udsæt et i en time, skjul det resten af dagen eller vælg **Vis skjulte forslag**. Valget gælder i det åbne panel og nulstilles ved genindlæsning eller kontoskift.

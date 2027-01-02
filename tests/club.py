@@ -20,6 +20,23 @@ class Club(unittest.TestCase):
     def read(self, uid="a"):
         return snapshot(self.data, uid, self.members, ["tasks", "xp", "family"] if uid == "a" else [], {})
 
+    def test_wall_privacy(self):
+        data = {"users":{"a":{"rows":[{"name":"Privat"}],"room":{"place":1}}},
+                "rows":[{"type":"care","day":"2099-01-01","name":"Foder","notes":["Skjult"]},
+                        {"type":"event","name":"Skjult"}],
+                "kitchen":[{"type":"plan","day":"2099-01-01","name":"Suppe","items":["Skjult"]},
+                           {"type":"dish","name":"Skjult"}]}
+        def wall(view, uid="a"):
+            return snapshot(data,uid,self.members,[],{},view)
+        self.assertEqual(wall("wall_setup"),{"rows":[],"room":{"place":1}})
+        self.assertEqual(wall("wall_count"),{"tasks":1,"meals":1,"member":True})
+        self.assertEqual(wall("wall_count","c"),{"tasks":0,"meals":0,"member":False})
+        shared=wall("wallmate")
+        self.assertEqual(shared["kitchen"][0]["name"],"Suppe")
+        self.assertNotIn("Privat",str(shared))
+        self.assertNotIn("Skjult",str(shared))
+        self.assertFalse(wall("wallmate","c")["rows"])
+
     def test_challenge(self):
         with self.assertRaises(ValueError):
             self.act("challenge", "b", name="Gå", target=2, reward="Film")

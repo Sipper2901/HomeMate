@@ -116,12 +116,27 @@ def change(data, uid, members, rights, op, p, today):
 
 def snapshot(data, uid, members, rights, pets, view="all"):
     mine = data.get("users", {}).get(uid, {})
+    if view == "wall_setup":
+        return {"room": mine.get("room"), "rows": []}
+    if view in ("wallmate", "wall_count"):
+        wall = {"rows": [], "kitchen": [], "member": uid in members}
+        if uid in members:
+            today = dt.now().date().isoformat()
+            for row in data.get("rows", []):
+                if row["type"] == "care" and not row.get("done"):
+                    wall["rows"].append({"type":"care", "day":row["day"], "name":row["name"]})
+            for row in data.get("kitchen", []):
+                if row["type"] == "plan" and row["day"] >= today:
+                    wall["kitchen"].append({"type":"plan", "day":row["day"], "name":row["name"]})
+        if view == "wall_count":
+            return {"tasks":len(wall["rows"]), "meals":len(wall["kitchen"]), "member":wall["member"]}
+        return wall
     result = dict(personal=mine.get("rows", []), room=mine.get("room"), member=uid in members,
                   points=mine.get("xp", 0), medals=mine.get("medals", []), rows=[], visits=[])
     if uid in members:
         if view in organizer.TOPICS or view == "all":
             result["lists"] = organizer.snapshot(data, uid, members, rights, view)
-        if view in ("kitchen", "widgets", "wallmate", "all"):
+        if view in ("kitchen", "widgets", "all"):
             result["kitchen"] = kitchen.snapshot(data, uid, members, rights)
         if view in ("wrapped", "all") and "statistics" in rights:
             result["summary"] = totals(data, dt.now().date())
@@ -133,7 +148,7 @@ def snapshot(data, uid, members, rights, pets, view="all"):
                 details = {"wishes": details["wishes"]}
             result.update(details)
         result["xp"] = data.get("xp", 0)
-        if view not in ("all", "room", "widgets", "challenge", "care", "events", "wallmate"):
+        if view not in ("all", "room", "widgets", "challenge", "care", "events"):
             return result
         for row in data.get("rows", []):
             if view in ("challenge", "care", "events") and row["type"] != ("event" if view == "events" else view):

@@ -61,17 +61,52 @@ with sync_playwright() as runtime:
     click("Gæt tallet")
     view("wallmate")
     page.get_by_label("Vis øverst",exact=True).select_option("tasks")
+    page.get_by_label("Madplan · antal linjer").select_option("2")
+    click("Flyt op · Madplan")
+    click("Gem skærmlayout")
+    page.get_by_label("Skærmlayout",exact=True).select_option("2")
+    assert page.get_by_label("Vis øverst",exact=True).input_value()=="calendar"
+    page.get_by_label("Skærmlayout",exact=True).select_option("1")
+    assert page.get_by_label("Vis øverst",exact=True).input_value()=="tasks"
+    assert page.get_by_label("Madplan · antal linjer").input_value()=="2"
+    assert page.evaluate("document.querySelector('homemate-panel').scrollWidth<=innerWidth")
     page.get_by_label("Diskret visning",exact=False).check()
     page.get_by_label("Vis opgaver og madplan").check()
     page.evaluate("""()=>{
       const host=document.querySelector("homemate-panel"),ws=host.h.callWS;
-      host.h.callWS=m=>m.type==="mates/hub"?Promise.resolve({today:[{app:"postmate",text:"Kun privat"}]}):ws(m);
+      window.wallCalls=[];
+      const interval=window.setInterval;
+      window.setInterval=(callback,ms,...args)=>{
+        if(ms===30000)window.wallTick=callback;
+        return interval(callback,ms,...args);
+      };
+      window.restoreInterval=()=>window.setInterval=interval;
+      host.h.callWS=m=>{
+        wallCalls.push(m.view||m.type);
+        if(m.view==="wall_count")return Promise.resolve({meals:4,tasks:0,member:true});
+        return m.type==="mates/hub"?Promise.resolve({today:[{app:"postmate",text:"Kun privat"}]}):ws(m);
+      };
     }""")
     page.get_by_label("PIN til afslutning", exact=False).fill("1234")
     click("Start WallMate")
     page.get_by_text("1 punkt",exact=True).wait_for()
     assert "Kun privat" not in page.locator("dialog").inner_text()
     assert page.locator("dialog h3").first.inner_text()=="Opgaver"
+    page.get_by_text("4 punkter",exact=True).wait_for()
+    assert page.evaluate("wallCalls")==["mates/hub","wall_count"]
+    page.evaluate("window.dispatchEvent(new Event('offline'))")
+    assert not page.locator("dialog h3").count()
+    page.evaluate("window.dispatchEvent(new Event('online'))")
+    page.get_by_text("4 punkter",exact=True).wait_for()
+    assert page.evaluate("""async()=>{
+      const count=()=>document.querySelector("homemate-panel").shadowRoot.querySelectorAll("dialog *").length;
+      const before=count(), start=performance.now();
+      for(let i=0;i<120;i++)await wallTick();
+      window.wallTime=performance.now()-start;
+      restoreInterval();
+      return count()===before && wallCalls.length===244;
+    }""")
+    print("WallMate · 120 simulerede opdateringer, uændret DOM-størrelse,",round(page.evaluate("wallTime"),1),"ms")
     page.keyboard.press("Escape")
     assert page.locator("dialog").is_visible()
     page.get_by_label("PIN", exact=True).fill("2222")
@@ -80,6 +115,12 @@ with sync_playwright() as runtime:
     page.get_by_label("PIN", exact=True).fill("1234")
     click("Afslut WallMate")
     assert not page.locator("dialog").count()
+    page.evaluate("window.dispatchEvent(new Event('online'))")
+    assert page.evaluate("wallCalls.length")==244
+    view("wallmate")
+    assert not page.get_by_label("Vis opgaver og madplan").is_checked()
+    assert page.get_by_label("PIN til afslutning",exact=False).input_value()==""
+    assert page.get_by_label("Vis øverst",exact=True).input_value()=="tasks"
     for key in page.evaluate("Object.keys(spaces)"):
         view(key)
         assert page.locator("main h1").inner_text()

@@ -96,6 +96,7 @@ Tjek en brugerrejse af, når den er gennemført og afprøvet. Afslut først hele
 - [ ] HACS, versionssortering, separate moduler, gendannelse og opgradering fra 0.9.6 på begge HA-versioner.
 
 ### Konkrete brugerrejser
+- [x] Flyt og tilpas tre WallMate-felter, adskil skærmlayouts og skjul detaljer om natten og ved offlinehændelser.
 - [x] Kvittér for vigtige fælles opslag, fortryd, vis antal uden navne og gruppér indbakken.
 - [x] Forhåndsvis regel med udløser, betingelse og handling inden aktivering.
 - [x] Åbn en eksisterende madplan fra en travl dag og vis relevante manglende varer.

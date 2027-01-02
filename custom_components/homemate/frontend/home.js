@@ -64,6 +64,54 @@ export function smart({host,group,actions,button,status,cleanup,view}){
   cleanup.push(()=>clearInterval(timer));
 }
 
+// Gem kun placering og størrelse. Hver start kræver nye valg af delte data.
+function wallLayout(host,g,button,status){
+  const labels={calendar:"Kalender",tasks:"Opgaver",meal:"Madplan"};
+  const defaults=Object.keys(labels);
+  const slot=choose(g,"Skærmlayout",[["1","Skærm 1"],["2","Skærm 2"],["3","Skærm 3"]]);
+  const first=choose(g,"Vis øverst",Object.entries(labels));
+  const controls=el(g,"div");
+  let order,sizes;
+  function paint(focus){
+    first.value=order[0];
+    controls.replaceChildren();
+    order.forEach((id,index)=>{
+      const row=el(controls,"div","","actions");
+      const size=choose(row,labels[id]+" · antal linjer",[["2","2"],["4","4"],["6","6"]],sizes[id]);
+      size.onchange=()=>{sizes[id]=size.value;};
+      for(const delta of [-1,1]){
+        const to=index+delta;
+        const move=button(row,delta<0?"Flyt op":"Flyt ned",()=>{
+          [order[index],order[to]]=[order[to],order[index]];
+          paint(id);
+        });
+        move.disabled=to<0||to>=order.length;
+        move.setAttribute("aria-label",move.textContent+" · "+labels[id]);
+      }
+      if(id===focus)size.focus();
+    });
+  }
+  function key(){return host.prefKey+".wallLayout."+slot.value;}
+  function restore(){
+    let saved;
+    try{saved=JSON.parse(localStorage.getItem(key()));}catch{}
+    order=Array.isArray(saved?.order)&&saved.order.length===3&&defaults.every(k=>saved.order.includes(k))?[...saved.order]:[...defaults];
+    sizes=Object.fromEntries(defaults.map(id=>[id,["2","4","6"].includes(saved?.sizes?.[id])?saved.sizes[id]:"6"]));
+    status.textContent="";
+    paint();
+  }
+  first.onchange=()=>{order=[first.value,...order.filter(id=>id!==first.value)];paint();};
+  slot.onchange=restore;
+  restore();
+  button(g,"Gem skærmlayout",()=>{
+    try{
+      localStorage.setItem(key(),JSON.stringify({order,sizes}));
+      status.textContent="Rækkefølge og antal linjer gemt på denne enhed.";
+    }catch{status.textContent="Browseren kunne ikke gemme layoutet.";}
+  });
+  return {position:id=>order.indexOf(id),limit:id=>Number(sizes[id])};
+}
+
 export function wall({host,area,group,button,status,cleanup,data},den){
   const g=group();
   el(g,"p","Vis kun på en betroet skærm. PIN beskytter afslutning af visningen i denne fane. Brug en begrænset HA-konto på en delt tablet.");
@@ -72,8 +120,9 @@ export function wall({host,area,group,button,status,cleanup,data},den){
   const pin=input(g,"PIN til afslutning (4–8 cifre)","password","",{inputMode:"numeric",maxLength:8,autocomplete:"new-password"});
   const showCalendar=input(g,"Vis valgte kalendere","checkbox",false);
   const showTasks=input(g,"Vis opgaver og madplan","checkbox",false);
-  const first=choose(g,"Vis øverst",[["calendar","Kalender"],["tasks","Opgaver"],["meal","Madplan"]]);
-  const counts=input(g,"Diskret visning · vis kun antal uden titler og tider","checkbox",false);
+  const layout=wallLayout(host,g,button,status);
+  const quiet=input(g,"Skjul detaljer og billeder kl. 22–06","checkbox",false);
+  const counts=input(g,"Diskret visning · kun antal, ingen titler, tider eller fotos","checkbox",false);
   button(g,"Start WallMate",()=>{
     if(!/^[0-9]{4,8}$/.test(pin.value)){status.textContent="Vælg en PIN med 4–8 cifre.";return;}
     const secret=pin.value;pin.value="";
@@ -99,14 +148,27 @@ export function wall({host,area,group,button,status,cleanup,data},den){
       unlock.value="";note.textContent="Forkert PIN";
       if(++attempts%5===0)blocked=Date.now()+30000;
     });
-    let timeout;
+    let timeout,generation=0,previousMode;
+    function conceal(){
+      generation++;
+      agenda.replaceChildren();
+      pet.replaceChildren();
+      img.removeAttribute("src");
+      img.hidden=true;
+      host.calendarCache=null;
+    }
     async function update(){
+      if(!d.open||document.hidden||!navigator.onLine){conceal();return;}
       const stamp=dateParts(host.h),hour=parseInt(stamp.time);
+      const discreet=counts.checked||quiet.checked&&(hour>=22||hour<6);
+      if(previousMode!==discreet)conceal();
+      previousMode=discreet;
+      const session=generation;
       d.classList.toggle("dark",night.value==="on"||night.value==="auto"&&(hour>=22||hour<6));
       clock.textContent=stamp.time;
       const weather=host.h.states?.[host.prefs.weather]||Object.values(host.h.states||{}).find(s=>s.entity_id.startsWith("weather."));
       heading.textContent=stamp.date+(weather?" · "+display(host,weather)+" "+(weather.attributes.temperature??"")+" "+(weather.attributes.temperature_unit||""):"");
-      if(urls.length)img.src=urls[index++%urls.length];
+      if(urls.length&&!discreet){img.hidden=false;img.src=urls[index++%urls.length];}
       if(busy)return;
       busy=true;
       try{
@@ -114,39 +176,57 @@ export function wall({host,area,group,button,status,cleanup,data},den){
         const [calendar,hub,club]=await Promise.race([Promise.all([
           showCalendar.checked?schedule(host,stamp).catch(()=>null):null,
           showTasks.checked?host.h.callWS({type:"mates/hub"}).catch(()=>null):null,
-          showTasks.checked?host.h.callWS({type:"homemate/club",view:"wallmate"}).catch(()=>null):null
+          showTasks.checked&&(host.appEnabled("care")||host.appEnabled("kitchen"))?
+            host.h.callWS({type:"homemate/club",view:discreet?"wall_count":"wallmate"}).catch(()=>null):null
         ]),new Promise(resolve=>{timeout=setTimeout(()=>resolve([]),8000);})]);
-        if(!d.open)return;
+        if(!d.open||session!==generation)return;
         agenda.replaceChildren();pet.replaceChildren();
-        const section=(id,name,rows,empty)=>{
+        const cards=new Map();
+        const section=(id,name,rows,empty,extra=0)=>{
           const card=group(agenda);
-          if(first.value===id)agenda.prepend(card);el(card,"h3",name);
-          if(!rows.length)el(card,"p",empty);
-          if(counts.checked){
-            if(rows.length)el(card,"strong",rows.length===1?"1 punkt":rows.length+" punkter");
+          cards.set(id,card);
+          el(card,"h3",name);
+          const total=rows.length+extra;
+          if(!total)el(card,"p",empty);
+          if(discreet){
+            if(total)el(card,"strong",total===1?"1 punkt":total+" punkter");
             return;
           }
-          for(const row of rows.slice(0,6))el(card,"p",[row.day,row.time,row.text].filter(Boolean).join(" · "));
+          const limit=layout.limit(id);
+          for(const row of rows.slice(0,limit))el(card,"p",[row.day,row.time,row.text].filter(Boolean).join(" · "));
+          if(rows.length>limit)el(card,"small","+"+(rows.length-limit)+" flere");
         };
         const events=(calendar?.rows||[]).filter(r=>r.day>=stamp.day);
-        den(pet,settings(host),data.room,counts.checked?"Hav en dejlig dag!":events[0]?.text||"Hav en dejlig dag!",stamp.day);
+        if(host.appEnabled("room"))den(pet,settings(host),data.room,discreet?"Hav en dejlig dag!":events[0]?.text||"Hav en dejlig dag!",stamp.day);
         if(showCalendar.checked)section("calendar","Kalender",events,calendar&&!calendar.errors?.length?"Ingen aftaler":"Kalender utilgængelig");
         if(showTasks.checked){
           const rows=hub&&!hub.access?[...(hub.today||[]),...(hub.week||[]).filter(r=>r.day>=stamp.day)]:[];
           const empty=hub&&!hub.access?"Intet planlagt":"Modul mangler eller adgang begrænset";
-          for(const row of club?.kitchen||[])if(row.type==="plan"&&row.day>=stamp.day)rows.push({app:"menumate",day:row.day,text:row.name});
-          for(const row of club?.rows||[])if(row.type==="care"&&!row.done)rows.push({day:row.day,text:row.name});
-          section("meal","Madplan",rows.filter(r=>r.app==="menumate"),empty);
-          section("tasks","Opgaver",rows.filter(r=>r.app!=="menumate"&&(!r.app||host.appEnabled(agendaTarget(r)))),empty);
+          if(host.appEnabled("kitchen"))for(const row of club?.kitchen||[])if(row.type==="plan"&&row.day>=stamp.day)rows.push({app:"menumate",day:row.day,text:row.name});
+          if(host.appEnabled("care"))for(const row of club?.rows||[])if(row.type==="care"&&!row.done)rows.push({day:row.day,text:row.name});
+          section("meal","Madplan",rows.filter(r=>r.app==="menumate"),empty,host.appEnabled("kitchen")?club?.meals||0:0);
+          section("tasks","Opgaver",rows.filter(r=>r.app!=="menumate"&&(!r.app||host.appEnabled(agendaTarget(r)))),empty,host.appEnabled("care")?club?.tasks||0:0);
         }
+        for(const [,card] of [...cards].sort(([a],[b])=>layout.position(a)-layout.position(b)))agenda.append(card);
       }catch{
         agenda.textContent="Kunne ikke opdatere oversigten";
         pet.replaceChildren();
       }finally{clearTimeout(timeout);busy=false;}
     }
+    function resume(){
+      conceal();
+      if(!document.hidden&&navigator.onLine)update();
+    }
+    window.addEventListener("offline",conceal);
+    window.addEventListener("online",resume);
+    document.addEventListener("visibilitychange",resume);
     d.showModal();update();
     const timer=setInterval(update,30000);
     function close(){
+      window.removeEventListener("offline",conceal);
+      window.removeEventListener("online",resume);
+      document.removeEventListener("visibilitychange",resume);
+      conceal();
       clearInterval(timer);clearTimeout(timeout);urls.forEach(url=>URL.revokeObjectURL(url));d.close();d.remove();
       cleanup.splice(cleanup.indexOf(close),1);
     }
