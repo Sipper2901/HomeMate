@@ -183,7 +183,7 @@ with sync_playwright() as runtime:
       for(const [id,title] of [["a","Stue"],["b","Køkken"]]){
         const entity_id="media_player."+id;
         states[entity_id]={entity_id,state:"playing",attributes:{friendly_name:title,
-          media_title:"Test",media_duration:120,media_position:8,supported_features:4194304+2097152+524288+16384+512+7}};
+          media_title:"Test",media_duration:120,media_position:8,volume_level:0.45,supported_features:4194304+2097152+524288+16384+512+7}};
         entities[entity_id]={platform:"music_assistant",config_entry_id:"ma"};
       }
       window.calls=[];
@@ -285,6 +285,24 @@ with sync_playwright() as runtime:
     assert page.get_by_text("I køen",exact=True).is_visible()
     assert page.evaluate("lastTimer===null")
     page.get_by_text("Flere rum og flytning",exact=True).click()
+    volume=page.get_by_label("Lydstyrke · Køkken",exact=True)
+    assert volume.input_value()=="45"
+    assert page.get_by_role("button",name="Forlad gruppe",exact=True).evaluate("""b=>{
+      const r=document.createRange();r.selectNodeContents(b);
+      return r.getClientRects().length===1 && b.offsetHeight>=44;
+    }""")
+    volume.press("ArrowRight")
+    assert page.evaluate("calls.at(-1)") == ["media_player","volume_set",{"entity_id":"media_player.b","volume_level":0.46}]
+    assert volume.get_attribute("aria-valuetext")=="46 %"
+    assert not page.get_by_role("checkbox",name="Køkken").count()
+    page.evaluate("""async()=>{
+      const host=document.querySelector("homemate-panel");
+      host.h.states["media_player.a"].attributes.group_members=[];
+      host.refreshMedia();
+      await new Promise(requestAnimationFrame);
+    }""")
+    assert not volume.count()
+    assert page.get_by_label("Søg i musiktjenester").input_value()=="Testmusik"
     page.get_by_role("checkbox",name="Køkken").check()
     click("Tilføj til gruppe")
     assert page.evaluate("calls.at(-1)[2].group_members") == ["media_player.b"]
@@ -315,7 +333,38 @@ with sync_playwright() as runtime:
     for width in (320,768,1440):
         page.set_viewport_size({"width":width,"height":800})
         assert page.locator(".music").evaluate("n=>n.scrollWidth<=n.clientWidth"),width
-    print("MusicMate søgning, favorit, kø, timer, gruppe og flytning OK")
+    page.evaluate("""async()=>{
+      const host=document.querySelector("homemate-panel");
+      window.lost=host.h.states["media_player.b"];
+      delete host.h.states["media_player.b"];
+      host.refreshMedia();
+      await new Promise(requestAnimationFrame);
+    }""")
+    device=page.get_by_label("Musikafspiller")
+    assert device.input_value()==""
+    assert page.get_by_text("Den valgte afspiller er utilgængelig.",exact=False).is_visible()
+    assert not page.get_by_role("button",name="Afspil på valgt enhed").is_visible()
+    assert page.evaluate("calls.length")==count
+    view("music")
+    assert device.input_value()==""
+    page.evaluate("""async()=>{
+      const host=document.querySelector("homemate-panel");
+      host.h.states["media_player.b"]=lost;
+      lost.state="unavailable";
+      host.refreshMedia();
+      await new Promise(requestAnimationFrame);
+    }""")
+    assert device.input_value()=="media_player.b"
+    assert not page.locator(".playing").count()
+    page.evaluate("""async()=>{
+      lost.state="playing";
+      document.querySelector("homemate-panel").refreshMedia();
+      await new Promise(requestAnimationFrame);
+    }""")
+    assert device.input_value()=="media_player.b"
+    assert page.get_by_role("button",name="Afspil på valgt enhed").is_visible()
+    assert page.evaluate("calls.length")==count
+    print("MusicMate søgning, favorit, kø, timer, gruppelydstyrke, udfald og flytning OK")
     page.evaluate("""()=>{
       const host=document.querySelector("homemate-panel");
       host.h.user.is_admin=true;

@@ -55,6 +55,7 @@
 - [x] Beregn prisforskel med WattMate og foreslå opgave ved prisfald.
 - [x] Lad Milo prioritere personlige dagsforslag.
 - [x] Tilføj diskret visning i WallMate og gem aktuel Spotify-favorit i MusicMate.
+- [x] Bevar MusicMates valgte rum ved udfald og justér lydstyrken for de øvrige kompatible gruppemedlemmer.
 - [x] Beregn én sammenhængende periode med op til fire ens kørsler uden overlap.
 - [x] Sammenlign forskellige apparater med individuelle frister og strømprofiler.
 - [ ] Undersøg maskinernes egne programregler, batteridata og brugerdefinerede tidsrum i energiplanen.

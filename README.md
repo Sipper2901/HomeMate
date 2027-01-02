@@ -213,7 +213,11 @@ Som standard kræver Seerr adgang til ServerMate. Aktiverer du deling under Seer
 
 Som administrator kan du vælge **Moduler → Kontrollér moduler**. Udvid et modul for at se konfigurationsposter og entitets-ID’er. Kontrollen læser status uden at ændre filer. Hvis der er opdateringer, fører **Åbn fælles opdatering** til HomeMates indstillinger.
 
-### MusicMate · 0.9.2
+### MusicMate
+
+På udviklingsgrenen 0.9.5 bliver MusicMate på den valgte afspiller, hvis den forsvinder eller mister forbindelsen. Vent på, at den kommer tilbage, eller vælg en anden i **Musikafspiller**. Intet starter automatisk, når forbindelsen vender tilbage.
+
+Under **Flere rum og flytning** kan du justere de andre højttalere i gruppen enkeltvis, når integrationen oplyser gruppens medlemmer og understøtter individuel lydstyrke. En højttaler, som allerede er i gruppen, vises ikke i listen over nye medlemmer.
 
 Vælg **MusicMate** på forsiden eller **Film og musik → Spotify**. Vælg først en afspiller, derefter en aktiv lydudgang, hvis afspilleren tilbyder flere. Valget huskes lokalt. Brug Spotify Premium med Spotify Connect eller tilføj en Music Assistant-afspiller for at bruge dens tilsluttede tjenester og højttalere.
 

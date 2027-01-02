@@ -31,7 +31,13 @@ const style=`
 .music .playing select{background:#153b40;color:white}
 .music .actions{display:flex;gap:8px;flex-wrap:wrap;margin:0}
 .music .actions>*{min-width:0;max-width:100%}
-.music input[type=range]{accent-color:#e4ffb9;padding:0;min-height:27px}
+.music input[type=range]{accent-color:var(--accent);padding:0;min-height:44px}
+.music .playing input[type=range]{accent-color:#e4ffb9}
+.music .speaker{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;flex-basis:100%}
+.music .speaker span{font-variant-numeric:tabular-nums}
+.music .room-actions>button{flex-shrink:0}
+.music .room-actions>label{flex:1 1 165px}
+@container(max-width:400px){.music .room-actions>*{flex-basis:100%}}
 .music summary{cursor:pointer;font-size:17px;font-weight:650}
 .music .song{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px;overflow-wrap:anywhere}
 .music button{min-height:44px}
@@ -58,6 +64,10 @@ export function musicPage(host,area,status){
   const idKey=host.prefKey+".music.player";
   const device=choose(area,"Musikafspiller",[]);
   const current=()=>h().states[device.value];
+  let preferred="";
+  try{preferred=localStorage.getItem(idKey)||"";}catch{}
+  if(!preferred.startsWith("media_player."))preferred="";
+  const volumes=new Map();
   const live=el(area,"div"),controls=el(area,"div","","group"),results=el(area,"div");
   const favorites=section("Mine favoritter"),saved=el(favorites,"div");
   const rooms=section("Flere rum og flytning"),queue=section("Fælles kø og sangønsker");
@@ -68,13 +78,19 @@ export function musicPage(host,area,status){
   let libraryToken=0,queueToken=0,stored=[],ready=false,lastGroup="";
   const failure=e=>{status.textContent=e?.message||"Handlingen mislykkedes. Tjek afspilleren og din adgang.";};
   async function send(service,data={},target=device.value,domain="media_player"){
-    if(busy||!available(h().states[target]))return false;
+    if(busy)return false;
+    if(!available(current())||!available(h().states[target])){
+      status.textContent="Afspilleren er ikke tilgængelig. Kontrollér dit valg.";
+      return false;
+    }
+    const label=name(h().states[target]);
     busy=true;
     const token=++operation;
-    status.textContent="Sender til "+name(h().states[target])+"…";
+    status.textContent="Sender til "+label+"…";
     try{
       await h().callService(domain,service,{entity_id:target,...data});
-      if(token===operation)status.textContent="Sendt til "+name(h().states[target]);
+      if(token!==operation||!area.isConnected||!available(h().states[target]))return false;
+      status.textContent="Sendt til "+label;
       return true;
     }catch(e){if(token===operation)failure(e);return false;}
     finally{busy=false;}
@@ -207,11 +223,34 @@ export function musicPage(host,area,status){
   }
   function groups(s,all){
     rooms.querySelector("div")?.remove();
-    const body=el(rooms,"div","","actions");
+    const body=el(rooms,"div","","actions room-actions");
+    volumes.clear();
+    const members=new Set(s.attributes.group_members||[]);
     const peers=all.filter(p=>p!==s&&available(p)&&platform(p)===platform(s)&&
       h().entities?.[p.entity_id]?.config_entry_id===h().entities?.[s.entity_id]?.config_entry_id);
+    for(const peer of peers){
+      const id=peer.entity_id;
+      if(!members.has(id)||!supports(peer,"volume")||!Number.isFinite(peer.attributes.volume_level))continue;
+      const line=el(body,"div","","speaker");
+      const slider=input(line,"Lydstyrke · "+name(peer),"range",Math.round(peer.attributes.volume_level*100),{min:0,max:100});
+      const percent=el(line,"span");
+      const display=()=>{
+        percent.textContent=slider.value+" %";
+        slider.setAttribute("aria-valuetext",percent.textContent);
+      };
+      slider.oninput=display;
+      display();
+      slider.onchange=()=>{
+        if(device.value!==s.entity_id||!current()?.attributes.group_members?.includes(id)){
+          status.textContent="Gruppen er ændret. Kontrollér højttalerne.";
+          return;
+        }
+        send("volume_set",{volume_level:+slider.value/100},id);
+      };
+      volumes.set(id,{slider,display});
+    }
     if(supports(s,"group")){
-      const boxes=peers.filter(p=>supports(p,"group")).map(p=>[p.entity_id,input(body,name(p),"checkbox",false)]);
+      const boxes=peers.filter(p=>!members.has(p.entity_id)&&supports(p,"group")).map(p=>[p.entity_id,input(body,name(p),"checkbox",false)]);
       if(boxes.length)button(body,"Tilføj til gruppe",()=>{
         const group_members=boxes.filter(([,b])=>b.checked).map(([id])=>id);
         if(group_members.length)send("join",{group_members});
@@ -290,7 +329,12 @@ export function musicPage(host,area,status){
   }
   function playing(s){
     live.replaceChildren();tick=()=>{};
-    if(!s){el(live,"p","Tilføj en medieafspiller i Home Assistant for at komme i gang.");return;}
+    if(!available(s)){
+      const message=preferred?"Den valgte afspiller er utilgængelig. Vent på forbindelsen, eller vælg en anden afspiller.":
+        "Tilføj en medieafspiller i Home Assistant for at komme i gang.";
+      el(live,"p",message,"group").setAttribute("role","status");
+      return;
+    }
     const a=s.attributes,box=el(live,"div","","playing"),track=el(box,"div","","track");
     const art=el(track,"div","♫","cover");
     if(a.entity_picture){
@@ -306,7 +350,6 @@ export function musicPage(host,area,status){
     el(copy,"small",({playing:"AFSPILLER",paused:"PAUSE",idle:"KLAR",off:"SLUKKET"})[s.state]||"AFSPILLER");
     el(copy,"strong",a.media_title||a.app_name||name(s));
     el(copy,"span",[a.media_artist,a.media_album_name].filter(Boolean).join(" · "));
-    if(!available(s)){el(box,"p","Afspilleren er utilgængelig.");return;}
     const uri=spotify(s)&&typeof a.media_content_id==="string"&&spotifyUri(a.media_content_id);
     if(uri&&a.media_title&&supports(s,"media")){
       const title=[a.media_title,a.media_artist].filter(Boolean).join(" · ").slice(0,120);
@@ -361,19 +404,26 @@ export function musicPage(host,area,status){
   function refresh(){
     if(!area.isConnected)return;
     const all=players(),signature=JSON.stringify(all.map(s=>[s.entity_id,name(s),available(s),platform(s),
-      supports(s,"group"),h().entities?.[s.entity_id]?.config_entry_id]));
+      supports(s,"group"),supports(s,"volume")&&Number.isFinite(s.attributes.volume_level),h().entities?.[s.entity_id]?.config_entry_id]));
     const listChanged=lastList!==signature;
     if(listChanged){
-      let selected=device.value;
-      if(!lastList)try{selected=localStorage.getItem(idKey);}catch{}
       lastList=signature;
-      device.replaceChildren(...all.map(s=>new Option(name(s),s.entity_id)));
-      device.value=all.find(s=>s.entity_id===selected)?.entity_id||
-        all.find(s=>available(s)&&(mass(s)||spotify(s)))?.entity_id||all.find(available)?.entity_id||all[0]?.entity_id||"";
+      if(!preferred)preferred=(all.find(s=>available(s)&&(mass(s)||spotify(s)))||all.find(available)||all[0])?.entity_id||"";
+      const options=all.map(s=>new Option(name(s)+(available(s)?"":" · utilgængelig"),s.entity_id));
+      if(!all.some(s=>s.entity_id===preferred)){
+        const missing=new Option(preferred?"Valgt afspiller mangler":"Ingen afspillere","");
+        missing.disabled=true;
+        options.unshift(missing);
+      }
+      device.replaceChildren(...options);
+      device.value=options.some(o=>o.value===preferred)?preferred:"";
+      device.disabled=!all.length;
     }
     const s=current(),target=JSON.stringify([device.value,available(s),s?.attributes.supported_features,s&&platform(s)]);
     if(target!==lastTarget){
-      lastTarget=target;previous="";libraryToken++;queueToken++;generation++;
+      lastTarget=target;previous="";libraryToken++;queueToken++;generation++;operation++;
+      status.textContent="";
+      volumes.clear();
       results.replaceChildren();
       for(const node of [controls,favorites,rooms,queue,timer])node.hidden=!available(s);
       if(available(s)){sources(s);renderSaved();sharedQueue(s);timers(s);}
@@ -381,10 +431,19 @@ export function musicPage(host,area,status){
     }
     const group=JSON.stringify([s?.attributes.group_members,!!h().services?.music_assistant?.transfer_queue]);
     if(available(s)&&(listChanged||lastGroup!==group)){groups(s,all);lastGroup=group;}
+    for(const [id,{slider,display}] of volumes){
+      if(slider.matches(":active,:focus"))continue;
+      const level=Math.round(h().states[id].attributes.volume_level*100);
+      if(+slider.value!==level){
+        slider.value=level;
+        display();
+      }
+    }
     const key=JSON.stringify([device.value,s?.state,s?.attributes]);
     if(previous!==key){previous=key;playing(s);}
   }
   device.onchange=()=>{
+    preferred=device.value;
     try{localStorage.setItem(idKey,device.value);}catch{}
     status.textContent="";refresh();
   };
