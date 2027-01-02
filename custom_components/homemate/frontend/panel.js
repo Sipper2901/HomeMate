@@ -83,7 +83,7 @@ article{flex-wrap:wrap}
 .app-list article{gap:12px;padding:14px;min-width:0;overflow-wrap:anywhere}
 .app-list article[hidden]{display:none}
 .app-list .detail{min-width:min(100%,145px)}
-.app-list button[aria-pressed=false]{background:var(--accent);color:var(--on,white)}
+.app-list button[data-visible=false]{background:var(--accent);color:var(--on,white)}
 article button,article a,.secondary{color:inherit;background:transparent;border:1px solid var(--line)}
 footer{margin-top:24px}
 :host{font-variant-numeric:tabular-nums}
@@ -120,7 +120,14 @@ class HomeMatePanel extends HTMLElement {
   appChoices(main){
     const box=el(main,"div","","wizard");
     el(box,"h2","Indbyggede apps · min visning");
-    el(box,"p","Slå apps til eller fra på din konto i denne browser. Dine data bevares. Fælles regler, beskeder og andres visninger fortsætter som før.");
+    el(box,"p","Vis eller skjul apps i denne browser. Det ændrer ikke adgang, fælles regler, beskeder eller andres visninger.");
+    const copy=el(box,"details");
+    const summary=el(copy,"summary","Brug mine appvalg på en anden enhed");
+    summary.style.cssText="cursor:pointer;padding:14px 0";
+    el(copy,"p","Gem en kopi på din Home Assistant-konto. Hent den på den anden enhed. Senere ændringer bliver i den enkelte browser.");
+    const actions=el(copy,"div","","actions");
+    const status=el(copy,"p");
+    status.setAttribute("role","status");
     const search=input(box,"Find en indbygget app","search","",{placeholder:"Fx musik, energi eller opgaver"});
     const list=el(box,"div","","app-list");
     const choices={...spaces,music:["MusicMate","Musik, Spotify, kø og rum"],movies:["MediaMate","Film og serier"],
@@ -139,21 +146,61 @@ class HomeMatePanel extends HTMLElement {
       el(detail,"strong",name);el(detail,"small",desc);
       const toggle=this.action(row,"",()=>{
         save(this,{apps:{...this.prefs.apps,[id]:!this.appEnabled(id)}});
+        status.textContent="";
         paint();
       });
       const paint=()=>{
         const enabled=this.appEnabled(id);
-        toggle.textContent=enabled?"Slå fra":"Slå til";
+        toggle.textContent=enabled?"Skjul":"Vis";
         toggle.setAttribute("aria-label",toggle.textContent+" · "+name);
-        toggle.setAttribute("aria-pressed",String(enabled));
+        toggle.dataset.visible=String(enabled);
       };
-      paint();rows.push([row,(name+" "+desc).toLocaleLowerCase("da")]);
+      paint();rows.push({row,text:(name+" "+desc).toLocaleLowerCase("da"),id,paint,toggle});
     }
+    const key="homemate_app_choices_v1";
+    const store=this.action(actions,"Gem appvalg på min konto",()=>transfer(true));
+    const load=this.action(actions,"Hent mine appvalg",()=>transfer(false),"secondary");
+    const transfer=async upload=>{
+      const h=this.h, account=h.user.id;
+      const current=()=>box.isConnected&&this.h.connection===h.connection&&this.h.user.id===account;
+      const controls=[store,load,...rows.map(item=>item.toggle)];
+      for(const button of controls)button.disabled=true;
+      status.textContent="Henter appvalg…";
+      try{
+        const response=await h.callWS({type:"frontend/get_user_data",key});
+        if(!current())return;
+        if(!response||!Object.hasOwn(response,"value"))throw Error();
+        const value=response.value;
+        if(value!=null&&(typeof value!=="object"||Array.isArray(value)))throw Error();
+        const apps={...this.prefs.apps};
+        const changes={};
+        for(const {id} of rows){
+          if(upload)changes[id]=this.appEnabled(id);
+          else if(typeof value?.[id]==="boolean")changes[id]=value[id];
+        }
+        if(upload){
+          if(value&&!confirm("Erstat de gemte valg for apps på denne liste?")){status.textContent="Gemning annulleret.";return;}
+          status.textContent="Gemmer…";
+          const previous=Object.entries(value||{}).filter(([,v])=>typeof v==="boolean");
+          await h.callWS({type:"frontend/set_user_data",key,value:{...Object.fromEntries(previous),...changes}});
+          if(current())status.textContent="Appvalg gemt på din konto.";
+        }else{
+          if(!Object.keys(changes).length){status.textContent="Ingen gemte appvalg til denne enhed.";return;}
+          const count=Object.keys(changes).filter(id=>changes[id]!==this.appEnabled(id)).length;
+          if(!count){status.textContent="Appvalgene er allerede ens.";return;}
+          if(!confirm("Ændr "+count+" appvalg i denne browser?")){status.textContent="Dine lokale valg er bevaret.";return;}
+          save(this,{apps:{...apps,...changes}});
+          for(const {paint} of rows)paint();
+          status.textContent="Appvalgene er hentet til denne browser.";
+        }
+      }catch{if(current())status.textContent="Kunne ikke overføre appvalg. Tjek forbindelsen og prøv igen.";}
+      finally{for(const button of controls)button.disabled=false;}
+    };
     const none=el(box,"p","Ingen apps matcher din søgning.");none.hidden=true;
     search.oninput=()=>{
       const q=search.value.trim().toLocaleLowerCase("da");
-      for(const [row,text] of rows)row.hidden=!text.includes(q);
-      none.hidden=rows.some(([row])=>!row.hidden);
+      for(const {row,text} of rows)row.hidden=!text.includes(q);
+      none.hidden=rows.some(({row})=>!row.hidden);
     };
   }
 

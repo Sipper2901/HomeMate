@@ -690,7 +690,36 @@ with sync_playwright() as runtime:
             assert page.locator(".app-list article").count()>=20
             page.get_by_label("Find en indbygget app").fill("MusicMate")
             assert page.locator(".app-list article:visible").count()==1
-            click("Slå fra · MusicMate")
+            page.evaluate("""()=>{
+              window.beforeCopy=api.callWS;
+              api.callWS=async m=>{
+                if(m.key!=="homemate_app_choices_v1")return beforeCopy(m);
+                if(m.type==="frontend/get_user_data")return {value:window.appCopy??null};
+                if(m.type==="frontend/set_user_data"){window.appCopy=m.value;return {};}
+                throw Error();
+              };
+            }""")
+            page.get_by_text("Brug mine appvalg på en anden enhed").click()
+            click("Hent mine appvalg")
+            page.get_by_text("Ingen gemte appvalg til denne enhed.").wait_for()
+            click("Skjul · MusicMate")
+            click("Gem appvalg på min konto")
+            page.get_by_text("Appvalg gemt på din konto.").wait_for()
+            assert page.evaluate("appCopy.music===false && Object.values(appCopy).every(v=>typeof v==='boolean')")
+            click("Vis · MusicMate")
+            page.evaluate("()=>{appCopy.manage=false;appCopy.wallmate='nej';}")
+            page.once("dialog", lambda dialog: dialog.dismiss())
+            click("Hent mine appvalg")
+            assert page.evaluate("host.appEnabled('music')")
+            page.once("dialog", lambda dialog: dialog.accept())
+            click("Hent mine appvalg")
+            page.get_by_text("Appvalgene er hentet til denne browser.").wait_for()
+            assert page.evaluate("host.appEnabled('manage') && host.appEnabled('wallmate')")
+            page.evaluate("()=>{window.appCopy=[];}")
+            click("Hent mine appvalg")
+            page.get_by_text("Kunne ikke overføre appvalg.",exact=False).wait_for()
+            assert not page.evaluate("host.appEnabled('music')")
+            page.evaluate("()=>{api.callWS=beforeCopy;}")
             assert page.evaluate("JSON.parse(localStorage.getItem(host.prefKey)).apps.music===false")
             click("Hjem")
             assert not page.get_by_role("button",name="MusicMate",exact=True).count()
@@ -698,15 +727,15 @@ with sync_playwright() as runtime:
             assert not page.get_by_role("button",name="Spotify",exact=True).count()
             click("Hjem")
             click("Personlige moduler")
-            click("Slå til · MusicMate")
-            click("Slå fra · WallMate")
+            click("Vis · MusicMate")
+            click("Skjul · WallMate")
             click("Hjem")
             assert page.get_by_role("button",name="MusicMate",exact=True).is_visible()
             click("Udforsk")
             assert not page.get_by_role("button",name="WallMate").count()
             click("Hjem")
             click("Moduler")
-            click("Slå til · WallMate")
+            click("Vis · WallMate")
         page.once("dialog", lambda dialog: dialog.accept())
         row = page.locator("article").filter(has_text="WattMate")
         row.get_by_text("Slå fra", exact=True).click()

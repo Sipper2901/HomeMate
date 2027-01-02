@@ -8,7 +8,7 @@
 
 Under **Moduler** styrer administratoren de syv integrationer for hele hjemmet. HomeMate bruger de lokale modulfiler, når du slår en integration til. HACS henter selve HomeMate ved installation og opdatering. Funktioner som opskriftssøgning og Spotify bruger fortsat deres egne tjenester.
 
-Under **Hjem → Personlige moduler** kan alle søge efter apps og vælge, hvilke genveje de vil se. Valget gemmes for din konto i denne browser. Det ændrer ingen rettigheder, regler eller beskedabonnementer. Administratoren finder også disse valg under **Moduler**.
+Under **Hjem → Personlige moduler** kan alle søge efter apps og vælge, hvilke genveje de vil se. Brug **Skjul** eller **Vis** i denne browser. Under **Brug mine appvalg på en anden enhed** kan du gemme en kopi på din Home Assistant-konto og hente den på en anden enhed. Kun visningsvalg for tilgængelige apps anvendes. Der er ingen løbende synkronisering af disse valg. Det ændrer ingen rettigheder, regler eller beskedabonnementer. Administratoren finder også disse valg under **Moduler**.
 
 I **EnergyMate** kan du sammenligne op til fire ens kørsler lige efter hinanden. Angiv minutter og kWh for én kørsel og en fælles frist. Prisen er et samlet skøn ved jævnt forbrug. Planen reserverer ingen tid og starter ingen apparater.
 

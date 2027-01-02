@@ -1,7 +1,9 @@
 # 0.9.5.dev0 · kun lokal udvikling
 
 
-Efter d9e0920 har EnergyMate en prisplan for 2–4 forskellige apparater uden overlap. WattMate medregner reserverede kvarterer også uden effektgrænse. Sammenligningen er billigste plan mod hurtigst færdige plan i kvarterer. Ingen aktivering. Windows inkl. tests/energy.py, Chromium ved 320 og 768 px og 298 Python-tests i WattMate bestod. Nyinstallation, adgang, klub og medier bestod på HA 2026.2.0 og 2026.12.4 i ~/mixed095.LCgZBUOs. Priser simuleret. Næste trin er opgradering fra 0.9.4 og videre arbejde med HACS og appvalg. Ingen udgivelse.
+Efter 1b8e7d8 har Personlige moduler og Moduler fået Skjul/Vis og frivillig kopiering via frontend/get_user_data og frontend/set_user_data med nøglen homemate_app_choices_v1. Ingen nye abonnementer. Browserprøve med simuleret kontolager. Næste trin er kontrol på to isolerede HA-klienter, virkelig HACS-registrering i testkopi og videre UX-gennemgang. Windows-arbejdskopi i 2027-01-02/homemate-fortsat-udvikling-frem-mod-1/work. Kontrollér altid begge lokale grene ved genoptagelse.
+
+Efter d9e0920 har EnergyMate en prisplan for 2–4 forskellige apparater uden overlap. WattMate medregner reserverede kvarterer også uden effektgrænse. Sammenligningen er billigste plan mod hurtigst færdige plan i kvarterer. Ingen aktivering. Windows inkl. tests/energy.py, Chromium ved 320 og 768 px og 298 Python-tests i WattMate bestod. Nyinstallation, adgang, klub og medier bestod på HA 2026.2.0 og 2026.12.4 i ~/mixed095.LCgZBUOs. Priser simuleret. Direkte opgradering fra ~/hm093-H2nusnRihd/old094.zip bestod på begge i ~/mixed095.sRF3b9BH. Ingen udgivelse.
 
 Fra 55f97cc er Konfigurer testet med én flytning ad gangen og flere samlet, lokalt ændret RoomMate og simuleret HACS-registreret PostMate. Begge HA-versioner bestod tests/standalone.py inkl. gendannelse og ID-kontrol. Windows-suiten bestod. HACS 2.0.5 utils/data.py og utils/store.py undersøgt lokalt. Begge lagerformater version 6 testet med fiktive data. Ukendt format blokerer filændringer. Ingen live HACS-session. Hold gamle repos åbne indtil afmelding er efterprøvet og alle øvrige arkiveringskrav er opfyldt.
 

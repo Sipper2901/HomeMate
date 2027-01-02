@@ -38,6 +38,7 @@
 - [x] Lad AI foreslå retter fra danske madsider eller egne idéer efter tilvalg.
 - [x] Kontrollér at installationspakkerne er uafhængige af de syv modulrepos.
 - [x] Saml hjemmets integrationer og personlige appvalg i Moduler.
+- [x] Adskil Skjul/Vis fra fælles aktivering og tilbyd manuel overførsel via egen konto.
 - [x] Saml kildekode, RoomMate-bygning og modultests i HomeMate. Kontrollér aktivering uden HTTP.
 - [x] Gennemfør de syv modulers importerede Python-tests i adskilte miljøer.
 - [x] Afprøv frivillig flytning og tilbageførsel af alle syv genkendte separate moduler på begge HA-versioner.
