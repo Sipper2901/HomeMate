@@ -570,7 +570,7 @@ class HomeMatePanel extends HTMLElement {
     if(view==="automation" && this.can("automation")){main.className="wizard";return automationPage(this,main,draft);}
 
     if(view==="moments")return moments(this,main);
-    if(view==="lounge")return lounge(this,main,active,spaces);
+    if(view==="lounge")return lounge(this,main,active,spaces,draft?.routines);
     if(view==="board")return board(this,main,draft?.post);
     if(["inbox","movies","music","consoles","servers","family","guide","calendars","days","appointment","extras"].includes(view) || books[view]){
       main.className="wizard";
@@ -639,6 +639,7 @@ class HomeMatePanel extends HTMLElement {
         const link=this.action(quick,"Åbn arbejdskalender",this.prefs.workPage,"secondary");
         link.target="_blank";link.rel="noopener noreferrer";
       }
+      if(this.prefs.routines?.length)this.action(quick,"Mine rutiner",()=>this.show("lounge",{routines:true}),"secondary");
       this.action(quick,"Travle dage",()=>this.show("days"),"secondary");
       this.action(quick,"Personlige moduler",()=>this.show("extras"),"secondary");
       if(this.appEnabled("inbox"))this.action(quick,"NotifyMate",()=>this.show("inbox"),"secondary").dataset.inbox="1";
@@ -654,7 +655,7 @@ class HomeMatePanel extends HTMLElement {
       if(this.appEnabled("board"))this.action(quick,"Familietavle",()=>this.show("board"),"secondary");
       this.action(quick,"Familie",()=>this.show("family"),"secondary");
       this.action(quick,"Prøv demo",()=>this.demo(),active.length?"secondary":"");
-      const ready=active.length || Object.values(calendars(this.prefs)).some(c=>c.visible) || this.prefs.busy ||
+      const ready=active.length || this.prefs.routines?.length || Object.values(calendars(this.prefs)).some(c=>c.visible) || this.prefs.busy ||
         Object.entries(familySources).some(([key,id])=>this.prefs.weekSources?.[key]===true&&this.appEnabled(id));
       if(ready) this.action(quick,"Tilpas forsiden",()=>this.show("personal"),"secondary");
       if(this.can("statistics")&&this.data.postmate?.loaded)this.action(quick,"Familiens uge",()=>this.show("tablet"),"secondary");

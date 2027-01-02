@@ -344,6 +344,39 @@ with sync_playwright() as runtime:
     click("Hjem")
     page.get_by_role("button",name="Sommerfest · I dag",exact=False).wait_for()
     click("Søg og Milo")
+    page.evaluate(r"""()=>{
+      api.states["ai_task.test"]={entity_id:"ai_task.test",state:"ready",attributes:{friendly_name:"Test AI",supported_features:1}};
+      api.services.ai_task={generate_data:{}};
+      const call=api.callWS;
+      window.aiCalls=[];
+      api.callWS=async m=>{
+        if(m.type!=="call_service"||m.domain!=="ai_task")return call(m);
+        aiCalls.push(m);
+        return {response:{data:"Pak <test>\nhttps://invalid.example\nFyld vandflasken"}};
+      };
+      window.endAi=()=>{api.callWS=call;delete api.states["ai_task.test"];delete api.services.ai_task;};
+    }""")
+    page.get_by_text("Mine morgen- og aftenrutiner",exact=True).click()
+    page.get_by_label("Tid på dagen",exact=True).select_option("morning")
+    page.get_by_label("Huskepunkt",exact=True).fill("Hent privat taske")
+    click("Tilføj huskepunkt")
+    page.get_by_label("Hent privat taske",exact=True).check()
+    page.get_by_text("Frivillige idéer med Home Assistant AI",exact=True).click()
+    page.get_by_label("Vælg AI-opgave").select_option("ai_task.test")
+    assert page.evaluate("aiCalls.length")==0
+    click("Send vist instruktion og hent idéer")
+    click("Pak <test>")
+    assert page.get_by_label("Huskepunkt",exact=True).input_value()=="Pak <test>"
+    assert page.evaluate("aiCalls.length===1 && !JSON.stringify(aiCalls).includes('privat taske') && host.prefs.routines.length===1")
+    assert not page.get_by_text("https://invalid.example",exact=True).count()
+    page.evaluate("endAi()")
+    click("Hjem")
+    click("Mine rutiner")
+    assert page.get_by_label("Hent privat taske",exact=True).is_checked()
+    page.get_by_label("Hent privat taske",exact=True).uncheck()
+    page.once("dialog",lambda d:d.accept())
+    click("Fjern huskepunkt")
+    assert not page.get_by_label("Hent privat taske",exact=True).count()
     search=page.get_by_label("Søg i HomeMate")
     page.evaluate("""()=>{
       const original=api.callWS;

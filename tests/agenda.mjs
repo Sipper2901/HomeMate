@@ -43,3 +43,15 @@ assert.equal((await pending).today.length,0);
 host.prefs.enabled.petmate=false;
 host.h.callWS=()=>assert.fail("Skjult kilde");
 assert.equal((await personalAgenda(host,stamp)).error,false);
+
+const {routineStatus}=await import("../custom_components/homemate/frontend/routines.js");
+const routine={text:"Privat huskepunkt",repeat:"week",period:"morning",done:"2027-01-01"};
+host.prefs.routines=[routine];
+assert.equal(routineStatus(host,{day:"2027-01-01",time:"08:00"}),"Morgen · dagens rutine klaret");
+assert.equal(routineStatus(host,{day:"2027-01-02",time:"08:00"}),"");
+assert.equal(routineStatus(host,{day:"2027-01-04",time:"08:00"}),"Morgen · 1 tilbage i din rutine");
+assert.equal(routineStatus(host,{day:"2027-01-04",time:"18:00"}),"");
+routine.period="evening";
+assert.equal(routineStatus(host,{day:"2027-01-04",time:"18:00"}),"Aften · 1 tilbage i din rutine");
+host.wall=true;
+assert.equal(routineStatus(host,{day:"2027-01-04",time:"18:00"}),"");

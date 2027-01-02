@@ -1,3 +1,7 @@
+# 0.9.6.1 · Rutiner og AI-idéer
+
+Milo viser antal punkter før middag og fra kl. 17. Åbn listen via Søg og Milo. Valgfrit AI Task-kald via den aktuelle HA-forbindelse med fast generisk tekst. Ingen indtastede data eller automatisk lagring af svar. tests/agenda.mjs kontrollerede ugedage, nyt døgn, aften og vægskærm. Bygning og Chromium browser.py bestod med simuleret AI, ingen ydre kald. Virkelige AI-udbydere og omkostninger er ikke afprøvet. Næste trin er sammenhæng mellem lager, madplan og rutiner.
+
 # 0.9.6.1 · Fælles uge med valgte kilder
 
 Ét afgrænset opslag for de tilvalgte synlige kilder, ingen ved tomt valg eller vægskærm. Ingen stednavne, navne eller kalendertekster i family_week. Windows-suiten bestod med skjult TaskMate, genvalg og afbrudt ugeopslag. Club og account_clients bestod på begge HA-versioner inkl. årsskifte og ukendte kilder. Næste trin er personlige rutiner og afgrænset frivillig AI.

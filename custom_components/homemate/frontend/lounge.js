@@ -1,3 +1,4 @@
+import {routines,routineStatus} from "./routines.js";
 import {mood,playroom} from "./play.js";
 import {zoo,animalPicker} from "./zoo.js";
 import {records} from "./books.js";
@@ -109,18 +110,20 @@ export function briefing(host,node,data,stamp){
     rows.sort((a,b)=>rank(a)-rank(b)||start(a)-start(b));
   }else rows.sort((a,b)=>Number(!!b.linked)-Number(!!a.linked));
   const lines=[...new Set(rows.map(r=>(r.level==="now"?"Nu · ":r.time?r.time+" ":"")+r.text))];
+  const routine=routineStatus(host,stamp);
   const weather=host.h.states?.[host.prefs.weather];
   if(weather && weatherNames[weather.state]){
     const {temperature,temperature_unit}=weather.attributes;
     lines.splice(host.prefs.tips?.day?2:rows[0]?.linked?1:0,0,weatherNames[weather.state]+(Number.isFinite(temperature)?" "+temperature+" "+(temperature_unit||"°C"):"")+" lige nu");
   }
   const title=["Her er dit overblik","Det er da til at overskue","Deres program er klar","Situationsrapport fra hovedkvarteret"][p.voice||0];
-  const key=JSON.stringify([stamp.time.slice(0,2),host.play,lines,title,p.name,p.animal,p.symbol,p.color,p.hat,evening]);
+  const key=JSON.stringify([stamp.time.slice(0,2),host.play,lines,routine,title,p.name,p.animal,p.symbol,p.color,p.hat,evening]);
   if(node.childElementCount&&node.dataset.key===key)return;
   node.dataset.key=key;
   mascot(node,p,parseInt(stamp.time)>=22||parseInt(stamp.time)<6);
   const copy=el(node,"span");
   el(copy,"b",nameOf(p)+" · "+mood(host,node,stamp)+" · "+title+"  ·  "+(evening?"I morgen":"I dag"));
+  if(routine)el(copy,"small",routine);
   el(copy,"small",lines.slice(0,2).join("  •  ")+(lines.length>2?"  +"+(lines.length-2):"")||"Ingen punkter at vise");
 }
 
@@ -180,7 +183,7 @@ function ask(host,results,question,stamp){
   button.dataset.question="";
 }
 
-export function lounge(host,main,active,spaces={}){
+export function lounge(host,main,active,spaces={},openRoutines=false){
   main.className="wizard";
   el(main,"h1","Husets hjørne");
   const search=input(main,"Søg i HomeMate","search","",{placeholder:"Fx tænd køkken, madplan eller chat"});
@@ -192,6 +195,7 @@ export function lounge(host,main,active,spaces={}){
       results.querySelector("[data-question]")?.click();
     }
   };
+  routines(host,main,openRoutines);
   if(host.appEnabled("room"))host.action(main,"Milos værelse",()=>host.show("room"),"secondary");
   const pages={moments:"Nedtællinger, roulette og Wrapped",home:"Hjem",family:"Familie",board:"Familietavle · chat, opslag, afstemninger og Wrapped",
     calendars:"Kalendere",days:"Travle dage",appointment:"Ny aftale",movies:"Film og serier",music:"MusicMate · Spotify, musik, radio og højttalere",

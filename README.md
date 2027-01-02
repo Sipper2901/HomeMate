@@ -24,6 +24,8 @@ I **AutomationMate** opdateres **Det sker, når reglen er aktiv** mens du redige
 
 **Kom i gang → Forslag → Familiens uge** lader dig vælge ture, madplan, fødselsdage, lav lagerbeholdning og afrejser hver for sig. Ugeoverblikket viser tidspunkter og antal. Dine accepterede ture og åbne ture vises indtil tidspunktet. Ture du har afslået vises fortsat under den valgte dag, hvor du kan fortryde. Overblikket med familiepunkter beholdes ikke offline.
 
+**Søg og Milo → Mine morgen- og aftenrutiner** gemmer op til 24 huskepunkter i denne browser under din konto. Vælg tidsrum og ugedag. Markeringer gælder kun i dag. Brug en lokal idé eller skriv selv. Har du HA AI Task, kan du frivilligt vælge en udbyder og sende den viste standardtekst. Den valgte tjeneste kan være ekstern og koste penge. Ingen huskepunkter sendes med. AI-forslag er kladder, som først tilføjes efter dit valg.
+
 ## Nyt i 0.9.6
 
 - **Milos forslag** viser op til tre forskellige forslag. Udsæt et i en time, skjul det resten af dagen eller vælg **Vis skjulte forslag**. Valget gælder i det åbne panel og nulstilles ved genindlæsning eller kontoskift.
