@@ -11,10 +11,10 @@
     "@Sipper2901"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/Sipper2901/MenuMate",
+  "documentation": "https://github.com/Sipper2901/HomeMate",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/Sipper2901/MenuMate/issues",
+  "issue_tracker": "https://github.com/Sipper2901/HomeMate/issues",
   "requirements": [],
   "single_config_entry": true,
   "version": "0.65.1"

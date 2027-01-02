@@ -35,7 +35,9 @@
 
 ## 0.9.5 · samlet udviklingsmål
 - [x] Kontrollér aktiv fanekontrast og navigation i MenuMate og FixMate. Mål MusicMates script-CPU ved mange entiteter.
-- [ ] Lad AI foreslå retter fra danske madsider eller egne idéer efter tilvalg.
+- [x] Lad AI foreslå retter fra danske madsider eller egne idéer efter tilvalg.
+- [x] Kontrollér at installationspakkerne er uafhængige af de syv modulrepos.
+- [ ] Saml valg af indbyggede apps i Moduler.
 - [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
 - [x] Tilføj Min dag pr. konto med igangværende aftaler og afsluttede aftaler i ugevisningen.
 - [x] Saml familieindbakke og notifikationscenter i NotifyMate med individuelle læsevalg.

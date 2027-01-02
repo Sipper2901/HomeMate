@@ -1,5 +1,6 @@
 """Check both local distribution formats, including HA discovery metadata."""
 import json
+import re
 from zipfile import ZipFile
 
 domains = {"menumate", "barmate", "fixmate", "postmate", "printmate", "roommate", "wattmate"}
@@ -11,6 +12,9 @@ with ZipFile("dist/homemate.zip") as hacs, ZipFile("dist/HomeMate-suite.zip") as
     for name in files:
         assert "__pycache__" not in name and ".." not in name.split("/")
         assert hacs.read(name) == suite.read(prefix + name), name
+        if name.endswith((".py",".js",".json",".yaml")):
+            assert not re.search(rb"github\.com/Sipper2901/(?:Bar|Fix|Menu|Post|Print|Room|Watt)Mate\b",
+                                 hacs.read(name),re.I), name
     assert {name.split("/")[1] for name in files if name.startswith("pakke/")} == domains
     hub = json.loads(hacs.read("manifest.json"))
     assert hub["version"] in hacs.read("__init__.py").decode()
@@ -20,6 +24,7 @@ with ZipFile("dist/homemate.zip") as hacs, ZipFile("dist/HomeMate-suite.zip") as
         assert hacs.read(adapter + ".homemate-adapter").decode().strip() == domain
         manifest = json.loads(hacs.read(adapter + "manifest.json"))
         assert manifest["domain"] == domain
+        assert not manifest.get("requirements"), domain
         assert manifest["documentation"] == hub["documentation"]
         assert manifest["issue_tracker"] == hub["issue_tracker"]
         assert any(name.startswith(code) and name.endswith(".js") for name in files), domain

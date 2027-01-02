@@ -80,6 +80,30 @@ with sync_playwright() as runtime:
       for(const id of ids) await import('/'+id+'/'+id+(['menumate','roommate'].includes(id)?'-card':'')+'.js');
       host.hass = api;
     }""", [p.name for p in modules])
+    # AI vælger fra søgeresultater uden at gemme noget på egen hånd.
+    assert page.evaluate("""async()=>{
+      const card=document.createElement("menumate-card");
+      card.setConfig({});card._lang=()=>"da";card._in={rbweb:"pasta"};card._book={};
+      card._prefs=()=>({next_wishes:"Suppe"});card._render=()=>{};card._blur=()=>{};
+      let request,saved;
+      card._service=async(_,data)=>{
+        request=data;
+        return {ideas:["Pasta med svampe"],results:[{source:"Mummum",picked:true,title:"<img>",
+          url:"https://mummum.dk/pasta",ingredients:["Tomat"],minutes:20},
+          {url:"https://mummum.dk.invalid/pasta"}]};
+      };
+      card._callKeep=(service,data)=>saved=[service,data.next_menu];
+      await card._searchSites(true);
+      const panel=document.createElement("div");panel.innerHTML=card._webPanel();
+      if(!request.suggest||request.search!=="pasta"||panel.querySelector("img")||
+        panel.querySelectorAll("a").length!==1||!panel.textContent.includes("AI-valg"))return false;
+      const wish=panel.querySelector('[data-act="rb-wish"]'),old=window.confirm;
+      try{
+        window.confirm=()=>false;card._bookAct(wish);if(saved)return false;
+        window.confirm=()=>true;card._bookAct(wish);
+        return saved[0]==="set_wishes"&&saved[1]==="Suppe, Pasta med svampe";
+      }finally{window.confirm=old;}
+    }""")
     # En helt ny bruger uden installerede moduler.
     assert page.evaluate("""()=>{
       const card=document.createElement("menumate-card");

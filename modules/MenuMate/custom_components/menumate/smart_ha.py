@@ -288,7 +288,7 @@ class SmartMixin(_Base):
             async with session.get(
                 OFF_URL.format(code=code),
                 params={"fields": OFF_FIELDS},
-                headers={"User-Agent": f"MenuMate/{self.version} (github.com/Sipper2901/MenuMate)"},
+                headers={"User-Agent": f"MenuMate/{self.version} (github.com/Sipper2901/HomeMate)"},
                 timeout=aiohttp.ClientTimeout(total=10),
             ) as response:
                 found = read_product(await response.json()) if response.status == 200 else None

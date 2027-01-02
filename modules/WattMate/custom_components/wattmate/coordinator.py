@@ -349,7 +349,7 @@ def _turned_on(event: Event[EventStateChangedData]) -> bool:
 
 class WattMate:
     def __init__(self, hass: HomeAssistant, entry: WattMateEntry, version: str = "") -> None:
-        self.agent = f"WattMate/{version} (+https://github.com/Sipper2901/WattMate)"
+        self.agent = f"WattMate/{version} (+https://github.com/Sipper2901/HomeMate)"
         self.hass = hass
         self.entry = entry
         self.book = Book(zone=self.zone)

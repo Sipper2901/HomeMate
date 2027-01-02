@@ -23,6 +23,7 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.http import KEY_HASS, HomeAssistantView
 from homeassistant.helpers.typing import ConfigType
@@ -988,6 +989,16 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async def get_recipes(call: ServiceCall) -> ServiceResponse:
         manager = _manager(hass)
+        if call.data.get("suggest"):
+            uid = call.context.user_id
+            user = await hass.auth.async_get_user(uid) if uid else None
+            entity = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{manager.entry.entry_id}_menu")
+            if not (user and user.is_active and not user.system_generated and entity
+                    and user.permissions.check_entity(entity, "read")):
+                raise ServiceValidationError("AI-forslag kræver adgang til madplanen.")
+            if not call.data.get("search"):
+                raise ServiceValidationError("Skriv et søgeord til AI-forslag.")
+            return await manager.suggest_recipes(call.data["search"])
         if query := call.data.get("search"):
             return await search_recipes(hass, query)
         return manager.cookbook()
@@ -1589,7 +1600,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             SERVICE_GET_RECIPES,
             get_recipes,
             vol.Schema(
-                {vol.Optional("search"): vol.All(cv.string, str.strip, vol.Length(min=2, max=80))}
+                {vol.Optional("search"): vol.All(cv.string, str.strip, vol.Length(min=2, max=80)),
+                 vol.Optional("suggest"): bool}
             ),
             SupportsResponse.ONLY,
         ),

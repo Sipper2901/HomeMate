@@ -5,10 +5,10 @@
   "codeowners": ["@Sipper2901"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
-  "documentation": "https://github.com/Sipper2901/RoomMate",
+  "documentation": "https://github.com/Sipper2901/HomeMate",
   "integration_type": "service",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/Sipper2901/RoomMate/issues",
+  "issue_tracker": "https://github.com/Sipper2901/HomeMate/issues",
   "requirements": [],
   "single_config_entry": true,
   "version": "0.25.0"

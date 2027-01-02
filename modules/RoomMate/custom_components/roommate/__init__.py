@@ -75,7 +75,7 @@ class RoomMate:
     def __init__(self, hass: HomeAssistant, url: str, entry: ConfigEntry, version: str) -> None:
         self.hass = hass
         self.entry = entry
-        self.agent = f"RoomMate/{version} (+https://github.com/Sipper2901/RoomMate)"
+        self.agent = f"RoomMate/{version} (+https://github.com/Sipper2901/HomeMate)"
         self.url = url
         self.homes = Homes(None)
         self.models = Models(hass, entry, self.agent)

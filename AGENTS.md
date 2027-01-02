@@ -14,3 +14,4 @@
 - Kør HA-versionernes tests/check.sh efter hinanden. Begge starter en midlertidig HTTP-server på samme port. Test også direkte fra seneste stabile HACS-pakke.
 - NotifyMate skal begrænse læsning og oprydning til synlige beskeder i den valgte kategori på egen konto. Kopiér aldrig tekst fra familietavlen ind i notifikationer.
 - Prioritér app og målrettede tests. Vent med yderligere arbejde på offline-demoen, indtil funktionerne er godkendt. Hold automatiseringsforslag som kladder, indtil brugeren selv gemmer reglen.
+- Vedligehold alle syv moduler i dette repo. Bevar licenser, SOURCES og oprindelige domæner. Brug kun simulerede madsider og AI i tests. Ændr ikke eksterne repos uden særskilt aftale.

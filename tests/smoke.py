@@ -230,6 +230,41 @@ async def main():
             from custom_components.homemate import activity
             from homeassistant.exceptions import ServiceValidationError
             menu = hass.config_entries.async_loaded_entries("menumate")[0].runtime_data
+            from custom_components.homemate.bundled.menumate import cookbook_ha as recipes
+            from unittest.mock import patch, AsyncMock
+            user=SimpleNamespace(is_active=True,system_generated=False,
+                permissions=SimpleNamespace(check_entity=lambda *_:True))
+            found={"results":[{"source":source,"title":"Test","url":"https://"+source+"/pasta"}
+                              for source in ("mummum.dk","madmusen.dk")],"unavailable":[]}
+            async def suggest():
+                return await hass.services.async_call("menumate","get_recipes",
+                    {"search":"pasta","suggest":True},blocking=True,return_response=True,context=Context(user_id="qa"))
+            before=menu.recipe_rev
+            with patch.object(hass.auth,"async_get_user",AsyncMock(return_value=user)), \
+                    patch.object(recipes,"search_recipes",AsyncMock(return_value=found)) as search, \
+                    patch.object(menu,"_read_link",AsyncMock(return_value=recipes.Draft(
+                        name="Pasta",ingredients=[SimpleNamespace(name="Tomat")]))) as read, \
+                    patch.object(menu,"ask_ai",AsyncMock(return_value='{"ids":[1,1,-1,88,true],"ideas":["Risotto","<img>"]}')) as ai:
+                user.is_active=False
+                try:
+                    await suggest()
+                    assert False,"Inaktiv bruger fik adgang"
+                except ServiceValidationError:
+                    pass
+                search.assert_not_called()
+                user.is_active=True
+                result=await suggest()
+                assert result["ideas"]==["Risotto"] and result["results"][0]["source"]=="madmusen.dk"
+                assert len(result["results"])==2 and read.await_count==2
+                assert all(c.kwargs["structured_only"] for c in read.await_args_list)
+                assert "Tomat" in ai.await_args.args[0] and "https://" not in ai.await_args.args[0]
+                ai.return_value="ikke JSON"
+                assert (await suggest())["ai_failed"]
+                search.return_value={"results":[],"unavailable":["Madmusen"]}
+                ai.return_value='{"ideas":["Bønnegryde"]}'
+                assert (await suggest())["ideas"]==["Bønnegryde"]
+                assert menu.recipe_rev==before
+            print("MenuMate AI-valg, adgang, kildekontrol og reserveforslag OK",flush=True)
             menu.add_manual("Testbrød", "Testbutik")
             bread = next(r for r in menu.rows() if r.text == "Testbrød")
             key = bread.key

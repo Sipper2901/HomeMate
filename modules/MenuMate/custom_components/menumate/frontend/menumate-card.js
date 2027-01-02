@@ -4063,22 +4063,30 @@ class MenuMateCard extends HTMLElement {
       <p>${da?"Når du søger, sendes søgeordet til":"Searching sends the term to"} Gourministeriet, Mummum, Madmusen, Madens Verden ${da?"og":"and"} Madbanditten. ${da?"Importér som udkast uden AI. Tjek ingredienser og allergener før du gemmer.":"Import drafts without AI. Verify ingredients and allergens before saving."}</p>
       <input data-input="rbweb" data-enter="rb-web" type="search" maxlength="80" aria-label="${label}" placeholder="${da?"Fx tomatsuppe":"Try tomatsuppe"}" value="${esc(this._in.rbweb||"")}">
       <div class="acts"><button class="btn" data-act="rb-web" ${state?.busy?"disabled":""}>${label}</button>${state?`<button class="btn" data-act="rb-clear-web">${da?"Ryd":"Clear"}</button>`:""}</div>
+      <p>${da?"Med AI-valg henter MenuMate også op til fem opskrifter. Din AI får søgeord, retternes navne, tid og ingrediensnavne. Den vælger blandt dem og foreslår også egne retter. Tjek altid allergener.":"AI selection also fetches up to five recipes. Your AI receives the query, titles, cooking times and ingredient names. It selects matches and suggests new dishes. Always check allergens."}</p>
+      <button class="btn" data-act="rb-suggest" ${state?.busy?"disabled":""}>${da?"Søg og lad AI vælge":"Search with AI selection"}</button>
       <p role="status">${state?esc(state.message):""}</p>
-      ${(state?.results||[]).map((x,i)=>`<div class="result12"><span>${esc(x.source)} · <a target="_blank" rel="noopener noreferrer" href="${esc(x.url)}">${esc(x.title)}</a></span>
+      ${(state?.ideas||[]).map((name,i)=>`<div class="result12"><span>${da?"AI-idé":"AI idea"} · ${esc(name)}</span>
+        <button class="btn" data-act="rb-wish" data-i="${i}" ${this._busy?"disabled":""}>${da?"Ønsk til næste madplan":"Request for next plan"}</button></div>`).join("")}
+      ${(state?.results||[]).map((x,i)=>`<div class="result12"><span>${x.picked?(da?"AI-valg · ":"AI pick · "):""}${esc(x.source)} · <a target="_blank" rel="noopener noreferrer" href="${esc(x.url)}">${esc(x.title)}</a>
+        ${x.picked?`<small>${x.minutes?esc(x.minutes)+" min · ":""}${esc(x.ingredients.slice(0,5).join(", "))}</small>`:""}</span>
        <button class="btn" data-act="rb-web-import" data-i="${i}" ${this._busy || this._book.draft || this._prefs().recipe_job?.state==="reading"?"disabled":""}>${da?"Hent udkast":"Import draft"}</button></div>`).join("")}</details>`;
   }
 
-  async _searchSites() {
+  async _searchSites(suggest=false) {
     if(this._web?.busy) return;
     const da=this._lang()==="da", search=(this._in.rbweb||"").trim();
     if(search.length<2) return this._say(da?"Skriv mindst to tegn.":"Enter at least two characters.",true);
-    const state=this._web={busy:true,message:da?"Søger…":"Searching…"};
+    const state=this._web={busy:true,message:suggest?(da?"Henter opskrifter og spørger AI…":"Fetching recipes and asking AI…"):(da?"Søger…":"Searching…")};
     this._render();
     try {
-      const result=await this._service("get_recipes",{search});
+      const result=await this._service("get_recipes",suggest?{search,suggest:true}:{search});
       if(!Array.isArray(result.results)) throw Error();
       state.results=result.results.filter(x=>/^https:\/\/(www\.)?(gourministeriet|mummum|madmusen|madensverden|madbanditten)\.dk\//i.test(x.url));
       state.message=search+" · "+state.results.length+(da?" resultater":" results");
+      state.ideas=result.ideas||[];
+      if(result.ai_failed)state.message+=da?" · AI kunne ikke foreslå retter. Her er søgeresultaterne.":" · AI unavailable. Showing search results.";
+      else if(suggest&&!state.results.some(r=>r.picked))state.message+=da?" · Ingen opskrifter valgt fra nettet.":" · No web recipes selected.";
       if(result.unavailable?.length) state.message+=(da?" · Intet svar fra ":" · Unavailable: ")+result.unavailable.join(", ");
     } catch { state.message=da?"Søgning mislykkedes. Prøv igen eller indsæt et link under Ny opskrift.":"Search failed. Retry or paste a link under New recipe."; }
     state.busy=false;
@@ -4772,6 +4780,19 @@ class MenuMateCard extends HTMLElement {
       }
       case "rb-week": return this._saveWeek();
       case "rb-web": return this._searchSites();
+      case "rb-suggest": return this._searchSites(true);
+      case "rb-wish": {
+        const idea=this._web?.ideas?.[+el.dataset.i];
+        if(!idea||this._busy)return;
+        const da=this._lang()==="da";
+        const current=(this._in.wishes??this._prefs().next_wishes??"").trim();
+        if(current.toLowerCase().includes(idea.toLowerCase()))return this._say(this.t.againAlready);
+        const next=[current,idea].filter(Boolean).join(", ");
+        if(next.length>255)return this._say(da?"Forkort dine ønsker til næste madplan først.":"Shorten your existing requests first.",true);
+        if(!confirm((da?"Gem disse ønsker til næste madplan?":"Save these requests for the next menu?")+"\n"+next))return;
+        delete this._in.wishes;
+        return this._callKeep("set_wishes",{next_menu:next},this.t.wishesSaved,{wishes:next});
+      }
       case "rb-clear-web": this._web=null; delete this._in.rbweb; return go({});
       case "rb-web-import": {
         const result=this._web?.results?.[+el.dataset.i];
@@ -8575,7 +8596,7 @@ if (!window.customCards.some((c) => c.type === "menumate-card")) {
     name: "MenuMate",
     description: "Ugens menu med priser, tilbud, opskrifter og indkøb / This week's menu with prices, offers, recipes and shopping",
     preview: true,
-    documentationURL: "https://github.com/Sipper2901/MenuMate",
+    documentationURL: "https://github.com/Sipper2901/HomeMate",
   });
 }
 if (!window.customCards.some((c) => c.type === "menumate-log-card")) {
@@ -8583,7 +8604,7 @@ if (!window.customCards.some((c) => c.type === "menumate-log-card")) {
     type: "menumate-log-card",
     name: "MenuMate: Kokkens samtale / The chef's conversation",
     description: "Følg, hvor langt kokken er, og se det, der sendes til AI'en, og dens svar / Follow the chef and see what is sent to the AI and its answers",
-    documentationURL: "https://github.com/Sipper2901/MenuMate",
+    documentationURL: "https://github.com/Sipper2901/HomeMate",
   });
 }
 console.info(`%c MENUMATE %c ${CARD_VERSION} `, "color:#fff;background:#1fae6a;font-weight:700", "color:#1fae6a;background:#fff");

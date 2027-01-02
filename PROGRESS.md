@@ -8,7 +8,9 @@ NotifyMate kan følge familietavlen uden tekst eller mobilpush. Læsning og opry
 
 Min dag og Milo prioriterer kommende aftaler. Kalenderdatoen følger med til familiens madplan, hvor fælles budget og indkøbsrutine respekterer rettigheder. EnergyMate bruger WattMates energy_window og kan åbne en kladde til en prisregel. AutomationMate understøtter enkeltugedage. WallMate kan skjule titler og MusicMate kan gemme aktuelt Spotify-nummer. Windows-suiten bestod. HA 2026.2.0 og 2026.12.4 bestod domæne- og medietests samt opgradering fra old094.zip, inklusive ugedagsregel og genstart. Priser og Spotify er simuleret.
 
-Næste trin er valgfrie AI-forslag fra opskriftskilder og derefter energiforslag med samtidige forbrug. Vent med mere offline-demo til appen er godkendt. Ingen godkendelse af udgivelse efter 0.9.4.
+MenuMate har frivilligt AI-valg via get_recipes med search og suggest. Simuleret søgning, adgangskontrol, AI-fejl, kildevalg og bekræftelse testet på Windows og i HomeMateTest med opgradering fra 0.9.4 på begge HA-versioner. Ingen rigtig AI-tjeneste eller madsider kontaktet. Alle syv modulers runtime-links peger på HomeMate. Ingen Git-submoduler. tests/package.py afviser tidligere repo-links og nye krav om eksterne Python-pakker.
+
+Næste trin er samlet modulvalg og derefter energiforslag med samtidige forbrug. Vent med mere offline-demo til appen er godkendt. Ingen godkendelse af udgivelse efter 0.9.4.
 
 # 0.9.4 · stabil udgivelse
 

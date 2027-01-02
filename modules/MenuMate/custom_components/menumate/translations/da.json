@@ -1429,6 +1429,10 @@
       "name": "Hent opskrifter",
       "description": "Hele opskriftssamlingen med typer, mærker og et udkast, der venter.",
       "fields": {
+        "suggest": {
+          "name": "Få AI-forslag",
+          "description": "Søg på danske madsider og lad den valgte AI vurdere op til fem opskrifter og foreslå egne retter."
+        },
         "search": {
           "name": "Dansk websøgning",
           "description": "Sender kun søgeordet til fem danske madblogs i stedet for at åbne samlingen."

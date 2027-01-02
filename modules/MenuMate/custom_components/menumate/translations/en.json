@@ -1432,6 +1432,10 @@
         "search": {
           "name": "Danish web search",
           "description": "Send only the search term to five Danish food blogs instead of returning the collection."
+        },
+        "suggest": {
+          "name": "Get AI suggestions",
+          "description": "Search Danish food sites and let the configured AI review up to five recipes and suggest new dishes."
         }
       }
     },

@@ -1011,6 +1011,10 @@ delete_binned_recipe:
         text:
 get_recipes:
   fields:
+    suggest:
+      required: false
+      selector:
+        boolean:
     search:
       required: false
       selector:

@@ -6,6 +6,8 @@
 
 ## På udviklingsgrenen · 0.9.5
 
+I **MenuMate → Opskrifter → Søg på danske madsider** kan du vælge **Søg og lad AI vælge**. Søgeordet sendes til de fem madsider. MenuMate prøver at læse ét resultat pr. side og sender søgeord, titler, tid og ingrediensnavne fra læsbare opskrifter til din valgte AI. Den kan vælge op til tre kilder og foreslå to egne idéer. Kontrollér altid ingredienser og allergener. Brug **Hent udkast** for at gennemgå en opskrift, eller bekræft et ønske til næste madplan. Almindelig søgning kræver ingen AI. Der hentes ingen opskriftsarkiver automatisk.
+
 - Vælg **Hjem → Personlige moduler → Min dag**. Milo prioriterer det, der haster, og næste aftale. Dagslisten markerer igangværende aftaler og flytter afsluttede aftaler ud af visningen. Du kan stadig finde dem under **Ugen**.
 - Åbn **NotifyMate → Beskedindstillinger**, og vælg nye indlæg på familietavlen. Andre aktive medlemmer, der har valgt det, får en besked i deres egen indbakke uden opslagets tekst. Vælg **Familien** eller **Personlige** for at læse og rydde beskeder i den kategori. Valgene påvirker kun din konto.
 - Vælg **Travle dage → Planlæg aftensmad** for at tage datoen med til familiens madplan. Fra madplanen kan du åbne det fælles budget med budgetadgang og vælge en fast indkøbsopgave med adgang til AutomationMate og TaskMate. Kontrollér ugedag, tid og opgaveløser, før du gemmer.
