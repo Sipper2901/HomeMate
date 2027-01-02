@@ -191,6 +191,15 @@ with sync_playwright() as runtime:
     assert page.evaluate("rule.source==='sensor.el' && rule.value==='1.25' && rule.op==='below' && !rule.scene")
     view("days")
     date=page.get_by_label("Dato",exact=True).input_value()
+    assert page.locator(".busy-days button").count()==7
+    for width in (320,390,768,1366):
+        page.set_viewport_size({"width":width,"height":740})
+        assert page.locator(".busy-days").evaluate("n=>n.scrollWidth<=n.clientWidth")
+        assert page.locator(".day-actions button").evaluate_all("""buttons=>buttons.length===4&&buttons.every(b=>{
+          const range=document.createRange();range.selectNodeContents(b);
+          return range.getClientRects().length===1 && b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth;
+        })"""),width
+    page.set_viewport_size({"width":320,"height":720})
     click("Planlæg aftensmad")
     assert page.get_by_label("Dato for måltid").input_value()==date
     assert page.get_by_text("Fælles husholdningsbudget · MenuMate",exact=True).is_visible()

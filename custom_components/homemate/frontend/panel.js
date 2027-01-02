@@ -9,7 +9,7 @@ import {mediaPage} from "./media.js";
 import {suitePanel} from "./tasks.js";
 import {familyPage} from "./family.js";
 import {appointment, calendarSettings, calendarStyle, calendars, daysPage, el, input, schedule, save} from "./calendar.js";
-import {bookChoices, guide, hints, nextClash, packageLabels, suggestionSettings} from "./guide.js";
+import {bookChoices, guide, hints, nextCalendarHint, packageLabels, suggestionSettings} from "./guide.js";
 import {books,openBook,personalAgenda} from "./books.js";
 
 import {personalStyles,watchLayout,preferences,personalize,order,scene,greeting} from "./personal.js";
@@ -403,13 +403,15 @@ class HomeMatePanel extends HTMLElement {
       else pet.replaceChildren();
     }
     const sensor = this.h.states?.[this.data.wattmate?.price_entity];
-    const clash=this.prefs.tips?.clash && data && !data.access ? nextClash(data.week,stamp) : null;
+    const tips=this.prefs.tips;
+    const timing=data&&!data.access?nextCalendarHint(data.week,stamp,
+      data.calendarError?{clash:tips?.clash}:tips):null;
     const now=minuteOfDay(stamp);
     const elapsed=this.prefs.tips?.day&&data?.week?.reduce((count,r)=>{
       if(r.app!=="calendar"||r.day!==stamp.day||!r.interval)return count;
       return count+Number(r.interval[0]<=now)+Number(r.interval[1]<=now);
     },0);
-    const key = JSON.stringify([stamp.day,clash,elapsed,data?.bookError,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
+    const key = JSON.stringify([stamp.day,timing,elapsed,data?.bookError,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
       data?.saved,data?.currency,sensor?.state,sensor?.attributes?.unit_of_measurement,!!data]);
     if (key !== box.last) {
       dashboard(this,box,data,stamp);
@@ -417,7 +419,7 @@ class HomeMatePanel extends HTMLElement {
         const info=document.createElement("div");
         info.className="advice";
         box.prepend(info);
-        hints(this,info,data,stamp,clash);
+        hints(this,info,data,stamp,timing);
       }
       box.last = key;
     }

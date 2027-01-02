@@ -48,6 +48,7 @@
 - [ ] Afprøv HACS med rigtig GitHub-validering og afklar sikker overgang for eksisterende HACS-brugere før eventuel arkivering.
 - [x] Vis genstart og relevante forslag i guiden, og genbrug søgbare appvalg på trin 5.
 - [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
+- [x] Vis valgfri korte mellemrum og hold ugestribe, valgt dag og manuel status synkroniseret.
 - [x] Tilføj Min dag pr. konto med igangværende aftaler og afsluttede aftaler i ugevisningen.
 - [x] Saml familieindbakke og notifikationscenter i NotifyMate med individuelle læsevalg.
 - [x] Tilføj ugentlige regler i AutomationMate og kladder fra madplan og elpris.

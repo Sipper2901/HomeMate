@@ -342,7 +342,9 @@ PetMate og CarMate viser forfaldne opgaver på forsiden. BudgetMates personlige 
 
 Vælg også de lokale forslag, du vil se under dagsplanen. HomeMate kan blandt andet pege på overlappende aftaler, foreslå en hurtig ret på en travl dag, vise et billigere tidspunkt for en vask eller foreslå et servicetjek ved usædvanligt forbrug. Ingen apparater startes, og der oprettes ingen opgaver eller aftaler automatisk.
 
-I 0.9.4 viser **Aftaler på samme tid** det nærmeste overlap i dag eller de næste seks dage. Tryk på forslaget for at åbne den pågældende dag. Forslaget viser tidsrummet uden aftaletitler. Afsluttede overlap, heldagsaftaler og aftaler uden sluttid tæller ikke med.
+Fra 0.9.5 kan du også vælge **Højst 30 minutter mellem aftaler**. Forsiden viser det nærmeste valgte tidsforslag uden titler. Aftaler lige efter hinanden tæller også. Ved manglende kalenderdata vises kun kendte overlap. I **Travle dage** kan du skifte dag uden at miste de regler, du er ved at skrive.
+
+**Aftaler på samme tid** viser det nærmeste overlap i dag eller de næste seks dage. Tryk på forslaget for at åbne den pågældende dag. Forslaget viser tidsrummet uden aftaletitler. Afsluttede overlap, heldagsaftaler og aftaler uden sluttid tæller ikke med.
 
 ## Prøv først
 

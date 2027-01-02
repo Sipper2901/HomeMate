@@ -25,3 +25,4 @@
 - Vis kun forslag ud fra entiteter i brugerens aktuelle HA-visning. Kontrollér både administrator og almindelig konto i tests/spaces.py.
 - MusicMate må ikke skifte til en anden højttaler ved udfald. Test fravær, utilgængelighed og genkomst uden tjenestekald. Afprøv gruppelydstyrke kun med simulerede afspillere.
 - Tjek apparatadgang både før og efter energiberegningen. Test blandede skøn og WattMate-programmer, stilleperioder over midnat, reservationer og tilbagekaldt adgang.
+- Korte pauser er et særskilt tilvalg. Test indlejrede aftaler, pauser på nul og 30 minutter, årsskifte og manglende kalenderdata. Bevar kladder til travlhedsregler ved skift i ugestriben.

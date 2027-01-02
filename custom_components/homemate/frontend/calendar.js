@@ -16,8 +16,17 @@ export const calendarStyle=`
 .wizard .group p{margin:0}
 .wizard summary{padding:10px 0;cursor:pointer}
 .wizard [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-5px}
-.busy-days{display:flex;overflow:auto;gap:7px;margin:12px 0 18px;padding:4px}
-.busy-days button{flex:1;min-width:84px;display:grid;gap:5px;font-size:14px}
+.busy-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0 18px}
+.busy-days button{display:grid;min-width:0;gap:5px;padding:10px 3px;font-size:14px;align-content:center}
+.busy-days button span{line-height:1.35}
+.wizard .day-actions button{flex:1 0 auto;max-width:100%}
+@container(max-width:550px){
+  .busy-days{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .wizard .day-actions button{padding-inline:6px}
+  .wizard .day-actions button.meal{flex-basis:100%}
+}
+@container(max-width:310px){.busy-days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.busy-days button[aria-current=date]{outline:2px solid currentColor;outline-offset:-5px}
 .busy-days .busy{background:#ffdfaa;color:#623906}
 .wizard .flag{background:#ffdfaa;color:#623906;border-radius:10px;padding:10px}
 `;
@@ -68,7 +77,10 @@ export async function schedule(host,stamp){
   const sources=calendars(host.prefs);
   const ids=Object.keys(sources).filter(id=>id.startsWith("calendar.") && sources[id]?.visible);
   if(!ids.length) return {rows:[],errors:[]};
-  const key=JSON.stringify([stamp.day,sources,host.prefs.busy?.words,ids.map(id=>host.h.states?.[id]?.last_updated)]);
+  const connection=host.h.connection,account=host.h.user?.id;
+  const readable=id=>!!host.h.states?.[id]&&host.h.states[id].state!=="unavailable";
+  const key=JSON.stringify([account,stamp.day,sources,host.prefs.busy?.words,
+    ids.map(id=>[readable(id),host.h.states?.[id]?.last_updated])]);
   const cache=host.calendarCache;
   if(cache?.key===key && Date.now()-cache.time<60000) return cache.result;
   const start=new Date(Date.parse(stamp.day+"T00:00:00Z")-86400000);
@@ -78,11 +90,12 @@ export async function schedule(host,stamp){
     const source=sources[id],title=nameOf(host,id,source);
     let timer;
     try{
-      if(!host.h.states[id] || host.h.states[id].state==="unavailable") throw Error();
+      if(!readable(id))throw Error();
       const events=await Promise.race([
         host.h.callApi("GET","calendars/"+encodeURIComponent(id)+"?"+params),
         new Promise((_,fail)=>{timer=setTimeout(fail,6000);})
       ]);
+      if(connection!==host.h.connection||account!==host.h.user?.id||!readable(id))throw Error();
       const rows=[];
       for(const event of events){
         const from=event.start?.dateTime, to=event.end?.dateTime;
@@ -137,15 +150,30 @@ export function assess(prefs,day,rows){
   return {busy:false,reason:"Ingen regel udløst"};
 }
 
-export function dayStrip(host,parent,rows,stamp,errors){
+export function dayStrip(host,parent,rows,stamp,errors,select){
   const strip=el(parent,"div","","busy-days");
+  const buttons=[];
   for(let i=0;i<7;i++){
-    const day=nextDay(stamp.day,i), result=assess(host.prefs,day,rows);
-    const word=result.busy?"Travl":errors && !host.prefs.busy?.days?.[day]?"Ukendt":"Rolig";
-    const b=host.action(strip,"",()=>{host.selectedDay=day;host.show("days");},result.busy?"busy":"secondary");
-    el(b,"span",i?dayName(day):"I dag");el(b,"b",word);
-    b.title=result.reason;
+    const day=nextDay(stamp.day,i);
+    const button=host.action(strip,"",()=>{
+      if(select)select(day);
+      else{host.selectedDay=day;host.show("days");}
+    },"secondary");
+    el(button,"span",i?dayName(day):"I dag");
+    buttons.push({day,button,label:el(button,"b")});
   }
+  function update(){
+    for(const {day,button,label} of buttons){
+      const result=assess(host.prefs,day,rows);
+      label.textContent=result.busy?"Travl":errors&&!host.prefs.busy?.days?.[day]?"Ukendt":"Rolig";
+      button.className=result.busy?"busy":"secondary";
+      button.title=result.reason;
+      if(select&&day===host.selectedDay)button.setAttribute("aria-current","date");
+      else button.removeAttribute("aria-current");
+    }
+  }
+  update();
+  return update;
 }
 
 export function busyRules(host,parent,done=()=>host.show("days")){
@@ -171,36 +199,51 @@ export async function daysPage(host,main){
   el(main,"h1","Travle dage");
   const box=el(main,"div");
   const day=input(box,"Dato","date",host.selectedDay || stamp.day);
+  const picker=el(box,"div");
   const result=el(box,"div","","group");
+  let updateStrip;
   function paint(rows,errors){
-    const value=day.value;if(!value)return;
+    const value=day.value;
+    if(!value){result.textContent="Vælg en dato.";host.selectedDay=null;updateStrip();return;}
     host.selectedDay=value;
+    updateStrip();
     const state=assess(host.prefs,value,rows);
     result.replaceChildren();
     const manual=host.prefs.busy?.days?.[value];
     const outside=value<stamp.day || value>nextDay(stamp.day,6);
-    el(result,"strong",!manual && outside?"Regler vurderes i den kommende uge":
+    const heading=el(result,"strong",!manual && outside?"Regler vurderes i den kommende uge":
       !state.busy && !manual && errors?"Ufuldstændig kalender":(state.busy?"Travl":"Rolig")+" · "+state.reason);
+    heading.setAttribute("role","status");
     if(errors)el(result,"small","En eller flere kalendere svarer ikke.");
-    const bar=el(result,"div","","actions");
-    if(value>=stamp.day&&!outside&&host.appEnabled("kitchen"))host.action(bar,"Planlæg aftensmad",()=>host.show("kitchen",{day:value}),"secondary");
+    const bar=el(result,"div","","actions day-actions");
+    if(value>=stamp.day&&!outside&&host.appEnabled("kitchen"))host.action(bar,"Planlæg aftensmad",()=>host.show("kitchen",{day:value}),"secondary meal");
     for(const [key,label] of [["busy","Travl"],["calm","Rolig"],["","Automatisk"]]){
       const b=host.action(bar,label,()=>{
         const rule=host.prefs.busy || {},days={...rule.days};
         if(key) days[value]=key; else delete days[value];
         save(host,{busy:{...rule,days}});paint(rows,errors);
+        result.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
       },(manual || "")===key?"":"secondary");
       b.setAttribute("aria-pressed",(manual || "")===key);
     }
-    for(const event of rows.filter(r=>r.day===value)) el(result,"small",[event.time,event.source,event.text].filter(Boolean).join(" · "));
+    const events=rows.filter(r=>r.day===value);
+    if(!events.length&&!outside&&!errors)el(result,"small","Ingen aftaler i de valgte kalendere.");
+    for(const event of events){
+      const clock=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+      const time=event.interval?event.interval.map(clock).join("–"):event.allDay?"Hele dagen":event.time;
+      el(result,"small",[time,event.source,event.text].filter(Boolean).join(" · "));
+    }
   }
   el(main,"h2","Automatiske regler");busyRules(host,main);
   el(result,"small","Henter dine aftaler …");
   const {rows,errors}=await schedule(host,stamp);
   if(!main.isConnected)return;
   day.onchange=()=>paint(rows,errors.length);
+  updateStrip=dayStrip(host,picker,rows,stamp,errors.length,value=>{
+    day.value=value;
+    paint(rows,errors.length);
+  });
   paint(rows,errors.length);
-  dayStrip(host,box,rows,stamp,errors.length);
 }
 
 function icsForm(host,main,done){

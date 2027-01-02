@@ -159,7 +159,7 @@ export function bookChoices(host,main){
     box.onchange=()=>save(host,{enabled:{...host.prefs.enabled,[id]:box.checked}});
   }
 }
-const tips={day:"Min dag · lad Milo prioritere opgaver og næste aftale",meal:"Hjælp med mad på travle dage",power:"Strøm og usædvanligt forbrug",post:"Pakker og huskeliste",home:"Vedligeholdelse og rum",clash:"Aftaler på samme tid"};
+const tips={day:"Min dag · lad Milo prioritere opgaver og næste aftale",meal:"Hjælp med mad på travle dage",power:"Strøm og usædvanligt forbrug",post:"Pakker og huskeliste",home:"Vedligeholdelse og rum",clash:"Aftaler på samme tid",gap:"Højst 30 minutter mellem aftaler"};
 export function suggestionSettings(host,main){
   el(main,"p","Vælg forslag på din forside. De bruger lokale regler og starter ingen apparater. Slå dem til enkeltvis.");
   for(const [key,name] of Object.entries(tips)){
@@ -168,21 +168,30 @@ export function suggestionSettings(host,main){
   }
 }
 // Kalenderen leverer lokale minutintervaller for de næste syv dage.
-export function nextClash(rows,stamp){
+export function nextCalendarHint(rows,stamp,tips){
+  if(!tips?.clash&&!tips?.gap)return null;
   const now=minuteOfDay(stamp);
-  const timed=rows.filter(r=>r.app==="calendar" && r.interval && r.day>=stamp.day &&
-    r.interval[1]>r.interval[0] && (r.day!==stamp.day || r.interval[1]>now));
+  const timed=rows.filter(r=>r.app==="calendar"&&!r.allDay&&r.interval&&r.day>=stamp.day&&
+    r.interval[1]>r.interval[0]);
   timed.sort((a,b)=>a.day.localeCompare(b.day)||a.interval[0]-b.interval[0]);
   let day,end;
   for(const row of timed){
     const [start,stop]=row.interval;
-    if(row.day===day && start<end)return {day,start,stop:Math.min(end,stop)};
-    day=row.day;end=stop;
+    if(row.day!==day){day=row.day;end=stop;continue;}
+    const current=day===stamp.day;
+    if(tips.clash&&start<end&&(!current||Math.min(end,stop)>now)){
+      return {day,start,stop:Math.min(end,stop)};
+    }
+    // Merge overlapping appointments so a shorter nested event cannot invent a break.
+    if(tips.gap&&start>=end&&start-end<=30&&(!current||start>now)){
+      return {day,start:end,stop:start,gap:start-end};
+    }
+    end=Math.max(end,stop);
   }
   return null;
 }
 
-export function hints(host,box,data,stamp,clash){
+export function hints(host,box,data,stamp,timing){
   const prefs=host.prefs, tips=prefs.tips || {};
   const rows=data.week.filter(r=>r.app==="calendar");
   if(Object.keys(prefs.busy || {}).length || rows.length) dayStrip(host,box,rows,stamp,data.calendarError);
@@ -197,10 +206,14 @@ export function hints(host,box,data,stamp,clash){
   }
   if(tips.meal && ready("menumate") && assess(prefs,stamp.day,rows).busy)
     items.unshift(["Travl dag · Se efter rester eller vælg en hurtig ret","menumate"]);
-  if(tips.clash && clash){
-    const when=clash.day===stamp.day?"i dag":clash.day===nextDay(stamp.day,1)?"i morgen":dayName(clash.day);
+  if(timing && (timing.gap===undefined?tips.clash:tips.gap)){
+    const {day,start,stop,gap}=timing;
+    const when=day===stamp.day?"i dag":day===nextDay(stamp.day,1)?"i morgen":dayName(day);
     const time=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
-    items.unshift(["Aftaler overlapper "+when+" kl. "+time(clash.start)+"–"+time(clash.stop)+" · Se dagen","days",clash.day]);
+    const label=gap===undefined?"Aftaler overlapper":gap===0?"Aftaler lige efter hinanden":
+      gap+(gap===1?" minut":" minutter")+" mellem aftaler";
+    const span=time(start)+(start===stop?"":"–"+time(stop));
+    items.unshift([label+" "+when+" kl. "+span+" · Se dagen","days",day]);
   }
   if(!items.length)return;
   const section=el(box,"div","","group");

@@ -773,13 +773,40 @@ with sync_playwright() as runtime:
     }""")
     click("Kom i gang")
     assert page.evaluate("""async()=>{
-      const {nextClash,hints}=await import('/homemate/guide.js');
+      const {schedule}=await import('/homemate/calendar.js');
+      const id="calendar.privat",stamp={day:"2031-01-01"};
+      const host={h:{connection:{},user:{id:"a"},config:{time_zone:"Europe/Copenhagen"},
+        states:{[id]:{state:"on",attributes:{}}}},prefs:{sources:{[id]:{visible:true}}}};
+      const event={start:{dateTime:"2031-01-01T10:00:00Z"},end:{dateTime:"2031-01-01T11:00:00Z"},summary:"Privat"};
+      host.h.callApi=async()=>[event];
+      if((await schedule(host,stamp)).rows.length!==1)return false;
+      delete host.h.states[id];
+      if((await schedule(host,stamp)).rows.length)return false;
+      host.h.states[id]={state:"on",attributes:{}};
+      let finish;
+      host.h.callApi=()=>new Promise(resolve=>{finish=resolve;});
+      const pending=schedule(host,stamp);
+      host.h.user={id:"b"};
+      finish([event]);
+      return (await pending).rows.length===0;
+    }""")
+    assert page.evaluate("""async()=>{
+      const {nextCalendarHint,hints}=await import('/homemate/guide.js');
+      const nextClash=(rows,stamp)=>nextCalendarHint(rows,stamp,{clash:true});
       const day="2030-12-31",tomorrow="2031-01-01",stamp={day,time:"10:00"};
       const event=(start,end,date=day)=>({day:date,app:"calendar",hidden:true,
         text:"Privat aftale",interval:[start,end]});
       const week=[event(600,680,tomorrow),event(540,600),event(550,610),
         event(610,700),event(570,630,tomorrow),{app:"calendar",day,allDay:true}];
       const clash=nextClash(week,stamp);
+      const short=[event(610,690),event(620,640),event(710,760)];
+      const gap=(rows,at=stamp)=>nextCalendarHint(rows,at,{gap:true});
+      if(gap(short)?.gap!==20||gap(short,{day,time:"11:50"})!==null||
+        gap([event(570,600),event(630,700)])?.gap!==30||
+        gap([event(570,600),event(631,700)])!==null||
+        gap([event(630,680),event(680,720)])?.gap!==0||
+        gap([event(1400,1440),event(10,30,tomorrow)])!==null||
+        nextCalendarHint(short,stamp,{})!==null)return false;
       if(nextClash(week.slice(1),stamp)!==null ||
         nextClash(week,{day,time:"09:59"}).stop!==600)return false;
       const box=document.createElement("div");
@@ -790,6 +817,11 @@ with sync_playwright() as runtime:
         }};
       hints(host,box,{today:[],week},stamp,null);
       if(box.textContent.includes("overlapper"))return false;
+      box.replaceChildren();host.prefs.tips.gap=true;
+      hints(host,box,{today:[],week:short},stamp,gap(short));
+      box.querySelector(".group button").click();
+      if(!box.textContent.includes("20 minutter mellem aftaler")||box.textContent.includes("Privat aftale")||
+        host.view!=="days"||host.selectedDay!==day)return false;
       box.replaceChildren();host.prefs.tips.clash=true;
       hints(host,box,{today:[],week},stamp,clash);
       const suggestion=box.querySelector(".group button");
@@ -844,7 +876,19 @@ with sync_playwright() as runtime:
     assert "🏠 Min private" in page.locator("main").inner_text()
     click("Rolig")
     assert "Rolig · Valgt af dig" in page.locator("main").inner_text()
+    selected=page.locator('.busy-days [aria-current="date"]')
+    assert "Rolig" in selected.inner_text()
+    assert page.get_by_role("button",name="Rolig",exact=True).evaluate("b=>b.matches(':focus')")
     click("Automatisk")
+    assert "Travl" in selected.inner_text()
+    page.get_by_label("Mindst antal aftaler").fill("4")
+    page.locator(".busy-days button").nth(1).click()
+    assert page.get_by_label("Mindst antal aftaler").input_value()=="4"
+    assert page.locator(".busy-days button").nth(1).get_attribute("aria-current")=="date"
+    page.get_by_label("Dato",exact=True).fill("")
+    assert page.get_by_text("Vælg en dato.",exact=True).is_visible()
+    assert not selected.count()
+    page.locator(".busy-days button").first.click()
     click("Hjem")
     click("Kalendere")
     click("Ny aftale")
