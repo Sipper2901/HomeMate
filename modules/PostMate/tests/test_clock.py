@@ -168,12 +168,14 @@ async def test_beskeder_med_klokkeslaet(hass, entry, phones, hass_ws_client) -> 
     assert not mate.public()["bought"]
 
 
-async def test_handling_og_huskeliste(hass, entry) -> None:  # noqa: F811
+async def test_handling_og_huskeliste(hass, entry, hass_admin_user) -> None:
+    from homeassistant.core import Context
+    actor = Context(user_id=hass_admin_user.id)  # noqa: F811
     mate = entry.runtime_data
     day = (mate.today + timedelta(days=1)).isoformat()
     data = {"text": "Post", "day": day, "time": "16:15:00"}
-    await hass.services.async_call("postmate", "add_task", data, blocking=True)
-    await hass.services.async_call("postmate", "add_task", {"text": "Ild", "now": True}, True)
+    await hass.services.async_call("postmate", "add_task", data, blocking=True, context=actor)
+    await hass.services.async_call("postmate", "add_task", {"text": "Ild", "now": True}, True, context=actor)
     tasks = {t["text"]: t for t in mate.book.tasks.values()}
     assert (tasks["Post"]["time"], tasks["Ild"]["time"]) == ("16:15", "now")
     await hass.async_block_till_done()
@@ -181,7 +183,7 @@ async def test_handling_og_huskeliste(hass, entry) -> None:  # noqa: F811
 
     async def update(item: str, **more: object) -> None:
         data = {"entity_id": todo, "item": item, **more}
-        await hass.services.async_call("todo", "update_item", data, blocking=True)
+        await hass.services.async_call("todo", "update_item", data, blocking=True, context=actor)
 
     await update("Post", rename="Posten")
     assert (tasks["Post"]["text"], tasks["Post"]["time"]) == ("Posten", "16:15")

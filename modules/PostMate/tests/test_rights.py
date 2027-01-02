@@ -109,19 +109,21 @@ async def test_egne_administratorer(
     mate.book.set_settings({"players": [ANNA, BO, KID], "kids": [KID]})
     boss = MockUser(name="Bo").add_to_hass(hass)  # ikke administrator i Home Assistant
     hass.states.async_set(BO, "home", {"friendly_name": "Bo", "user_id": boss.id})
-    assert mate.boss(hass_admin_user) and not mate.boss(boss) and mate.pays(boss)
+    grants = hass.data["test_grants"]
+    assert mate.boss(hass_admin_user) and not mate.boss(boss) and not mate.pays(boss)
+    grants[boss.id] = {"xp"}
+    assert mate.pays(boss) and not mate.boss(boss)
 
     async def do(action, **data):
         answer = await ask(ws, action, data)
         return "ok" if answer["success"] else answer["error"]["code"]
 
-    # Man kan ikke låse sig selv ude, og et barn kan ikke være administrator
-    assert await do("settings", settings={"admins": [BO]}) == "admins"
+    # Den tidligere PostMate-liste kan ikke tildele HomeMate-rettigheder.
+    assert await do("settings", settings={"admins": [BO]}) == "admin"
     assert mate.book.settings["admins"] == []
-    assert await do("settings", settings={"admins": [ANNA, BO, KID]}) == "ok"
-    assert mate.book.settings["admins"] == [ANNA, BO] and mate.boss(boss)
     assert (await web.get(url)).status == 200
-
+    grants[boss.id].add("post")
+    grants[hass_admin_user.id] = {"tasks"}
     # Nu er det kun Bo, og Anna er stadig administrator i Home Assistant
     await mate.save_settings({"admins": [BO]}, BO, False)
     assert await do("settings", settings={"days": 3}) == "admin"
@@ -134,32 +136,17 @@ async def test_egne_administratorer(
     key = thing(mate.book)
     row = mate.book.buy(key, BO, BO, TODAY)
     assert await do("serve", id=row["id"], ok=False) == "admin"
-    assert await do("serve", id=row["id"], ok=True) == "ok"
-    # Opgaven får de point, en ny plejer at give, og beholder dem, den havde
-    [task] = (await ask(ws, "task", {"task": {"text": "Støvsug", "stars": 999, "own": {ANNA: 9}}}))[
-        "result"
-    ]["ids"]
-    assert mate.book.task(task)["stars"] == 10 and mate.book.task(task)["own"] == {}
+    assert await do("serve", id=row["id"], ok=True) == "admin"
+    assert await do("task", task={"text": "Støvsug", "stars": 999, "own": {ANNA: 9}}) == "admin"
+    [task] = (await ask(ws, "task", {"task": {"text": "Støvsug"}}))["result"]["ids"]
     mate.book.save_task({"id": task, "text": "Støvsug", "stars": 40}, BO, TODAY)
-    assert await do("task", task={"id": task, "text": "Støvsug nu", "stars": 1}) == "ok"
+    assert await do("task", task={"id": task, "text": "Støvsug nu", "stars": 1}) == "admin"
+    assert await do("task", task={"id": task, "text": "Støvsug nu"}) == "ok"
     assert mate.book.task(task)["stars"] == 40
     await ws.send_json_auto_id({"type": "postmate/subscribe"})
     while (seen := await ws.receive_json())["type"] != "event":
         pass
     assert seen["event"]["admin"] is False and seen["event"]["pays"] is False
-
-    # Heller ikke gennem handlinger eller ✨-menuen. En automation må gerne
-    async def points(user) -> None:
-        await hass.services.async_call(
-            "postmate", "give_points", {"who": BO, "points": 3}, blocking=True,
-            context=user and Context(user_id=user.id),
-        )  # fmt: skip
-
-    with pytest.raises(ServiceValidationError):
-        await points(hass_admin_user)
-    before = mate.book.balance(BO)
-    await points(None)
-    assert mate.book.balance(BO) == before + 3
 
     async def menu(action, **data):
         await ws.send_json_auto_id({"type": "mates/do", "action": action, "data": data})
@@ -170,15 +157,29 @@ async def test_egne_administratorer(
     assert (await menu("setup", picked={"postmate": ["phones"]}))["error"]["code"] == "admin"
     assert (await menu("restore", apps=["postmate"]))["error"]["code"] == "admin"
     assert (await menu("setup", picked={}))["success"]
-    # Uden hak ved point må de andre voksne selv bestemme dem
+
+    # Handlinger kræver en konto med pointadgang.
+    async def points(user) -> None:
+        await hass.services.async_call(
+            "postmate", "give_points", {"who": BO, "points": 3}, blocking=True,
+            context=user and Context(user_id=user.id),
+        )  # fmt: skip
+
+    with pytest.raises(ServiceValidationError):
+        await points(hass_admin_user)
+    before = mate.book.balance(BO)
+    with pytest.raises(ServiceValidationError):
+        await points(None)
+    assert mate.book.balance(BO) == before
     await mate.save_settings({"admin_points": False}, BO, False)
-    assert await do("give", who=BO, stars=5) == "ok"
-    # En gammel backup giver ikke rettighederne tilbage, og ejeren kan altid
+    assert await do("give", who=BO, stars=5) == "admin"
     mate.seen = Book()
     await mate.use_import(True)
     assert mate.book.settings["admins"] == [BO]
-    hass_admin_user.is_owner = True
-    assert await do("settings", settings={"admins": []}) == "ok"
+    assert not mate.boss(hass_admin_user)
+    mate.book.set_settings({"players": [ANNA, BO]})
+    grants[hass_admin_user.id].add("xp")
+    assert await do("give", who=BO, stars=5) == "ok"
     assert mates.has(hass, "postmate", "boss")
 
 

@@ -172,7 +172,7 @@ async def test_fra_skaermen(hass, entry, phones, hass_ws_client) -> None:  # noq
 async def test_de_voksne_bliver_spurgt_uden_faelles_telefoner(hass, entry, phones) -> None:  # noqa: F811
     mate = entry.runtime_data
     mate.book.set_settings(
-        {"players": [ANNA, BO, KID], "kids": [KID], "star_check": True, "phones": []}
+        {"players": [ANNA, BO, KID], "kids": [KID], "star_check": True, "owner_check": "", "phones": []}
     )
     [key] = await mate.save_task({"text": "Bord", "stars": 2, "who": [KID]}, ANNA)
     await mate.move_task(key, "done", KID)

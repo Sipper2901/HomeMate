@@ -37,9 +37,12 @@ Tilføj `https://github.com/Sipper2901/HomeMate` som integration under HACS → 
 
 ### Hvis du tidligere installerede modulerne enkeltvis
 
-Tag en fuld sikkerhedskopi, og afprøv overgangen i en testkopi. Tjek hvert modul under **Moduler**. I udviklingsversionen betyder **Følger HomeMate**, at modulet bruger den samlede installation. Et selvstændigt eller lokalt ændret modul skal gennemgås særskilt. Brug kun **Saml moduler** for de kopier, HomeMate genkender. Undlad at slette integrationsposter eller fjerne modulfiler via HACS som led i skiftet.
+Fra udviklingsversion 0.9.5 kan en administrator flytte genkendte separate installationer. I **Moduler** betyder **Følger HomeMate**, at modulet allerede bruger den samlede pakke.
 
-Genstart, og kontrollér modulvalg, enheder, opgaver og rettigheder. Kontrollér også, at ingen gammel HACS-installation kan overskrive de samme filer. Gendan sikkerhedskopien, hvis et modul mangler efter skiftet.
+1. Tag en fuld sikkerhedskopi, og afprøv overgangen i en testkopi. Kontrollér selv, at HACS eller andre værktøjer ikke opdaterer det enkelte modul. HomeMate kan ikke afgøre det automatisk. Vent med flytningen, hvis du er i tvivl. Bevar integrationsposter og filer.
+2. Vælg **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer**. Under **Flyt genkendte separate moduler** vises kun uændrede kopier, som HomeMate kender. Hvis listen mangler, er ingen kopier genkendt. Fjern aldrig lokale ændringer for at få en mappe på listen.
+3. Vælg modulerne, bekræft sikkerhedskopi og opdateringsforhold, og gem. Flytningen udføres separat fra andre opdateringer. Genstart, og kontrollér modulvalg, enheder, opgaver og rettigheder.
+4. For at fortryde skal du vælge **Gendan tidligere modulfiler** samme sted og genstarte. HomeMate gemmer den seneste modulkopi. Brug den fulde sikkerhedskopi, hvis data også skal føres tilbage.
 
 ### Overgang fra 0.9.0
 

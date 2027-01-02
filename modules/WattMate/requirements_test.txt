@@ -2,3 +2,8 @@ pytest-homeassistant-custom-component
 home-assistant-frontend
 ruff
 mypy==2.5.0
+habluetooth<10
+gazetteer-matcher
+hassil
+home-assistant-intents
+PyTurboJPEG

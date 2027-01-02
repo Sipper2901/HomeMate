@@ -7,7 +7,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from . import refresh_packages
-from .install import choices, install, restorable
+from .install import choices, install, restorable, transferable
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -21,16 +21,21 @@ class ModuleForm:
                 selected.extend(name for name, state in self.states.items()
                                 if state == "update" and name not in selected)
             restore = user_input.get("restore", [])
+            transfer = user_input.get("transfer", [])
+            if transfer and (step != "init" or not user_input.get("independent")
+                             or selected or restore or user_input.get("update_all")):
+                errors["base"] = "transfer_only"
             try:
-                if selected or restore:
-                    await self.hass.async_add_executor_job(partial(install, selected, self.states, restore=restore))
+                if not errors and (selected or restore or transfer):
+                    await self.hass.async_add_executor_job(partial(
+                        install, selected, self.states, restore=restore, transfer=transfer))
                     await refresh_packages(self.hass)
-                    for domain in [*selected, *restore]:
+                    for domain in [*selected, *restore, *transfer]:
                         self.hass.data["homemate_packages"][domain] = "restart"
             except (OSError, ValueError, KeyError):
                 _LOGGER.exception("Kunne ikke installere moduler")
                 errors["base"] = "install_failed"
-            else:
+            if not errors:
                 return self.async_create_entry(
                     title="HomeMate" if step == "user" else "", data={}
                 )
@@ -41,6 +46,14 @@ class ModuleForm:
             for name, state in self.states.items() if state == "update" or (state == "new" and step == "init")
         ]
         schema = {}
+        if step == "init":
+            originals = await self.hass.async_add_executor_job(transferable)
+            if originals:
+                schema[vol.Optional("transfer", default=[])] = selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=originals, multiple=True,
+                        mode=selector.SelectSelectorMode.LIST)
+                )
+                schema[vol.Optional("independent", default=False)] = selector.BooleanSelector()
         if "update" in self.states.values():
             schema[vol.Optional("update_all", default=False)] = selector.BooleanSelector()
         backups = await self.hass.async_add_executor_job(restorable)

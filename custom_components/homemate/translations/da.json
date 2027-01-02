@@ -26,12 +26,15 @@
         "data": {
           "update_all": "Opdatér alle installerede HomeMate-moduler med tilgængelige opdateringer",
           "modules": "Installér eller opdater",
-          "restore": "Gendan tidligere modulfiler (behold data)"
+          "restore": "Gendan tidligere modulfiler (behold data)",
+          "transfer": "Flyt genkendte separate moduler til HomeMate. HomeMate gemmer en kopi af modulfilerne. Genstart bagefter.",
+          "independent": "Jeg har en fuld sikkerhedskopi og har kontrolleret, at HACS eller andre værktøjer ikke opdaterer de valgte moduler separat."
         }
       }
     },
     "error": {
-      "install_failed": "Vælg kun én handling pr. modul. Tjek også skriveadgang, ledig plads og loggen."
+      "install_failed": "Vælg kun én handling pr. modul. Tjek også skriveadgang, ledig plads og loggen.",
+      "transfer_only": "Vælg kun flytning og bekræft sikkerhedskopi og separat opdatering. Vent med andre handlinger."
     }
   }
 }

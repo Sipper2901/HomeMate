@@ -105,17 +105,19 @@ async def test_beskeder_om_pakken(hass, entry) -> None:  # noqa: F811
     assert len(sent) == 2  # kun én gang om dagen
 
 
-async def test_godkend_fra_telefonen(hass, entry) -> None:  # noqa: F811
+async def test_godkend_fra_telefonen(hass, entry, hass_admin_user) -> None:
+    from homeassistant.core import Context
+    hass.states.async_set(MUM, "home", {"user_id":hass_admin_user.id})  # noqa: F811
     mate = entry.runtime_data
     sent = async_mock_service(hass, "notify", "mobile_app_a")
-    mate.book.set_settings({"phones": ["mobile_app_a"], "kids": [KID], "star_check": True})
+    mate.book.set_settings({"phones": ["mobile_app_a"], "kids": [KID], "star_check": True, "owner_check": ""})
     [key] = await mate.save_task({"text": "Bord", "stars": 2, "who": [KID]}, MUM)
     await mate.move_task(key, "done", KID)
     await hass.async_block_till_done(wait_background_tasks=True)
     action = sent[-1].data["data"]["actions"][0]["action"]
     assert action.startswith(STAR_OK)
     for _ in range(2):  # to tryk er ét
-        hass.bus.async_fire("mobile_app_notification_action", {"action": action})
+        hass.bus.async_fire("mobile_app_notification_action", {"action": action}, context=Context(user_id=hass_admin_user.id))
         await hass.async_block_till_done()
     assert mate.book.balance(KID) == 2
 

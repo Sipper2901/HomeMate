@@ -39,7 +39,9 @@
 - [x] Kontrollér at installationspakkerne er uafhængige af de syv modulrepos.
 - [x] Saml hjemmets integrationer og personlige appvalg i Moduler.
 - [x] Saml kildekode, RoomMate-bygning og modultests i HomeMate. Kontrollér aktivering uden HTTP.
-- [ ] Afprøv overgangen fra selvstændige installationer og kontrollér eksterne brugere før eventuel arkivering.
+- [x] Gennemfør de syv modulers importerede Python-tests i adskilte miljøer.
+- [x] Afprøv frivillig flytning og tilbageførsel af alle syv genkendte separate moduler på begge HA-versioner.
+- [ ] Afklar HACS-registrering og eksisterende brugere, før eksterne repos eventuelt arkiveres.
 - [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
 - [x] Tilføj Min dag pr. konto med igangværende aftaler og afsluttede aftaler i ugevisningen.
 - [x] Saml familieindbakke og notifikationscenter i NotifyMate med individuelle læsevalg.

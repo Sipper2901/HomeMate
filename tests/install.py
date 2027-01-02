@@ -72,6 +72,36 @@ class Installation(unittest.TestCase):
         self.assertEqual(prepare(["fixmate"], self.root), [])
         self.assertEqual((self.dest / "services.yaml").read_text(), "local")
 
+    def test_explicit_transfer_and_restore(self):
+        self.make_adapter()
+        self.dest.mkdir()
+        (self.dest / "manifest.json").write_text('{"domain":"fixmate","version":"1"}')
+        original = self.dest / "__init__.py"
+        original.write_text("original")
+        digest = package["fingerprint"](self.dest, portable=True)
+        expected = {"fixmate": "external"}
+        with patch.dict(package["ORIGINALS"], fixmate=digest):
+            self.assertEqual(package["prepare"](["fixmate"], self.root), [])
+            self.assertEqual(package["transferable"](self.root), [{"value":"fixmate","label":"FixMate 1"}])
+            with self.assertRaises(ValueError):
+                install(["fixmate"], expected, self.root)
+            original.write_text("local")
+            self.assertEqual(package["transferable"](self.root), [])
+            with self.assertRaises(ValueError):
+                install([], expected, self.root, transfer=["fixmate"])
+            self.assertEqual(original.read_text(), "local")
+            original.write_text("original")
+            install([], expected, self.root, transfer=["fixmate"])
+            self.assertEqual(inspect_module("fixmate", self.root), "current")
+            backup = package["backup_path"](self.root, "fixmate") / original.name
+            backup.write_text("changed")
+            self.assertEqual(package["restorable"](self.root), [])
+            backup.write_text("original")
+            install([], {"fixmate":"current"}, self.root, ["fixmate"])
+            self.assertEqual(inspect_module("fixmate", self.root), "external")
+            self.assertEqual(original.read_text(), "original")
+            self.assertFalse((self.dest / package["MARKER"]).exists())
+
     def test_legacy_requires_consent_and_remains_restorable(self):
         prepare = package["prepare"]
         (self.src / "__init__.py").write_text("legacy")

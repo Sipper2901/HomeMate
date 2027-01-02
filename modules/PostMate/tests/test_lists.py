@@ -130,7 +130,7 @@ async def test_tal_om_listen(hass, entry) -> None:  # noqa: F811
     assert "Skagen" in {r["text"] for r in mate.week()}
 
 
-async def test_to_tryk_springer_ikke_en_gang_over(hass, entry) -> None:  # noqa: F811
+async def test_to_tryk_springer_ikke_en_gang_over(hass, entry, phones) -> None:  # noqa: F811
     mate = entry.runtime_data
     raw = {"name": "Fest", "day": mate.today.isoformat(), "every": "day"}
     key = mate.book.save_list(raw, "")

@@ -257,20 +257,25 @@ async def test_food_that_vanished_can_come_back_or_be_used(hass, setup, ai) -> N
         await _ask(hass, "fix_economy", id=gone["id"], action="recalc")
 
 
-async def test_double_receipts_and_wrong_sums_are_found(hass, setup) -> None:
+@pytest.mark.parametrize("day", [1, 15])
+async def test_double_receipts_and_wrong_sums_are_found(hass, setup, monkeypatch, day) -> None:
     manager = setup.runtime_data
-    today = dt_util.now().date()
+    now = dt_util.now().replace(year=2027, month=1, day=day, hour=12)
+    monkeypatch.setattr(dt_util, "now", lambda time_zone=None: now.astimezone(time_zone or now.tzinfo))
+    today = now.date()
     await manager.async_add_receipt(100, store="Netto")
     await manager.async_add_receipt(100, day=today - timedelta(days=1), store="Netto")
     assert _kinds(manager) == ["duplicate"]
     copy = manager.check_state()["issues"][0]["id"]
     await _ask(hass, "fix_economy", id=copy, action="remove")
-    assert _ok(manager) and manager.economy()["spent"] == 100
+    assert _ok(manager) and len(manager.ledger.receipts) == 1
+    # The retained receipt is yesterday's, in December for the January 1 case.
+    assert manager.economy()["spent"] == (0 if day == 1 else 100)
     receipt = manager.ledger.receipts[0].id
     await _ask(hass, "add_receipt_line", id=receipt, name="laks", price=130, amount="1 kg")
     assert _kinds(manager) == ["sum_over"]
     await _ask(hass, "fix_economy", id=f"sum:{receipt}", action="set")
-    assert _ok(manager) and manager.economy()["spent"] == 130
+    assert _ok(manager) and manager.economy()["spent"] == (0 if day == 1 else 130)
 
 
 # --- læg på lageret fra kvitteringen --------------------------------------------------------

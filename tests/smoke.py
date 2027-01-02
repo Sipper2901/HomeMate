@@ -12,7 +12,8 @@ async def main():
     assert (directory / "custom_components/homemate").is_dir()
     from preservation import check
     phase = sys.argv[1]
-    assert phase in ("install", "start", "upgrade", "restore", "reapply", "restart")
+    assert phase in ("install", "start", "upgrade", "restore", "reapply", "restart",
+                     "standalone", "transfer", "undo_transfer", "originals")
     assert (directory / "custom_components/homemate/pakke").is_dir()
     assert (directory / ".homemate-test").is_file()
     if phase == "install":
@@ -27,8 +28,44 @@ async def main():
     }, hass)
     try:
         from custom_components.homemate import MODULES
-        if phase in ("upgrade", "restore", "reapply", "restart"):
+        if phase in ("upgrade", "restore", "reapply", "restart", "transfer", "undo_transfer", "originals"):
             await check(hass)
+        if phase in ("transfer", "undo_transfer", "originals"):
+            import json
+            from custom_components.homemate import module_inventory
+            from custom_components.homemate.install import choices
+            inventory = module_inventory(hass)
+            saved = directory / "module-ids.json"
+            if phase == "transfer":
+                assert all(inventory.values())
+                saved.write_text(json.dumps(inventory))
+            else:
+                for domain, entries in json.loads(saved.read_text()).items():
+                    for entry_id, entities in entries.items():
+                        assert set(entities) <= set(inventory[domain][entry_id])
+            states = await hass.async_add_executor_job(choices)
+            assert set(states.values()) == ({"current"} if phase == "undo_transfer" else {"external"}), states
+            from importlib import import_module
+            for name in MODULES:
+                module = import_module("custom_components." + name)
+                assert module.async_setup_entry.__module__.startswith("custom_components.homemate.bundled.") == (phase == "undo_transfer")
+            if phase == "originals":
+                print("Syv selvstændige installationer gendannet med samme ID'er")
+                return
+            options = hass.config_entries.options
+            form = await options.async_init(hass.config_entries.async_entries("homemate")[0].entry_id)
+            if phase == "transfer":
+                assert "transfer" in form["data_schema"].schema
+                cmd = {"transfer":list(MODULES)}
+                denied = await options.async_configure(form["flow_id"], cmd)
+                assert denied["errors"]["base"] == "transfer_only"
+                cmd["independent"] = True
+            else:
+                cmd = {"restore": list(MODULES)}
+            result = await options.async_configure(form["flow_id"], cmd)
+            assert result["type"] == FlowResultType.CREATE_ENTRY, result
+            print(phase, "OK")
+            return
         if phase in ("restore", "reapply"):
             from custom_components.homemate.install import choices, restorable
             options = hass.config_entries.options
@@ -109,9 +146,14 @@ async def main():
             assert all((directory / "custom_components" / d / "manifest.json").is_file() for d in MODULES)
             print("Installation OK")
             return
+        standalone = phase == "standalone"
+        if standalone:
+            flow = await hass.config_entries.flow.async_init("homemate", context={"source":"user"})
+            await hass.config_entries.flow.async_configure(flow["flow_id"], {})
+            phase = "start"
         assert hass.config_entries.async_entries("homemate")[0].state == config_entries.ConfigEntryState.LOADED
         for domain in MODULES if phase == "start" else ():
-            if (directory / "custom_components/homemate/bundled").is_dir():
+            if (directory / "custom_components/homemate/bundled").is_dir() and not standalone:
                 from custom_components.homemate.activation import activate
                 from inspect import unwrap
                 from types import SimpleNamespace
@@ -149,6 +191,9 @@ async def main():
             assert entry.state == config_entries.ConfigEntryState.LOADED
         if phase == "start":
             await check(hass, seed=True)
+            if standalone:
+                assert all(hass.config_entries.async_loaded_entries(name) for name in MODULES)
+                return
         if phase == "restart":
             import json
             from custom_components.homemate import club, module_check, module_inventory

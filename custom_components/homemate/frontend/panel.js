@@ -745,7 +745,10 @@ class HomeMatePanel extends HTMLElement {
     }
     if (state === "update") this.action(row,"Opdater",settings);
     if (state === "changed") status.textContent = "Lokale ændringer bevares";
-    if (state === "external") status.textContent += " · Installeret separat";
+    if (state === "external") {
+      status.textContent += " · Installeret separat. Se under Konfigurer, om filerne kan flyttes til HomeMate.";
+      this.action(row,"Tjek flytning",settings);
+    }
     if (state === "unavailable") status.textContent = "Modulpakke mangler";
     if (!data.entries.length && state !== "unavailable") {
       if (this.h.panels?._my_redirect) {

@@ -5,6 +5,7 @@ from copy import deepcopy
 from datetime import date, timedelta
 
 import pytest
+from homeassistant.core import Context
 from pytest_homeassistant_custom_component.common import async_capture_events
 from test_integration import ask, entry  # noqa: F401
 from test_tasks import ANNA, BO, phones  # noqa: F401
@@ -353,8 +354,9 @@ def test_foedselsdage() -> None:
         book.save_birthday({"day": "2000-01-01"})
 
 
-async def press(hass, action) -> None:
-    hass.bus.async_fire("mobile_app_notification_action", {"action": action})
+async def press(hass, action, *, signed_in=True) -> None:
+    user = hass.states.get(ANNA).attributes["user_id"] if signed_in else None
+    hass.bus.async_fire("mobile_app_notification_action", {"action": action}, context=Context(user_id=user))
     await hass.async_block_till_done(wait_background_tasks=True)
 
 
@@ -390,7 +392,7 @@ async def test_beskeder_og_skaerm(hass, entry, phones, hass_ws_client) -> None: 
     wanted = {"text": "Mere", "stars": "x"}
     assert (await ask(ws, "task", {"task": wanted}))["error"]["code"] == "number"
     data = {"who": BO, "points": 10, "text": "Tak"}
-    await hass.services.async_call("postmate", "give_points", data, blocking=True)
+    await hass.services.async_call("postmate", "give_points", data, blocking=True, context=Context(user_id=hass.states.get(ANNA).attributes["user_id"]))
     assert mate.book.balance(BO) == 70
 
 
@@ -479,7 +481,7 @@ async def test_fortryd(hass, entry, phones, hass_ws_client) -> None:  # noqa: F8
 
 async def test_et_barn_kan_ikke_fortryde_for_laenge(hass, entry) -> None:  # noqa: F811
     mate = entry.runtime_data
-    mate.book.set_settings({"players": [ANNA, KID], "kids": [KID], "star_ok": False})
+    mate.book.set_settings({"players": [ANNA, KID], "kids": [KID], "star_ok": False, "owner_check": ""})
     row = {"text": "Bed", "who": [KID], "stars": 5, "day": mate.today.isoformat(), "every": "day"}
     [key] = await mate.save_task(row, ANNA)
     await mate.move_task(key, "done", KID)
@@ -536,7 +538,7 @@ async def test_regnskabet_passer_altid(seed, monkeypatch) -> None:
                     book.save_task({"text": "Støvsug", "who": [who], "every": every}, by, today)
                 )
             case "done":
-                book.move_task(key, "done", who, today, 12)
+                book.move_task(key, "done", who, today, 12, photo="a" * 32 if seed == 2 else "")
             case "open":
                 if book.task(key)["every"]:
                     book.undo_task(key)

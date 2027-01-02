@@ -28,7 +28,7 @@ def permitted(mate, user, action, data):
         return {"tasks", "xp"} <= have
     if action == "settings":
         fields = set(data["settings"])
-        if fields & {"admins", "admin_points"}:
+        if not fields or fields & {"admins", "admin_points"}:
             return False
         return (("xp" in have or not fields & XP)
                 and ("tasks" in have or not fields & TASK)

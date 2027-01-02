@@ -26,7 +26,7 @@ def made(book, by, who, **more):
 
 
 def test_den_anden_skal_sige_ja() -> None:
-    book = home(owner_check="photo")
+    book = home(owner_check="yes")
     key, row = made(book, ANNA, BO)
     assert row["wait"] and row["owner"] == ANNA and book.balance(BO) == 0 and BO not in book.tally
     for by, why in ((BO, "owner"), ("", "owner"), ("person.fremmed", "owner"), (KID, "adult")):
@@ -44,20 +44,21 @@ def test_den_anden_skal_sige_ja() -> None:
     # Et barn må svare på sine egne opgaver, men ikke på de andres
     _, row = made(book, KID, BO)
     book.approve(row["id"], True, KID)
-    # Den anden forælder kan også svare for et barn
+    # En anden voksen kan ikke overtage en personlig godkendelse.
     _, row = made(book, ANNA, KID)
     with pytest.raises(BookError, match="adult"):
         book.approve(row["id"], True, KID)
-    book.approve(row["id"], True, BO)
-    # Skal en voksen sige ja til børnene, er et andet barn ikke nok
+    with pytest.raises(BookError, match="owner"):
+        book.approve(row["id"], True, BO)
+    book.set_settings({"owner_check": ""})
+    with pytest.raises(BookError, match="owner"):
+        book.approve(row["id"], True, BO)
+    book.approve(row["id"], True, ANNA)
     book.set_settings({"star_check": True, "kids": [KID, "person.eva"]})
-    _, row = made(book, "person.eva", KID, xp=20)
+    _, row = made(book, ANNA, KID, xp=20)
     assert row["wait"] and not row["owner"]
     with pytest.raises(BookError, match="adult"):
         book.approve(row["id"], True, "person.eva")
-    # Slås det fra, kan det, der venter, stadig godkendes
-    _, row = made(book, ANNA, BO)
-    book.set_settings({"owner_check": ""})
     book.approve(row["id"], True, BO)
     with pytest.raises(BookError, match="invalid"):
         book.set_settings({"owner_check": "måske"})
@@ -71,19 +72,16 @@ def test_et_nej_aabner_opgaven_igen() -> None:
     assert task["status"] == "open" and task["done"] is None and task["last"] is None
     assert not book.stars
     key, row = made(book, ANNA, BO, every="day", turn=False)
-    assert book.task(key)["day"] == (TODAY + timedelta(days=1)).isoformat()
+    assert book.task(key)["day"] == TODAY.isoformat()
+    with pytest.raises(BookError, match="owner"):
+        book.move_task(key, "done", BO, TODAY)
+    with pytest.raises(BookError, match="owner"):
+        book.remove_task(key)
     book.approve(row["id"], False, ANNA)
     assert book.task(key)["day"] == TODAY.isoformat() and not book.stars
-    # Er den lavet igen siden, bliver den ikke åbnet, og er den slettet, sker der ikke mere
     book.move_task(key, "done", BO, TODAY)
-    first = book.stars[-1]
-    book.move_task(key, "done", BO, TODAY)
-    day = book.task(key)["day"]
-    book.approve(first["id"], False, ANNA)
-    assert book.task(key)["day"] == day and len(book.stars) == 1
-    book.remove_task(key)
-    book.approve(book.stars[0]["id"], False, ANNA)
-    assert not book.stars
+    book.approve(book.stars[-1]["id"], True, ANNA)
+    assert book.task(key)["day"] == (TODAY + timedelta(days=1)).isoformat()
 
 
 def test_ikke_det_samme_til_alle() -> None:
@@ -165,21 +163,31 @@ def test_ordene_fra_maskinerne() -> None:
     assert kind("Bosch", None, "xx-Dishcare.Dishwasher.Option.HalfLoad") == "dishwasher"
 
 
-async def test_fra_billede_til_point(hass, entry, phones, hass_client, hass_ws_client) -> None:  # noqa: F811
+async def test_fra_billede_til_point(hass, entry, phones, hass_client, hass_ws_client, hass_read_only_user, hass_read_only_access_token) -> None:  # noqa: F811
     mate, web, ws = entry.runtime_data, await hass_client(), await hass_ws_client(hass)
     mate.book.set_settings({"players": [ANNA, BO, KID], "kids": [KID]})
 
     async def settle():
         await hass.async_block_till_done(wait_background_tasks=True)
 
-    async def upload(data=JPEG):
-        return await web.post("/api/postmate/photo", data=data)
+    from io import BytesIO
+    from PIL import Image
+    image = BytesIO()
+    Image.new("RGB", (4, 4), "blue").save(image, format="JPEG")
+    jpeg = image.getvalue()
+    hass.states.async_set(BO, "home", {"friendly_name": "Bo", "user_id": hass_read_only_user.id})
+    uploader = await hass_client(hass_read_only_access_token)
+
+    async def upload(data=jpeg):
+        return await uploader.post("/api/postmate/photo", data=data)
 
     assert (await upload(b"<svg onload=alert(1)>")).status == 415
     assert (await upload(b"\xff\xd8\xff" + b"0" * 6 * 1024 * 1024)).status == 413
+    assert (await upload(JPEG)).status == 400
     photo = (await (await upload()).json())["id"]
     assert (await web.get(f"/api/postmate/photo/{photo}")).status == 404  # ikke brugt endnu
     raw = {"text": "Slå græs", "who": [BO], "stars": 5, "xp": 5}
+    raw["review"] = "photo"
     [key] = await mate.save_task(raw, ANNA)
     for wrong in ("../../secrets.yaml", "a" * 32, 7):
         with pytest.raises(BookError, match="photo"):
@@ -194,15 +202,18 @@ async def test_fra_billede_til_point(hass, entry, phones, hass_client, hass_ws_c
         STAR_OK + row["id"],
         STAR_NO + row["id"],
     ]
-    seen = await web.get(told["data"]["image"], headers={"Authorization": ""})
-    assert seen.status == 200 and await seen.read() == JPEG
+    assert not told["data"].get("image")
+    url = f"/api/postmate/photo/{photo}"
+    assert (await web.get(url, headers={"Authorization": ""})).status == 401
+    seen = await web.get(url)
+    assert seen.status == 200 and await seen.read() == jpeg
     assert seen.headers["Content-Type"] == "image/jpeg"
     # Det samme billede kan ikke bruges to gange
     [other] = await mate.save_task({**raw, "text": "Igen"}, ANNA)
     with pytest.raises(BookError, match="photo"):
         await mate.move_task(other, "done", BO, photo)
     # Uden et login på telefonen er det ingen
-    await press(hass, STAR_OK + row["id"])
+    await press(hass, STAR_OK + row["id"], signed_in=False)
     assert mate.book.balance(BO) == 0
     done = await ask(ws, "star", {"id": row["id"], "ok": True})
     await settle()
@@ -213,16 +224,20 @@ async def test_fra_billede_til_point(hass, entry, phones, hass_client, hass_ws_c
     ]
     assert (await web.get(f"/api/postmate/photo/{photo}")).status == 404
     # Et nej, og et billede, der kommer bagefter
+    with pytest.raises(BookError, match="photo"):
+        await mate.move_task(other, "done", BO)
+    await mate.save_task({**raw, "id": other, "review": "yes", "text": "Igen"}, ANNA)
     await mate.move_task(other, "done", BO)
     [row] = mate.public()["waiting"]
     late = (await (await upload()).json())["id"]
     with pytest.raises(BookError, match="photo"):
         await mate.show(row["id"], "", BO)
-    with pytest.raises(BookError, match="adult"):
+    with pytest.raises(BookError, match="photo"):
         await mate.show(row["id"], late, KID)
     await mate.show(row["id"], late, BO)
     await settle()
-    assert late in phones["anna"][-1].data["data"]["image"]
+    assert not phones["anna"][-1].data["data"].get("image")
+    assert (await web.get(f"/api/postmate/photo/{late}")).status == 200
     assert (await ask(ws, "star", {"id": row["id"], "ok": False}))["success"]
     await settle()
     assert "Not approved yet: Igen" in [c.data.get("title") for c in phones["bo"]]
@@ -233,9 +248,11 @@ async def test_fra_billede_til_point(hass, entry, phones, hass_client, hass_ws_c
     for path in mate.folder.iterdir():
         os.utime(path, (1, 1))
     (mate.folder / "min egen fil.txt").write_text("x")
-    await mate.move_task(other, "done", BO, late)
+    with pytest.raises(BookError, match="photo"):
+        await mate.move_task(other, "done", BO, late)
+    await mate.move_task(other, "done", BO)
     mate._sweep()
-    assert {p.name for p in mate.folder.iterdir()} == {late, "min egen fil.txt"}
+    assert {p.name for p in mate.folder.iterdir()} == {"min egen fil.txt"}
     for path in mate.folder.iterdir():
         path.unlink()
 

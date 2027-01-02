@@ -2665,7 +2665,7 @@ class PostMate:
 
     @callback
     def _ask_star(self, row: Mapping[str, Any]) -> list[str]:
-        """Bed om et ja til pointene, med billedet på beskeden. Svarer med telefonerne."""
+        """Bed om godkendelse uden at dele billedet på låseskærmen."""
         title = self.say("star_wait", who=self.name(row["who"]) or "?", text=row["text"])
         actions = [
             {"action": STAR_OK + row["id"], "title": self.say("star_ok")},

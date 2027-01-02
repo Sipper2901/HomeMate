@@ -30,7 +30,12 @@ EVENTS = {
 
 
 @pytest.fixture
-async def entry(hass, hass_storage, freezer):
+async def entry(hass, hass_storage, freezer, hass_admin_user):
+    # HomeMate grants rights per account independently of HA administrator status.
+    from custom_components.postmate.access import FULL
+    grants = {hass_admin_user.id: FULL.copy()}
+    hass.data["test_grants"] = grants
+    hass.data["homemate_grants"] = lambda user: grants.get(user.id, set())
     await hass.config.async_set_time_zone("Europe/Copenhagen")
     freezer.move_to("2026-12-28T11:00:00+00:00")
     await async_setup_component(hass, "homeassistant", {})
@@ -190,6 +195,7 @@ async def test_backup_og_rettigheder(
     assert (await http.post("/api/postmate/backup", data=b"nej")).status == 400
     guest = await hass_ws_client(hass, hass_read_only_access_token)
     assert (await ask(guest, "settings", {"settings": {}}))["error"]["code"] == "admin"
+    assert (await ask(guest, "settings", {"settings": {"days": 4}}))["error"]["code"] == "admin"
     assert (await ask(guest, "note", {"text": "Fra gangen"}))["success"]
 
 

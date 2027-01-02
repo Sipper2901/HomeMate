@@ -3,6 +3,8 @@
 from datetime import date
 
 import pytest
+from homeassistant.core import Context
+from pytest_homeassistant_custom_component.common import MockUser
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 from test_integration import ask, entry  # noqa: F401
@@ -17,6 +19,7 @@ ANNA, BO = "person.anna", "person.bo"
 
 def test_linjer_ret_og_flyt() -> None:
     book = Book()
+    book.set_settings({"owner_check": ""})
     one, two = book.save_task({"text": " Støvsug \n\n Vask gulv", "who": [ANNA, "x"]}, BO, TODAY)
     assert book.task(two)["text"] == "Vask gulv" and book.task(one)["who"] == [ANNA]
     book.save_task({"id": one, "text": "Støvsug\nstuen", "day": "2026-12-27"}, ANNA, TODAY)
@@ -113,6 +116,9 @@ def phones(hass, entry, hass_admin_user):  # noqa: F811
 
 async def test_beskeder(hass, entry, phones, hass_ws_client) -> None:  # noqa: F811
     mate, ws = entry.runtime_data, await hass_ws_client(hass)
+    mate.book.set_settings({"owner_check": ""})
+    bo = MockUser(name="Bo").add_to_hass(hass)
+    hass.states.async_set(BO, "home", {"friendly_name":"Bo","user_id":bo.id})
     raw = {"text": "Tøm opvasker", "who": [BO], "day": "2026-12-28"}
     [key] = (await ask(ws, "task", {"task": raw}))["result"]["ids"]
     await hass.async_block_till_done(wait_background_tasks=True)
@@ -123,9 +129,12 @@ async def test_beskeder(hass, entry, phones, hass_ws_client) -> None:  # noqa: F
     assert not phones["anna"]
     # At rette den siger ikke noget igen
     await ask(ws, "task", {"task": {**raw, "id": key, "note": "Også filteret"}})
+    hass.bus.async_fire("mobile_app_notification_action", {"action": TASK_DONE + key})
+    await hass.async_block_till_done()
+    assert not mate.book.task(key)["done"]
     # Bo trykker "Lavet" på beskeden, to gange
     for _ in range(2):
-        hass.bus.async_fire("mobile_app_notification_action", {"action": TASK_DONE + key})
+        hass.bus.async_fire("mobile_app_notification_action", {"action": TASK_DONE + key}, context=Context(user_id=bo.id))
         await hass.async_block_till_done(wait_background_tasks=True)
     assert len(phones["bo"]) == 1 and mate.book.task(key)["done"]
     assert [c.data["title"] for c in phones["anna"]] == ["Done: Tøm opvasker"]
@@ -171,15 +180,15 @@ async def test_skaermen(hass, entry, phones, hass_ws_client) -> None:  # noqa: F
     assert (await ask(ws, "task", {"task": {"text": ""}}))["error"]["code"] == "task"
 
 
-async def test_huskelisten(hass, entry, phones) -> None:  # noqa: F811
+async def test_huskelisten(hass, entry, phones, hass_admin_user) -> None:  # noqa: F811
     todo = {"entity_id": "todo.postmate_tasks"}
 
     async def do(name, **data):
-        await hass.services.async_call("todo", name, {**todo, **data}, blocking=True)
+        await hass.services.async_call("todo", name, {**todo, **data}, blocking=True, context=Context(user_id=hass_admin_user.id))
 
     await do("add_item", item="Køb pærer", due_date="2026-12-28")
     raw = {"text": "Klip hæk", "who": [BO], "every": "month"}
-    await hass.services.async_call(DOMAIN, "add_task", raw, blocking=True)
+    await hass.services.async_call(DOMAIN, "add_task", raw, blocking=True, context=Context(user_id=hass_admin_user.id))
     assert hass.states.get("todo.postmate_tasks").state == "2"
     count = hass.states.get("sensor.postmate_tasks")
     assert count.state == "2" and count.attributes["due"] == 2
