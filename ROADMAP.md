@@ -77,8 +77,25 @@
 - [ ] Undersøg hjemmebatteri og fleksibel opladning i energiplanen.
 - [ ] Undersøg manglende funktioner med udgangspunkt i det eksisterende moduludvalg.
 
-## Efter 0.9.6
 - [x] Stabil 0.9.6, offentlig HACS-validering og kontrol af alle downloads.
+
+## 0.9.6.1 · Åbne mål fra 0.9.6 før 0.9.7
+
+Tjek en brugerrejse af, når den er gennemført og afprøvet. Afslut først hele versionen efter kontrol af alle områder og eksplicit afklaring af udeståender med ejeren.
+
+- [ ] Personlig forside og Milo med morgen, aften, individuelle prioriteter, danske spørgsmål, rutiner og frivillig HA-AI.
+- [ ] Uge med skole, transport, deling af ansvar, gentagelser, tidszoner og konflikter.
+- [ ] NotifyMate med gruppering, kvittering, stilleperioder og personlige valg.
+- [ ] AutomationMate med betingelser, forklaring før aktivering, flere forbindelser og håndtering af fejl og gentagelser.
+- [ ] MenuMate med tilladte opskriftskilder, økonomi, lager, tilbud, kosthensyn, variation og valgfri AI.
+- [ ] WallMate med flytbare widgets, flere layouts, dag og nat, fælles visning og adgang ved udfald.
+- [ ] EnergyMate og WattMate med batteri, opladning, sol, tariffer og forklaring af besparelser.
+- [ ] MusicMate med bibliotek, kø, grupper, flytning, timere og vurdering af Music Assistant.
+- [ ] Onboarding, fælles design og tilgængelighed pr. app, skærmstørrelser, lys og mørk visning.
+- [ ] Belastning, mange entiteter, hukommelse, abonnementer, langtidstest og oprydning.
+- [ ] HACS, versionssortering, separate moduler, gendannelse og opgradering fra 0.9.6 på begge HA-versioner.
+
+### Konkrete brugerrejser
 - [ ] Åbn en eksisterende madplan fra en travl dag og vis relevante manglende varer.
 - [ ] Fortsæt med transport og ansvar i ugeplanen, tilvalg af lokale Milo-spørgsmål, stilleperioder og kvittering for fælles beskeder.
 - [ ] Afprøv flere skærmlayouts, tilladte opskriftskilder, bedre lagerforslag og rutiner ved manglende varer.

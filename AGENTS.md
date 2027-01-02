@@ -1,4 +1,5 @@
 # Arbejdsregler for HomeMate
+- Afslut den oprindelige 0.9.6-plan i 0.9.6.1 før 0.9.7. Afstem hvert mål i ROADMAP.md med implementering og test. En bestået testsuite alene er aldrig udgivelsesgrundlag.
 - Ved godkendt stabil udgivelse skal tag vX.Y.Z matche manifestet. Kontrollér efter GitHub Actions at udgivelsen er stabil med homemate.zip, HomeMate-suite.zip og HomeMate-demo.html. Godkendelsen gælder kun den aftalte version.
 - Arbejd på en separat lokal gren fra seneste main. Ingen push, tags, udgivelse eller kontakt til et rigtigt hjem uden godkendelse.
 - Bevar eksisterende Store-nøgler, modulvalg, konfigurationsposter og rettigheder. Kontrollér adgang på serveren ved hver handling. Brug textContent til brugerdata.
