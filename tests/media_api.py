@@ -1,5 +1,6 @@
 """Loopback API contracts. Requires the same HA environment as tests/check.sh."""
 import asyncio
+import json
 from inspect import unwrap
 from pathlib import Path
 import sys
@@ -192,8 +193,34 @@ async def test():
             assert len(box.data["b"]["items"])==1 and "Skjult tekst" not in repr(box.data["b"]["items"])
             assert hass.services.async_call.await_count==2
             notify.add(box.data["b"],"movies","Privat")
+            async def message(action, **args):
+                await unwrap(notify.inbox)(hass,conn,{"action":action,"id":1,**args})
+                return results[-1]
+            personal, shared = [item["id"] for item in box.data["b"]["items"]]
+            assert await message("count")=={"count":2}
+            assert "until" not in (await message("snooze",scope="family",item=personal))["items"][0]
+            assert all("until" not in r for r in (await message("snooze"))["items"])
+            assert all("until" not in r for r in (await message("snooze",item=box.data["a"]["items"][0]["id"]))["items"])
+            before=notify.dt_util.utcnow()
+            data=await message("snooze",item=shared)
+            assert 3599 < data["items"][1]["until"]-data["now"] <= 3600
+            assert await message("count")=={"count":1}
+            await message("read",scope="family")
+            assert not results[-1]["items"][1]["read"]
+            await message("read",shown=[shared])
+            assert not any(row["read"] for row in results[-1]["items"])
+            old=members.pop("b")
+            assert (await message("resume",item=shared))["items"]==[]
+            assert await message("count")=={"count":0}
+            members["b"]=old
+            with patch.object(notify.dt_util,"utcnow",return_value=before+notify.timedelta(hours=1,seconds=1)):
+                assert await message("count")=={"count":2}
+            assert "until" not in (await message("resume",item=shared))["items"][1]
+            assert await message("count")=={"count":2}
+            assert hass.services.async_call.await_count==2
             await unwrap(notify.inbox)(hass,conn,{"action":"read","scope":"family","id":1})
             assert [r["read"] for r in results[-1]["items"]]==[False,True]
+            assert len((await message("clear",shown=[personal]))["items"])==2
             old=members.pop("b")
             await unwrap(notify.inbox)(hass,conn,{"action":"clear","id":1})
             assert not results[-1]["items"] and len(box.data["b"]["items"])==2
@@ -203,6 +230,17 @@ async def test():
             await unwrap(notify.inbox)(hass,conn,{"action":"read","scope":"personal","id":1})
             await unwrap(notify.inbox)(hass,conn,{"action":"clear","id":1})
             assert not results[-1]["items"] and len(box.data["a"]["items"])==2
+            for index in range(100):
+                notify.add(box.data["b"], "movies", f"Besked {index}")
+            full = await message("list")
+            full.pop("now")
+            counter = await message("count")
+            assert counter == {"count": 100} and len(full["items"]) == 100
+            sizes = [len(json.dumps(r, separators=(",", ":"), ensure_ascii=False).encode())
+                     for r in (full, counter)]
+            print("100 beskeder, JSON i byte (liste, antal)", sizes)
+            await message("read")
+            await message("clear")
             hass.data["postmate"]={"mate":SimpleNamespace(brief=lambda uid:["Privat opgave"],
                 book=SimpleNamespace(settings={"tasks":True}))}
             box.data["b"]["tasks"]=0

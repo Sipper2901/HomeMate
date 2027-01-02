@@ -23,6 +23,7 @@ export function mediaPage(host,main,view){
     .media-page .reading{display:block;font-size:1.35rem;font-weight:650}
     .media-page .pair>.group{margin:4px 0}
     .media-page .actions button[aria-pressed=true]{outline:none}
+    .media-page .inbox-actions button{flex:1 0 auto;max-width:100%;min-height:44px}
     .media-page .group button{min-height:44px}
     .media-page progress{width:100%;accent-color:var(--accent)}
   `);

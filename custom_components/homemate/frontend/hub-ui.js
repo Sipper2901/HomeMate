@@ -7,8 +7,7 @@ export async function badge(host){
   const button=host.shadowRoot.querySelector("[data-inbox]");
   if(!button||host.wall||host.view!=="home")return;
   try{
-    const {items}=await inbox(host,"list");
-    const count=items.filter(r=>!r.read).length;
+    const {count}=await inbox(host,"count");
     if(button.isConnected)button.textContent=count?"NotifyMate · "+count:"NotifyMate";
   }catch{/* The inbox remains accessible if the counter cannot load. */}
 }
@@ -43,7 +42,10 @@ export function scenePicker(host,area,kind){
 }
 
 export function inboxPage(host,area,status){
-  let pending=false, onlyNew=false,scope="all";
+  let pending=false, onlyNew=false,scope="all",wake;
+  const draft=new Map();
+  let expanded=false;
+  host.leaveSpace=()=>{clearTimeout(wake);host.leaveSpace=null;};
   async function load(action="list",args={}){
     if(pending)return;
     pending=true;area.inert=true;
@@ -51,16 +53,26 @@ export function inboxPage(host,area,status){
     try{
       const data=await inbox(host,action,args);
       if(!area.isConnected)return;
+      if(action==="settings"){draft.clear();expanded=false;}
       area.replaceChildren();
+      clearTimeout(wake);
       const family=r=>["discover","board"].includes(r.target);
-      const channel=choose(area,"Vis beskeder",[["all","Alle beskeder"],["family","Familien"],["personal","Personlige"]],scope);
-      const bar=el(area,"div","","actions");
+      const later=r=>r.until>data.now;
+      const deferred=data.items.filter(later);
+      const categories=[["all",deferred.length?"Aktuelle beskeder":"Alle beskeder"],["family","Familien"],["personal","Personlige"]];
+      if(deferred.length)categories.push(["later","Udsatte ("+deferred.length+")"]);
+      else if(scope==="later")scope="all";
+      const inScope=r=>scope==="later"?later(r):!later(r)&&(scope==="all"||family(r)===(scope==="family"));
+      const shown=()=>data.items.filter(inScope).map(r=>r.id);
+      const channel=choose(area,"Vis beskeder",categories,scope);
+      const bar=el(area,"div","","actions inbox-actions");
+      const showLater=host.action(bar,"Vis udsatte",()=>{scope="later";channel.value=scope;paint();},"secondary");
       const boardLink=host.action(bar,"Åbn familietavlen",()=>host.show("board"));
       host.action(bar,"Opdater indbakke",()=>load(),"secondary");
       if(host.can("servers"))host.action(bar,"Tjek nu",()=>load("check"));
-      const markAll=host.action(bar,"Læs alle",()=>load("read",{scope}),"secondary");
+      const markAll=host.action(bar,"Læs alle",()=>load("read",{scope,shown:shown()}),"secondary");
       const clear=host.action(bar,"Ryd læste",()=>{
-        if(confirm("Fjern læste beskeder i den valgte visning fra din indbakke?"))load("clear",{scope});
+        if(confirm("Fjern læste beskeder i den valgte visning fra din indbakke?"))load("clear",{scope,shown:shown()});
       },"secondary");
       const settings=el(area,"details","","group");
       el(settings,"summary","Beskedindstillinger");
@@ -79,29 +91,56 @@ export function inboxPage(host,area,status){
         end=choose(quiet,"Ro til",hours,String(data.end));
         el(settings,"small","I roperioden gemmes beskeder kun her. Vælg samme klokkeslæt for at slå ro fra.");
       }
+      settings.open=expanded;
+      settings.ontoggle=()=>{if(settings.isConnected)expanded=settings.open;};
+      for(const [key,field] of Object.entries({board,club,rewards,movies,tasks,servers,phone,start,end})){
+        if(!field){draft.delete(key);continue;}
+        const prop=field.type==="checkbox"?"checked":"value";
+        const original=field[prop];
+        if(draft.has(key)){
+          const value=draft.get(key);
+          if(field.options&&![...field.options].some(o=>o.value===value))draft.delete(key);
+          else field[prop]=value;
+        }
+        field.onchange=()=>{
+          if(field[prop]===original)draft.delete(key);
+          else draft.set(key,field[prop]);
+        };
+      }
       host.action(settings,"Gem beskedvalg",()=>load("settings",{board:board.checked,club:club.checked,rewards:rewards.checked,movies:movies.checked,tasks:Number(tasks.value),...(servers?{
         servers:servers.checked,phone:phone.value,start:Number(start.value),end:Number(end.value)}:{})}));
       scenePicker(host,area,"cinema");
       const filter=input(area,"Kun ulæste","checkbox",onlyNew);
       const list=el(area,"div");
       function paint(saved=false){
-        const rows=data.items.filter(r=>scope==="all"||family(r)===(scope==="family"));
+        const rows=data.items.filter(inScope);
         const unread=rows.filter(r=>!r.read);
         status.textContent=(saved?"Indstillinger gemt. ":"")+unread.length+" ulæste · "+rows.length+" i alt";
         boardLink.hidden=scope!=="family"||!host.appEnabled("board");
+        showLater.hidden=!deferred.length||scope==="later";
+        if(!showLater.hidden)status.textContent+=" · "+deferred.length+(deferred.length===1?" udsat":" udsatte");
+        markAll.hidden=clear.hidden=scope==="later";
+        clear.hidden=clear.hidden||onlyNew;
         markAll.disabled=!unread.length;
         clear.disabled=rows.length===unread.length;
         list.replaceChildren();
         const items=onlyNew?unread:rows;
-        if(!items.length)el(list,"p",onlyNew?"Du har ingen ulæste beskeder.":"Ingen beskeder her endnu. Vælg, hvad du vil følge, under Beskedindstillinger.");
+        if(!items.length)el(list,"p",deferred.length&&scope==="all"?"Ingen aktuelle beskeder. Udsatte beskeder vender tilbage i indbakken uden mobilbesked.":onlyNew?"Du har ingen ulæste beskeder.":"Ingen beskeder her endnu. Vælg, hvad du vil følge, under Beskedindstillinger.");
         for(const row of items){
           const card=el(list,"article","","group");
           card.style.borderLeft="5px solid "+(row.urgent?"#cc7620":row.read?"var(--line)":"var(--accent)");
           el(card,"small",[family(row)?"Familien":row.target==="servers"?"ServerMate":row.target==="rewardmate"?"RewardMate":row.target==="taskmate"?"TaskMate":"MediaMate",
             new Date(row.time).toLocaleString("da-DK",{timeZone:host.h.config.time_zone}),row.read?"Læst":"Ny"].join(" · "));
           el(card,"strong",row.text);
-          const actions=el(card,"div","","actions");
-          if(!row.read)host.action(actions,"Markér læst",()=>load("read",{item:row.id}),"secondary");
+          const actions=el(card,"div","","actions inbox-actions");
+          if(later(row)){
+            el(card,"small","Vises igen "+new Date(row.until*1000).toLocaleString("da-DK",{
+              timeZone:host.h.config.time_zone,weekday:"short",hour:"2-digit",minute:"2-digit"}));
+            host.action(actions,"Vis nu",()=>load("resume",{item:row.id}),"secondary");
+          }else if(!row.read){
+            host.action(actions,"Markér læst",()=>load("read",{item:row.id}),"secondary");
+            host.action(actions,"Udsæt en time",()=>load("snooze",{item:row.id}),"secondary");
+          }
           if(!host.appEnabled(row.target))continue;
           host.action(actions,row.target==="board"?"Se indlæg":row.target==="discover"?"Udforsk":row.target==="servers"?"Vis servere":row.target==="rewardmate"?"Åbn RewardMate":row.target==="taskmate"?"Åbn opgaver":"Vis anmodninger",()=>host.show(row.target));
         }
@@ -109,6 +148,14 @@ export function inboxPage(host,area,status){
       filter.onchange=()=>{onlyNew=filter.checked;paint();};
       channel.onchange=()=>{scope=channel.value;paint();};
       paint(action==="settings");
+      if(deferred.length){
+        const seconds=Math.min(...deferred.map(r=>r.until))-data.now;
+        wake=setTimeout(()=>{
+          if(!area.isConnected)return;
+          if(settings.open||pending)status.textContent="En udsat besked er klar. Opdater indbakken, når du er færdig.";
+          else load();
+        },Math.ceil(seconds*1000)+100);
+      }
     }catch{status.textContent="Indbakken kunne ikke opdateres. Prøv igen.";}
     finally{pending=false;area.inert=false;}
   }

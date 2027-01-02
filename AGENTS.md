@@ -13,6 +13,7 @@
 - Genbrug kalenderens lokale intervaller i forsideforslag. Test fravalg, private titler, dato ved årsskifte og at afsluttede overlap forsvinder.
 - Kør HA-versionernes tests/check.sh efter hinanden. Begge starter en midlertidig HTTP-server på samme port. Test også direkte fra seneste stabile HACS-pakke.
 - NotifyMate skal begrænse læsning og oprydning til synlige beskeder i den valgte kategori på egen konto. Kopiér aldrig tekst fra familietavlen ind i notifikationer.
+- Forsidens tæller bruger kun homemate/inbox med count. Brug samme visible-filter ved optælling og handlinger. Udsættelse gælder kun egen indbakke og må ikke sende push. Massehandlinger fra panelet skal sende viste id’er i shown.
 - Prioritér app og målrettede tests. Vent med yderligere arbejde på offline-demoen, indtil funktionerne er godkendt. Hold automatiseringsforslag som kladder, indtil brugeren selv gemmer reglen.
 - Vedligehold alle syv moduler i dette repo. Bevar licenser, SOURCES og oprindelige domæner. Brug kun simulerede madsider og AI i tests. Ændr ikke eksterne repos uden særskilt aftale.
 - Ret RoomMate i modules/RoomMate/src og genbyg med npm ci og npm run build i modules/RoomMate. Sammenlign alle tre filer med de forventede ændringer. Kør node --test "tests/*.test.mjs" fra hver modulmappe. Bevar HTTP-kontrollen under aktivering i tests/smoke.py.

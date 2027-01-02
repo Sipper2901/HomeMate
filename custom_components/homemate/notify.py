@@ -284,8 +284,9 @@ def start(hass, entry):
 
 @websocket_api.websocket_command({
     vol.Required("type"): "homemate/inbox",
-    vol.Optional("action", default="list"): vol.In(["list", "read", "clear", "settings", "check"]),
+    vol.Optional("action", default="list"): vol.In(["list", "count", "read", "clear", "settings", "check", "snooze", "resume"]),
     vol.Optional("item"): str,
+    vol.Optional("shown"): vol.All(list, vol.Length(max=100), [str]),
     vol.Optional("movies"): bool,
     vol.Optional("rewards"): bool,
     vol.Optional("tasks"): vol.All(int, vol.Range(min=-1, max=23)),
@@ -313,7 +314,14 @@ async def inbox(hass, connection, msg):
         if not user.is_active or user.system_generated:
             connection.send_error(msg["id"], "denied", "Kræver en aktiv konto.")
             return
-        profile = deepcopy(box.data.get(user.id, {}))
+        original = box.data.get(user.id, {})
+        now = dt_util.utcnow().timestamp()
+        if action == "count":
+            unread = sum(not row["read"] and row.get("until", 0) <= now
+                         for row in visible(hass, user, original))
+            connection.send_result(msg["id"], {"count": unread})
+            return
+        profile = deepcopy(original)
         if action == "settings":
             for key in ("club", "board", "movies", "start", "end", "tasks", "rewards"):
                 if key in msg:
@@ -321,20 +329,36 @@ async def inbox(hass, connection, msg):
             if "servers" in grants(hass, user):
                 profile["servers"] = msg.get("servers", False)
                 profile["phone"] = msg.get("phone") if msg.get("phone") in phones(hass) else ""
-        if action in ("read", "clear"):
+        if action in ("read", "clear", "snooze", "resume"):
             scope = msg.get("scope", "all")
-            selected = {row["id"] for row in visible(hass, user, profile)
-                        if scope in ("all", "family" if row["target"] in ("board", "discover") else "personal")
-                        and ("item" not in msg or row["id"] == msg["item"])}
-        if action == "read":
-            for row in profile.get("items", []):
-                if row["id"] in selected:
+            shown = set(msg["shown"]) if "shown" in msg else None
+            selected = set()
+            for row in visible(hass, user, profile):
+                category = "family" if row["target"] in ("board", "discover") else "personal"
+                if scope not in ("all", category) or (shown is not None and row["id"] not in shown):
+                    continue
+                if "item" in msg and row["id"] != msg["item"]:
+                    continue
+                if (row.get("until", 0) > now) != (action == "resume"):
+                    continue
+                if action in ("snooze", "resume") and ("item" not in msg or row["read"]):
+                    continue
+                selected.add(row["id"])
+                if action == "read":
                     row["read"] = True
-        if action == "clear":
-            profile["items"] = [r for r in profile.get("items", []) if not r["read"] or r["id"] not in selected]
-        if action in ("settings", "read", "clear"):
+                elif action == "snooze":
+                    row["until"] = now + 3600
+                elif action == "resume":
+                    row.pop("until", None)
+            if action == "clear":
+                profile["items"] = [r for r in profile.get("items", [])
+                                    if not r["read"] or r["id"] not in selected]
+        if profile != original:
             await box.save({**box.data, user.id: profile})
-        result = {"club": profile.get("club", False), "board": profile.get("board", False),
+        if not user.is_active or user.system_generated:
+            connection.send_error(msg["id"], "denied", "Kræver en aktiv konto.")
+            return
+        result = {"now": dt_util.utcnow().timestamp(), "club": profile.get("club", False), "board": profile.get("board", False),
                   "rewards": profile.get("rewards", True),
                   "tasks": profile.get("tasks", -1), "items": visible(hass, user, profile), "movies": profile.get("movies", True),
                   "start": profile.get("start", 22), "end": profile.get("end", 7)}

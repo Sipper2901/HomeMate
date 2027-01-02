@@ -171,10 +171,13 @@ with sync_playwright() as runtime:
         if(m.type==="frontend/get_user_data")return {value:storage[m.key]||null};
         if(m.type==="frontend/set_user_data"){storage[m.key]=m.value;return {};}
         if(m.type==="homemate/inbox"){
+          if(m.action==="count")return {count:alerts.filter(r=>!r.read&&!r.until).length};
+          if(m.action==="snooze")alerts.find(r=>r.id===m.item).until=Date.now()/1000+3600;
+          if(m.action==="resume")delete alerts.find(r=>r.id===m.item).until;
           if(m.action==="settings"&&m.board)alerts.push({id:"two",target:"board",text:"Nyt indlæg på familietavlen.",time:new Date().toISOString(),read:false});
           if(m.action==="read")alerts[0].read=true;
           if(m.action==="clear")alerts=[];
-          return {items:alerts,phones:[],movies:true,start:22,end:7};
+          return {items:structuredClone(alerts),now:Date.now()/1000,phones:[],movies:true,start:22,end:7};
         }
         if(m.type==="media_player/browse_media")return {title:"Mit bibliotek",children:[
           {title:"Testliste",media_content_type:"playlist",media_content_id:"spotify:playlist:test",can_play:true}]};
@@ -225,10 +228,34 @@ with sync_playwright() as runtime:
     assert page.evaluate("window.season")==2
     click("Indbakke")
     page.get_by_text("Ny film klar",exact=True).wait_for()
+    assert page.evaluate("""async()=>{
+      const {badge}=await import('/homemate/hub-ui.js');
+      const b=document.body.appendChild(document.createElement('button'));
+      const calls=[];
+      const host={view:"home",shadowRoot:{querySelector:()=>b},h:{callWS:async m=>{calls.push(m.action);return {count:3};}}};
+      await badge(host);
+      await badge({...host,wall:true});
+      await badge({...host,view:"movies"});
+      b.remove();
+      return [calls,b.textContent];
+    }""")==[["count"],"NotifyMate · 3"]
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.get_by_text("Beskedindstillinger",exact=True).click()
+    board_setting=page.get_by_label("Nye indlæg på familietavlen",exact=False)
+    board_setting.check()
+    page.get_by_text("Beskedindstillinger",exact=True).click()
+    click("Udsæt en time")
+    page.get_by_text("0 ulæste · 0 i alt · 1 udsat",exact=True).wait_for()
+    assert not page.get_by_text("Ny film klar",exact=True).count()
+    click("Vis udsatte")
+    assert page.get_by_text("Ny film klar",exact=True).is_visible()
+    assert not page.get_by_role("button",name="Læs alle").is_visible()
+    click("Vis nu")
+    assert page.get_by_label("Vis beskeder").input_value()=="all"
     click("Markér læst")
     page.get_by_text("0 ulæste · 1 i alt",exact=True).wait_for()
     page.get_by_text("Beskedindstillinger",exact=True).click()
-    page.get_by_label("Nye indlæg på familietavlen",exact=False).check()
+    assert board_setting.is_checked()
     click("Gem beskedvalg")
     page.get_by_label("Vis beskeder").select_option("family")
     page.get_by_text("1 ulæste · 1 i alt",exact=True).wait_for()
