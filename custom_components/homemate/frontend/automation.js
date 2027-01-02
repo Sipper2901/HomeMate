@@ -167,6 +167,7 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
     trigger.onchange();condition.onchange();source.onchange();action.onchange();
   }
   const templates={
+    leftovers:["Tjek rester","sun","16:00","Tjek udløbsdatoer og planlæg ugens mad med rester"],
     shopping:["Faste indkøb","fri","15:00","Tjek madplan og køb de manglende varer"],
     school:["Klar til skole","week","07:00","Tjek skoletaske, madpakke og drikkedunk"],
     week:["Forbered ugen","sun","17:00","Gennemgå ugens aftaler og fordel afhentning"],
@@ -204,7 +205,10 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
   }
   let dirty=false;
   form.oninput=()=>{dirty=true;};
-  if(draft?.shopping)apply("shopping");
+  if(host.data.postmate?.loaded&&host.can("tasks")&&host.appEnabled("taskmate")){
+    if(draft?.shopping)apply("shopping");
+    if(draft?.leftovers)apply("leftovers");
+  }
   if(draft?.source&&states[draft.source]){
     name.value="Vask ved lav elpris";
     source.value=draft.source;source.onchange();

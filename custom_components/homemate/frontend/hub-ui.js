@@ -139,7 +139,9 @@ export function inboxPage(host,area,status){
             host.action(actions,"Vis nu",()=>load("resume",{item:row.id}),"secondary");
           }else if(!row.read){
             host.action(actions,"Markér læst",()=>load("read",{item:row.id}),"secondary");
-            host.action(actions,"Udsæt en time",()=>load("snooze",{item:row.id}),"secondary");
+            const duration=choose(actions,"Udsæt i",[["15","15 minutter"],["60","1 time"],["180","3 timer"]],"60");
+            const snooze=host.action(actions,"Udsæt en time",()=>load("snooze",{item:row.id,minutes:Number(duration.value)}),"secondary");
+            duration.onchange=()=>{snooze.textContent="Udsæt "+duration.selectedOptions[0].text;};
           }
           if(!host.appEnabled(row.target))continue;
           host.action(actions,row.target==="board"?"Se indlæg":row.target==="discover"?"Udforsk":row.target==="servers"?"Vis servere":row.target==="rewardmate"?"Åbn RewardMate":row.target==="taskmate"?"Åbn opgaver":"Vis anmodninger",()=>host.show(row.target));

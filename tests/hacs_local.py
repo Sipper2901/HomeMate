@@ -64,7 +64,7 @@ async def exercise(hass, config):
                     pass
                 else:
                     raise AssertionError("Corrupt ZIP accepted")
-                assert home.data.installed_version == "v0.9.4"
+                assert home.data.installed_version == version
                 assert install["fingerprint"](folder) == before
                 continue
             with ZipFile(BytesIO(content)) as package:
@@ -76,7 +76,7 @@ async def exercise(hass, config):
                 assert all((folder / f).read_bytes() == package.read(f) for f in package.namelist()
                            if not f.endswith("/"))
             before = install["fingerprint"](folder)
-    print("HACS · 0.9.4, beskadiget ZIP, tilbageførsel og opdatering OK")
+    print("HACS · beskadiget ZIP, tilbageførsel og opdatering OK")
 
     fix = hacs.repositories.get_by_id("101")
     fix.data.installed = True

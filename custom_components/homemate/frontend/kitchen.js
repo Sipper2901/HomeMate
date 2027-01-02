@@ -10,6 +10,7 @@ export function kitchen({host,group,button,data,load,today,actions},selectedDay)
   if(selectedDay)el(g,"small","Fra kalenderen · "+selectedDay);
   if(host.data.menumate?.loaded&&host.can("budget"))sharedBudget(host,g);
   if(host.data.postmate?.loaded&&host.can("automation")&&host.can("tasks")&&host.appEnabled("automation")&&host.appEnabled("taskmate")){
+    button(g,"Planlæg fast tjek af rester",()=>host.show("automation",{leftovers:true}));
     button(g,"Planlæg en fast indkøbsopgave",()=>host.show("automation",{shopping:true}));
   }
   const name=input(g,"Ret","text"),items=input(g,"Ingredienser adskilt af komma","text","",{maxLength:600});
@@ -21,9 +22,20 @@ export function kitchen({host,group,button,data,load,today,actions},selectedDay)
     const poll=group();
     const day=input(poll,"Dato for måltid","date",selectedDay||today);
     const suggestion=el(poll,"b");
-    const fresh=leftovers.filter(r=>r.day>=today);
-    const match=dishes.find(d=>fresh.some(r=>d.items.some(i=>i.toLowerCase().includes(r.name.toLowerCase()))));
-    suggestion.textContent=match?"Brug rester i "+match.name:"Forslag · "+dishes[0].name;
+    suggestion.setAttribute("aria-live","polite");
+    function suggest(){
+      const fresh=leftovers.filter(r=>r.day>=today && r.day>=day.value);
+      for(const rest of fresh){
+        const dish=dishes.find(d=>d.items.some(i=>i.trim().toLowerCase()===rest.name.trim().toLowerCase()));
+        if(dish){
+          suggestion.textContent="Brug rester i "+dish.name+" · "+rest.name+" har udløbsdato "+rest.day;
+          return;
+        }
+      }
+      suggestion.textContent="Forslag · "+dishes[0].name;
+    }
+    day.onchange=suggest;
+    suggest();
     button(poll,"Drej madrouletten",()=>{suggestion.textContent="🎯 "+dishes[Math.floor(Math.random()*dishes.length)].name;});
     el(poll,"small","Én stemme pr. person. Planlægning nulstiller afstemningen og danner indkøbslisten.");
     for(const r of dishes){

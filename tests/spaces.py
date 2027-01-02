@@ -34,7 +34,7 @@ with sync_playwright() as runtime:
       host.h={connection:{subscribeMessage:async()=>()=>{}},config:{time_zone:"Europe/Copenhagen"},user:{id:"a"},states:{
         'light.test':{entity_id:'light.test',state:'off',attributes:{friendly_name:'Lampe'}}
       },callService:async(...args)=>window.called=args,
-      callWS:async m=>({member:true,kitchen:[{type:'dish',name:'Pasta',items:['Pasta'],votes:0}],lists:[
+      callWS:async m=>({member:true,kitchen:[{type:'dish',name:'Pasta',items:['Pasta'],votes:0},{type:'leftover',name:'Pasta',day:'2090-02-01'}],lists:[
         {type:'travel',day:'2027-02-14',name:'Rom',items:['Pas'],packed:{}},
         {type:'birthday',day:'2000-02-29',name:'Bo'},
         {type:'memory',day:'2026-07-14',name:'Tur',story:'<img src=x>'}
@@ -60,6 +60,7 @@ with sync_playwright() as runtime:
     click("Find bolden")
     click("Gæt tallet")
     view("wallmate")
+    page.get_by_label("Vis øverst",exact=True).select_option("tasks")
     page.get_by_label("Diskret visning",exact=False).check()
     page.get_by_label("Vis opgaver og madplan").check()
     page.evaluate("""()=>{
@@ -70,6 +71,7 @@ with sync_playwright() as runtime:
     click("Start WallMate")
     page.get_by_text("1 punkt",exact=True).wait_for()
     assert "Kun privat" not in page.locator("dialog").inner_text()
+    assert page.locator("dialog h3").first.inner_text()=="Opgaver"
     page.keyboard.press("Escape")
     assert page.locator("dialog").is_visible()
     page.get_by_label("PIN", exact=True).fill("2222")
@@ -283,6 +285,14 @@ with sync_playwright() as runtime:
     click("Planlæg aftensmad")
     assert page.get_by_label("Dato for måltid").input_value()==date
     assert page.get_by_text("Fælles husholdningsbudget · MenuMate",exact=True).is_visible()
+    assert "Brug rester i Pasta" in page.locator("main").inner_text()
+    page.get_by_label("Dato for måltid").fill("2090-02-02")
+    page.get_by_label("Dato for måltid").blur()
+    assert "Brug rester i Pasta" not in page.locator("main").inner_text()
+    click("Planlæg fast tjek af rester")
+    assert page.get_by_label("Gentag",exact=True).input_value()=="sun"
+    assert page.get_by_label("Handling",exact=True).input_value()=="task"
+    view("kitchen")
     click("Planlæg en fast indkøbsopgave")
     assert page.get_by_label("Start regel").input_value()=="time"
     assert page.get_by_label("Handling",exact=True).input_value()=="task"

@@ -286,6 +286,7 @@ def start(hass, entry):
     vol.Required("type"): "homemate/inbox",
     vol.Optional("action", default="list"): vol.In(["list", "count", "read", "clear", "settings", "check", "snooze", "resume"]),
     vol.Optional("item"): str,
+    vol.Optional("minutes"): vol.In([15, 60, 180]),
     vol.Optional("shown"): vol.All(list, vol.Length(max=100), [str]),
     vol.Optional("movies"): bool,
     vol.Optional("rewards"): bool,
@@ -347,7 +348,7 @@ async def inbox(hass, connection, msg):
                 if action == "read":
                     row["read"] = True
                 elif action == "snooze":
-                    row["until"] = now + 3600
+                    row["until"] = now + msg.get("minutes", 60) * 60
                 elif action == "resume":
                     row.pop("until", None)
             if action == "clear":

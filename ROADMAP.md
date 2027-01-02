@@ -70,6 +70,7 @@
 
 ## 0.9.6 · den intelligente familieapp
 - [x] Adskil PetMate og CarMate ved genvalg, fejl og rettighedsskift.
+- [x] Udsæt og gendan forslag, vælg travl maddag, match rester på dato, opret opgavekladde, vælg påmindelseslængde og rækkefølge på WallMate.
 - [ ] Udbyg den personlige forside, Milo, ugeplanen, NotifyMate, AutomationMate, MenuMate og WallMate.
 - [ ] Afklar sikker overgang fra selvstændige HACS-registreringer før eventuel arkivering. Bevar beskyttelsen af aktive og ukendte registreringer.
 - [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.

@@ -1,3 +1,7 @@
+# 0.9.6 · uge og forslag
+
+Chromium afprøvede afvisning, gendannelse, udløb, travl dag med valgt dato, rester før og efter udløb, søndagskladde, beskedudsættelse og diskret WallMate med opgaver øverst. To statusfelter gjorde testen tvetydig. Madforslaget bruger nu aria-live. Næste trin er HA-opgradering fra 0.9.5 og HACS med beskadiget ZIP. Bevar øvrige mål i roadmap.
+
 # 0.9.6 · personlige kilder
 
 node tests/agenda.mjs på Node 24.22.3 med 20 skift og 500 fiktive poster pr. kilde. Før og efter gav 30 → 11 simulerede kald, 15.000 → 5.500 poster og 1.043.730 → 382.701 UTF-8-byte i JSON-svar. Lokal tid 619 → 235 ms i én kørsel inkl. behandling, uden netværk. Fejl, genvalg, skift af konto og forsinket svar efter rettighedsskift er dækket. Windows-suiten fra install til spaces inkl. energy, bygning, pakker og Chromium bestod.

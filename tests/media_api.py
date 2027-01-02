@@ -201,6 +201,10 @@ async def test():
             assert "until" not in (await message("snooze",scope="family",item=personal))["items"][0]
             assert all("until" not in r for r in (await message("snooze"))["items"])
             assert all("until" not in r for r in (await message("snooze",item=box.data["a"]["items"][0]["id"]))["items"])
+            for minutes in (15, 180):
+                data=await message("snooze",item=shared,minutes=minutes)
+                assert minutes*60-1 < data["items"][1]["until"]-data["now"] <= minutes*60
+                await message("resume",item=shared)
             before=notify.dt_util.utcnow()
             data=await message("snooze",item=shared)
             assert 3599 < data["items"][1]["until"]-data["now"] <= 3600

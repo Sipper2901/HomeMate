@@ -1,6 +1,6 @@
 import {el,input,choose,schedule} from "./calendar.js";
 import {settings} from "./lounge.js";
-import {dateParts} from "./dashboard.js";
+import {dateParts,agendaTarget} from "./dashboard.js";
 
 const label=s=>s.attributes?.friendly_name||s.entity_id;
 const display=(host,s)=>host.h.formatEntityState?.(s)??(s.state+" "+(s.attributes?.unit_of_measurement||""));
@@ -72,6 +72,7 @@ export function wall({host,area,group,button,status,cleanup,data},den){
   const pin=input(g,"PIN til afslutning (4–8 cifre)","password","",{inputMode:"numeric",maxLength:8,autocomplete:"new-password"});
   const showCalendar=input(g,"Vis valgte kalendere","checkbox",false);
   const showTasks=input(g,"Vis opgaver og madplan","checkbox",false);
+  const first=choose(g,"Vis øverst",[["calendar","Kalender"],["tasks","Opgaver"],["meal","Madplan"]]);
   const counts=input(g,"Diskret visning · vis kun antal uden titler og tider","checkbox",false);
   button(g,"Start WallMate",()=>{
     if(!/^[0-9]{4,8}$/.test(pin.value)){status.textContent="Vælg en PIN med 4–8 cifre.";return;}
@@ -98,6 +99,7 @@ export function wall({host,area,group,button,status,cleanup,data},den){
       unlock.value="";note.textContent="Forkert PIN";
       if(++attempts%5===0)blocked=Date.now()+30000;
     });
+    let timeout;
     async function update(){
       const stamp=dateParts(host.h),hour=parseInt(stamp.time);
       d.classList.toggle("dark",night.value==="on"||night.value==="auto"&&(hour>=22||hour<6));
@@ -108,15 +110,17 @@ export function wall({host,area,group,button,status,cleanup,data},den){
       if(busy)return;
       busy=true;
       try{
-        const [calendar,hub,club]=await Promise.all([
+        if(showCalendar.checked)host.calendarCache=null;
+        const [calendar,hub,club]=await Promise.race([Promise.all([
           showCalendar.checked?schedule(host,stamp).catch(()=>null):null,
           showTasks.checked?host.h.callWS({type:"mates/hub"}).catch(()=>null):null,
           showTasks.checked?host.h.callWS({type:"homemate/club",view:"wallmate"}).catch(()=>null):null
-        ]);
+        ]),new Promise(resolve=>{timeout=setTimeout(()=>resolve([]),8000);})]);
         if(!d.open)return;
         agenda.replaceChildren();pet.replaceChildren();
-        const section=(name,rows,empty)=>{
-          const card=group(agenda);el(card,"h3",name);
+        const section=(id,name,rows,empty)=>{
+          const card=group(agenda);
+          if(first.value===id)agenda.prepend(card);el(card,"h3",name);
           if(!rows.length)el(card,"p",empty);
           if(counts.checked){
             if(rows.length)el(card,"strong",rows.length===1?"1 punkt":rows.length+" punkter");
@@ -126,21 +130,24 @@ export function wall({host,area,group,button,status,cleanup,data},den){
         };
         const events=(calendar?.rows||[]).filter(r=>r.day>=stamp.day);
         den(pet,settings(host),data.room,counts.checked?"Hav en dejlig dag!":events[0]?.text||"Hav en dejlig dag!",stamp.day);
-        if(showCalendar.checked)section("Kalender",events,calendar&&!calendar.errors?.length?"Ingen aftaler":"Kalender utilgængelig");
+        if(showCalendar.checked)section("calendar","Kalender",events,calendar&&!calendar.errors?.length?"Ingen aftaler":"Kalender utilgængelig");
         if(showTasks.checked){
           const rows=hub&&!hub.access?[...(hub.today||[]),...(hub.week||[]).filter(r=>r.day>=stamp.day)]:[];
           const empty=hub&&!hub.access?"Intet planlagt":"Modul mangler eller adgang begrænset";
           for(const row of club?.kitchen||[])if(row.type==="plan"&&row.day>=stamp.day)rows.push({app:"menumate",day:row.day,text:row.name});
           for(const row of club?.rows||[])if(row.type==="care"&&!row.done)rows.push({day:row.day,text:row.name});
-          section("Madplan",rows.filter(r=>r.app==="menumate"),empty);
-          section("Opgaver",rows.filter(r=>r.app!=="menumate"),empty);
+          section("meal","Madplan",rows.filter(r=>r.app==="menumate"),empty);
+          section("tasks","Opgaver",rows.filter(r=>r.app!=="menumate"&&(!r.app||host.appEnabled(agendaTarget(r)))),empty);
         }
-      }finally{busy=false;}
+      }catch{
+        agenda.textContent="Kunne ikke opdatere oversigten";
+        pet.replaceChildren();
+      }finally{clearTimeout(timeout);busy=false;}
     }
     d.showModal();update();
     const timer=setInterval(update,30000);
     function close(){
-      clearInterval(timer);urls.forEach(url=>URL.revokeObjectURL(url));d.close();d.remove();
+      clearInterval(timer);clearTimeout(timeout);urls.forEach(url=>URL.revokeObjectURL(url));d.close();d.remove();
       cleanup.splice(cleanup.indexOf(close),1);
     }
     cleanup.push(close);

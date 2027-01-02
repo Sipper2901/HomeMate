@@ -204,8 +204,15 @@ export function hints(host,box,data,stamp,timing){
     if(tips.post && r.app==="postmate" && r.note)items.push([r.text+" · "+r.note,agendaTarget(r)]);
     if(tips.home && ["fixmate","roommate"].includes(r.app) && r.level==="now")items.push([r.text,r.app]);
   }
-  if(tips.meal && ready("menumate") && assess(prefs,stamp.day,rows).busy)
-    items.unshift(["Travl dag · Se efter rester eller vælg en hurtig ret","menumate"]);
+  if(tips.meal && (host.appEnabled?.("kitchen") || ready("menumate"))){
+    for(let i=0;i<7;i++){
+      const day=nextDay(stamp.day,i);
+      if(!assess(prefs,day,rows).busy)continue;
+      const label=i===0?"Travl dag":i===1?"Travl dag i morgen":"Travl dag "+dayName(day);
+      items.unshift([label+" · Se efter rester eller vælg en hurtig ret",host.appEnabled?.("kitchen")?"kitchen":"menumate",day]);
+      break;
+    }
+  }
   if(timing && (timing.gap===undefined?tips.clash:tips.gap)){
     const {day,start,stop,gap}=timing;
     const when=day===stamp.day?"i dag":day===nextDay(stamp.day,1)?"i morgen":dayName(day);
@@ -217,6 +224,36 @@ export function hints(host,box,data,stamp,timing){
   }
   if(!items.length)return;
   const section=el(box,"div","","group");
-  el(section,"h2","Forslag til dig");
-  for(const [text,view,day=stamp.day] of items.slice(0,4))host.action(section,text,()=>{host.selectedDay=day;host.show(view);},"secondary");
+  // Gem kun valget i panelets hukommelse, aldrig i en delt browserprofil.
+  const muted=host.mutedHints??=new Map();
+  function paint(focus=false){
+    section.replaceChildren();
+    const title=el(section,"h2","Milos forslag");
+    title.tabIndex=-1;
+    const seen=new Set();
+    let shown=0,hidden=0;
+    for(const [text,view,day=stamp.day] of items){
+      const id=JSON.stringify([day,view,text]);
+      if(seen.has(id))continue;
+      seen.add(id);
+      if(muted.has(id)){hidden++;continue;}
+      if(shown++>=3)continue;
+      const row=el(section,"div","","actions");
+      host.action(row,text,()=>{host.selectedDay=day;host.show(view,view==="kitchen"?{day}:undefined);},"secondary");
+      const pause=(minutes)=>{
+        muted.set(id,{day:stamp.day,until:minutes?Date.now()+minutes*60000:null});
+        paint(true);
+      };
+      for(const [label,minutes] of [["Udsæt 1 time",60],["Skjul i dag",0]]){
+        const button=host.action(row,label,()=>pause(minutes),"secondary");
+        button.setAttribute("aria-label",label+" · "+text);
+      }
+    }
+    if(hidden)host.action(section,"Vis skjulte forslag ("+hidden+")",()=>{
+      for(const id of seen)muted.delete(id);
+      paint(true);
+    },"secondary");
+    if(focus)title.focus();
+  }
+  paint();
 }

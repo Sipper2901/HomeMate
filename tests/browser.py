@@ -172,7 +172,7 @@ with sync_playwright() as runtime:
         if(m.type==="frontend/set_user_data"){storage[m.key]=m.value;return {};}
         if(m.type==="homemate/inbox"){
           if(m.action==="count")return {count:alerts.filter(r=>!r.read&&!(r.until>Date.now()/1000)).length};
-          if(m.action==="snooze")alerts.find(r=>r.id===m.item).until=Date.now()/1000+(window.deferSeconds??3600);
+          if(m.action==="snooze")alerts.find(r=>r.id===m.item).until=Date.now()/1000+(window.deferSeconds??m.minutes*60);
           if(m.action==="resume")delete alerts.find(r=>r.id===m.item).until;
           if(m.action==="settings"&&m.board)alerts.push({id:"two",target:"board",text:"Nyt indlæg på familietavlen.",time:new Date().toISOString(),read:false});
           if(m.action==="read")alerts[0].read=true;
@@ -244,7 +244,8 @@ with sync_playwright() as runtime:
     board_setting=page.get_by_label("Nye indlæg på familietavlen",exact=False)
     board_setting.check()
     page.get_by_text("Beskedindstillinger",exact=True).click()
-    click("Udsæt en time")
+    page.get_by_label("Udsæt i",exact=True).select_option("15")
+    click("Udsæt 15 minutter")
     page.get_by_text("0 ulæste · 0 i alt · 1 udsat",exact=True).wait_for()
     assert not page.get_by_text("Ny film klar",exact=True).count()
     click("Vis udsatte")
@@ -447,6 +448,14 @@ with sync_playwright() as runtime:
     for selector in (".milo",".agenda",".advice"):
         content=page.locator(selector).text_content()
         assert "Hent pakke" in content and "Hent taske" not in content, (selector,content)
+    page.locator(".advice").get_by_text("Skjul i dag",exact=True).click()
+    page.evaluate("host.updateOverview(host.seq)")
+    assert "Hent pakke" not in page.locator(".advice").inner_text()
+    assert "Hent pakke" in page.locator(".agenda").inner_text()
+    page.get_by_text("Vis skjulte forslag (1)",exact=True).click()
+    page.locator(".advice").get_by_text("Udsæt 1 time",exact=True).click()
+    page.evaluate("async()=>{for(const p of host.mutedHints.values())p.until=1;await host.updateOverview(host.seq)}")
+    assert "Hent pakke" in page.locator(".advice").inner_text()
     page.locator(".agenda").get_by_text("Ugen",exact=True).click()
     assert "Ugens opgave" not in page.locator(".agenda").inner_text()
     page.evaluate("toggleTasks(true)")
@@ -879,6 +888,13 @@ with sync_playwright() as runtime:
       box.querySelector(".group button").click();
       if(!box.textContent.includes("20 minutter mellem aftaler")||box.textContent.includes("Privat aftale")||
         host.view!=="days"||host.selectedDay!==day)return false;
+      box.replaceChildren();
+      host.prefs={tips:{meal:true},busy:{days:{[tomorrow]:"busy"}}};
+      host.appEnabled=id=>id==="kitchen";
+      host.show=(view,draft)=>{host.view=view;host.draft=draft;};
+      hints(host,box,{today:[],week:[]},stamp,null);
+      box.querySelector(".group button").click();
+      if(host.view!=="kitchen"||host.draft.day!==tomorrow)return false;
       box.replaceChildren();host.prefs.tips.clash=true;
       hints(host,box,{today:[],week},stamp,clash);
       const suggestion=box.querySelector(".group button");

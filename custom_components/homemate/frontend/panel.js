@@ -211,9 +211,11 @@ class HomeMatePanel extends HTMLElement {
     if (changed) {
       this.stopMusic?.();
       this.leaveSpace?.();
+      ++this.seq;
       this.lastOK=null;
       this.calendarCache=null;
       this.bookCache=null;
+      this.mutedHints=null;
       this.selectedDay=null;
       this.prefs = preferences(this);
       this.play=null;
@@ -282,6 +284,7 @@ class HomeMatePanel extends HTMLElement {
       delete data._rights;
       const sameRights=JSON.stringify(this.rights)===JSON.stringify(rights);
       if(!sameRights){
+        this.mutedHints=null;
         this.bookCache=null;
         this.calendarCache=null;
         this.lastOK=null;
@@ -406,7 +409,7 @@ class HomeMatePanel extends HTMLElement {
     if(pet){
       pet.hidden=!data||!!data.access;
       if(!pet.hidden)briefing(this,pet,data,stamp);
-      else pet.replaceChildren();
+      else {pet.replaceChildren();delete pet.dataset.key;this.mutedHints=null;}
     }
     const sensor = this.h.states?.[this.data.wattmate?.price_entity];
     const tips=this.prefs.tips;
@@ -417,6 +420,12 @@ class HomeMatePanel extends HTMLElement {
       if(r.app!=="calendar"||r.day!==stamp.day||!r.interval)return count;
       return count+Number(r.interval[0]<=now)+Number(r.interval[1]<=now);
     },0);
+    for(const [id,pause] of this.mutedHints||[]){
+      if(pause.day!==stamp.day || (pause.until && pause.until<=Date.now())){
+        this.mutedHints.delete(id);
+        box.last=null;
+      }
+    }
     const key = JSON.stringify([stamp.day,timing,elapsed,data?.bookError,data?.calendarError,data?.today,data?.week,data?.access,data?.count,
       data?.saved,data?.currency,sensor?.state,sensor?.attributes?.unit_of_measurement,!!data]);
     if (key !== box.last) {
@@ -464,6 +473,7 @@ class HomeMatePanel extends HTMLElement {
 
   wallMode(enabled) {
     this.wall=enabled;
+    this.mutedHints=null;
     this.bookCache=null;
     this.calendarCache=null;
     try {

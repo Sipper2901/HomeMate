@@ -6,6 +6,11 @@
 
 ## Nyt i 0.9.6
 
+- **Milos forslag** viser op til tre forskellige forslag. Udsæt et i en time, skjul det resten af dagen eller vælg **Vis skjulte forslag**. Valget gælder i det åbne panel og nulstilles ved genindlæsning eller kontoskift.
+- Slå **Hjælp med mad på travle dage** til under Forslag. Åbn den næste travle dag i MenuMate 2.0 med datoen valgt. Med skjult MenuMate 2.0 åbnes det aktive MenuMate i stedet uden datovalg.
+- **MenuMate 2.0** sammenholder varernes navne med ingredienser og viser udløbsdato ved et match. Tjek selv varerne. **Planlæg fast tjek af rester** åbner en redigerbar søndagskladde i AutomationMate, hvis du har adgang til regler og opgaver.
+- I **WallMate** kan du vælge kalender, opgaver eller madplan øverst, inden du starter skærmen. Slå de ønskede felter til. Diskret visning skjuler titler og tider.
+
 Min dag viser fortsat opgaver fra PetMate, hvis CarMate ikke svarer, og omvendt. Et skift i den ene app henter ikke den anden igen inden for 30 sekunder.
 
 ## Nyt i 0.9.5
@@ -30,7 +35,7 @@ I **MenuMate → Opskrifter → Søg på danske madsider** kan du vælge **Søg 
 - Vælg **Hjem → Personlige moduler → Min dag**. Milo prioriterer det, der haster, og næste aftale. Dagslisten markerer igangværende aftaler og flytter afsluttede aftaler ud af visningen. Du kan stadig finde dem under **Ugen**.
 - Åbn **NotifyMate → Beskedindstillinger**, og vælg nye indlæg på familietavlen. Andre aktive medlemmer, der har valgt det, får en besked i deres egen indbakke uden opslagets tekst. Vælg **Familien** eller **Personlige** for at læse og rydde beskeder i den kategori. Valgene påvirker kun din konto.
 - Skjuler du TaskMate i dine appvalg, forsvinder opgaverne fra din personlige dagsoversigt, ugevisning og Milos forslag på forsiden. PostMate kan stadig vise pakker. Eksisterende opgaver, regler og beskedvalg bevares.
-- Vælg **Udsæt en time** på en ulæst besked. Den tæller igen som ulæst efter en time uden en ny mobilbesked. Vælg **Vis udsatte → Vis nu** for at få den tilbage før tid. **Læs alle** springer udsatte beskeder over.
+- Vælg 15 minutter, 1 time eller 3 timer under **Udsæt i** på en ulæst besked. Tryk på udsættelsesknappen. Beskeden tæller igen som ulæst efter perioden uden en ny mobilbesked. Vælg **Vis udsatte → Vis nu** for at få den tilbage før tid. **Læs alle** springer udsatte beskeder over.
 - Vælg **Travle dage → Planlæg aftensmad** for at tage datoen med til familiens madplan. Fra madplanen kan du åbne det fælles budget med budgetadgang og vælge en fast indkøbsopgave med adgang til AutomationMate og TaskMate. Kontrollér ugedag, tid og opgaveløser, før du gemmer.
 - I **EnergyMate** kan du med WattMate sammenligne start nu med den billigste periode før din frist. Indtast varighed og forventet forbrug. Besparelsen er et skøn. Med adgang til elprissensoren og opgaveregler kan du oprette en opgave, når prisen falder under din grænse. Beregningen starter ingen apparater.
 - I **WallMate** kan du vælge diskret visning for at erstatte kalender-, madplans- og opgavetitler med antal. I **MusicMate** kan du gemme det, der spiller, når Spotify leverer et gyldigt medie-ID og en titel.
