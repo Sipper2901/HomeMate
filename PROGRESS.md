@@ -1,4 +1,10 @@
-# 0.9.5.dev0 · kun lokal udvikling
+# HomeMate 0.9.5
+
+Udgivelse v0.9.5 godkendt af ejeren. Gælder kun denne version. Manifest og frontendsti matcher. Efter publicering kontrolleres Actions, stabil status, alle tre filer og HACS via offentlig GitHub. Start næste udvikling på separat gren fra den udgivne commit. Gamle modulrepositories må ikke arkiveres.
+
+Windows-suiten og Chromium bestod. HomeMateTest ~/mixed095.OYgAzdOq bestod 12 installationsforløb på 2026.2.0 og 2026.12.4, blandet flytning og tilbageførsel, tre kontoklienter, klub og medier samt HACS 2.0.5 med lokale pakker på den nyeste testversion. Offentlig 0.9.4 valideret med HACS. I ~/release095.GqTln8Il bestod alle 3.661 Python-modultests og 313 JS-tests fra LF-kilde. RoomMate genbygget identisk med låste afhængigheder. Windows-kopien manglede three og havde CRLF i view.js. Udgivelsen bevarer separat HACS-styrede moduler uden at overtage eller afmelde dem.
+
+## Udviklingshistorik
 
 Efter 84fe404 bruger dagsoversigt, uge, Milo og forslag samme personlige filter, også når opgaver og pakker kommer fra PostMate. Windows-suiten bestod inkl. test af blandet visning, skjul og genvalg samt eksisterende demo. Det er et visningsfilter efter modtagelse af mates/hub. Adgang og fælles WallMate er uændret. Før sidste frontendændring bestod 84fe404 i HomeMateTest ~/mixed095.Ck2pXbm2 med lokal HACS 2.0.5 på 2026.12.4, tre klienter, blandet flytning, gendannelse og opgradering 0.9.4 på både 2026.2.0 og 2026.12.4. Næste trin er gennemgang af øvrige personlige kilder og om unødvendige opslag kan undgås i personalAgenda. Afmelding fra gamle HACS-installationer og GitHub-validering er stadig uafklaret.
 

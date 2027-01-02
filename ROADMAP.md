@@ -33,7 +33,7 @@
 ## 0.9.4 · stabil
 - [x] Vis nærmeste kalenderoverlap i syvdagesoversigten og åbn den relevante dag uden at vise titler i forslaget.
 
-## 0.9.5 · samlet udviklingsmål
+## 0.9.5 · stabil
 - [x] Kontrollér aktiv fanekontrast og navigation i MenuMate og FixMate. Mål MusicMates script-CPU ved mange entiteter.
 - [x] Lad AI foreslå retter fra danske madsider eller egne idéer efter tilvalg.
 - [x] Kontrollér at installationspakkerne er uafhængige af de syv modulrepos.
@@ -45,9 +45,8 @@
 - [x] Test blandet flytning, genstart og beskyttelse af separat HACS-registrering med simulerede registre.
 - [x] Kontrollér HACS 2.0.5 med lokalt register, ZIP-opdatering, beskadiget download og afinstallation i testmappe.
 - [x] Verificér appvalg via tre lokale WebSocket-klienter på to HA-konti.
-- [ ] Afprøv HACS med rigtig GitHub-validering og afklar sikker overgang for eksisterende HACS-brugere før eventuel arkivering.
+- [x] Validér den offentlige 0.9.4 med HACS 2.0.5 og afprøv 0.9.5 lokalt. Separat registrerede moduler springes over.
 - [x] Vis genstart og relevante forslag i guiden, og genbrug søgbare appvalg på trin 5.
-- [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
 - [x] Vis valgfri korte mellemrum og hold ugestribe, valgt dag og manuel status synkroniseret.
 - [x] Tilføj Min dag pr. konto med igangværende aftaler og afsluttede aftaler i ugevisningen.
 - [x] Filtrér skjulte TaskMate-opgaver i Min dag, Ugen, Milo og forsidens forslag uden at skjule pakker.
@@ -66,9 +65,14 @@
 - [x] Beregn én sammenhængende periode med op til fire ens kørsler uden overlap.
 - [x] Sammenlign forskellige apparater med individuelle frister og strømprofiler.
 - [x] Genbrug WattMates apparatregler og profiler, tidligste start og frister. Vis den hurtigste plan til sammenligning.
+- [x] Gentag test af samlet installation, opgradering og rettigheder på begge HA-versioner.
+
+## 0.9.6 · den intelligente familieapp
+- [ ] Udbyg den personlige forside, Milo, ugeplanen, NotifyMate, AutomationMate, MenuMate og WallMate.
+- [ ] Afklar sikker overgang fra selvstændige HACS-registreringer før eventuel arkivering. Bevar beskyttelsen af aktive og ukendte registreringer.
+- [ ] Gennemgå fejl og ensartet design, mobil, tablet, computer og opsætningsguide.
 - [ ] Undersøg hjemmebatteri og fleksibel opladning i energiplanen.
 - [ ] Undersøg manglende funktioner med udgangspunkt i det eksisterende moduludvalg.
-- [x] Gentag test af samlet installation, opgradering og rettigheder på begge HA-versioner.
 
 ## Frem mod 1.0.0
 - [ ] Afslut gennemgang af sikkerhed, rettigheder, stabilitet, demo, dansk dokumentation og HACS.

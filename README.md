@@ -2,9 +2,9 @@
 
 # HomeMate
 
-**HomeMate 0.9.4 · Dansk version til Home Assistant 2026.2 eller nyere**
+**HomeMate 0.9.5 · Dansk version til Home Assistant 2026.2 eller nyere**
 
-## På udviklingsgrenen · 0.9.5
+## Nyt i 0.9.5
 
 Under **Moduler** styrer administratoren de syv integrationer for hele hjemmet. HomeMate bruger de lokale modulfiler, når du slår en integration til. HACS henter selve HomeMate ved installation og opdatering. Funktioner som opskriftssøgning og Spotify bruger fortsat deres egne tjenester.
 
@@ -37,20 +37,20 @@ HomeMate indeholder MenuMate, BarMate, FixMate, PostMate, PrintMate, RoomMate og
 
 ### Installation med HACS
 
-Tilføj `https://github.com/Sipper2901/HomeMate` som integration under HACS → Brugerdefinerede repositories. Hent HomeMate 0.9.4 og genstart. Fortsæt fra trin 2 nedenfor ved nyinstallation. Fra 0.9.2 eller 0.9.3 skal du blot tage en sikkerhedskopi, opdatere HomeMate i HACS og genstarte. Fra 0.9.0 følger du vejledningen nedenfor.
+Tilføj `https://github.com/Sipper2901/HomeMate` som integration under HACS → Brugerdefinerede repositories. Hent HomeMate 0.9.5 og genstart. Fortsæt fra trin 2 nedenfor ved nyinstallation. Fra 0.9.2, 0.9.3 eller 0.9.4 skal du blot tage en sikkerhedskopi, opdatere HomeMate i HACS og genstarte. Fra 0.9.0 følger du vejledningen nedenfor.
 
 ### Manuel installation og første opsætning
 
-1. Hent `HomeMate-suite.zip` fra [GitHub](https://github.com/Sipper2901/HomeMate/releases/tag/v0.9.4). Pak den ud i Home Assistants konfigurationsmappe og genstart.
+1. Hent `HomeMate-suite.zip` fra [GitHub](https://github.com/Sipper2901/HomeMate/releases/tag/v0.9.5). Pak den ud i Home Assistants konfigurationsmappe og genstart.
 2. Vælg **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. HomeMate skal kunne skrive i `custom_components`.
 3. Genstart én gang, så Home Assistant opdager de syv små kompatibilitetsmapper. Ingen af modulerne aktiveres automatisk.
 4. Åbn **HomeMate → Moduler** som administrator og vælg **Slå til** ved de ønskede moduler. Vælg **Indstil MenuMate** for at oprette husstanden eller gendanne en eksisterende opsætning. **Slå fra** sætter et modul på pause for hele hjemmet.
 
 ### Hvis du tidligere installerede modulerne enkeltvis
 
-Fra udviklingsversion 0.9.5 kan en administrator flytte genkendte separate installationer. I **Moduler** betyder **Følger HomeMate**, at modulet allerede bruger den samlede pakke.
+Fra 0.9.5 kan en administrator flytte genkendte separate installationer. I **Moduler** betyder **Følger HomeMate**, at modulet allerede bruger den samlede pakke.
 
-1. Tag en fuld sikkerhedskopi, og afprøv overgangen i en testkopi. Kontrollér selv, at HACS eller andre værktøjer ikke opdaterer det enkelte modul. Udviklingsversionen kontrollerer både det aktive register og de gemte registreringer i HACS 2.0.5 uden at ændre dem. Vælg **Moduler → Kontrollér moduler** for at se resultatet. Et modul registreret som installeret separat springes over. En manglende registrering er ingen garanti. Slet ikke modulet i HACS for at omgå kontrollen, da du kan miste modulfiler. Vent med flytningen, hvis du er i tvivl. Bevar integrationsposter og filer.
+1. Tag en fuld sikkerhedskopi, og afprøv overgangen i en testkopi. Kontrollér selv, at HACS eller andre værktøjer ikke opdaterer det enkelte modul. HomeMate kontrollerer både det aktive register og de gemte registreringer i HACS 2.0.5 uden at ændre dem. Vælg **Moduler → Kontrollér moduler** for at se resultatet. Et modul registreret som installeret separat springes over. En manglende registrering er ingen garanti. Slet ikke modulet i HACS for at omgå kontrollen, da du kan miste modulfiler. Vent med flytningen, hvis du er i tvivl. Bevar integrationsposter og filer.
 2. Vælg **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer**. Under **Flyt genkendte separate moduler** vises kun uændrede kopier, som HomeMate kender. Listen vises kun, hvis mindst én genkendt kopi kan flyttes. Ved ukendt HACS-status sættes filændringer på pause. Fjern aldrig lokale ændringer for at få en mappe på listen.
 3. Vælg modulerne, bekræft sikkerhedskopi og opdateringsforhold, og gem. Flytningen udføres separat fra andre opdateringer. Genstart, og kontrollér modulvalg, enheder, opgaver og rettigheder.
 4. For at fortryde skal du vælge **Gendan tidligere modulfiler** samme sted og genstarte. HomeMate gemmer den seneste modulkopi. Brug den fulde sikkerhedskopi, hvis data også skal føres tilbage.
@@ -226,7 +226,7 @@ Som administrator kan du vælge **Moduler → Kontrollér moduler**. Udvid et mo
 
 ### MusicMate
 
-På udviklingsgrenen 0.9.5 bliver MusicMate på den valgte afspiller, hvis den forsvinder eller mister forbindelsen. Vent på, at den kommer tilbage, eller vælg en anden i **Musikafspiller**. Intet starter automatisk, når forbindelsen vender tilbage.
+Fra 0.9.5 bliver MusicMate på den valgte afspiller, hvis den forsvinder eller mister forbindelsen. Vent på, at den kommer tilbage, eller vælg en anden i **Musikafspiller**. Intet starter automatisk, når forbindelsen vender tilbage.
 
 Under **Flere rum og flytning** kan du justere de andre højttalere i gruppen enkeltvis, når integrationen oplyser gruppens medlemmer og understøtter individuel lydstyrke. En højttaler, som allerede er i gruppen, vises ikke i listen over nye medlemmer.
 
@@ -407,21 +407,6 @@ Når du opdaterer en HomeMate-administreret modulmappe, gemmes den tidligere kod
 
 Tag altid en fuld Home Assistant-backup før opdatering. Modulkopien omfatter hverken HomeMate-kernen, konfiguration eller brugerdata. Hvis en ny version har ændret dataformat, kan en fuld gendannelse være nødvendig.
 
-## Installation med HACS i 0.9.0
-
-Tag en fuld sikkerhedskopi først.
-
-1. Åbn HACS → ⋮ → Brugerdefinerede repositories. Tilføj `https://github.com/Sipper2901/HomeMate` som **Integration**.
-2. Find HomeMate, vælg download og derefter **0.9.0**. Genstart Home Assistant.
-3. Åbn **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. Vælg de moduler, du ønsker. Selvstændige installationer genbruges og udelades fra listen.
-4. Genstart Home Assistant igen, hvis du har valgt nye moduler. Home Assistant finder de nye integrationsmapper under opstart.
-5. Åbn **HomeMate → Moduler → Sæt op** ved hvert nyt modul. Følg dets guide. Hvis genvejen åbner integrationslisten, vælg **Tilføj integration** og søg på modulnavnet.
-6. Genindlæs siden efter opsætning, hvis et modul stadig viser en indlæsningsbesked.
-
-HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mappe i `/config/custom_components`. Modulerne bruger deres oprindelige integrationsnavne, så Home Assistant kan genkende eksisterende opsætning, sensorer og data. Der kræves skriveadgang til mappen.
-
-**Manuelt alternativ** · Hent [HomeMate-suite.zip](https://github.com/Sipper2901/HomeMate/releases/download/v0.9.0/HomeMate-suite.zip) fra udgivelsen. Kopiér `custom_components/homemate` til `/config/custom_components/homemate`, genstart og fortsæt fra trin 3. GitHubs automatiske kildekodearkiv indeholder ikke den byggede modulpakke.
-
 ## Moduler
 
 | Modul | Funktion |
@@ -437,18 +422,16 @@ HACS henter én pakke. HomeMate kopierer kun de valgte moduler til hver sin mapp
 
 Modulernes egne vejledninger beskriver også selvstændig installation. Spring deres installationstrin over, når du bruger HomeMate-pakken.
 
-## Tilføj, opdater eller slå fra i 0.9.0
+## Pause og fjernelse
 
-- Tilføj flere moduler via **Indstillinger → Enheder og tjenester → HomeMate → Konfigurer**. Når HACS har opdateret HomeMate, genstart og vælg tilgængelige modulopdateringer samme sted. Genstart efter filændringer.
-- Fra 0.1.0 kan du beholde dine nuværende integrationsposter. Separat installerede moduler opdateres fortsat separat og kan beholde egne punkter i sidemenuen. HomeMate overskriver hverken disse eller lokalt ændrede moduler.
 - Vælg **Moduler → Slå fra** for at sætte en integration på pause for hele hjemmet. Stop aktive planer først, og kontrollér fysiske apparater. Automatiseringer kan miste sensorer. Brug **Slå til** for at genoptage med samme data.
-- Vil du fjerne HomeMate, så aktivér først de moduler, der skal fortsætte. Fjern HomeMate og genstart. Modulmapper og integrationsposter bliver liggende. HomeMate fortryder ikke ændringer af modulernes status.
+- De indbyggede moduler bruger HomeMates kode. Fjern kun HomeMate, når moduler, du vil beholde, er gendannet som selvstændige installationer. Tag først en fuld sikkerhedskopi.
 
 ## Adgang og test
 
 Kun administratorer kan styre moduler. Dagsoversigten følger fællesmenuens adgangsvalg, herunder *Kun antal*. Elprisen kræver læseadgang til sensoren. Genveje til de aktive moduler har modulernes egne rettigheder. Brug en konto med passende rettigheder på delte skærme.
 
-Den tidligere version 0.2.0b6 blev testet med en udpakket HACS-pakke i Home Assistant 2026.2.0. Browserprøverne bruger de rigtige modulkomponenter med simulerede svar ved 320, 390, 768, 1024 og 1366 pixels. Opgradering testes i et midlertidigt hjem. HACS’ udpakning er testet med tidligere udgivelser. Download via selve HACS, fysisk iPad og opgradering i et beboet hjem mangler praktisk afprøvning.
+Version 0.9.5 er testet i isolerede installationer med Home Assistant 2026.2.0 og 2026.12.4. Prøverne omfatter nyinstallation og opgradering fra 0.9.0, 0.9.2, 0.9.3 og 0.9.4. HACS 2.0.5 er afprøvet med lokale pakker, herunder en beskadiget opdatering. Browserprøverne bruger de rigtige modulkomponenter med simulerede svar ved 320, 390, 768, 1024 og 1366 pixels. Fysiske apparater og rigtige musikkonti indgår ikke i disse prøver.
 
 ## Udvikling
 

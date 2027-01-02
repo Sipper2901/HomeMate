@@ -51,13 +51,15 @@ async def exercise(hass, config):
     home = hacs.repositories.get_by_id("100")
     home.repository_manifest = HacsManifest.from_dict(manifest)
     folder = Path(home.localpath)
+    with ZipFile(BytesIO(current)) as candidate:
+        release = "v" + json.loads(candidate.read("manifest.json"))["version"]
     with patch.object(home, "update_repository", AsyncMock()), patch.object(
             hacs, "async_download_file", AsyncMock()) as download:
         for content in (previous, b"broken zip", current):
             if content == b"broken zip":
                 download.return_value = content
                 try:
-                    await home.async_install_repository(version="v0.9.5.dev0")
+                    await home.async_install_repository(version=release)
                 except HacsException:
                     pass
                 else:
