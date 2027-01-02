@@ -150,6 +150,8 @@ Ejerkontoen kan tildele **Familiestatistik** og **BudgetMate** hver for sig unde
 
 **AutomationMate → Ny regel → På et tidspunkt** følger Home Assistants lokale tid. Regler, der skulle være kørt under nedetid, indhentes ikke. Vælger du begge handlinger, kører scenen først. Hvis opgaven allerede er åben, oprettes der ikke en kopi. En gennemført scene rulles ikke tilbage, hvis oprettelsen af opgaven fejler.
 
+Du kan sætte en regel på pause fra flere enheder uden at aktivere den ved et uheld. Kun opretteren kan genaktivere den. To af dine aktive regler må ikke have præcis samme start, betingelse og handling, selv om du giver dem forskellige navne. En kladde fra energiplanen eller madplanen bliver først aktiv, når du vælger **Gem og aktivér regel**.
+
 ## Funktioner fra 0.5.0
 
 ### Ved opgradering fra før 0.5.0

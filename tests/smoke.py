@@ -487,6 +487,24 @@ async def main():
             connection.user.is_owner = True
             await add_rule(rule)
             assert not errors, errors
+            async def change_rule(action, key):
+                msg = automation.rules._ws_schema({"type":"homemate/rules","id":14,"action":action,"key":key})
+                await unwrap(automation.rules)(hass, connection, msg)
+
+            key = engine.rows[-1]["id"]
+            await add_rule(dict(rule,name="Andet navn",value="0.50"))
+            assert errors.pop()[1]=="invalid" and len(engine.rows)==1
+            await asyncio.gather(change_rule("pause",key),change_rule("pause",key))
+            assert not engine.rows[0]["enabled"]
+            await asyncio.gather(change_rule("enable",key),change_rule("enable",key))
+            assert engine.rows[0]["enabled"] and not errors
+            async with engine.lock:
+                waiting = asyncio.create_task(change_rule("pause",key))
+                await asyncio.sleep(0)
+                connection.user.is_owner = False
+            await waiting
+            assert errors.pop()[1]=="denied" and engine.rows[0]["enabled"]
+            connection.user.is_owner = True
             with patch.object(hass.auth, "async_get_user", AsyncMock(return_value=connection.user)):
                 hass.states.async_set("sensor.test_price", "0.3")
                 await hass.async_block_till_done()
@@ -516,6 +534,17 @@ async def main():
                 assert not any(t["text"]=="Tjek madplan" for t in post.book.tasks.values())
                 await engine.tick(datetime(2026,1,9,15))
                 assert sum(t["text"]=="Tjek madplan" for t in post.book.tasks.values())==1
+                await add_rule(dict(name="Aften",at="20:00",days="all",scene="scene.test",
+                                    task="Efter scene",person=who))
+                combined = engine.rows[-1]["id"]
+                async def pause_during_scene(call):
+                    await change_rule("pause",combined)
+                hass.services.async_register("scene","turn_on",pause_during_scene)
+                await engine.tick(datetime(2026,1,9,20))
+                assert not errors and not engine.rows[-1]["enabled"]
+                assert not any(t["text"]=="Efter scene" for t in post.book.tasks.values())
+                await change_rule("remove",combined)
+                assert combined not in engine.last and combined not in engine.results
             from custom_components.homemate import household
             results=[]
             connection.send_result=lambda _,value:results.append(value)

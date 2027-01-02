@@ -84,6 +84,24 @@ def validate(hass, user, rule):
             raise ValueError("Vælg en person og skriv én opgave.")
 
 
+def effect(rule):
+    """Compare actions and triggers independently of titles and runtime metadata."""
+    keys = ("at", "days", "source", "op", "value", "condition", "equals", "scene", "task", "person")
+    values = {key: rule[key] for key in keys if key in rule}
+    if rule.get("op") in ("above", "below"):
+        values["value"] = float(rule["value"])
+    if "task" in rule:
+        values["review"] = rule.get("review", "default")
+    return values
+
+
+def check_duplicate(rows, user, rule):
+    signature = effect(rule)
+    for existing in rows:
+        if existing["user"] == user.id and existing["enabled"] and effect(existing) == signature:
+            raise ValueError("Du har allerede en aktiv regel med samme start, betingelse og handling.")
+
+
 class Rules:
     def __init__(self, hass, store, rows):
         self.hass, self.store, self.rows = hass, store, rows
@@ -149,6 +167,8 @@ class Rules:
             except Exception:
                 _LOGGER.exception("AutomationMate kunne ikke køre regel %s", key)
                 result = "Fejl ved udførelse. Kontrollér Home Assistant-loggen."
+            if rule not in self.rows:
+                continue
             self.results[key] = dt_util.now().strftime("%d/%m %H:%M") + " · " + result
 
     async def execute(self, rule, user):
@@ -158,6 +178,9 @@ class Rules:
                 blocking=True, context=Context(user_id=user.id))
             if "task" not in rule:
                 return "Scene aktiveret"
+            if not self.entry or rule not in self.rows or "automation" not in grants(self.hass, user):
+                return "Opgave sprunget over efter ændring af regel eller adgang"
+            validate(self.hass, user, rule)
         post, owner = task_owner(self.hass, user)
         if any(not t["done"] and t["text"] == rule["task"] and rule["person"] in t["who"]
                for t in post.book.tasks.values()):
@@ -175,7 +198,7 @@ async def setup(hass):
 
 @websocket_api.websocket_command({
     vol.Required("type"): "homemate/rules",
-    vol.Required("action"): vol.In(["list", "add", "toggle", "remove"]),
+    vol.Required("action"): vol.In(["list", "add", "toggle", "pause", "enable", "remove"]),
     vol.Optional("key"): str,
     vol.Optional("rule"): RULE,
 })
@@ -183,16 +206,22 @@ async def setup(hass):
 async def rules(hass, connection, msg):
     engine = hass.data[KEY]
     user = connection.user
-    if "automation" not in grants(hass, user) or not engine.entry:
+    def allowed():
+        if engine.entry and "automation" in grants(hass, user):
+            return True
         connection.send_error(msg["id"], "denied", "Kræver adgang til AutomationMate og aktiv HomeMate.")
-        return
+        return False
+
     async with engine.lock:
+        if not allowed():
+            return
         rows = list(engine.rows)
         try:
             if msg["action"] == "add":
                 if len(rows) >= 50 or "rule" not in msg:
                     raise ValueError("Angiv en regel. Der er plads til 50 regler.")
                 validate(hass, user, msg["rule"])
+                check_duplicate(rows, user, msg["rule"])
                 rows.append(dict(msg["rule"], id=uuid4().hex, enabled=True, user=user.id))
             elif msg["action"] != "list":
                 row = next((r for r in rows if r["id"] == msg.get("key")), None)
@@ -201,18 +230,25 @@ async def rules(hass, connection, msg):
                 if msg["action"] == "remove":
                     rows.remove(row)
                 else:
-                    if not row["enabled"]:
+                    enabled = not row["enabled"] if msg["action"] == "toggle" else msg["action"] == "enable"
+                    if enabled and not row["enabled"]:
                         if row["user"] != user.id:
                             raise ValueError("Kun opretteren kan aktivere reglen igen.")
                         validate(hass, user, row)
-                    rows[rows.index(row)] = dict(row, enabled=not row["enabled"])
+                        check_duplicate(rows, user, row)
+                    rows[rows.index(row)] = dict(row, enabled=enabled)
             if rows != engine.rows:
                 await engine.store.async_save(rows)
                 engine.rows = rows
+                if msg["action"] == "remove":
+                    engine.last.pop(row["id"], None)
+                    engine.results.pop(row["id"], None)
                 if engine.entry:
                     engine.listen(engine.entry)
         except ValueError as err:
             connection.send_error(msg["id"], "invalid", str(err))
+            return
+        if not allowed():
             return
         connection.send_result(msg["id"], [
             {**{k: v for k, v in r.items() if k != "user"}, "result": engine.results.get(r["id"])}

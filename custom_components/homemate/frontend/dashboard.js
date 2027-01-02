@@ -131,19 +131,21 @@ export function dashboard(host,box,data,stamp) {
   const focus=!!host.prefs?.tips?.day;
   const remaining=focus?events.filter(r=>!ended(r)):events;
   const today = [...current.filter(r=>r.level==="now"),...remaining,...current.filter(r=>r.level!=="now")];
-  const render = () => {
+  const render = (restore="") => {
     agenda.replaceChildren();
     const nav = add(agenda,"nav");
+    nav.setAttribute("aria-label","Vælg oversigt");
     const modes=[["today",focus?"Min dag":"I dag"],["week","Ugen"],["inbox","Indbakke"]];
     for (const [mode,title] of modes) {
-      const button = host.action(nav,title,()=>{host.period=mode;host.all=false;render();});
+      const button = host.action(nav,title,()=>{host.period=mode;host.all=false;render("nav");});
       if ((host.period || "today")===mode) button.setAttribute("aria-current","page");
     }
+    if(restore==="nav")nav.querySelector("[aria-current]")?.focus({preventScroll:true});
     const rows = host.period==="week" ? week : host.period==="inbox" ? now : today;
     if(focus&&(!host.period||host.period==="today")&&remaining.length<events.length){
       add(agenda,"p","Afsluttede aftaler kan ses under Ugen.");
     }
-    if (!rows.length) add(agenda,"p",host.period==="week"?"Ingen planlagte punkter i ugen.":"Ingen flere punkter i dag.");
+    if (!rows.length) add(agenda,"p",host.period==="week"?"Ingen planlagte punkter i ugen.":host.period==="inbox"?"Indbakken er tom.":"Ingen flere punkter i dag.");
     const limit = Math.max(4,rows.filter(r=>r.level==="now").length);
     for (const row of rows.slice(0,host.all ? rows.length : limit)) {
       const calendar=row.app==="calendar";
@@ -161,7 +163,14 @@ export function dashboard(host,box,data,stamp) {
       if (row.note) add(body,"small",row.note);
       add(button,"ha-icon").setAttribute("icon","mdi:chevron-right");
     }
-    if (rows.length>limit) host.action(agenda,host.all?"Vis færre":"Vis alle ("+rows.length+")",()=>{host.all=!host.all;render();},"secondary more");
+    if (rows.length>limit){
+      const more=host.action(agenda,host.all?"Vis færre":"Vis alle ("+rows.length+")",()=>{
+        host.all=!host.all;
+        render("more");
+      },"secondary more");
+      more.setAttribute("aria-expanded",String(!!host.all));
+      if(restore==="more")(host.all?agenda.querySelectorAll(".event")[limit]:more).focus();
+    }
   };
   render();
 }

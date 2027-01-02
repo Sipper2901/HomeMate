@@ -23,6 +23,7 @@
 - Kør python tests/energy.py for prisoptimering. Brug rigtige WattMate-prismodeller med fiktive tidsserier. Test adgang til prissensor og ny beregning efter genstart i tests/check.sh.
 - Appvalg er kun synlighed. Hent kun kendte booleske appvalg fra egen HA-konto. Test annullering, ugyldige data og skjulte genveje i tests/browser.py.
 - Kør python tests/account_clients.py alene på port 8124 i begge HA-miljøer. Kør python tests/hacs_local.py /sti/til/hacs ~/hm093-H2nusnRihd/old094.zip efter build.py med ~/ha i en midlertidig kopi. Brug den udpakkede HACS 2.0.5 fra arbejdsmappen ved siden af work, aldrig en rigtig konfigurationsmappe. Testen erstatter GitHub og bruger sin egen midlertidige backupsti.
+- Brug pause og enable til nye AutomationMate-klienter. Bevar toggle for ældre klienter. Afprøv samtidige kald, bortfald af adgang og pause under simuleret scene i tests/smoke.py.
 - Vis kun forslag ud fra entiteter i brugerens aktuelle HA-visning. Kontrollér både administrator og almindelig konto i tests/spaces.py.
 - MusicMate må ikke skifte til en anden højttaler ved udfald. Test fravær, utilgængelighed og genkomst uden tjenestekald. Afprøv gruppelydstyrke kun med simulerede afspillere.
 - Tjek apparatadgang både før og efter energiberegningen. Test blandede skøn og WattMate-programmer, stilleperioder over midnat, reservationer og tilbagekaldt adgang.

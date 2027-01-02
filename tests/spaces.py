@@ -189,6 +189,9 @@ with sync_playwright() as runtime:
     page.get_by_label("Opgaveløser").select_option("person.test")
     click("Gem og aktivér regel")
     assert page.evaluate("rule.source==='sensor.el' && rule.value==='1.25' && rule.op==='below' && !rule.scene")
+    page.get_by_text("Ny regel",exact=True).click()
+    assert not page.get_by_text("Angiv en grænse i ",exact=False).count()
+    assert page.get_by_label("Tilstand eller grænse").input_value()==""
     view("days")
     date=page.get_by_label("Dato",exact=True).input_value()
     assert page.locator(".busy-days button").count()==7

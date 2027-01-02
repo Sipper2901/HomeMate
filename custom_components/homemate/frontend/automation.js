@@ -62,6 +62,7 @@ export function automationPage(host,main,draft){
     hint.hidden=action.value==="scene";
   };
   action.onchange();
+  const advice=el(form,"small");
   if(draft?.shopping){
     editor.open=true;
     name.value="Faste indkøb";
@@ -69,15 +70,16 @@ export function automationPage(host,main,draft){
     days.value="fri";at.value="15:00";
     action.value="task";action.onchange();
     task.value="Tjek madplan og køb de manglende varer";
-    el(form,"small","Vælg tidspunkt, gentagelse og opgaveløser. Indkøbslisten bliver i madplanen.");
+    advice.textContent="Vælg tidspunkt, gentagelse og opgaveløser. Indkøbslisten bliver i madplanen.";
   }
+  const placeholder=value.placeholder;
   if(draft?.source&&states[draft.source]){
     editor.open=true;
     name.value="Vask ved lav elpris";
     source.value=draft.source;source.onchange();
     op.value="below";value.placeholder="Din prisgrænse i "+draft.unit;
     action.value="task";action.onchange();task.value="Sæt vasken over";
-    el(form,"small","Angiv en grænse i "+draft.unit+" og vælg en person. Opgaven oprettes, når prisen falder under grænsen.");
+    advice.textContent="Angiv en grænse i "+draft.unit+" og vælg en person. Opgaven oprettes, når prisen falder under grænsen.";
   }
   el(form,"button","Gem og aktivér regel").type="submit";
   form.onsubmit=e=>{
@@ -89,11 +91,13 @@ export function automationPage(host,main,draft){
     update("add",{rule});
   };
   async function update(operation,data={}){
+    if(main.inert)return;
     main.inert=true;
+    let focus;
     try{
       const rows=await host.h.callWS({type:"homemate/rules",action:operation,...data});
       if(!main.isConnected)return;
-      if(operation==="add"){form.reset();trigger.onchange();condition.onchange();source.onchange();action.onchange();editor.open=false;}
+      if(operation==="add"){form.reset();advice.remove();value.placeholder=placeholder;focus=editor.querySelector("summary");trigger.onchange();condition.onchange();source.onchange();action.onchange();editor.open=false;}
       status.textContent=rows.length?rows.filter(r=>r.enabled).length+" aktive af "+rows.length+" regler":"Ingen regler endnu.";
       list.replaceChildren();
       for(const row of rows){
@@ -106,11 +110,15 @@ export function automationPage(host,main,draft){
         if(row.task)el(box,"strong",row.task+" · "+title(row.person));
         if(row.result)el(box,"small",row.result);
         const bar=el(box,"div","","actions");
-        host.action(bar,row.enabled?"Sæt på pause":"Aktivér regel",()=>update("toggle",{key:row.id}),"secondary");
+        const toggle=host.action(bar,row.enabled?"Sæt på pause":"Aktivér regel",()=>update(row.enabled?"pause":"enable",{key:row.id}),"secondary");
+        if(row.id===data.key)focus=toggle;
         host.action(bar,"Slet regel",()=>{if(confirm("Slet "+row.name+"?"))update("remove",{key:row.id});},"secondary");
       }
     }catch(error){status.textContent=error.message||"Kunne ikke hente eller gemme regler.";status.scrollIntoView();}
-    finally{main.inert=false;}
+    finally{
+      main.inert=false;
+      if(focus?.isConnected)focus.focus();
+    }
   }
   host.action(main,"Opdater regler",()=>update("list"),"secondary");
   update("list");

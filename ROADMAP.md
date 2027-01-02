@@ -54,6 +54,7 @@
 - [x] Udsæt en ulæst besked en time, hent den frem igen, og hent kun antal på forsiden. Bevar kladder til beskedvalg under opdatering.
 - [x] Test samtidige indbakkehandlinger med tre HA-klienter, genlæsning fra lager og adgangsskift samt automatisk tilbagekomst i Chromium.
 - [x] Tilføj ugentlige regler i AutomationMate og kladder fra madplan og elpris.
+- [x] Gør pause og aktivering entydige på flere enheder, afvis ens aktive regler pr. ejer, og før tastaturfokus videre i Min dag og AutomationMate.
 - [x] Forbind kalenderdato, madplan, indkøb, fælles budget og opgaver uden at vise private poster.
 - [x] Beregn prisforskel med WattMate og foreslå opgave ved prisfald.
 - [x] Lad Milo prioritere personlige dagsforslag.

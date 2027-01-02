@@ -595,7 +595,7 @@ with sync_playwright() as runtime:
       api.callWS=async m=>{
         if(m.type!=="homemate/rules")return prev(m);
         if(m.action==="add")saved.push({...m.rule,id:"1",enabled:true});
-        if(m.action==="toggle")saved[0].enabled=!saved[0].enabled;
+        if(["pause","enable"].includes(m.action))saved[0].enabled=m.action==="enable";
         if(m.action==="remove")saved=[];
         return saved;
       };
@@ -614,7 +614,9 @@ with sync_playwright() as runtime:
     click("Gem og aktivér regel")
     page.get_by_text("Aktivér Spiltid",exact=True).wait_for()
     click("Sæt på pause")
-    click("Aktivér regel")
+    assert page.get_by_role("button",name="Aktivér regel").evaluate("b=>b.matches(':focus')")
+    page.keyboard.press("Enter")
+    assert page.get_by_role("button",name="Sæt på pause").evaluate("b=>b.matches(':focus')")
     page.once("dialog",lambda d:d.accept())
     click("Slet regel")
     page.get_by_text("Ingen regler endnu.",exact=True).wait_for()
@@ -675,6 +677,7 @@ with sync_playwright() as runtime:
         assert "Aftensmad <test>" in page.locator("aside").inner_text()
         assert page.evaluate("host.scrollWidth <= host.clientWidth")
         page.locator(".agenda").get_by_text("Ugen",exact=True).click()
+        assert page.locator(".agenda nav [aria-current]").evaluate("b=>b.matches(':focus')")
         assert "Ingen planlagte punkter" in page.locator(".agenda").inner_text()
         page.locator(".agenda").get_by_text("I dag",exact=True).click()
         page.locator(".urgent").click()
