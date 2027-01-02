@@ -15,6 +15,7 @@ export const calendarStyle=`
 .wizard button,.wizard a{overflow-wrap:anywhere}
 .wizard .group p{margin:0}
 .wizard summary{padding:10px 0;cursor:pointer}
+.wizard form.group[hidden]{display:none}
 .wizard [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-5px}
 .busy-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0 18px}
 .busy-days button{display:grid;min-width:0;gap:5px;padding:10px 3px;font-size:14px;align-content:center}
@@ -194,6 +195,115 @@ export function busyRules(host,parent,done=()=>host.show("days")){
   };
 }
 
+function transport(host,parent,day){
+  const panel=el(parent,"details");
+  el(panel,"summary","Aflevering og afhentning");
+  const status=el(panel,"p");
+  status.setAttribute("role","status");
+  const list=el(panel,"div");
+  const form=el(panel,"form","","group");
+  form.hidden=true;
+  el(form,"small","Alle med en familieprofil kan se turen. Skriv kun det, du vil dele.");
+  const kind=choose(form,"Tur",[["Afhentning","Afhentning"],["Aflevering","Aflevering"]]);
+  const at=input(form,"Tidspunkt for tur","time","",{required:true});
+  const name=input(form,"Hvem og hvor","text","",{required:true,maxLength:80,placeholder:"Fx Bo ved hallen"});
+  el(form,"button","Del tur med familien").type="submit";
+  const refresh=host.action(panel,"Opdatér ture",()=>load(),"secondary");
+  let unsubscribe,expiry,version=0,generation=0,writing=false,again=false;
+  function clear(){
+    clearTimeout(expiry);
+    list.replaceChildren();
+    form.hidden=true;
+  }
+  function stop(){
+    ++generation;
+    ++version;
+    unsubscribe?.();
+    unsubscribe=null;
+    clear();
+    status.textContent="";
+  }
+  host.leaveSpace=stop;
+  function active(){
+    return panel.isConnected&&panel.open&&host.leaveSpace===stop&&!host.wall&&host.appEnabled("taskmate");
+  }
+  function render(data){
+    clear();
+    form.hidden=!data.offer;
+    const open=data.rides.filter(r=>!r.driver).length;
+    status.textContent=!data.rides.length?"Ingen fælles ture den dag.":open?open+" uden ansvarlig":"Alle ture er fordelt.";
+    for(const row of data.rides){
+      const card=el(list,"section","","group");
+      el(card,"strong",row.kind+" kl. "+row.at+" · "+row.name);
+      el(card,"span",row.mine?"Du har taget turen":row.driver?"Ansvarlig · "+row.driver:row.declined?"Du har meldt pas":"Mangler en ansvarlig");
+      const bar=el(card,"div","","actions");
+      function respond(action,label){
+        host.action(bar,label,()=>{
+          if(action==="cancel"&&!confirm("Aflys turen for hele familien?"))return;
+          load({action,id:row.id,revision:row.revision});
+        },"secondary");
+      }
+      if(row.mine)respond("release","Giv turen fri");
+      else if(!row.driver){
+        if(row.declined)respond("reconsider","Fortryd afslag");
+        else{
+          respond("accept","Jeg tager turen");
+          respond("decline","Jeg kan ikke");
+        }
+      }
+      if(row.cancel)respond("cancel","Aflys tur");
+    }
+    expiry=setTimeout(()=>{clear();status.textContent="Opdatér for at se turene igen.";},60000);
+  }
+  async function load(change){
+    if(!active())return;
+    if(writing){again=true;return;}
+    const token=++version;
+    writing=!!change;
+    if(writing)panel.inert=true;
+    status.textContent=change?"Gemmer …":"Henter ture …";
+    let timer;
+    try{
+      const data=await Promise.race([
+        host.h.callWS({type:"homemate/club",view:"rides",payload:{day,...change},...(change?{op:"ride"}:{})}),
+        new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error()),8000);})
+      ]);
+      if(!active()||token!==version)return;
+      if(data?.day!==day||!Array.isArray(data.rides))throw Error();
+      if(change?.action==="offer")form.reset();
+      render(data);
+    }catch(error){
+      if(!active()||token!==version)return;
+      clear();
+      status.textContent=error?.code==="invalid"?error.message:change?"Kunne ikke bekræfte ændringen. Opdatér turene, før du prøver igen.":"Ture er ikke tilgængelige. Kontrollér forbindelse og familieprofil.";
+    }finally{
+      clearTimeout(timer);
+      if(writing&&change){
+        writing=false;
+        panel.inert=false;
+        if(active())refresh.focus({preventScroll:true});
+        if(again){again=false;load();}
+      }
+    }
+  }
+  form.onsubmit=e=>{
+    e.preventDefault();
+    load({action:"offer",kind:kind.value,at:at.value,name:name.value.trim()});
+  };
+  panel.ontoggle=()=>{
+    stop();
+    if(!active())return;
+    load();
+    const session=generation;
+    host.h.connection?.subscribeMessage?.(()=>{
+      if(active()){clear();load();}
+    },{type:"homemate/watch"}).then(fn=>{
+      if(!active()||session!==generation)fn();
+      else unsubscribe=fn;
+    }).catch(()=>{});
+  };
+}
+
 export async function daysPage(host,main){
   const stamp=dateParts(host.h);
   el(main,"h1","Travle dage");
@@ -203,6 +313,8 @@ export async function daysPage(host,main){
   const result=el(box,"div","","group");
   let updateStrip;
   function paint(rows,errors){
+    host.leaveSpace?.();
+    host.leaveSpace=null;
     const value=day.value;
     if(!value){result.textContent="Vælg en dato.";host.selectedDay=null;updateStrip();return;}
     host.selectedDay=value;
@@ -226,6 +338,7 @@ export async function daysPage(host,main){
       },(manual || "")===key?"":"secondary");
       b.setAttribute("aria-pressed",(manual || "")===key);
     }
+    if(!outside&&host.appEnabled("taskmate"))transport(host,result,value);
     const events=rows.filter(r=>r.day===value);
     if(!events.length&&!outside&&!errors)el(result,"small","Ingen aftaler i de valgte kalendere.");
     for(const event of events){

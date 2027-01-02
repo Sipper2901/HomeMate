@@ -1,3 +1,9 @@
+# 0.9.6.1 · Frivillig transport
+
+Ture vises kun ved aktiv åbning fra en valgt dag. Gemmes i eksisterende familielager i en egen liste. Ingen tekst fra kalenderen kopieres. Begrænset til syv dage. Chromium ved 320 px afprøvede oprettelse, accept, fortrydelse og forsinket svar efter dagsskift. Club og tre samtidige klienter bestod på HA 2026.2.0 og 2026.12.4. Kun én kunne tage turen. Afslag var privat. Gammelt svar, manglende profil, dubletter og ugyldige tider blev afvist. Testede genindlæsning fra Store.
+
+På etapen før transport bestod også frisk installation og opgradering fra 0.9.6 direkte og via indstillinger på begge HA-versioner. HACS 2.0.5 lokal ZIP-fejl og gendannelse bestod. Gentag efter næste ændringer. Næste trin er kvittering for vigtige fælles opslag.
+
 # 0.9.6.1 · Madplan og lokale spørgsmål
 
 Lokal udvikling på feature/family-0961 fra c29d4b1. Ingen udgivelsesgodkendelse. Manifest og frontendsti 0.9.6.1.dev0. Workflowets lokale tagregel accepterer tre eller fire tal og afviser udviklingstags som stabile. AwesomeVersion i testmiljøet sorterer 0.9.6 < 0.9.6.1 < 0.9.7.

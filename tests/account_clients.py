@@ -37,7 +37,7 @@ async def clients(hass):
             assert (await ws.receive_json())["type"] == "auth_ok"
             seq = 0
 
-            async def call(value=None, *, action=None, meal=None, denied=False, **args):
+            async def call(value=None, *, action=None, meal=None, ride=None, denied=False, **args):
                 nonlocal seq
                 seq += 1
                 request = {"type":"frontend/get_user_data","key":KEY,"id":seq}
@@ -47,13 +47,18 @@ async def clients(hass):
                     request = {"type":"homemate/inbox", "action":action, "id":seq, **args}
                 if meal is not None:
                     request = {"type":"homemate/club", "view":"meal", "payload":{"day":meal}, "id":seq, **args}
+                if ride is not None:
+                    request = {"type":"homemate/club", "view":"rides", "payload":ride, "id":seq, **args}
                 await ws.send_json(request)
                 response = await ws.receive_json()
                 if denied:
                     assert response["id"] == seq and not response["success"] and response["error"]["code"]=="denied"
                     return
+                if ride is not None and not response["success"]:
+                    assert response["id"] == seq and response["error"]["code"]=="invalid"
+                    return "invalid"
                 assert response["success"] and response["id"] == seq, response.get("error")
-                if action or meal is not None:
+                if action or meal is not None or ride is not None:
                     return response["result"]
                 if value is None:
                     return response["result"]["value"]
@@ -90,6 +95,41 @@ async def clients(hass):
         await tablet(meal=when, denied=True)
         assert await other(meal=when) == {"name":"Suppe","missing":1,"day":when}
         print("Dagens madplan · dataminimering og ændret adgang OK")
+
+        profiles.update({first.id:"Alex", second.id:"Bo"})
+        hass.data[club.family.ACCESS] = {first.id:["tasks"]}
+        store = Store(hass, 1, club.KEY)
+        hass.data[club.KEY] = (store, {})
+        read = {"day":when}
+        offer = dict(read, action="offer", kind="Afhentning", name="Ved hallen", at="15:30")
+        assert await other(ride=offer, op="ride") == "invalid"
+        assert await phone(ride={**offer, "at":"25:00"}, op="ride") == "invalid"
+        row = (await phone(ride=offer, op="ride"))["rides"][0]
+        assert await phone(ride=offer, op="ride") == "invalid"
+        assert row["cancel"] and row["driver"] is None
+        ref = dict(read, id=row["id"], revision=row["revision"])
+        assert (await other(ride=dict(ref, action="decline"), op="ride"))["rides"][0]["declined"]
+        assert not (await tablet(ride=read))["rides"][0]["declined"]
+        assert not (await other(ride=dict(ref, action="reconsider"), op="ride"))["rides"][0]["declined"]
+        claim = dict(ref, action="accept")
+        results = await asyncio.gather(phone(ride=claim, op="ride"), other(ride=claim, op="ride"))
+        assert results.count("invalid")==1
+        winner, loser = (other, phone) if results[0]=="invalid" else (phone, other)
+        saved = await Store(hass, 1, club.KEY).async_load()
+        hass.data[club.KEY] = (store, saved)
+        row = (await winner(ride=read))["rides"][0]
+        assert row["mine"] and row["driver"] in ("Alex","Bo")
+        assert not (await loser(ride=read))["rides"][0]["mine"]
+        release = dict(ref, revision=row["revision"], action="release")
+        assert await loser(ride=release, op="ride")=="invalid"
+        assert not (await winner(ride=release, op="ride"))["rides"][0]["driver"]
+        assert await phone(ride=claim, op="ride")=="invalid"
+        ref["revision"] = (await phone(ride=read))["rides"][0]["revision"]
+        del profiles[second.id]
+        await other(ride=read, denied=True)
+        await other(ride=dict(ref, action="accept"), op="ride", denied=True)
+        assert not (await phone(ride=dict(ref, action="cancel"), op="ride"))["rides"]
+        print("Transport · samtidig accept, privat afslag, fortrydelse, adgang og lagring OK")
 
         websocket_api.async_register_command(hass, notify.inbox)
         members = {first.id:{}, second.id:{}}

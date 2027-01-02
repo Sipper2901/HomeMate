@@ -1,6 +1,7 @@
 """Familiedata. Udsend kun et signal, aldrig et fælles datasvar."""
 from copy import deepcopy
 from datetime import date, timedelta
+import re
 from uuid import uuid4
 
 import voluptuous as vol
@@ -179,6 +180,64 @@ def record(data, op, payload, today):
     return topic
 
 
+def ride_change(data, uid, members, rights, payload, when, today):
+    """En tur er fælles. Et afslag er kun synligt for den, der gav det."""
+    require(uid in members)
+    rows = data.setdefault("rides", [])
+    action = payload.get("action")
+    if action == "offer":
+        require("tasks" in rights)
+        kind = field(payload, "kind")
+        require(kind in ("Aflevering", "Afhentning"))
+        at = field(payload, "at", 5)
+        require(re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", at))
+        name = field(payload)
+        require(not any(r["day"] == when and r["at"] == at and r["kind"] == kind
+                        and r["name"].casefold() == name.casefold() for r in rows),
+                "Den tur findes allerede.")
+        rows[:] = [r for r in rows if r["day"] >= today]
+        add(rows, day=when, at=at, name=name, kind=kind, owner=uid, driver=None, declined=[], revision=1)
+        return
+    row = find(rows, payload)
+    require(row["day"] == when and row["revision"] == number(payload, "revision"),
+            "Turen er ændret. Hent den igen.")
+    driver = row["driver"] if row["driver"] in members else None
+    if action == "cancel":
+        require(uid == row["owner"] or "family" in rights)
+        rows.remove(row)
+        return
+    if action == "accept":
+        require(driver is None, "En anden har allerede taget turen.")
+        row["driver"] = uid
+        row["revision"] += 1
+        row["declined"] = []
+    elif action == "release":
+        require(driver == uid)
+        row["driver"] = None
+        row["revision"] += 1
+    elif action in ("decline", "reconsider"):
+        require(driver is None)
+        if action == "decline" and uid not in row["declined"]:
+            row["declined"].append(uid)
+        elif action == "reconsider" and uid in row["declined"]:
+            row["declined"].remove(uid)
+    else:
+        raise ValueError("Ukendt svar.")
+
+
+def ride_snapshot(data, uid, members, rights, when):
+    require(uid in members)
+    rows = []
+    for row in data.get("rides", []):
+        if row["day"] != when:
+            continue
+        rows.append(dict(id=row["id"], kind=row["kind"], at=row["at"], name=row["name"],
+                         revision=row["revision"], driver=members.get(row["driver"]),
+                         mine=row["driver"] == uid, declined=uid in row["declined"],
+                         cancel=uid == row["owner"] or "family" in rights))
+    return dict(day=when, offer="tasks" in rights, rides=sorted(rows, key=lambda r: r["at"]))
+
+
 async def setup(hass):
     store = Store(hass, 1, KEY, private=True)
     hass.data[KEY] = (store, await store.async_load() or {})
@@ -199,10 +258,15 @@ def watch(hass, connection, msg):
     connection.send_result(msg["id"])
 
 
+async def active_members(hass, profiles):
+    return {user.id: profiles[user.id] for user in await hass.auth.async_get_users()
+            if user.is_active and not user.system_generated and user.id in profiles}
+
+
 @ws.websocket_command({
     vol.Required("type"): "homemate/club",
     vol.Optional("view"): vol.All(str, vol.Length(max=32)),
-    vol.Optional("op"): vol.In(ACTIONS),
+    vol.Optional("op"): vol.In(ACTIONS | {"ride"}),
     vol.Optional("payload"): dict,
 })
 @ws.async_response
@@ -211,25 +275,47 @@ async def club(hass, connection, msg):
     uid = user.id
     _, profiles, lock = hass.data[family.KEY]
     async with lock:
-        accounts = await hass.auth.async_get_users()
-        members = {u.id: profiles[u.id] for u in accounts
-                   if u.is_active and not u.system_generated and u.id in profiles}
+        members = await active_members(hass, profiles)
         rights = family.grants(hass, user)
         store, data = hass.data[KEY]
         if not user.is_active or user.system_generated:
             connection.send_error(msg["id"], "denied", "Inaktiv konto")
             return
-        if msg.get("view") == "meal":
+        view = msg.get("view")
+        if msg.get("op") == "ride" and view != "rides":
+            connection.send_error(msg["id"], "denied", "Vælg en dag først.")
+            return
+        if view in ("meal", "rides"):
             # Afgræns opslaget til én dag og send aldrig resten af familiens data.
             try:
-                require(uid in members and "op" not in msg)
+                require(uid in members and ("op" not in msg or (view == "rides" and msg["op"] == "ride")))
                 when = day(msg.get("payload", {}))
                 today = dt.now().date()
                 require(today <= date.fromisoformat(when) <= today + timedelta(days=6))
             except (ValueError, TypeError):
-                connection.send_error(msg["id"], "denied", "Madplanen er ikke tilgængelig.")
+                connection.send_error(msg["id"], "denied", "Dagen er ikke tilgængelig.")
                 return
-            connection.send_result(msg["id"], kitchen.meal(data, when))
+            if view == "meal":
+                connection.send_result(msg["id"], kitchen.meal(data, when))
+                return
+            if msg.get("op"):
+                updated = {**data, "rides": deepcopy(data.get("rides", []))}
+                try:
+                    ride_change(updated, uid, members, rights, msg["payload"], when, today.isoformat())
+                except ValueError as err:
+                    connection.send_error(msg["id"], "invalid", str(err))
+                    return
+                await store.async_save(updated)
+                hass.data[KEY] = (store, updated)
+                data = updated
+                private = msg["payload"].get("action") in ("decline", "reconsider")
+                async_dispatcher_send(hass, SIGNAL, uid if private else None)
+                members = await active_members(hass, profiles)
+                rights = family.grants(hass, user)
+                if uid not in members or not user.is_active or user.system_generated:
+                    connection.send_error(msg["id"], "denied", "Dagen er ikke tilgængelig.")
+                    return
+            connection.send_result(msg["id"], ride_snapshot(data, uid, members, rights, when))
             return
         if op := msg.get("op"):
             updated = deepcopy(data)
@@ -248,4 +334,9 @@ async def club(hass, connection, msg):
                 op == "remove" and msg.get("payload", {}).get("private") is True)
             excluded = find(data["wishes"], msg["payload"])["owner"] if op == "reserve" else None
             async_dispatcher_send(hass, SIGNAL, uid if private else None, excluded)
+            members = await active_members(hass, profiles)
+            rights = family.grants(hass, user)
+            if not user.is_active or user.system_generated:
+                connection.send_error(msg["id"], "denied", "Inaktiv konto")
+                return
         connection.send_result(msg["id"], snapshot(data, uid, members, rights, hass.data[family.PETS][1], msg.get("view", "all")))

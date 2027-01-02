@@ -10,6 +10,8 @@ I **Søg og Milo** kan du fx skrive “Hvad skal vi spise i morgen?”, “Har v
 
 Åbn en travl dags madplan fra forsiden eller kalenderen. En eksisterende ret står først med sin indkøbsliste. Vælg en anden dato for at planlægge endnu en ret.
 
+I **Travle dage → Aflevering og afhentning** kan en familieprofil med opgaverettighed dele en tur i de kommende syv kalenderdage inklusive i dag. Alle aktive familieprofiler kan se navnet, tidspunktet og den ansvarlige, så del kun fælles oplysninger. Du kan tage turen, give den fri, melde pas privat eller fortryde et afslag. Kun opretteren og personer med adgang til at administrere familieprofiler kan aflyse turen. Skjult TaskMate skjuler feltet. Gamle ture ryddes ved næste oprettelse. Opdatér efter et minut for at se turene igen.
+
 ## Nyt i 0.9.6
 
 - **Milos forslag** viser op til tre forskellige forslag. Udsæt et i en time, skjul det resten af dagen eller vælg **Vis skjulte forslag**. Valget gælder i det åbne panel og nulstilles ved genindlæsning eller kontoskift.

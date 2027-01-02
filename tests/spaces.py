@@ -282,6 +282,46 @@ with sync_playwright() as runtime:
           return range.getClientRects().length===1 && b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth;
         })"""),width
     page.set_viewport_size({"width":320,"height":720})
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel"),ws=host.h.callWS;
+      window.rideCalls=[];
+      let trip;
+      host.h.callWS=async m=>{
+        if(m.view!=="rides")return ws(m);
+        const p=m.payload;
+        rideCalls.push(p);
+        if(p.action==="offer")trip={...p,id:"ride",revision:1,cancel:true};
+        if(p.action==="accept")trip={...trip,mine:true,driver:"Bo",revision:2};
+        if(p.action==="release")trip={...trip,mine:false,driver:null,revision:3};
+        return {day:p.day,offer:true,rides:trip?[trip]:[]};
+      };
+      window.finishRide=()=>{host.h.callWS=ws;};
+    }""")
+    assert page.evaluate("rideCalls.length")==0
+    page.get_by_text("Aflevering og afhentning",exact=True).click()
+    page.get_by_label("Tidspunkt for tur").fill("15:30")
+    page.get_by_label("Hvem og hvor").fill("Bo <test>")
+    click("Del tur med familien")
+    assert "Afhentning kl. 15:30 · Bo <test>" in page.locator("main").inner_text()
+    click("Jeg tager turen")
+    page.get_by_text("Du har taget turen",exact=True).wait_for()
+    click("Giv turen fri")
+    page.get_by_text("Mangler en ansvarlig",exact=True).wait_for()
+    assert page.evaluate("rideCalls.map(p=>p.action||'list')")==["list","offer","accept","release"]
+    page.get_by_text("Aflevering og afhentning",exact=True).click()
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel");
+      host.h.callWS=async m=>new Promise(resolve=>window.sendRide=()=>resolve({
+        day:m.payload.day,offer:true,rides:[{name:"Gammel tur",kind:"Aflevering",at:"08:00"}]
+      }));
+    }""")
+    page.get_by_text("Aflevering og afhentning",exact=True).click()
+    page.wait_for_function("typeof sendRide==='function'")
+    page.locator(".busy-days button").nth(1).click()
+    page.evaluate("sendRide()")
+    assert "Gammel tur" not in page.locator("main").text_content()
+    page.evaluate("finishRide()")
+    page.locator(".busy-days button").first.click()
     click("Planlæg aftensmad")
     assert page.get_by_label("Dato for måltid").input_value()==date
     assert page.get_by_text("Fælles husholdningsbudget · MenuMate",exact=True).is_visible()
