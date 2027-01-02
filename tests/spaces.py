@@ -182,6 +182,33 @@ with sync_playwright() as runtime:
     page.get_by_label("Reglens navn").wait_for()
     assert not templates.count()
     page.evaluate("document.querySelector('homemate-panel').prefs.apps={}")
+    page.evaluate("""()=>{
+      const host=document.querySelector("homemate-panel");
+      window.oldStates=host.h.states;
+      host.h.states={...oldStates,...Object.fromEntries(Array.from({length:10000},(_,i)=>
+        ["sensor.test_"+i,{state:"1",attributes:{friendly_name:"Elmåler "+i}}]))};
+      host.show("automation",{source:"sensor.test_9876",unit:"kr."});
+    }""")
+    source=page.get_by_label("Når enhed",exact=True)
+    search=page.get_by_label("Søg efter udløsende enhed")
+    assert source.input_value()=="sensor.test_9876"
+    assert source.locator("option").count()<=102
+    search.fill("ELMÅLER 8123")
+    search.press("Enter")
+    assert source.input_value()=="sensor.test_9876" and source.locator("option").count()==3
+    source.select_option("sensor.test_8123")
+    search.fill("findes ikke")
+    assert source.input_value()=="sensor.test_8123"
+    assert "Valgt · sensor.test_8123" in page.get_by_text("Ingen fund.",exact=False).inner_text()
+    page.get_by_label("Søg efter enhed til betingelse").fill("sensor.test_8421")
+    page.get_by_label("Kun hvis",exact=True).select_option("sensor.test_8421")
+    assert page.get_by_label("Skal være i tilstanden").is_visible()
+    assert page.evaluate("window.rule===undefined && document.querySelector('homemate-panel').scrollWidth<=innerWidth")
+    templates.select_option("school")
+    page.once("dialog",lambda d:d.accept())
+    click("Brug som kladde")
+    assert not search.is_visible() and not page.get_by_label("Kun hvis",exact=True).input_value()
+    page.evaluate("document.querySelector('homemate-panel').h.states=oldStates")
     view("energy")
     click("Find billigste tidspunkt")
     page.get_by_text("Spar ca. 1,50 kr.",exact=False).wait_for()

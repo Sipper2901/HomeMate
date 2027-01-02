@@ -56,6 +56,7 @@
 - [x] Tilføj ugentlige regler i AutomationMate og kladder fra madplan og elpris.
 - [x] Gør pause og aktivering entydige på flere enheder, afvis ens aktive regler pr. ejer, og før tastaturfokus videre i Min dag og AutomationMate.
 - [x] Tilbyd fire redigerbare opgaveskabeloner, og undgå at gennemgå enheder, før regelredigering åbnes.
+- [x] Søg på navn eller entitets-ID i store lister i AutomationMate, og bevar valgt sensor ved filtrering.
 - [x] Forbind kalenderdato, madplan, indkøb, fælles budget og opgaver uden at vise private poster.
 - [x] Beregn prisforskel med WattMate og foreslå opgave ved prisfald.
 - [x] Lad Milo prioritere personlige dagsforslag.

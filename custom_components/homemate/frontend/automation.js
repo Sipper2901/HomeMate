@@ -70,12 +70,54 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
   const options=prefix=>Object.keys(states).filter(id=>id.startsWith(prefix))
     .sort((a,b)=>title(a).localeCompare(title(b),"da")).map(id=>[id,title(id)+" · "+id]);
   const name=input(form,"Reglens navn","text","",{required:true,maxLength:120});
-  const entities=[["","Vælg enhed"],...options("")];
+  const entities=options("");
+  const refresh=[];
+  function entityField(label,empty,searchLabel,initial=""){
+    const search=entities.length>100?input(form,searchLabel,"search","",{placeholder:"Navn eller entitets-ID"}):null;
+    const field=choose(form,label,[["",empty]]);
+    const count=search?el(form,"small"):null;
+    if(count){
+      count.setAttribute("role","status");
+      count.style.overflowWrap="anywhere";
+    }
+    let summary="";
+    function announce(){
+      if(count)count.textContent=summary+(field.value?" Valgt · "+field.value:"");
+    }
+    field.addEventListener("change",announce);
+    function filter(selected){
+      const query=search?.value.trim().toLowerCase()||"";
+      const matches=query?entities.filter(([,text])=>text.toLowerCase().includes(query)):entities;
+      const rows=matches.slice(0,100);
+      if(query&&Object.hasOwn(states,query)&&!rows.some(([id])=>id===query)){
+        rows.pop();
+        rows.unshift([query,title(query)+" · "+query]);
+      }
+      // A filter must never change the rule, including a preselected energy sensor.
+      if(selected&&!rows.some(([id])=>id===selected))rows.unshift([selected,title(selected)+" · "+selected]);
+      const fragment=document.createDocumentFragment();
+      fragment.append(new Option(empty,""));
+      for(const [id,text] of rows)fragment.append(new Option(text,id));
+      field.replaceChildren(fragment);
+      field.value=selected;
+      summary=matches.length>100?"Viser 100 af "+matches.length+". Søg mere præcist.":
+        matches.length?matches.length+" fundet.":"Ingen fund. Prøv et andet navn eller ID.";
+      announce();
+    }
+    filter(initial);
+    if(search){
+      search.oninput=()=>filter(field.value);
+      search.onkeydown=e=>{if(e.key==="Enter")e.preventDefault();};
+      refresh.push(()=>filter(""));
+    }
+    return {field,search,count};
+  }
   const trigger=choose(form,"Start regel",[["state","Når en enhed ændres"],["time","På et tidspunkt"]]);
   const days=choose(form,"Gentag",periods);
   const at=input(form,"Klokkeslæt i Home Assistant","time","08:00");
   at.defaultValue=at.value;
-  const source=choose(form,"Når enhed",entities);
+  const picker=entityField("Når enhed","Vælg enhed","Søg efter udløsende enhed",draft?.source&&states[draft.source]?draft.source:"");
+  const source=picker.field;
   source.required=true;
   const current=el(form,"small");
   source.onchange=()=>current.textContent=source.value?"Aktuel tilstand · "+states[source.value].state:"";
@@ -84,13 +126,14 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
   trigger.onchange=()=>{
     const timed=trigger.value==="time";
     current.hidden=timed;
+    if(picker.search)picker.search.disabled=picker.search.parentElement.hidden=picker.count.hidden=timed;
     for(const field of [source,op,value,days,at]){
       field.disabled=field.parentElement.hidden=timed!==[days,at].includes(field);
       field.required=!field.disabled;
     }
   };
   trigger.onchange();
-  const condition=choose(form,"Kun hvis",[["","Ingen ekstra betingelse"],...entities.slice(1)]);
+  const condition=entityField("Kun hvis","Ingen ekstra betingelse","Søg efter enhed til betingelse").field;
   const equals=input(form,"Skal være i tilstanden","text","",{maxLength:120,placeholder:"Fx home"});
   condition.onchange=()=>{
     equals.required=!!condition.value;
@@ -118,6 +161,7 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
   const placeholder=value.placeholder;
   function reset(){
     form.reset();
+    for(const clear of refresh)clear();
     advice.textContent="";
     value.placeholder=placeholder;
     trigger.onchange();condition.onchange();source.onchange();action.onchange();
