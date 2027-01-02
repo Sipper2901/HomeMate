@@ -110,6 +110,8 @@ class Rules:
         self.unsubscribe = None
         self.last = {}
         self.results = {}
+        self.last_slot = {}
+        self.tasks_lock = asyncio.Lock()
         self.entry = None
 
     def stop(self):
@@ -133,32 +135,38 @@ class Rules:
     async def tick(self, now):
         day = "week" if now.weekday() < 5 else "weekend"
         accepted = ("all", day, WEEKDAYS[now.weekday()])
-        await self.run(lambda r: r.get("at") == now.strftime("%H:%M") and r["days"] in accepted)
+        await self.run(lambda r: r.get("at") == now.strftime("%H:%M") and r["days"] in accepted,
+                       slot=now.strftime("%Y-%m-%d %H:%M"))
 
     async def event(self, event):
         data = event.data
         await self.run(lambda r: r.get("source") == data["entity_id"]
                        and matches(r, data["old_state"], data["new_state"]))
 
-    async def run(self, triggered):
+    async def run(self, triggered, *, slot=None):
         for rule in self.rows:
             if not self.entry or not rule["enabled"] or not triggered(rule):
                 continue
             key = rule["id"]
+            # The local hour can repeat when daylight saving time ends.
+            if slot and self.last_slot.get(key) == slot:
+                continue
             now = time.monotonic()
             if now - self.last.get(key, -60) < 60:
                 continue
             self.last[key] = now
             try:
                 user = await self.hass.auth.async_get_user(rule["user"])
-                if not self.entry or rule not in self.rows:
+                if not self.entry or not any(r is rule for r in self.rows):
                     continue
                 if not user or not user.is_active or "automation" not in grants(self.hass, user):
                     raise ValueError("Ejeren mangler adgang til AutomationMate.")
+                validate(self.hass, user, rule)
                 if "condition" in rule and not self.hass.states.is_state(rule["condition"], rule["equals"]):
                     self.last.pop(key, None)
                     continue
-                validate(self.hass, user, rule)
+                if slot:
+                    self.last_slot[key] = slot
                 result = await self.execute(rule, user)
                 if "scene" in rule and "task" in rule:
                     result = "Scene aktiveret · " + result
@@ -178,9 +186,20 @@ class Rules:
                 blocking=True, context=Context(user_id=user.id))
             if "task" not in rule:
                 return "Scene aktiveret"
-            if not self.entry or rule not in self.rows or "automation" not in grants(self.hass, user):
+        async with self.tasks_lock:
+            if (not self.entry or not any(r is rule for r in self.rows) or not user.is_active
+                    or "automation" not in grants(self.hass, user)):
                 return "Opgave sprunget over efter ændring af regel eller adgang"
-            validate(self.hass, user, rule)
+            try:
+                validate(self.hass, user, rule)
+                return await self.create_task(rule, user)
+            except Exception:
+                if "scene" not in rule:
+                    raise
+                _LOGGER.warning("Opgave fejlede efter scene for regel %s", rule["id"])
+                return "Opgave kunne ikke bekræftes. Kontrollér TaskMate før nyt forsøg."
+
+    async def create_task(self, rule, user):
         post, owner = task_owner(self.hass, user)
         if any(not t["done"] and t["text"] == rule["task"] and rule["person"] in t["who"]
                for t in post.book.tasks.values()):
@@ -207,7 +226,7 @@ async def rules(hass, connection, msg):
     engine = hass.data[KEY]
     user = connection.user
     def allowed():
-        if engine.entry and "automation" in grants(hass, user):
+        if engine.entry and user.is_active and "automation" in grants(hass, user):
             return True
         connection.send_error(msg["id"], "denied", "Kræver adgang til AutomationMate og aktiv HomeMate.")
         return False
@@ -242,6 +261,7 @@ async def rules(hass, connection, msg):
                 engine.rows = rows
                 if msg["action"] == "remove":
                     engine.last.pop(row["id"], None)
+                    engine.last_slot.pop(row["id"], None)
                     engine.results.pop(row["id"], None)
                 if engine.entry:
                     engine.listen(engine.entry)

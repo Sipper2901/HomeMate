@@ -121,6 +121,48 @@ with sync_playwright() as runtime:
     assert not page.get_by_label("Vis opgaver og madplan").is_checked()
     assert page.get_by_label("PIN til afslutning",exact=False).input_value()==""
     assert page.get_by_label("Vis øverst",exact=True).input_value()=="tasks"
+    page.get_by_text("Flere felter på denne skærm",exact=True).click()
+    for title in ("Tændte lys","Ulæste beskeder","Fødselsdage de næste syv dage","Skift mellem felterne hvert halve minut"):
+        page.get_by_label(title,exact=True).check()
+    page.evaluate("""()=>{
+      const h=document.querySelector("homemate-panel"),ws=h.h.callWS,interval=window.setInterval;
+      window.setInterval=(callback,ms,...args)=>{
+        if(ms===30000)window.wallTick=callback;
+        return interval(callback,ms,...args);
+      };
+      const events=new EventTarget();
+      h.h.connection.addEventListener=events.addEventListener.bind(events);
+      h.h.connection.removeEventListener=events.removeEventListener.bind(events);
+      window.wallEvent=name=>events.dispatchEvent(new Event(name));
+      window.endWall=()=>{h.h.callWS=ws;window.setInterval=interval;};
+      h.h.callWS=async m=>{
+        if(m.view==="family_week"&&JSON.stringify(m.payload)==='{"birthday":true}')
+          return {week:[{source:"birthday",count:3,text:"Privat navn"}]};
+        if(m.type==="homemate/inbox"&&m.action==="count")return {count:9};
+        throw Error("Uventet opslag");
+      };
+    }""")
+    page.get_by_label("PIN til afslutning",exact=False).fill("4321")
+    click("Start WallMate")
+    dialog=page.locator("dialog.wallmate")
+    assert "Fødselsdage" in dialog.inner_text() and "Privat navn" not in dialog.inner_text()
+    assert dialog.locator("h3").count()==1
+    page.evaluate("wallTick()")
+    assert "Ulæste beskeder" in dialog.inner_text() and "9" in dialog.locator("strong").last.inner_text()
+    page.evaluate("wallEvent('disconnected')")
+    assert not dialog.locator("h3").count()
+    page.evaluate("wallEvent('ready')")
+    assert "Tændte lys" in dialog.inner_text()
+    assert page.evaluate("""async()=>{
+      const size=()=>document.querySelector("homemate-panel").shadowRoot.querySelectorAll("dialog *").length;
+      const before=size();
+      for(let i=0;i<2880;i++)await wallTick();
+      return before===size();
+    }""")
+    print("WallMate · 2880 simulerede skift med tre felter og stabilt antal DOM-elementer")
+    page.get_by_label("PIN",exact=True).fill("4321")
+    click("Afslut WallMate")
+    page.evaluate("endWall()")
     for key in page.evaluate("Object.keys(spaces)"):
         view(key)
         assert page.locator("main h1").inner_text()

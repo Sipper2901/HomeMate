@@ -1,3 +1,9 @@
+# 0.9.6.1 · WallMate og AutomationMate
+
+WallMate afbryder visning ved tab af forbindelse og kontoskift. Kalender og hub filtreres fortsat i klienten. Chromium afprøvede afbrydelse og genoptagelse, 120 opdateringer og 2.880 simulerede skift med stabilt elementantal. Det måler ikke døgnets hukommelsesforbrug. Ingen ekstra familiekald uden tilvalg. Vejr søger efter relevante nøgler før læsning af værdier.
+
+AutomationMate serialiserer opgaveoprettelse og kontrollerer den aktive regel efter ventetid. Test af en fejlet opgave efter scene, gentaget lokal time, næste dato og stilleperioder med og uden midnat. Gentagelseskontrollen overlever ikke genstart. Begge HA-versioner bestod nyinstallation, begge opgraderinger fra 0.9.6, club, media_api og account_clients samt lokal HACS på den nyeste.
+
 # 0.9.6.1 · Rutiner i ugeplanen
 
 Lokal beregning på syv kalenderdatoer. Ingen nye serverkald. Agenda-test dækker ugedage hen over sommertid, fravalg og WallMate. Chromium afslørede et ikonopslag på en intern side, som nu bruger eget ikon. Windows-suiten bestod efter rettelsen, inklusive åbning fra Ugen uden privat husketekst i oversigten. Fremtidige datoer åbner samme rutineeditor og kan ikke afkrydses på forhånd. Samlet test med skole, transport, dagskift og kalenderudfald udestår.

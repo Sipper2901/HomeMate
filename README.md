@@ -32,6 +32,10 @@ MusicMate viser køfunktioner for Music Assistant-højttalere. En visningsenhed 
 
 Under Mine morgen- og aftenrutiner kan du vælge Vis antal i Min dag og Ugen. Åbn listen fra oversigten for at redigere rutiner og krydse af for i dag. Teksten bliver i den personlige liste på denne enhed.
 
+I WallMate kan du tilvælge antal manglende varer, fødselsdage, ulæste beskeder, tændte lys og aktive afspillere samt elprisen fra WattMate. Slå automatisk skift til for at se ét felt ad gangen. Elprisen skjules i diskret visning. Vælg kun oplysninger, som alle ved skærmen må se.
+
+AutomationMate viser, når en scene lykkedes, men en efterfølgende opgave ikke kunne bekræftes. Kontrollér TaskMate før et nyt forsøg. I samme session springer tidsregler et gentaget lokalt klokkeslæt over ved skift til vintertid.
+
 ## Nyt i 0.9.6
 
 - **Milos forslag** viser op til tre forskellige forslag. Udsæt et i en time, skjul det resten af dagen eller vælg **Vis skjulte forslag**. Valget gælder i det åbne panel og nulstilles ved genindlæsning eller kontoskift.

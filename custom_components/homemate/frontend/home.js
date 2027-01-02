@@ -109,7 +109,7 @@ function wallLayout(host,g,button,status){
       status.textContent="Rækkefølge og antal linjer gemt på denne enhed.";
     }catch{status.textContent="Browseren kunne ikke gemme layoutet.";}
   });
-  return {position:id=>order.indexOf(id),limit:id=>Number(sizes[id])};
+  return {position:id=>order.includes(id)?order.indexOf(id):order.length,limit:id=>Number(sizes[id])};
 }
 
 export function wall({host,area,group,button,status,cleanup,data},den){
@@ -121,6 +121,16 @@ export function wall({host,area,group,button,status,cleanup,data},den){
   const showCalendar=input(g,"Vis valgte kalendere","checkbox",false);
   const showTasks=input(g,"Vis opgaver og madplan","checkbox",false);
   const layout=wallLayout(host,g,button,status);
+  const more=el(g,"details");
+  el(more,"summary","Flere felter på denne skærm");
+  el(more,"small","Vis kun antal eller elpris. Ingen navne, beskedtekster eller sangtitler. Valgene nulstilles, når du forlader opsætningen.");
+  const extras={};
+  for(const [key,title] of Object.entries({kitchen:"Manglende varer i dag",birthday:"Fødselsdage de næste syv dage",
+    inbox:"Ulæste beskeder",smart:"Tændte lys",music:"Aktive afspillere",wattmate:"Elpris nu"})){
+    if(host.appEnabled(key)&&(key!=="wattmate"||host.data.wattmate?.price_entity))
+      extras[key]=input(more,title,"checkbox",false);
+  }
+  const rotate=input(more,"Skift mellem felterne hvert halve minut","checkbox",false);
   const quiet=input(g,"Skjul detaljer og billeder kl. 22–06","checkbox",false);
   const counts=input(g,"Diskret visning · kun antal, ingen titler, tider eller fotos","checkbox",false);
   button(g,"Start WallMate",()=>{
@@ -148,9 +158,14 @@ export function wall({host,area,group,button,status,cleanup,data},den){
       unlock.value="";note.textContent="Forkert PIN";
       if(++attempts%5===0)blocked=Date.now()+30000;
     });
-    let timeout,generation=0,previousMode;
+    let timeout,generation=0,previousMode,page=0;
+    const connection=host.h.connection,account=host.h.user?.id;
+    const active=()=>d.open&&!document.hidden&&navigator.onLine&&connection===host.h.connection&&
+      host.h.user?.id===account&&connection?.connected!==false&&host.appEnabled("wallmate");
+    const enabled=key=>extras[key]?.checked&&host.appEnabled(key);
     function conceal(){
       generation++;
+      heading.textContent="";
       agenda.replaceChildren();
       pet.replaceChildren();
       img.removeAttribute("src");
@@ -158,7 +173,7 @@ export function wall({host,area,group,button,status,cleanup,data},den){
       host.calendarCache=null;
     }
     async function update(){
-      if(!d.open||document.hidden||!navigator.onLine){conceal();return;}
+      if(!active()){conceal();return;}
       const stamp=dateParts(host.h),hour=parseInt(stamp.time);
       const discreet=counts.checked||quiet.checked&&(hour>=22||hour<6);
       if(previousMode!==discreet)conceal();
@@ -166,20 +181,26 @@ export function wall({host,area,group,button,status,cleanup,data},den){
       const session=generation;
       d.classList.toggle("dark",night.value==="on"||night.value==="auto"&&(hour>=22||hour<6));
       clock.textContent=stamp.time;
-      const weather=host.h.states?.[host.prefs.weather]||Object.values(host.h.states||{}).find(s=>s.entity_id.startsWith("weather."));
+      const weather=host.h.states?.[host.prefs.weather]||host.h.states?.[Object.keys(host.h.states||{}).find(id=>id.startsWith("weather."))];
       heading.textContent=stamp.date+(weather?" · "+display(host,weather)+" "+(weather.attributes.temperature??"")+" "+(weather.attributes.temperature_unit||""):"");
       if(urls.length&&!discreet){img.hidden=false;img.src=urls[index++%urls.length];}
       if(busy)return;
       busy=true;
       try{
         if(showCalendar.checked)host.calendarCache=null;
-        const [calendar,hub,club]=await Promise.race([Promise.all([
+        const sources={};
+        if(enabled("kitchen"))sources.meals=true;
+        if(enabled("birthday"))sources.birthday=true;
+        const [calendar,hub,club,family,inbox]=await Promise.race([Promise.all([
           showCalendar.checked?schedule(host,stamp).catch(()=>null):null,
           showTasks.checked?host.h.callWS({type:"mates/hub"}).catch(()=>null):null,
           showTasks.checked&&(host.appEnabled("care")||host.appEnabled("kitchen"))?
-            host.h.callWS({type:"homemate/club",view:discreet?"wall_count":"wallmate"}).catch(()=>null):null
+            host.h.callWS({type:"homemate/club",view:discreet?"wall_count":"wallmate"}).catch(()=>null):null,
+          Object.keys(sources).length?host.h.callWS({type:"homemate/club",view:"family_week",payload:sources}).catch(()=>null):null,
+          enabled("inbox")?host.h.callWS({type:"homemate/inbox",action:"count"}).catch(()=>null):null
         ]),new Promise(resolve=>{timeout=setTimeout(()=>resolve([]),8000);})]);
-        if(!d.open||session!==generation)return;
+        if(session!==generation)return;
+        if(!active()){conceal();return;}
         agenda.replaceChildren();pet.replaceChildren();
         const cards=new Map();
         const section=(id,name,rows,empty,extra=0)=>{
@@ -207,7 +228,33 @@ export function wall({host,area,group,button,status,cleanup,data},den){
           section("meal","Madplan",rows.filter(r=>r.app==="menumate"),empty,host.appEnabled("kitchen")?club?.meals||0:0);
           section("tasks","Opgaver",rows.filter(r=>r.app!=="menumate"&&(!r.app||host.appEnabled(agendaTarget(r)))),empty,host.appEnabled("care")?club?.tasks||0:0);
         }
+        const metric=(id,title,value)=>{
+          if(!enabled(id))return;
+          const card=group(agenda);
+          cards.set(id,card);
+          el(card,"h3",title);
+          el(card,"strong",value==null?"Utilgængelig":String(value));
+        };
+        const total=(source,day)=>family?.week?.reduce((n,r)=>n+(r.source===source&&(!day||r.day===day)?r.count:0),0);
+        const meals=family?.week?.some(r=>r.source==="meals"&&r.day===stamp.day);
+        metric("kitchen","Indkøb i dag",family?.week&&!meals?"Ingen madplan":total("meals",stamp.day));
+        metric("birthday","Fødselsdage · 7 dage",total("birthday"));
+        metric("inbox","Ulæste beskeder",inbox?.count);
+        if(enabled("smart")||enabled("music")){
+          const ids=Object.keys(host.h.states||{});
+          const count=(domain,state)=>ids.filter(id=>id.startsWith(domain+".")&&host.h.states[id]?.state===state).length;
+          if(enabled("smart"))metric("smart","Tændte lys",count("light","on"));
+          if(enabled("music"))metric("music","Aktive afspillere",count("media_player","playing"));
+        }
+        if(enabled("wattmate")&&!discreet){
+          const price=host.h.states?.[host.data.wattmate?.price_entity];
+          metric("wattmate","Elpris nu",price?.state&&Number.isFinite(Number(price.state))?display(host,price):null);
+        }
         for(const [,card] of [...cards].sort(([a],[b])=>layout.position(a)-layout.position(b)))agenda.append(card);
+        if(rotate.checked&&cards.size>1){
+          const current=page++%cards.size;
+          [...agenda.children].forEach((card,i)=>{if(i!==current)card.remove();});
+        }
       }catch{
         agenda.textContent="Kunne ikke opdatere oversigten";
         pet.replaceChildren();
@@ -217,12 +264,16 @@ export function wall({host,area,group,button,status,cleanup,data},den){
       conceal();
       if(!document.hidden&&navigator.onLine)update();
     }
+    connection?.addEventListener?.("disconnected",conceal);
+    connection?.addEventListener?.("ready",resume);
     window.addEventListener("offline",conceal);
     window.addEventListener("online",resume);
     document.addEventListener("visibilitychange",resume);
     d.showModal();update();
     const timer=setInterval(update,30000);
     function close(){
+      connection?.removeEventListener?.("disconnected",conceal);
+      connection?.removeEventListener?.("ready",resume);
       window.removeEventListener("offline",conceal);
       window.removeEventListener("online",resume);
       document.removeEventListener("visibilitychange",resume);

@@ -559,6 +559,24 @@ async def main():
                 assert not any(t["text"]=="Efter scene" for t in post.book.tasks.values())
                 await change_rule("remove",combined)
                 assert combined not in engine.last and combined not in engine.results
+                hass.services.async_register("scene","turn_on",scene)
+                await add_rule(dict(name="Efterår",at="02:30",days="all",scene="scene.test",
+                                    task="Efter urændring",person=who))
+                autumn = engine.rows[-1]["id"]
+                before = len(called)
+                with patch.object(engine, "create_task", AsyncMock(side_effect=RuntimeError)):
+                    await engine.tick(datetime(2026,10,25,2,30))
+                assert "Scene aktiveret · Opgave kunne ikke bekræftes" in engine.results[autumn]
+                engine.last.pop(autumn)
+                await engine.tick(datetime(2026,10,25,2,30,fold=1))
+                assert len(called)==before+1
+                await engine.tick(datetime(2026,10,26,2,30))
+                assert len(called)==before+2
+                await change_rule("remove",autumn)
+                assert autumn not in engine.last_slot
+                from custom_components.homemate.notify import quiet
+                for start,end,expected in [(22,7,{22,23,*range(7)}),(8,11,{8,9,10}),(7,7,set())]:
+                    assert {h for h in range(24) if quiet(dict(start=start,end=end),h)} == expected
             from custom_components.homemate import household
             results=[]
             connection.send_result=lambda _,value:results.append(value)
