@@ -77,6 +77,11 @@
 - [ ] Undersøg hjemmebatteri og fleksibel opladning i energiplanen.
 - [ ] Undersøg manglende funktioner med udgangspunkt i det eksisterende moduludvalg.
 
+## Efter 0.9.6
+- [ ] Fortsæt med transport og ansvar i ugeplanen, tilvalg af lokale Milo-spørgsmål, stilleperioder og kvittering for fælles beskeder.
+- [ ] Afprøv flere skærmlayouts, tilladte opskriftskilder, bedre lagerforslag og rutiner ved manglende varer.
+- [ ] Gennemgå fortsat adgang ved aktive sessioner, genstart og udfald samt tilgængelighed på flere skærme.
+
 ## Frem mod 1.0.0
 - [ ] Afslut gennemgang af sikkerhed, rettigheder, stabilitet, demo, dansk dokumentation og HACS.
 - [ ] Indsaml erfaringer fra 0.9.0 og ret rapporterede fejl.

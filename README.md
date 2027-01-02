@@ -50,7 +50,7 @@ Tilføj `https://github.com/Sipper2901/HomeMate` som integration under HACS → 
 
 ### Manuel installation og første opsætning
 
-1. Hent `HomeMate-suite.zip` fra [GitHub](https://github.com/Sipper2901/HomeMate/releases/tag/v0.9.5). Pak den ud i Home Assistants konfigurationsmappe og genstart.
+1. Hent `HomeMate-suite.zip` fra [GitHub](https://github.com/Sipper2901/HomeMate/releases/tag/v0.9.6). Pak den ud i Home Assistants konfigurationsmappe og genstart.
 2. Vælg **Indstillinger → Enheder og tjenester → Tilføj integration → HomeMate**. HomeMate skal kunne skrive i `custom_components`.
 3. Genstart én gang, så Home Assistant opdager de syv små kompatibilitetsmapper. Ingen af modulerne aktiveres automatisk.
 4. Åbn **HomeMate → Moduler** som administrator og vælg **Slå til** ved de ønskede moduler. Vælg **Indstil MenuMate** for at oprette husstanden eller gendanne en eksisterende opsætning. **Slå fra** sætter et modul på pause for hele hjemmet.
@@ -439,6 +439,8 @@ Modulernes egne vejledninger beskriver også selvstændig installation. Spring d
 ## Adgang og test
 
 Kun administratorer kan styre moduler. Dagsoversigten følger fællesmenuens adgangsvalg, herunder *Kun antal*. Elprisen kræver læseadgang til sensoren. Genveje til de aktive moduler har modulernes egne rettigheder. Brug en konto med passende rettigheder på delte skærme.
+
+Version 0.9.6 er afprøvet med nyinstallation og opgradering fra 0.9.5 på Home Assistant 2026.2.0 og 2026.12.4. Prøverne bruger et isoleret hjem med fiktive data. HACS 2.0.5 er testet med en beskadiget ZIP og efterfølgende opdatering.
 
 Version 0.9.5 er testet i isolerede installationer med Home Assistant 2026.2.0 og 2026.12.4. Prøverne omfatter nyinstallation og opgradering fra 0.9.0, 0.9.2, 0.9.3 og 0.9.4. HACS 2.0.5 er afprøvet med lokale pakker, herunder en beskadiget opdatering. Browserprøverne bruger de rigtige modulkomponenter med simulerede svar ved 320, 390, 768, 1024 og 1366 pixels. Fysiske apparater og rigtige musikkonti indgår ikke i disse prøver.
 

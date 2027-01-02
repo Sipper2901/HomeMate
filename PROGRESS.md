@@ -1,3 +1,11 @@
+# 0.9.6 · udgivelseskontrol
+
+Ejeren har godkendt en almindelig GitHub-udgivelse af 0.9.6. Ingen tilladelse til andre udgivelser eller arkivering. Version og frontendsti er 0.9.6.
+
+Windows-suiten bestod inkl. Chromium ved 320–1366 px, simuleret konto, madplan, forslag og beskeder. Ved 320 px fik forslaget egen linje og mindst 44 px høje knapper efter skærmkontrol. Ny måling og visuel kontrol bestod. HomeMateTest på 127.0.0.1 port 8124 med HA 2026.2.0 og 2026.12.4 bestod club, media_api, account_clients, nyinstallation og opgradering fra den udgivne 0.9.5-pakke direkte og via indstillinger. På 2026.12.4 bestod HACS 2.0.5 lokal opdatering med beskadiget ZIP og gendannelse samt standalone med alle syv originale arkiver. Ingen fysiske enheder.
+
+Uændrede modulkilder bestod 3.661 Python-prøver på HA 2026.10.4 inklusive syv MenuMate-prøver gentaget med Node på PATH. 313 JS-prøver bestod. RoomMate genbygget i LF-kopi med npm ci og npm run build, alle tre filer ens. Næste trin er kontrol af den offentlige udgivelse og derefter en separat udviklingsgren. Åbne mål står i ROADMAP.
+
 # 0.9.6 · uge og forslag
 
 Chromium afprøvede afvisning, gendannelse, udløb, travl dag med valgt dato, rester før og efter udløb, søndagskladde, beskedudsættelse og diskret WallMate med opgaver øverst. To statusfelter gjorde testen tvetydig. Madforslaget bruger nu aria-live. Næste trin er HA-opgradering fra 0.9.5 og HACS med beskadiget ZIP. Bevar øvrige mål i roadmap.

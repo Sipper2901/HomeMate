@@ -14,6 +14,10 @@ aside{display:grid;gap:12px}
 .summary:first-child{background:var(--highlight,#11594f);color:var(--on,#fff);border-color:transparent}
 .summary:first-child small{color:inherit}
 .summary span{display:flex;align-items:center;gap:10px;font-size:15px}
+.advice .actions{margin-bottom:12px;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.advice .actions button{min-height:44px;overflow-wrap:anywhere;min-width:0}
+.advice .actions button:first-child{flex:1;text-align:left;font-weight:600}
+@container(max-width:620px){.advice .actions button:first-child{flex:1 0 100%}}
 .agenda nav{padding:10px;justify-content:space-between;border-bottom:1px solid var(--line)}
 .agenda nav button{flex:1}
 .agenda p{padding:20px;margin:0}

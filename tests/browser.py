@@ -448,6 +448,13 @@ with sync_playwright() as runtime:
     for selector in (".milo",".agenda",".advice"):
         content=page.locator(selector).text_content()
         assert "Hent pakke" in content and "Hent taske" not in content, (selector,content)
+    previous_viewport=page.viewport_size
+    page.set_viewport_size({"width":320,"height":800})
+    actions=page.locator(".advice .actions button")
+    assert actions.first.bounding_box()["width"]>240
+    assert actions.nth(1).bounding_box()["height"]>=44
+    assert page.evaluate("document.documentElement.scrollWidth<=320")
+    page.set_viewport_size(previous_viewport)
     page.locator(".advice").get_by_text("Skjul i dag",exact=True).click()
     page.evaluate("host.updateOverview(host.seq)")
     assert "Hent pakke" not in page.locator(".advice").inner_text()
