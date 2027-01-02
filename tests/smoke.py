@@ -285,6 +285,28 @@ async def main():
             connection = SimpleNamespace(user=SimpleNamespace(id="test",is_owner=admin,is_admin=admin, permissions=SimpleNamespace(check_entity=lambda *_: admin)), send_result=lambda _, value: status.update(value))
             modules(hass, connection, {"id": 1})
             assert ("price_entity" in status["wattmate"]) == admin
+            if phase == "restart":
+                from custom_components.homemate import energy_plan
+                from custom_components.homemate.bundled.wattmate.prices import Prices, QUARTER, ceil
+                from homeassistant.util import dt as dt_util
+                from inspect import unwrap
+                from unittest.mock import patch
+                assert bool(status["wattmate"].get("planning")) == admin
+                mate = hass.data["wattmate"]["mate"]
+                now = ceil(dt_util.utcnow())
+                prices = Prices({now + QUARTER*i: p for i,p in enumerate([4,3,2,1])})
+                connection.user.is_active = True
+                connection.user.system_generated = False
+                errors, estimates = [], []
+                connection.send_error = lambda _, code, text: errors.append(code)
+                connection.send_result = lambda _, plan: estimates.append(plan)
+                job = {"minutes":15,"kwh":1,"within":90,"profile":"flat"}
+                with patch.object(mate, "prices", prices):
+                    await unwrap(energy_plan)(hass, connection, {"id":5,"jobs":[job,job]})
+                if admin:
+                    assert estimates[0]["cost"] == 3 and estimates[0]["earliest"] == 7, estimates
+                else:
+                    assert errors == ["denied"] and not estimates
             assert ("shop" in status.pop("_rights")) == admin
             assert set(status) == set(MODULES)
             assert all(item["loaded"] and bool(item["entries"]) == admin for item in status.values())

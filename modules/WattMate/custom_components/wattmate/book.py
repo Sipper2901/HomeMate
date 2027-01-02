@@ -800,12 +800,12 @@ class Book:
             }
         )  # fmt: skip
 
-    def beside(self, key: str, prices: Prices, now: datetime) -> Prices:
+    def beside(self, key: str, prices: Prices, now: datetime, *, reserve: bool = False) -> Prices:
         """Priserne, som de er for denne maskine, når de andres planer har taget deres.
 
         De andre apps (key er tom) spørger efter den billigste tid, også når vi vælger grønt."""
         limit, green = self.settings["limit"], self.settings["green"] if key else ""
-        if not limit and not prices.sun:
+        if not reserve and not limit and not prices.sun:
             return prices.beside({}, 0, green) if green else prices
         busy: dict[datetime, float] = {}
         for other, machine in self.machines.items():

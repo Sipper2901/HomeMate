@@ -1010,6 +1010,10 @@ class WattMate:
             for unit in ("runs", "hours")
         ]
 
+    def planning_prices(self, now: datetime) -> Prices:
+        """Snapshot including reservations even without a configured power limit."""
+        return self.book.beside("", self.prices, now, reserve=True)
+
     def best(self, data: dict[str, Any]) -> dict[str, Any] | None:
         """Billigste start til noget i en anden app. after og before er tidspunkter."""
         hours, kwh = float(data["hours"]), float(data.get("kwh") or 1)

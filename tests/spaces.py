@@ -90,11 +90,16 @@ with sync_playwright() as runtime:
     assert page.locator("main h1").inner_text() == "MoneyMate"
     page.evaluate("""async()=>{
       const host=document.querySelector("homemate-panel"),ws=host.h.callWS;
-      host.data={postmate:{loaded:true},menumate:{loaded:true},wattmate:{loaded:true,price_entity:"sensor.el"}};
+      host.data={postmate:{loaded:true},menumate:{loaded:true},wattmate:{loaded:true,planning:true,price_entity:"sensor.el"}};
       host.rights.push("automation","budget");
       host.h.states["sensor.el"]={entity_id:"sensor.el",state:"3",attributes:{unit_of_measurement:"kr./kWh"}};
       host.h.states["person.test"]={entity_id:"person.test",state:"home",attributes:{}};
       host.h.callWS=async m=>{
+        if(m.type==="homemate/energy_plan"){
+          window.jobs=m.jobs;
+          return {cost:2,earliest:4,runs:[1,0].map((index,i)=>({index,cost:1,
+            start:new Date(1900000000000+i*5400000),end:new Date(1900005400000+i*5400000)}))};
+        }
         if(m.type==="mates/do"&&m.action==="energy_window"){
           window.estimate=m.data;
           const start="2030-01-01T11:00Z";
@@ -135,6 +140,25 @@ with sync_playwright() as runtime:
     click("Find billigste tidspunkt")
     assert page.get_by_text("Fristen er kortere end varigheden.").is_visible()
     assert not page.get_by_text("Kørsel 1 ·").count()
+    page.get_by_text("Planlæg flere apparater",exact=True).click()
+    page.get_by_label("Antal apparater").select_option("4")
+    assert page.locator("fieldset").count() >= 4
+    page.get_by_label("Antal apparater").select_option("2")
+    page.get_by_label("Forbrug undervejs").last.select_option("early")
+    page.get_by_label("Færdig inden for timer").last.fill("3")
+    page.get_by_label("Navn",exact=True).first.fill("<img> Test")
+    click("Beregn fælles plan")
+    page.get_by_text("Besparelse ca. 2,00 kr.",exact=False).wait_for()
+    assert page.evaluate("jobs.length===2 && jobs[1].within===180 && jobs[1].profile==='early' && !jobs[0].name")
+    assert page.get_by_text("<img> Test · 1,00 kr.").is_visible()
+    for width in (768, 320):
+        page.set_viewport_size({"width":width,"height":720})
+        detail = page.locator("details").filter(has_text="Planlæg flere apparater").first
+        assert detail.evaluate("d=>d.scrollWidth<=d.clientWidth && document.body.scrollWidth<=innerWidth")
+        assert detail.evaluate("d=>d.querySelectorAll('fieldset')[0].offsetTop===d.querySelectorAll('fieldset')[1].offsetTop") == (width == 768)
+    page.get_by_label("Færdig inden for timer").last.fill("1")
+    click("Beregn fælles plan")
+    assert page.get_by_text("Et apparat tager længere tid end fristen tillader.").is_visible()
     click("Lav en opgave ved lav elpris")
     page.get_by_label("Tilstand eller grænse").fill("1,25")
     page.get_by_label("Opgaveløser").select_option("person.test")

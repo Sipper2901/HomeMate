@@ -1,6 +1,8 @@
 # 0.9.5.dev0 · kun lokal udvikling
 
 
+Efter d9e0920 har EnergyMate en prisplan for 2–4 forskellige apparater uden overlap. WattMate medregner reserverede kvarterer også uden effektgrænse. Sammenligningen er billigste plan mod hurtigst færdige plan i kvarterer. Ingen aktivering. Windows inkl. tests/energy.py, Chromium ved 320 og 768 px og 298 Python-tests i WattMate bestod. Nyinstallation, adgang, klub og medier bestod på HA 2026.2.0 og 2026.12.4 i ~/mixed095.LCgZBUOs. Priser simuleret. Næste trin er opgradering fra 0.9.4 og videre arbejde med HACS og appvalg. Ingen udgivelse.
+
 Fra 55f97cc er Konfigurer testet med én flytning ad gangen og flere samlet, lokalt ændret RoomMate og simuleret HACS-registreret PostMate. Begge HA-versioner bestod tests/standalone.py inkl. gendannelse og ID-kontrol. Windows-suiten bestod. HACS 2.0.5 utils/data.py og utils/store.py undersøgt lokalt. Begge lagerformater version 6 testet med fiktive data. Ukendt format blokerer filændringer. Ingen live HACS-session. Hold gamle repos åbne indtil afmelding er efterprøvet og alle øvrige arkiveringskrav er opfyldt.
 
 Frivillig flytning under HomeMate → Konfigurer er klar til de syv originale mapper fra SOURCES. Kun kendt indhold accepteres. Brugeren skal bekræfte fuld backup og kontrollere separat opdatering i HACS. Ingen automatisk ændring af HACS eller eksterne repos. Bevaret servicebog, fire fælles lagre samt integrations- og entitets-ID’er ved flytning, genstart og gendannelse på HA 2026.2.0 og 2026.12.4. De 12 normale forløb bestod også. Direkte 0.9.4 og flytning bestod igen efter sidste rettelse. Testarkiver findes i C:/Users/PC/AppData/Local/Temp/HomeMateSource095. Test med python tests/standalone.py og mappen som argument efter build.py.

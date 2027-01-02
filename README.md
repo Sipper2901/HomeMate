@@ -12,6 +12,10 @@ Under **Hjem → Personlige moduler** kan alle søge efter apps og vælge, hvilk
 
 I **EnergyMate** kan du sammenligne op til fire ens kørsler lige efter hinanden. Angiv minutter og kWh for én kørsel og en fælles frist. Prisen er et samlet skøn ved jævnt forbrug. Planen reserverer ingen tid og starter ingen apparater.
 
+Med den medfølgende WattMate og læseadgang til prissensoren kan du også vælge **Planlæg flere apparater**. Vælg to til fire apparater, varighed i kvarterer, kWh og frist for hvert. Forbruget kan være jævnt, størst først eller størst til sidst. Navnene bliver i browseren.
+
+Vi vælger den billigste rækkefølge og starttider blandt kendte priser. Apparaterne kører ét ad gangen og springer reserverede kvarterer over. WattMates effektgrænse og kendte soloverskud indgår. Besparelsen sammenligner med den billigste plan blandt dem, der bliver først færdige. Beregningen kender ikke apparaternes egne programmer, batteristyring eller særlige tidsregler. Tjek forslaget før brug.
+
 I **MenuMate → Opskrifter → Søg på danske madsider** kan du vælge **Søg og lad AI vælge**. Søgeordet sendes til de fem madsider. MenuMate prøver at læse ét resultat pr. side og sender søgeord, titler, tid og ingrediensnavne fra læsbare opskrifter til din valgte AI. Den kan vælge op til tre kilder og foreslå to egne idéer. Kontrollér altid ingredienser og allergener. Brug **Hent udkast** for at gennemgå en opskrift, eller bekræft et ønske til næste madplan. Almindelig søgning kræver ingen AI. Der hentes ingen opskriftsarkiver automatisk.
 
 - Vælg **Hjem → Personlige moduler → Min dag**. Milo prioriterer det, der haster, og næste aftale. Dagslisten markerer igangværende aftaler og flytter afsluttede aftaler ud af visningen. Du kan stadig finde dem under **Ugen**.

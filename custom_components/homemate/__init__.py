@@ -9,6 +9,8 @@ from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_custom_components
 from . import activation, club, activity, automation, appointments, family, household, media, music, notify
+from homeassistant.util import dt as dt_util
+from .energy import schedule
 from .install import MODULES, choices, prepare
 
 URL = "/homemate-assets/0.9.5.dev0"
@@ -33,6 +35,7 @@ async def async_setup(hass, config):
     ])
     websocket_api.async_register_command(hass, modules)
     websocket_api.async_register_command(hass, module_check)
+    websocket_api.async_register_command(hass, energy_plan)
     activation.setup(hass)
     await appointments.setup(hass)
     await family.setup(hass)
@@ -65,9 +68,46 @@ def modules(hass, connection, msg):
                 price = er.async_get(hass).async_get_entity_id("sensor", domain, "price")
                 if price and connection.user.permissions.check_entity(price, "read"):
                     result[domain]["price_entity"] = price
+                    if hasattr(hass.data.get(domain, {}).get("mate"), "planning_prices"):
+                        result[domain]["planning"] = True
             if connection.user.is_admin:
                 result[domain]["package"] = hass.data["homemate_packages"][domain]
     connection.send_result(msg["id"], result)
+
+
+JOB = {
+    vol.Required("minutes"): vol.All(int, vol.In(range(15, 1441, 15))),
+    vol.Required("within"): vol.All(int, vol.Range(min=15, max=5760)),
+    vol.Required("kwh"): vol.All(vol.Any(float, int), vol.Range(min=0.01, max=1000)),
+    vol.Required("profile"): vol.In(("flat", "early", "late")),
+}
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "homemate/energy_plan",
+    vol.Required("jobs"): vol.All(list, vol.Length(min=2, max=4), [JOB]),
+})
+@websocket_api.async_response
+async def energy_plan(hass, connection, msg):
+    mate = hass.data.get("wattmate", {}).get("mate")
+
+    def allowed():
+        user = connection.user
+        price = er.async_get(hass).async_get_entity_id("sensor", "wattmate", "price")
+        return (user.is_active and not user.system_generated and price
+                and user.permissions.check_entity(price, "read")
+                and hass.config_entries.async_loaded_entries("homemate")
+                and hass.config_entries.async_loaded_entries("wattmate")
+                and mate is hass.data.get("wattmate", {}).get("mate")
+                and hasattr(mate, "planning_prices"))
+
+    if allowed():
+        now = dt_util.utcnow()
+        result = await hass.async_add_executor_job(schedule, mate.planning_prices(now), now, msg["jobs"])
+        if allowed():
+            connection.send_result(msg["id"], result)
+            return
+    connection.send_error(msg["id"], "denied", "Kontrollér WattMate og adgang til elpriser.")
 
 
 def module_inventory(hass):

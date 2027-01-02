@@ -19,3 +19,4 @@
 - Test flytning med tests/standalone.py efter build.py i HomeMateTest. Angiv en mappe med de syv originale kildearkiver fra SOURCES som NavnMate.zip. Brug et separat Python-miljø pr. modul med requirements_test.txt og Node på PATH. Kør pytest fra modulmappen. Testkopien skal indeholde .github/workflows/release.yml til MenuMates pakketest.
 
 - HACS-kontrol må kun læse registreringer. Test begge lagerformater med fiktive data. Kontrollér genstart efter flere flytninger i samme HA-session. Windows bruger den eksisterende .venv ved siden af main og PLAYWRIGHT_BROWSERS_PATH=C:/Users/PC/AppData/Local/ms-playwright.
+- Kør python tests/energy.py for prisoptimering. Brug rigtige WattMate-prismodeller med fiktive tidsserier. Test adgang til prissensor og ny beregning efter genstart i tests/check.sh.

@@ -52,7 +52,8 @@
 - [x] Lad Milo prioritere personlige dagsforslag.
 - [x] Tilføj diskret visning i WallMate og gem aktuel Spotify-favorit i MusicMate.
 - [x] Beregn én sammenhængende periode med op til fire ens kørsler uden overlap.
-- [ ] Sammenlign forskellige apparater med individuelle frister og strømprofiler.
+- [x] Sammenlign forskellige apparater med individuelle frister og strømprofiler.
+- [ ] Undersøg maskinernes egne programregler, batteridata og brugerdefinerede tidsrum i energiplanen.
 - [ ] Undersøg manglende funktioner med udgangspunkt i det eksisterende moduludvalg.
 - [x] Gentag test af samlet installation, opgradering og rettigheder på begge HA-versioner.
 
