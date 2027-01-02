@@ -1,3 +1,9 @@
+# 0.9.6.1 · Music Assistant og installationskontrol
+
+[Home Assistants beskrivelse af Music Assistant](https://www.home-assistant.io/integrations/music_assistant/) skelner mellem højttalere og dashboard-enheder med tv-klassen. Kontrollér både kilde og mål igen ved flytning. Ignorér forældede køfejl. Simuleret skift fra højttaler til tv og tilbage bestod sammen med agenda og Windows-suiten. Faktisk afspilning og bibliotek hos en udbyder er ikke afprøvet.
+
+Ved a2af1e6 bestod club, media_api, account_clients samt nyinstallation og begge opgraderingsveje fra v0.9.6 på HA 2026.12.4 og 2026.2.0. Lokal HACS 2.0.5 bestod inklusive beskadiget ZIP og tilbageførsel. Kontrolleret overførsel og gendannelse af syv selvstændige installationer med samme ID’er i HomeMateTest. Separat HACS-afmelding er fortsat uafklaret.
+
 # 0.9.6.1 · Madplan, ugentlige kladder og kontrast
 
 Windows-pakken, agenda og Chromium bestod. Tre klienter kontrollerede begrænset lagersvar, afvist skriveforsøg og tilbagekaldt medlemskab i HomeMateTest. Ingen varer ændres. Reglerne er tidsstyrede gennemgange uden navne og rejsemål. Hændelsesstyrede genbestillinger er fortsat åbne.

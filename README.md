@@ -28,6 +28,8 @@ I **AutomationMate** opdateres **Det sker, når reglen er aktiv** mens du redige
 
 I MenuMate 2.0 kan du angive minutter, samlet pris og portioner på en ret. Grænserne gælder forslag og roulette. Rester kommer først, derefter retter som ikke er planlagt i de foregående syv dage. Tjek lager sammenligner hele varenavne med InventoryMate. Kontrollér selv mængder og ingredienser. Der trækkes intet fra lageret. InventoryMate, TravelMate og BirthdayMate kan åbne en ugentlig opgavekladde i AutomationMate. Du vælger selv tidspunkt og person.
 
+MusicMate viser køfunktioner for Music Assistant-højttalere. En visningsenhed markeret som tv kan stadig vælges i afspillerlisten, men kan ikke modtage en flyttet kø.
+
 ## Nyt i 0.9.6
 
 - **Milos forslag** viser op til tre forskellige forslag. Udsæt et i en time, skjul det resten af dagen eller vælg **Vis skjulte forslag**. Valget gælder i det åbne panel og nulstilles ved genindlæsning eller kontoskift.

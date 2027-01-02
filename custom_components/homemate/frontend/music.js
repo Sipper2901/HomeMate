@@ -55,7 +55,10 @@ export function musicPage(host,area,status){
     return Object.keys(states).filter(id=>id.startsWith("media_player.")).map(id=>states[id]);
   };
   const platform=s=>h().entities?.[s.entity_id]?.platform||s.entity_id.split(".")[1].split("_")[0];
-  const mass=s=>platform(s)==="music_assistant"||s.entity_id.startsWith("media_player.music_assistant_");
+  const mass=s=>s&&s.attributes.device_class!=="tv"&&(
+    h().entities?.[s.entity_id]?.platform?platform(s)==="music_assistant":s.entity_id.startsWith("media_player.music_assistant_"));
+  const canTransfer=(a,b)=>available(a)&&available(b)&&mass(a)&&mass(b)&&a.entity_id!==b.entity_id&&
+    h().entities?.[a.entity_id]?.config_entry_id===h().entities?.[b.entity_id]?.config_entry_id;
   const spotify=s=>platform(s)==="spotify";
   const button=(node,title,fn,primary=false)=>host.action(node,title,fn,primary?"primary":"secondary");
   const actions=node=>el(node,"div","","actions");
@@ -291,10 +294,15 @@ export function musicPage(host,area,status){
       });
       if(s.attributes.group_members?.length>1)button(body,"Forlad gruppe",()=>send("unjoin"));
     }
-    if(mass(s)&&peers.length&&h().services?.music_assistant?.transfer_queue){
-      const target=choose(body,"Flyt musikken til",peers.map(p=>[p.entity_id,name(p)]));
+    const destinations=peers.filter(p=>canTransfer(s,p));
+    if(destinations.length&&h().services?.music_assistant?.transfer_queue){
+      const target=choose(body,"Flyt musikken til",destinations.map(p=>[p.entity_id,name(p)]));
       button(body,"Flyt køen",async()=>{
         const from=device.value,to=target.value;
+        if(from!==s.entity_id||!canTransfer(current(),h().states[to])||!h().services?.music_assistant?.transfer_queue){
+          status.textContent="Kan ikke flytte køen. Kontrollér begge højttalere.";
+          return;
+        }
         if(await send("transfer_queue",{source_player:from,auto_play:true},to,"music_assistant")&&device.value===from){
           device.value=to;device.onchange();
         }
@@ -312,6 +320,10 @@ export function musicPage(host,area,status){
       const token=++queueToken;
       list.textContent="Henter kø…";
       try{
+        if(!available(current())||!mass(current())||device.value!==s.entity_id||!h().services?.music_assistant?.get_queue){
+          list.textContent="Køen er ikke tilgængelig.";
+          return;
+        }
         const result=await h().callWS({type:"call_service",domain:"music_assistant",service:"get_queue",
           target:{entity_id:s.entity_id},service_data:{limit:50},return_response:true});
         if(token!==queueToken)return;
@@ -319,7 +331,7 @@ export function musicPage(host,area,status){
         list.replaceChildren();
         if(!rows?.length)el(list,"li","Køen er tom.");
         for(const row of rows||[])if(row)el(list,"li",row.name);
-      }catch{list.textContent="Ingen aktiv kø eller manglende adgang.";}
+      }catch{if(token===queueToken)list.textContent="Ingen aktiv kø eller manglende adgang.";}
     });
     const list=el(box,"ol");
   }
@@ -436,7 +448,7 @@ export function musicPage(host,area,status){
   }
   function refresh(){
     if(!area.isConnected)return;
-    const all=players(),signature=JSON.stringify(all.map(s=>[s.entity_id,name(s),available(s),platform(s),
+    const all=players(),signature=JSON.stringify(all.map(s=>[s.entity_id,name(s),available(s),platform(s),s.attributes.device_class,
       s.state==="off",supports(s,"group"),supports(s,"volume")&&Number.isFinite(s.attributes.volume_level),h().entities?.[s.entity_id]?.config_entry_id]));
     const listChanged=lastList!==signature;
     if(listChanged){
@@ -452,7 +464,7 @@ export function musicPage(host,area,status){
       device.value=options.some(o=>o.value===preferred)?preferred:"";
       device.disabled=!all.length;
     }
-    const s=current(),target=JSON.stringify([device.value,available(s),s?.attributes.supported_features,s&&platform(s)]);
+    const s=current(),target=JSON.stringify([device.value,available(s),s?.attributes.supported_features,s&&platform(s),s?.attributes.device_class,!!h().services?.music_assistant?.get_queue]);
     if(target!==lastTarget){
       lastTarget=target;previous="";libraryToken++;queueToken++;generation++;operation++;
       status.textContent="";

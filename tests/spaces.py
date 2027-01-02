@@ -579,6 +579,15 @@ with sync_playwright() as runtime:
     click("Tilføj til gruppe")
     assert page.evaluate("calls.at(-1)[2].group_members") == ["media_player.b"]
     assert page.evaluate("document.querySelector('homemate-panel').scrollWidth<=innerWidth")
+    before=page.evaluate("calls.length")
+    page.evaluate("document.querySelector('homemate-panel').h.states['media_player.b'].attributes.device_class='tv'")
+    click("Flyt køen")
+    assert page.evaluate("calls.length")==before
+    page.evaluate("document.querySelector('homemate-panel').refreshMedia()")
+    page.get_by_label("Flyt musikken til").wait_for(state="detached")
+    page.evaluate("""()=>{const h=document.querySelector('homemate-panel');
+      h.h.states['media_player.b'].attributes.device_class="speaker";
+      h.refreshMedia();}""")
     click("Flyt køen")
     assert page.evaluate("calls.at(-1)[2].source_player") == "media_player.a"
     assert page.get_by_label("Musikafspiller").input_value()=="media_player.b"
