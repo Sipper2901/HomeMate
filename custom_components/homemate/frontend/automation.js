@@ -43,7 +43,7 @@ export function automationPage(host,main,draft){
       for(const row of rows){
         const box=el(list,"section","","group");
         el(box,"h2",row.name);
-        el(box,"p",(row.at?periods.find(([key])=>key===row.days)[1]+" kl. "+row.at:
+        el(box,"p",(row.stock?"Når en vare når genbestillingsgrænsen":row.at?periods.find(([key])=>key===row.days)[1]+" kl. "+row.at:
           title(row.source)+" "+ops.find(([key])=>key===row.op)[1]+" "+row.value)+
           (row.condition?" og "+title(row.condition)+" er "+row.equals:""));
         if(row.scene)el(box,"strong","Aktivér "+title(row.scene));
@@ -113,6 +113,8 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
     return {field,search,count};
   }
   const trigger=choose(form,"Start regel",[["state","Når en enhed ændres"],["time","På et tidspunkt"]]);
+  if(host.appEnabled("inventory")&&host.data.postmate?.loaded&&host.can("tasks")&&host.appEnabled("taskmate"))
+    trigger.add(new Option("Når en vare når genbestillingsgrænsen","stock"));
   const days=choose(form,"Gentag",periods);
   const at=input(form,"Klokkeslæt i Home Assistant","time","08:00");
   at.defaultValue=at.value;
@@ -124,15 +126,17 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
   const op=choose(form,"Ændring",ops);
   const value=input(form,"Tilstand eller grænse","text","",{required:true,placeholder:"Fx playing, off eller 0.75",maxLength:120});
   trigger.onchange=()=>{
-    const timed=trigger.value==="time";
+    const timed=trigger.value!=="state",stock=trigger.value==="stock";
+    if(stock)action.value="task";
+    action.disabled=stock;
+    action.onchange();
     current.hidden=timed;
     if(picker.search)picker.search.disabled=picker.search.parentElement.hidden=picker.count.hidden=timed;
     for(const field of [source,op,value,days,at]){
-      field.disabled=field.parentElement.hidden=timed!==[days,at].includes(field);
+      field.disabled=field.parentElement.hidden=stock||timed!==[days,at].includes(field);
       field.required=!field.disabled;
     }
   };
-  trigger.onchange();
   const condition=entityField("Kun hvis","Ingen ekstra betingelse","Søg efter enhed til betingelse").field;
   const equals=input(form,"Skal være i tilstanden","text","",{maxLength:120,placeholder:"Fx home"});
   condition.onchange=()=>{
@@ -156,7 +160,7 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
     }
     hint.hidden=action.value==="scene";
   };
-  action.onchange();
+  trigger.onchange();
   const advice=el(form,"small");
   const placeholder=value.placeholder;
   function reset(){
@@ -211,6 +215,11 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
   form.oninput=()=>{dirty=true;};
   if(host.data.postmate?.loaded&&host.can("tasks")&&host.appEnabled("taskmate")){
     if(["inventory","travel","birthday"].includes(draft?.review)&&host.appEnabled(draft.review))apply(draft.review);
+    if(draft?.low&&[...trigger.options].some(o=>o.value==="stock")){
+      trigger.value="stock";trigger.onchange();
+      name.value="Lav beholdning";task.value="Tjek lageret og opdatér indkøbslisten";
+      advice.textContent="Gælder alle varer. Vælg en person. Ingen varenavne kopieres til opgaven.";
+    }
     if(draft?.shopping)apply("shopping");
     if(draft?.leftovers)apply("leftovers");
   }
@@ -227,7 +236,8 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
   const effect=el(reviewBox,"p");
   const label=field=>field.selectedOptions[0]?.text||"";
   function preview(){
-    const when=trigger.value==="time"?label(days)+" kl. "+(at.value||"…"):
+    const when=trigger.value==="stock"?"Når en vare går fra over grænsen til på eller under den":
+      trigger.value==="time"?label(days)+" kl. "+(at.value||"…"):
       "Når "+(source.value?title(source.value):"enheden")+" "+label(op)+" "+(value.value.trim()||"…");
     const conditionText=condition.value?" Kun hvis "+title(condition.value)+" er "+(equals.value.trim()||"…")+".":"";
     description.textContent=when+"."+conditionText;
@@ -243,7 +253,7 @@ function buildEditor(host,editor,draft,periods,ops,title,update){
   el(form,"button","Gem og aktivér regel").type="submit";
   form.onsubmit=e=>{
     e.preventDefault();
-    const rule={name:name.value,...(source.disabled?{at:at.value,days:days.value}:{source:source.value,op:op.value,value:op.value==="is"?value.value:value.value.trim().replace(",",".")}),
+    const rule={name:name.value,...(trigger.value==="stock"?{stock:"low"}:source.disabled?{at:at.value,days:days.value}:{source:source.value,op:op.value,value:op.value==="is"?value.value:value.value.trim().replace(",",".")}),
       ...(condition.value?{condition:condition.value,equals:equals.value}:{}),
       ...(task.disabled?{}:{task:task.value,person:person.value,review:review.value}),
       ...(scene.disabled?{}:{scene:scene.value})};

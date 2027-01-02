@@ -4,7 +4,7 @@
 
 **HomeMate 0.9.6 · Dansk version til Home Assistant 2026.2 eller nyere**
 
-## Under udvikling i 0.9.6.1
+## Udgivelseskandidat 0.9.6.1
 
 I **Søg og Milo** kan du fx skrive “Hvad skal vi spise i morgen?”, “Har vi travlt på fredag?” eller “Hvad står der i kalenderen i dag?”. Tryk Enter eller vælg knappen med datoen. Spørgsmålene genkendes lokalt. Madopslaget bruger din familieprofil og henter kun én dags ret og antallet af manglende varer fra MenuMate 2.0. Åbn listen for at se varerne. Kalenderen bruger dine valgte kilder og regler. Et ufuldstændigt svar vises som sådan.
 
@@ -35,6 +35,8 @@ Under Mine morgen- og aftenrutiner kan du vælge Vis antal i Min dag og Ugen. Å
 I WallMate kan du tilvælge antal manglende varer, fødselsdage, ulæste beskeder, tændte lys og aktive afspillere samt elprisen fra WattMate. Slå automatisk skift til for at se ét felt ad gangen. Elprisen skjules i diskret visning. Vælg kun oplysninger, som alle ved skærmen må se.
 
 AutomationMate viser, når en scene lykkedes, men en efterfølgende opgave ikke kunne bekræftes. Kontrollér TaskMate før et nyt forsøg. I samme session springer tidsregler et gentaget lokalt klokkeslæt over ved skift til vintertid.
+
+I **InventoryMate → Lav opgave ved lav beholdning** kan du oprette en regel for alle varer. Vælg opgaveløser, kontrollér forhåndsvisningen og gem. Reglen udløses ved udtag fra over grænsen til på eller under den. Den kræver en familieprofil, AutomationMate og adgang som voksen i TaskMate. Der bestilles ingen varer. Identiske åbne opgaver for samme person springes over. En regel kan højst køre én gang pr. minut.
 
 ## Nyt i 0.9.6
 

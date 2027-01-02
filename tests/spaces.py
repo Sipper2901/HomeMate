@@ -471,11 +471,19 @@ with sync_playwright() as runtime:
     page.get_by_label("Opgaveløser").select_option("person.test")
     click("Gem og aktivér regel")
     assert page.evaluate("rule.days==='fri' && rule.at==='15:00' && !rule.source")
+    view("inventory")
+    click("Lav opgave ved lav beholdning")
+    assert page.get_by_label("Start regel").input_value()=="stock"
+    assert page.get_by_label("Handling",exact=True).is_disabled()
+    assert page.evaluate("rule.days==='fri'")
+    page.get_by_label("Opgaveløser").select_option("person.test")
+    click("Gem og aktivér regel")
+    assert page.evaluate("rule.stock==='low' && rule.task && !rule.at && !rule.source && !rule.scene")
     for source,period in [("inventory","thu"),("travel","sun"),("birthday","sun")]:
         view(source)
         click("Planlæg ugentlig gennemgang")
         assert page.get_by_label("Gentag",exact=True).input_value()==period
-        assert page.evaluate("rule.days==='fri'")
+        assert page.evaluate("rule.stock==='low'")
     page.evaluate("""()=>{const host=document.querySelector("homemate-panel");host.data={};host.rights=['tasks','xp','family'];}""")
     page.evaluate("""()=>{
       const host=document.querySelector("homemate-panel");

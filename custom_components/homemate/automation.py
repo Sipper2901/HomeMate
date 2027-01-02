@@ -11,7 +11,7 @@ from homeassistant.core import Context
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
 from homeassistant.helpers.storage import Store
-from .family import grants
+from .family import grants, KEY as FAMILY
 from homeassistant.util import dt as dt_util
 
 KEY = "homemate_automation"
@@ -20,6 +20,7 @@ _LOGGER = logging.getLogger(__name__)
 TEXT = vol.All(str, vol.Strip, vol.Length(min=1, max=120))
 RULE = {
     vol.Required("name"): TEXT,
+    vol.Optional("stock"): vol.In(["low"]),
     vol.Optional("source"): cv.entity_id,
     vol.Optional("at"): vol.All(str, vol.Match(r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")),
     vol.Optional("days"): vol.In(("all", "week", "weekend", *WEEKDAYS)),
@@ -61,8 +62,10 @@ def task_owner(hass, user):
 
 
 def validate(hass, user, rule):
-    trigger = rule.keys() & {"at", "days", "source", "op", "value"}
-    if trigger not in ({"at", "days"}, {"source", "op", "value"}):
+    trigger = rule.keys() & {"stock", "at", "days", "source", "op", "value"}
+    if "stock" in trigger and ("scene" in rule or "task" not in rule or user.id not in hass.data[FAMILY][1]):
+        raise ValueError("Lav beholdning kræver en familieprofil og kan kun oprette en opgave.")
+    if trigger not in ({"stock"}, {"at", "days"}, {"source", "op", "value"}):
         raise ValueError("Vælg en enhedsændring eller et tidspunkt.")
     if not ("scene" in rule or "task" in rule) or ("condition" in rule) != ("equals" in rule):
         raise ValueError("Vælg en handling og udfyld eventuelle betingelser.")
@@ -86,7 +89,7 @@ def validate(hass, user, rule):
 
 def effect(rule):
     """Compare actions and triggers independently of titles and runtime metadata."""
-    keys = ("at", "days", "source", "op", "value", "condition", "equals", "scene", "task", "person")
+    keys = ("stock", "at", "days", "source", "op", "value", "condition", "equals", "scene", "task", "person")
     values = {key: rule[key] for key in keys if key in rule}
     if rule.get("op") in ("above", "below"):
         values["value"] = float(rule["value"])

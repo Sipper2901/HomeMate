@@ -11,7 +11,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dis
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt
 
-from . import family, wallet, kitchen, notify, organizer
+from . import automation, family, wallet, kitchen, notify, organizer
 
 KEY = "homemate_club"
 SIGNAL = "homemate_refresh"
@@ -396,10 +396,17 @@ async def club(hass, connection, msg):
             except (ValueError, TypeError, KeyError) as err:
                 connection.send_error(msg["id"], "invalid", str(err) if isinstance(err, ValueError) else "Kontrollér felterne.")
                 return
+            low = False
+            if op == "stock":
+                before = find(data["lists"], msg["payload"])
+                after = find(updated["lists"], msg["payload"])
+                low = before["qty"] > before["minimum"] >= after["qty"]
             topic = record(updated, op, msg.get("payload", {}), dt.now().date())
             await store.async_save(updated)
             hass.data[KEY] = (store, updated)
             data = updated
+            if low and (engine := hass.data.get(automation.KEY)):
+                hass.async_create_task(engine.run(lambda rule: rule.get("stock") == "low"))
             if topic and "homemate_record" in hass.data:
                 hass.async_create_task(notify.family_update(hass, topic, uid))
             private = op == "goal" or (op == "event" and not topic) or (

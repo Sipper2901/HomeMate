@@ -246,6 +246,7 @@ export function organize({host,data,group,actions,button,view:k,today,load}){
   const g=group(),fields={};
   if(["inventory","travel","birthday"].includes(k)&&host.can("automation")&&host.can("tasks")&&
      host.data.postmate?.loaded&&host.appEnabled("automation")&&host.appEnabled("taskmate")){
+    if(k==="inventory")button(g,"Lav opgave ved lav beholdning",()=>host.show("automation",{low:true}));
     button(g,"Planlæg ugentlig gennemgang",()=>host.show("automation",{review:k}));
   }
   const text=(key,title,value="",type="text",attrs={})=>fields[key]=input(g,title,type,value,attrs);

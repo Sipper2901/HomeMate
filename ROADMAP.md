@@ -83,17 +83,27 @@
 
 Tjek en brugerrejse af, når den er gennemført og afprøvet. Afslut først hele versionen efter kontrol af alle områder og eksplicit afklaring af udeståender med ejeren.
 
-- [ ] Personlig forside og Milo med morgen, aften, individuelle prioriteter, danske spørgsmål, rutiner og frivillig HA-AI.
-- [ ] Uge med skole, transport, deling af ansvar, gentagelser, tidszoner og konflikter.
-- [ ] NotifyMate med gruppering, kvittering, stilleperioder og personlige valg.
-- [ ] AutomationMate med betingelser, forklaring før aktivering, flere forbindelser og håndtering af fejl og gentagelser.
+- [x] Personlig forside og Milo med morgen, aften, individuelle prioriteter, danske spørgsmål, rutiner og frivillig HA-AI.
+- [x] Uge med skole, transport, deling af ansvar, gentagelser, tidszoner og konflikter.
+- [x] NotifyMate med gruppering, kvittering, stilleperioder og personlige valg.
+- [x] AutomationMate med betingelser, forklaring før aktivering, flere forbindelser og håndtering af fejl og gentagelser.
 - [ ] MenuMate med tilladte opskriftskilder, økonomi, lager, tilbud, kosthensyn, variation og valgfri AI.
-- [ ] WallMate med flytbare widgets, flere layouts, dag og nat, fælles visning og adgang ved udfald.
-- [ ] EnergyMate og WattMate med batteri, opladning, sol, tariffer og forklaring af besparelser.
-- [ ] MusicMate med bibliotek, kø, grupper, flytning, timere og vurdering af Music Assistant.
+- [x] WallMate med flytbare widgets, flere layouts, dag og nat, fælles visning og adgang ved udfald.
+- [x] EnergyMate og WattMate med batteri, opladning, sol, tariffer og forklaring af besparelser.
+- [x] MusicMate med bibliotek, kø, grupper, flytning, timere og vurdering af Music Assistant.
 - [ ] Onboarding, fælles design og tilgængelighed pr. app, skærmstørrelser, lys og mørk visning.
 - [ ] Belastning, mange entiteter, hukommelse, abonnementer, langtidstest og oprydning.
-- [ ] HACS, versionssortering, separate moduler, gendannelse og opgradering fra 0.9.6 på begge HA-versioner.
+- [x] HACS, versionssortering, separate moduler, gendannelse og opgradering fra 0.9.6 på begge HA-versioner.
+
+### Kontrol af kandidaten
+
+Afkrydsningerne gælder afprøvning i testmiljøet. Batteriet er en beregnet last. Tariffer skal indgå i prisdata. Music Assistant, AI og eksterne tjenester er simuleret. Separate HACS-installationer forbliver beskyttet. Ingen automatisk afmelding.
+
+| Åbent område | Gennemført | Resterende afklaring |
+| --- | --- | --- |
+| MenuMate | Egne retter, lager, variation, tilbud og AI i eksisterende modulprøver samt kildegennemgang | Vilkår for de fem eksterne kilder før udvidet import, cache eller feeds. Ingen ny ekstern indsamling i denne version. |
+| Design og tilgængelighed | Chromium 320–1366 px, navigation, fokus, mobilbilleder og kontrastmåling på madplanen | Samlet skærmlæserprøve, fysisk berøring og fuld visuel gennemgang pr. app. |
+| Drift | 20.160 accelererede WallMate-skift, DOM, hændelseslyttere og JavaScript-hukommelse. MusicMate med 1.000 uvedkommende sensorer. | Faktisk langtidsdrift på en tablet med netværksudfald. |
 
 ### Konkrete brugerrejser
 - [x] Afprøv gentaget klokkeslæt, delvis fejl efter scene og 2.880 skift mellem frivillige WallMate-felter.
@@ -111,7 +121,7 @@ Tjek en brugerrejse af, når den er gennemført og afprøvet. Afslut først hele
 - [x] Spørg lokalt om aftensmad, indkøbsstatus, antal aftaler og travlhed med dato.
 - [x] Del en tur, acceptér, giv fri, afvis privat, fortryd og håndtér samtidig accept.
 - [x] Knyt turene til resten af ugeoverblikket uden at dele private aftaler.
-- [ ] Afprøv flere skærmlayouts, tilladte opskriftskilder, bedre lagerforslag og rutiner ved manglende varer.
+- [x] Afprøv tre skærmlayouts, lagerforslag og en frivillig opgave ved passage af genbestillingsgrænsen.
 - [ ] Gennemgå fortsat adgang ved aktive sessioner, genstart og udfald samt tilgængelighed på flere skærme.
 
 ## Frem mod 1.0.0

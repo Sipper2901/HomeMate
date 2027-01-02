@@ -1,3 +1,14 @@
+# 0.9.6.1 · Lokal udgivelseskandidat
+
+Manifest, frontendsti og udgivelsesnoter er 0.9.6.1. Ingen tag eller offentliggørelse. Workflowet kontrollerer også energi, pakker, agenda og spaces før en eventuel udgivelse. GitHub Actions er ikke kørt for kandidaten.
+
+- InventoryMate kan åbne en TaskMate-kladde ved lav beholdning. Kontrollér familieprofil, arbejdsrettigheder og overgang fra over grænsen før opgave. Blokér scene, ekstra udtag under grænsen og genopfyldning. Afprøvet med HA og Chromium.
+- Kalenderens cache følger forbindelse og tidszone. Gamle svar efter fravalg ignoreres. Agenda-test dækker en privat skolekalender, gentagne aftaler, sommertid, ændrede valg og en utilgængelig kilde.
+- Windows-suiten inklusive Playwright og begge ZIP-formater bestod. 3.661 Python- og 313 JavaScript-modultests bestod samlet. RoomMate manglede afhængigheder i første JS-kørsel. Efter npm ci i ren LF-kopi bestod alle 67 og tre genbyggede filer matchede efter normalisering af linjeskift.
+- HA 2026.12.4 og 2026.2.0 bestod club, media_api, account_clients samt nyinstallation, direkte opdatering og opdatering via indstillinger fra 0.9.6. Lokal HACS 2.0.5, afbrudt opdatering og tilbageførsel af syv selvstændige installationer med bevarede ID’er bestod. README blev suppleret med lagervejledningen efter HA-kørslen.
+- Chromium målte 395 DOM-noder og 53 lyttere i alle syv stikprøver fra 2.880 til 20.160 accelererede WallMate-skift. JavaScript-hukommelse efter oprydning lå mellem 2,45 og 2,53 MB. Efter lukning var der 48 lyttere. Ikke en fysisk ugeprøve. MusicMate målte 0,124 ms median script-CPU for 50 opdateringer i sidste Windows-kørsel.
+- Se åbne afklaringer i ROADMAP.md før udgivelse. Ingen reelle apparater, notifikationer eller AI-udbydere blev aktiveret.
+
 # 0.9.6.1 · WallMate og AutomationMate
 
 WallMate afbryder visning ved tab af forbindelse og kontoskift. Kalender og hub filtreres fortsat i klienten. Chromium afprøvede afbrydelse og genoptagelse, 120 opdateringer og 2.880 simulerede skift med stabilt elementantal. Det måler ikke døgnets hukommelsesforbrug. Ingen ekstra familiekald uden tilvalg. Vejr søger efter relevante nøgler før læsning af værdier.

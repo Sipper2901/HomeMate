@@ -61,3 +61,33 @@ assert(!JSON.stringify(spring).includes(routine.text));
 host.wall=true;
 assert.deepEqual(routineWeek(host,"2027-03-26"),[]);
 assert.equal(routineStatus(host,{day:"2027-01-04",time:"18:00"}),"");
+
+const {schedule,assess}=await import("../custom_components/homemate/frontend/calendar.js");
+const school="calendar.school",missing="calendar.missing";
+const weekHost={prefs:{busy:{count:2},sources:{[school]:{visible:true,private:true},[missing]:{visible:true}}},
+  h:{config:{time_zone:"Europe/Copenhagen"},connection:{},user:{id:"A"},states:{[school]:{state:"on"}}}};
+const schoolEvents=["2027-03-26","2027-03-29","2027-03-29"].map(day=>({
+  summary:"Privat skole",start:{dateTime:day+"T07:00:00Z"},end:{dateTime:day+"T08:00:00Z"}
+}));
+let reads=0;
+weekHost.h.callApi=async()=>{reads++;return schoolEvents;};
+const loadWeek=()=>schedule(weekHost,{day:"2027-03-26"});
+const schoolWeek=await loadWeek();
+assert.equal(schoolWeek.errors.length,1);
+assert.deepEqual(schoolWeek.rows.map(r=>r.time),["08:00","09:00","09:00"]);
+assert(!JSON.stringify(schoolWeek).includes("Privat skole"));
+assert(assess(weekHost.prefs,"2027-03-29",schoolWeek.rows).busy);
+await loadWeek();
+assert.equal(reads,1);
+weekHost.h.connection={};
+await loadWeek();
+assert.equal(reads,2);
+weekHost.h.config.time_zone="UTC";
+assert.equal((await loadWeek()).rows[0].time,"07:00");
+weekHost.h.connection={};
+weekHost.h.callApi=()=>new Promise(resolve=>{release=resolve;});
+const delayed=loadWeek();
+weekHost.prefs.sources[school].visible=false;
+release(schoolEvents);
+assert.deepEqual((await delayed).rows,[]);
+console.log("Skole, sommertid, utilgængelig kilde, forbindelsesskift og fravalg under hentning OK");

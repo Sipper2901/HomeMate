@@ -574,6 +574,37 @@ async def main():
                 assert len(called)==before+2
                 await change_rule("remove",autumn)
                 assert autumn not in engine.last_slot
+                from custom_components.homemate import family as fam, club
+                profiles = hass.data[fam.KEY][1]
+                stock_rule = dict(name="Lav beholdning",stock="low",task="Tjek lager",person=who)
+                await add_rule(stock_rule)
+                assert errors.pop()[1]=="invalid"
+                profiles[uid]="Test"
+                await add_rule(dict(stock_rule,scene="scene.test"))
+                assert errors.pop()[1]=="invalid"
+                await add_rule(stock_rule)
+                assert not errors,errors
+                stock_id=engine.rows[-1]["id"]
+                connection.user.system_generated=False
+                with patch.object(hass.auth,"async_get_users",AsyncMock(return_value=[connection.user])):
+                    async def inventory(op,**payload):
+                        await unwrap(club.club)(hass,connection,{"id":44,"op":op,"view":"inventory","payload":payload})
+                        await hass.async_block_till_done()
+                        assert not errors,errors
+                    await inventory("inventory",name="Ris",place="Skab",qty=4,minimum=2)
+                    item=hass.data[club.KEY][1]["lists"][0]["id"]
+                    await inventory("stock",id=item,qty=1,take=True)
+                    assert stock_id not in engine.results
+                    await inventory("stock",id=item,qty=1,take=True)
+                    assert "Opgave oprettet" in engine.results[stock_id]
+                    engine.last.pop(stock_id)
+                    await inventory("stock",id=item,qty=1,take=True)
+                    assert stock_id not in engine.last
+                    await inventory("stock",id=item,qty=4,take=False)
+                    assert stock_id not in engine.last
+                    await inventory("erase",id=item)
+                del profiles[uid]
+                await change_rule("remove",stock_id)
                 from custom_components.homemate.notify import quiet
                 for start,end,expected in [(22,7,{22,23,*range(7)}),(8,11,{8,9,10}),(7,7,set())]:
                     assert {h for h in range(24) if quiet(dict(start=start,end=end),h)} == expected

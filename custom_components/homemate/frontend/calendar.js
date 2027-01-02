@@ -80,10 +80,12 @@ export async function schedule(host,stamp){
   if(!ids.length) return {rows:[],errors:[]};
   const connection=host.h.connection,account=host.h.user?.id;
   const readable=id=>!!host.h.states?.[id]&&host.h.states[id].state!=="unavailable";
-  const key=JSON.stringify([account,stamp.day,sources,host.prefs.busy?.words,
+  const settings=()=>JSON.stringify([host.h.config?.time_zone,calendars(host.prefs),host.prefs.busy?.words]);
+  const selected=settings();
+  const key=JSON.stringify([account,stamp.day,selected,
     ids.map(id=>[readable(id),host.h.states?.[id]?.last_updated])]);
   const cache=host.calendarCache;
-  if(cache?.key===key && Date.now()-cache.time<60000) return cache.result;
+  if(cache?.key===key && cache.connection===connection && connection?.connected!==false && Date.now()-cache.time<60000) return cache.result;
   const start=new Date(Date.parse(stamp.day+"T00:00:00Z")-86400000);
   const end=new Date(+start+9*86400000);
   const params=new URLSearchParams({start:start.toISOString(),end:end.toISOString()});
@@ -91,12 +93,12 @@ export async function schedule(host,stamp){
     const source=sources[id],title=nameOf(host,id,source);
     let timer;
     try{
-      if(!readable(id))throw Error();
+      if(connection?.connected===false||!readable(id))throw Error();
       const events=await Promise.race([
         host.h.callApi("GET","calendars/"+encodeURIComponent(id)+"?"+params),
         new Promise((_,fail)=>{timer=setTimeout(fail,6000);})
       ]);
-      if(connection!==host.h.connection||account!==host.h.user?.id||!readable(id))throw Error();
+      if(connection!==host.h.connection||connection?.connected===false||account!==host.h.user?.id||!readable(id))throw Error();
       const rows=[];
       for(const event of events){
         const from=event.start?.dateTime, to=event.end?.dateTime;
@@ -124,9 +126,13 @@ export async function schedule(host,stamp){
       return {rows};
     } catch {return {rows:[],error:title};}
     finally {clearTimeout(timer);}
-  })).then(parts=>({rows:parts.flatMap(p=>p.rows).sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time)),
-    errors:parts.filter(p=>p.error).map(p=>p.error)}));
-  host.calendarCache={key,time:Date.now(),result};
+  })).then(parts=>{
+    if(connection!==host.h.connection||connection?.connected===false||account!==host.h.user?.id||settings()!==selected)
+      return {rows:[],errors:["Kalendervalg eller forbindelse ændret"]};
+    return {rows:parts.flatMap(p=>p.rows).sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time)),
+    errors:parts.filter(p=>p.error).map(p=>p.error)};
+  });
+  host.calendarCache={key,connection,time:Date.now(),result};
   return result;
 }
 
